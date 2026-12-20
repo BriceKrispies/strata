@@ -1725,6 +1725,52 @@ impl Drop for Planted {
     }
 }
 
+/// The planted key bug crosses into the Noema-emitted kernel (noema/core/kernel/planted): a swapped
+/// function that reaches `keyed_time` answers from the planted emission while the bug is planted,
+/// as the Rust it replaced did, and from the translation otherwise. `World::aggregate` is swapped;
+/// `aggregates::run` is its Rust twin.
+#[test]
+fn a_swapped_function_carries_the_planted_key_bug() {
+    let (world, people) = fielded();
+    let world = with_report(&world);
+    let bucket = TimeBucket {
+        unit: TimeBucketUnit::Month,
+        offset_minutes: Some(60),
+        week_start: Some(0),
+    };
+    let feb = summary::bucket_start(&bucket, 40 * DAY);
+    let ops: Vec<Op> = [feb - DAY / 2, feb + DAY / 2, feb + 14 * DAY, feb - 10 * DAY]
+        .iter()
+        .enumerate()
+        .map(|(i, at)| Op::Create {
+            team: 0,
+            kind: 0,
+            amount: Some(10 + i as i64),
+            at: *at,
+            parents: vec![],
+        })
+        .collect();
+    let world = apply(&world, &people, &ops);
+    let through_world = |world: &World| {
+        world
+            .aggregate(&request("sum_month_live"), &ctx("alpha", owner(), 9_000))
+            .unwrap()
+            .groups
+    };
+    let clean = through_world(&world);
+    assert_eq!(
+        clean,
+        run_as(&world, owner(), "sum_month_live").unwrap().groups
+    );
+    let planted = Planted::new();
+    let buggy = through_world(&world);
+    let buggy_rust = run_as(&world, owner(), "sum_month_live").unwrap().groups;
+    drop(planted);
+    assert_eq!(buggy, buggy_rust, "the planted emission carries the bug");
+    assert_ne!(buggy, clean, "the bug moves a record into the next month");
+    assert_eq!(through_world(&world), clean, "and only while it is planted");
+}
+
 /// Verify derives its keys apart from `summary::group_keys`: with a bug planted in group_keys
 /// itself (a time on the last local day of a month counted in the next), the summary kept by the
 /// commits agrees with every path that shares group_keys, the recount and the twin computed from

@@ -3531,8 +3531,27 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
     // The crate's non-generic type aliases (rule alias-expanded), by name.
     let aliases: BTreeMap<String, syn::Type> =
         ctx.aliases.iter().filter_map(|(n, v)| (v.len() == 1 && v[0].1.is_empty()).then(|| (n.clone(), v[0].2.clone()))).collect();
+    // The planted definitions (`<nl-dir>/planted/*.nl`, feature planted-bugs), checked against the
+    // translation: each replaces one of its definitions, at the same type, and names its switch.
+    let mut planted_files: Vec<PathBuf> = fs::read_dir(nl_dir.join("planted"))
+        .map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "nl")).collect())
+        .unwrap_or_default();
+    planted_files.sort();
+    let planted_texts: Vec<(String, String)> =
+        planted_files.iter().map(|f| (f.display().to_string(), fs::read_to_string(f).unwrap_or_default())).collect();
+    let planted = bridge::planted_defs(&crate_texts, &planted_texts).unwrap_or_else(|e| die(&format!("planted definitions refused:\n{e}")));
+    // STOPGAP: functions held in Rust though they could swap, each with the flaw it would expose
+    // (`<nl-dir>/held.json`; docs/design/noema-swap-in.md).
+    let held: BTreeMap<String, String> = match fs::read_to_string(nl_dir.join("held.json")) {
+        Ok(text) => {
+            let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_else(|e| die(&format!("held.json: {e}")));
+            v["held"].as_object().unwrap_or_else(|| die("held.json: no object `held`")).iter().map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_string())).collect()
+        }
+        Err(_) => BTreeMap::new(),
+    };
     if let Some(out) = &args.bridge_plan {
-        let plan = bridge::plan(&bridge::PlanInput { defs, edges, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts });
+        let plan = bridge::plan(&bridge::PlanInput { defs, edges, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts, planted: &planted, held: &held })
+            .unwrap_or_else(|e| die(&format!("planted definitions refused:\n{e}")));
         fs::write(out, serde_json::to_string_pretty(&plan).unwrap() + "\n").unwrap();
         eprintln!("bridge plan: {} exports, {} public functions stay Rust", plan.exports.len(), plan.kept.len());
     }
@@ -3547,22 +3566,32 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
                 name: e["name"].as_str().unwrap().into(),
                 rust: e["rust"].as_str().unwrap().into(),
                 file: e["file"].as_str().unwrap().into(),
+                planted: e["planted"].as_str().map(String::from),
             })
             .collect();
         let dir = args.emitted.clone().unwrap_or_else(|| die("--emitted is required with --bridge-generate"));
-        let interface = fs::read_to_string(dir.join("interface.txt")).unwrap_or_else(|e| die(&format!("cannot read interface.txt: {e}")));
-        let mut crates: Vec<PathBuf> = fs::read_dir(&dir).map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path().join("src/lib.rs"))).filter(|p| p.exists()).collect()).unwrap_or_default();
-        crates.sort();
-        let emitted: Vec<String> = crates.iter().map(|p| fs::read_to_string(p).unwrap()).collect();
-        let text = bridge::generate(&bridge::GenInput { plan_exports: &exports, nl: &nl, rust: &rust, aliases: &aliases, interface: &interface, emitted: &emitted })
+        // An emission: its interface and its crates' sources.
+        let read = |dir: &Path| -> (String, Vec<String>) {
+            let interface = fs::read_to_string(dir.join("interface.txt")).unwrap_or_else(|e| die(&format!("cannot read {}/interface.txt: {e}", dir.display())));
+            let mut crates: Vec<PathBuf> = fs::read_dir(dir).map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path().join("src/lib.rs"))).filter(|p| p.exists()).collect()).unwrap_or_default();
+            crates.sort();
+            (interface, crates.iter().map(|p| fs::read_to_string(p).unwrap()).collect())
+        };
+        let (interface, emitted) = read(&dir);
+        // The planted emission (`<emitted>/planted`) exports the swapped functions that reach a planted definition.
+        let planted_exports: Vec<bridge::Export> = exports.iter().filter(|e| e.planted.is_some()).cloned().collect();
+        let planted_read = (!planted_exports.is_empty()).then(|| read(&dir.join("planted")));
+        let main_em = bridge::Emission { app: bridge::APP, rt: bridge::RT, exports: &exports, interface: &interface, emitted: &emitted };
+        let planted_em = planted_read.as_ref().map(|(i, e)| bridge::Emission { app: bridge::PLANTED_APP, rt: bridge::PLANTED_RT, exports: &planted_exports, interface: i, emitted: e });
+        let text = bridge::generate(&bridge::GenInput { nl: &nl, rust: &rust, aliases: &aliases, main: main_em, planted: planted_em })
             .unwrap_or_else(|e| die(&format!("bridge: {e}")));
         fs::write(args.bridge_rs.clone().unwrap_or_else(|| die("--bridge-rs is required")), text).unwrap();
         let into = args.rewrite_into.clone().unwrap_or_else(|| die("--rewrite-into is required"));
         let by_id: BTreeMap<&str, &Def> = defs.iter().map(|d| (d.id.as_str(), d)).collect();
-        let mut by_file: BTreeMap<String, BTreeMap<usize, (&Def, String)>> = BTreeMap::new();
+        let mut by_file: BTreeMap<String, BTreeMap<usize, (&Def, String, Option<String>)>> = BTreeMap::new();
         for e in &exports {
             let d = by_id.get(e.id.as_str()).copied().unwrap_or_else(|| die(&format!("the plan names {}, which the crate no longer has", e.id)));
-            by_file.entry(d.file.clone()).or_default().insert(d.line, (d, e.name.clone()));
+            by_file.entry(d.file.clone()).or_default().insert(d.line, (d, e.name.clone(), e.planted.clone()));
         }
         for (file, fns) in by_file {
             let text = fs::read_to_string(args.crate_dir.join(&file)).unwrap();

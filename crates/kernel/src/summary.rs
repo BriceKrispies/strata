@@ -179,9 +179,17 @@ pub fn plant_key_bug(on: bool) {
     PLANTED_KEY_BUG.with(|planted| planted.set(on));
 }
 
+/// Whether this thread's key bug is planted: the switch of the Rust below and of the planted Noema
+/// definition (`noema/core/kernel/planted/summary.nl`), which the swapped functions that reach
+/// `keyed_time` call while it is on (`crate::nm_bridge::planted`).
+#[cfg(feature = "planted-bugs")]
+pub(crate) fn key_bug_planted() -> bool {
+    PLANTED_KEY_BUG.with(std::cell::Cell::get)
+}
+
 fn keyed_time(t: i64) -> i64 {
     #[cfg(feature = "planted-bugs")]
-    if PLANTED_KEY_BUG.with(std::cell::Cell::get) {
+    if key_bug_planted() {
         return t.saturating_add(DAY_MS);
     }
     t

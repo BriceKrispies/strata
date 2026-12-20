@@ -9,12 +9,18 @@
    and methods whose Noema definition is filled and reaches no hole, whose signature the bridge can
    convert, whose Rust reaches no planted defect, and that no function staying Rust calls. The plan,
    with every public function kept Rust and its reason, is written to
-   noema/generated/rust/<crate>/swap-plan.json.
+   noema/generated/rust/<crate>/swap-plan.json. A swapped function whose Noema definition reaches a
+   planted definition (noema/core/<crate>/planted/*.nl: a replacement holding a defect the tests must
+   catch, feature planted-bugs) is marked with the planted definition's switch.
 3. Emits those definitions as a library (`noema-emit-app --library --export ID=NAME ..`) into
-   noema/generated/rust/<crate>/ (crates nmk_app, nmk_rt, ..; interface.txt).
+   noema/generated/rust/<crate>/ (crates nmk_app, nmk_rt, ..; interface.txt). With planted
+   definitions, a second store has them committed over the ones they replace, and the marked
+   functions are emitted from it into noema/generated/rust/<crate>/planted/ (crates nmkp_app, ..),
+   which the crate depends on only under its feature planted-bugs.
 4. Generates the bridge (`--bridge-generate`): crates/<crate>/src/nm_bridge.rs, the conversions
-   between the crate's types and the emitted ones, and rewrites each swapped function's body to a call
-   through it (signatures unchanged). The rewritten files and the bridge are formatted with rustfmt.
+   between the crate's types and the emitted ones (and, in its module `planted`, the planted
+   emission's), and rewrites each swapped function's body to a call through it (signatures
+   unchanged); a marked function calls the planted emission while its switch is on. The rewritten files and the bridge are formatted with rustfmt.
 5. Without --check: removes what the swap left unused (the compiler's `dead_code` items, through the
    skeleton's `--remove-items`, and its `unused_imports` suggestions) until `cargo check` of the crate
    reports no warning.
@@ -60,6 +66,11 @@ def run(cmd, **kw):
     return r
 
 
+def planted_files(crate):
+    """The crate's planted definitions (noema/core/<crate>/planted/*.nl, feature planted-bugs)."""
+    return sorted((HERE / crate / "planted").glob("*.nl"))
+
+
 def skeleton_bin():
     manifest = STRATA / "noema" / "skeleton" / "Cargo.toml"
     run(["cargo", "build", "--release", "--quiet", "--manifest-path", manifest])
@@ -90,7 +101,7 @@ def profile_block(crate, emitted):
     information (even `line-tables-only`) recurses once per scope and overflows its stack
     (`nmk_strata_kernel_composite`), so they build without debug information. Both are findings on
     Noema's lowering (docs/design/noema-swap-in.md)."""
-    names = sorted(p.name for p in emitted.iterdir() if p.is_dir())
+    names = sorted(p.name for d in (emitted, emitted / "planted") if d.is_dir() for p in d.iterdir() if (p / "Cargo.toml").is_file())
     lines = [f"{BEGIN} ({crate}: the Noema-emitted crates build unoptimised; see noema/core/swap.py)"]
     for n in names:
         lines += [f"[profile.dev.package.{n}]", "opt-level = 0", "debug = false"]
@@ -133,6 +144,18 @@ def build(crate, nl, emit, scratch):
     exports = [a for e in plan["exports"] for a in ("--export", f"{e['id']}={e['name']}")]
     run([emit, "--db", db, "--out", emitted, "--library", *exports, "--crate-prefix", cprefix])
     shutil.copyfile(plan_path, emitted / "swap-plan.json")
+    planted = [e for e in plan["exports"] if e.get("planted")]
+    if planted:
+        # The planted emission: the same store with the planted definitions committed over the ones
+        # they replace (an authorised change, by name), exporting the swapped functions that reach one.
+        pdb = scratch / "planted.db"
+        shutil.copyfile(db, pdb)
+        ptext = scratch / f"{crate}-planted.nl"
+        ptext.write_text("\n".join(f.read_text(encoding="utf-8") for f in planted_files(crate)), encoding="utf-8")
+        authorize = [a for p in plan["planted"] for a in ("--authorize", p["id"])]
+        run([nl, "commit", "--in", ptext, "--db", pdb, "--author", "swap", "--message", "planted defects (feature planted-bugs)", *authorize])
+        pexports = [a for e in planted for a in ("--export", f"{e['id']}={e['name']}")]
+        run([emit, "--db", pdb, "--out", emitted / "planted", "--library", *pexports, "--crate-prefix", cprefix + "p"])
     bridge = scratch / "nm_bridge.rs"
     rewritten = scratch / "rewritten"
     run([skel, *skeleton_args(crate, crate_dir, prefix, scratch), "--bridge-generate", plan_path, "--emitted", emitted,

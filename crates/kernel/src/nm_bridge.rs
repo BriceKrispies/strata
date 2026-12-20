@@ -8,8 +8,6 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use nmk_rt::Big;
-
 /// A Rust value as the emitted code's value of type `N`.
 pub(crate) trait ToNm<N> {
     fn to_nm(&self) -> N;
@@ -28,13 +26,6 @@ pub(crate) fn to<T: ToNm<N> + ?Sized, N>(x: &T) -> N {
 /// Converts a result back.
 pub(crate) fn of<T: OfNm<N>, N>(n: &N) -> T {
     T::of_nm(n)
-}
-
-/// Runs one call of the emitted code: its guards (fuel, depth, allocation) start afresh, as for a
-/// root call. A Noema `fail` is a panic in the caller's thread, as the Rust it replaces panicked.
-pub(crate) fn call<R>(f: impl FnOnce() -> R) -> R {
-    nmk_app::__nm_guard_begin(u64::MAX);
-    f()
 }
 
 macro_rules! same {
@@ -79,28 +70,6 @@ impl ToNm<u32> for char {
 impl OfNm<u32> for char {
     fn of_nm(n: &u32) -> Self {
         char::from_u32(*n).expect("a Noema char is a Unicode scalar value")
-    }
-}
-impl ToNm<Big> for usize {
-    fn to_nm(&self) -> Big {
-        nmk_rt::__nm_bofu(*self as u128)
-    }
-}
-impl OfNm<Big> for usize {
-    fn of_nm(n: &Big) -> Self {
-        usize::try_from(nmk_rt::__nm_btos(n.clone()))
-            .expect("a Noema int read back as usize is in range")
-    }
-}
-impl ToNm<Big> for isize {
-    fn to_nm(&self) -> Big {
-        nmk_rt::__nm_bofs(*self as i128)
-    }
-}
-impl OfNm<Big> for isize {
-    fn of_nm(n: &Big) -> Self {
-        isize::try_from(nmk_rt::__nm_btos(n.clone()))
-            .expect("a Noema int read back as isize is in range")
     }
 }
 impl ToNm<Arc<str>> for str {
@@ -221,6 +190,38 @@ impl<T: OfNm<N>, N> OfNm<Arc<Vec<N>>> for Arc<[T]> {
     }
 }
 
+use nmk_rt::Big;
+
+/// Runs one call of the emitted code: its guards (fuel, depth, allocation) start afresh, as for a
+/// root call. A Noema `fail` is a panic in the caller's thread, as the Rust it replaces panicked.
+pub(crate) fn call<R>(f: impl FnOnce() -> R) -> R {
+    nmk_app::__nm_guard_begin(u64::MAX);
+    f()
+}
+
+impl ToNm<Big> for usize {
+    fn to_nm(&self) -> Big {
+        nmk_rt::__nm_bofu(*self as u128)
+    }
+}
+impl OfNm<Big> for usize {
+    fn of_nm(n: &Big) -> Self {
+        usize::try_from(nmk_rt::__nm_btos(n.clone()))
+            .expect("a Noema int read back as usize is in range")
+    }
+}
+impl ToNm<Big> for isize {
+    fn to_nm(&self) -> Big {
+        nmk_rt::__nm_bofs(*self as i128)
+    }
+}
+impl OfNm<Big> for isize {
+    fn of_nm(n: &Big) -> Self {
+        isize::try_from(nmk_rt::__nm_btos(n.clone()))
+            .expect("a Noema int read back as isize is in range")
+    }
+}
+
 impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_UiElement>> ToNm<nmk_app::Tstd_Map_074347ad>
     for BTreeMap<K, V>
 {
@@ -272,6 +273,38 @@ impl<
     > OfNm<nmk_app::Tstd_Map_0cc11342> for BTreeMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_0cc11342) -> Self {
+        n.f_0
+            .iter()
+            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+            .collect()
+    }
+}
+
+impl<
+        K: ToNm<nmk_app::Tstrata_types_FieldId>,
+        V: ToNm<nmk_app::Tstrata_kernel_query_plan_FieldStats>,
+    > ToNm<nmk_app::Tstd_Map_1853843c> for BTreeMap<K, V>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Map_1853843c {
+        nmk_app::Tstd_Map_1853843c {
+            f_0: Arc::new(
+                self.iter()
+                    .map(|(k, v)| nmk_app::Tstd_Tuple2_c9bbe0e9 {
+                        f_0: k.to_nm(),
+                        f_1: v.to_nm(),
+                    })
+                    .collect(),
+            ),
+        }
+    }
+}
+
+impl<
+        K: OfNm<nmk_app::Tstrata_types_FieldId> + Ord,
+        V: OfNm<nmk_app::Tstrata_kernel_query_plan_FieldStats>,
+    > OfNm<nmk_app::Tstd_Map_1853843c> for BTreeMap<K, V>
+{
+    fn of_nm(n: &nmk_app::Tstd_Map_1853843c) -> Self {
         n.f_0
             .iter()
             .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
@@ -424,6 +457,34 @@ impl<
     > OfNm<nmk_app::Tstd_Map_24ea284f> for BTreeMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_24ea284f) -> Self {
+        n.f_0
+            .iter()
+            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+            .collect()
+    }
+}
+
+impl<K: ToNm<nmk_app::Tstrata_types_FieldId>, V: ToNm<nmk_app::Tstd_Tuple2_b29f2922>>
+    ToNm<nmk_app::Tstd_Map_2a33b0c7> for BTreeMap<K, V>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Map_2a33b0c7 {
+        nmk_app::Tstd_Map_2a33b0c7 {
+            f_0: Arc::new(
+                self.iter()
+                    .map(|(k, v)| nmk_app::Tstd_Tuple2_0a51185a {
+                        f_0: k.to_nm(),
+                        f_1: v.to_nm(),
+                    })
+                    .collect(),
+            ),
+        }
+    }
+}
+
+impl<K: OfNm<nmk_app::Tstrata_types_FieldId> + Ord, V: OfNm<nmk_app::Tstd_Tuple2_b29f2922>>
+    OfNm<nmk_app::Tstd_Map_2a33b0c7> for BTreeMap<K, V>
+{
+    fn of_nm(n: &nmk_app::Tstd_Map_2a33b0c7) -> Self {
         n.f_0
             .iter()
             .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
@@ -598,6 +659,34 @@ impl<K: OfNm<nmk_app::Tstd_Tuple2_da862ef4> + Ord, V: OfNm<nmk_app::Tstd_Option_
     OfNm<nmk_app::Tstd_Map_3aa39e81> for BTreeMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_3aa39e81) -> Self {
+        n.f_0
+            .iter()
+            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+            .collect()
+    }
+}
+
+impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstd_Set_284063f7>> ToNm<nmk_app::Tstd_Map_3c33daee>
+    for BTreeMap<K, V>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Map_3c33daee {
+        nmk_app::Tstd_Map_3c33daee {
+            f_0: Arc::new(
+                self.iter()
+                    .map(|(k, v)| nmk_app::Tstd_Tuple2_d023be05 {
+                        f_0: k.to_nm(),
+                        f_1: v.to_nm(),
+                    })
+                    .collect(),
+            ),
+        }
+    }
+}
+
+impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstd_Set_284063f7>> OfNm<nmk_app::Tstd_Map_3c33daee>
+    for BTreeMap<K, V>
+{
+    fn of_nm(n: &nmk_app::Tstd_Map_3c33daee) -> Self {
         n.f_0
             .iter()
             .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
@@ -1285,6 +1374,38 @@ impl<K: OfNm<nmk_app::Tstrata_types_WorkflowId> + Ord, V: OfNm<Arc<str>>>
 }
 
 impl<
+        K: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_07de8b64>>>,
+        V: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_aggregates_Row>>>,
+    > ToNm<nmk_app::Tstd_Map_8da33cbf> for BTreeMap<K, V>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Map_8da33cbf {
+        nmk_app::Tstd_Map_8da33cbf {
+            f_0: Arc::new(
+                self.iter()
+                    .map(|(k, v)| nmk_app::Tstd_Tuple2_a62a73c8 {
+                        f_0: k.to_nm(),
+                        f_1: v.to_nm(),
+                    })
+                    .collect(),
+            ),
+        }
+    }
+}
+
+impl<
+        K: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_07de8b64>>> + Ord,
+        V: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_aggregates_Row>>>,
+    > OfNm<nmk_app::Tstd_Map_8da33cbf> for BTreeMap<K, V>
+{
+    fn of_nm(n: &nmk_app::Tstd_Map_8da33cbf) -> Self {
+        n.f_0
+            .iter()
+            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+            .collect()
+    }
+}
+
+impl<
         K: ToNm<nmk_app::Tstrata_types_LedgerUnit>,
         V: ToNm<nmk_app::Tstrata_types_LedgerUnitDecl>,
     > ToNm<nmk_app::Tstd_Map_918c0c4a> for BTreeMap<K, V>
@@ -1337,6 +1458,34 @@ impl<K: OfNm<Arc<str>> + Ord, V: OfNm<Arc<Vec<nmk_app::Tstrata_types_LedgerEntry
     OfNm<nmk_app::Tstd_Map_928d38c4> for BTreeMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_928d38c4) -> Self {
+        n.f_0
+            .iter()
+            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+            .collect()
+    }
+}
+
+impl<K: ToNm<nmk_app::Tstrata_types_FieldId>, V: ToNm<nmk_app::Tstrata_types_FieldType>>
+    ToNm<nmk_app::Tstd_Map_a09e0c29> for BTreeMap<K, V>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Map_a09e0c29 {
+        nmk_app::Tstd_Map_a09e0c29 {
+            f_0: Arc::new(
+                self.iter()
+                    .map(|(k, v)| nmk_app::Tstd_Tuple2_51a06575 {
+                        f_0: k.to_nm(),
+                        f_1: v.to_nm(),
+                    })
+                    .collect(),
+            ),
+        }
+    }
+}
+
+impl<K: OfNm<nmk_app::Tstrata_types_FieldId> + Ord, V: OfNm<nmk_app::Tstrata_types_FieldType>>
+    OfNm<nmk_app::Tstd_Map_a09e0c29> for BTreeMap<K, V>
+{
+    fn of_nm(n: &nmk_app::Tstd_Map_a09e0c29) -> Self {
         n.f_0
             .iter()
             .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
@@ -2250,6 +2399,25 @@ impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_ViewSection>>
     }
 }
 
+impl<R: ToNm<nmk_app::Tstd_Set_ea0251ef>> ToNm<nmk_app::Tstd_Option_0035ef32> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_0035ef32 {
+        nmk_app::Tstd_Option_0035ef32 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_0035ef32::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_0035ef32::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstd_Set_ea0251ef>> OfNm<nmk_app::Tstd_Option_0035ef32> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_0035ef32) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_0035ef32::C0 => None,
+            nmk_app::__nm_Tstd_Option_0035ef32::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstd_Tuple2_72ac6b2c>> ToNm<nmk_app::Tstd_Option_01f6520e> for Option<R> {
     fn to_nm(&self) -> nmk_app::Tstd_Option_01f6520e {
         nmk_app::Tstd_Option_01f6520e {
@@ -2265,6 +2433,25 @@ impl<R: OfNm<nmk_app::Tstd_Tuple2_72ac6b2c>> OfNm<nmk_app::Tstd_Option_01f6520e>
         match &*n.v {
             nmk_app::__nm_Tstd_Option_01f6520e::C0 => None,
             nmk_app::__nm_Tstd_Option_01f6520e::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstd_Set_9f8c6afd>> ToNm<nmk_app::Tstd_Option_035f9051> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_035f9051 {
+        nmk_app::Tstd_Option_035f9051 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_035f9051::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_035f9051::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstd_Set_9f8c6afd>> OfNm<nmk_app::Tstd_Option_035f9051> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_035f9051) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_035f9051::C0 => None,
+            nmk_app::__nm_Tstd_Option_035f9051::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2307,6 +2494,25 @@ impl<R: OfNm<nmk_app::Tstrata_types_LedgerAmount>> OfNm<nmk_app::Tstd_Option_044
         match &*n.v {
             nmk_app::__nm_Tstd_Option_04403683::C0 => None,
             nmk_app::__nm_Tstd_Option_04403683::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_PageCursor>> ToNm<nmk_app::Tstd_Option_05b8896e> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_05b8896e {
+        nmk_app::Tstd_Option_05b8896e {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_05b8896e::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_05b8896e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_PageCursor>> OfNm<nmk_app::Tstd_Option_05b8896e> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_05b8896e) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_05b8896e::C0 => None,
+            nmk_app::__nm_Tstd_Option_05b8896e::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2414,6 +2620,29 @@ impl<R: OfNm<nmk_app::Tstrata_types_FieldDef>> OfNm<nmk_app::Tstd_Option_0e9265c
         match &*n.v {
             nmk_app::__nm_Tstd_Option_0e9265c3::C0 => None,
             nmk_app::__nm_Tstd_Option_0e9265c3::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_TenantOperationDef>> ToNm<nmk_app::Tstd_Option_113152d7>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_113152d7 {
+        nmk_app::Tstd_Option_113152d7 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_113152d7::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_113152d7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_TenantOperationDef>> OfNm<nmk_app::Tstd_Option_113152d7>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_113152d7) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_113152d7::C0 => None,
+            nmk_app::__nm_Tstd_Option_113152d7::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2590,6 +2819,25 @@ impl<R: OfNm<nmk_app::Tstrata_kernel_erasure_Erased>> OfNm<nmk_app::Tstd_Option_
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_types_Effect>> ToNm<nmk_app::Tstd_Option_2353a9db> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_2353a9db {
+        nmk_app::Tstd_Option_2353a9db {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_2353a9db::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_2353a9db::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_Effect>> OfNm<nmk_app::Tstd_Option_2353a9db> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_2353a9db) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_2353a9db::C0 => None,
+            nmk_app::__nm_Tstd_Option_2353a9db::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<Arc<Vec<nmk_app::Tstrata_types_Permission>>>> ToNm<nmk_app::Tstd_Option_236bd226>
     for Option<R>
 {
@@ -2632,6 +2880,25 @@ impl<R: OfNm<nmk_app::Tstrata_types_Normalisation>> OfNm<nmk_app::Tstd_Option_25
         match &*n.v {
             nmk_app::__nm_Tstd_Option_256324a5::C0 => None,
             nmk_app::__nm_Tstd_Option_256324a5::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_FieldType>> ToNm<nmk_app::Tstd_Option_265ff280> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_265ff280 {
+        nmk_app::Tstd_Option_265ff280 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_265ff280::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_265ff280::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_FieldType>> OfNm<nmk_app::Tstd_Option_265ff280> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_265ff280) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_265ff280::C0 => None,
+            nmk_app::__nm_Tstd_Option_265ff280::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2701,6 +2968,48 @@ impl<R: OfNm<nmk_app::Tstrata_kernel_model_core_tenant_rule_language_Token>>
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_kernel_dependencies_DependentId>> ToNm<nmk_app::Tstd_Option_2c93d708>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_2c93d708 {
+        nmk_app::Tstd_Option_2c93d708 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_2c93d708::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_2c93d708::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId>> OfNm<nmk_app::Tstd_Option_2c93d708>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_2c93d708) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_2c93d708::C0 => None,
+            nmk_app::__nm_Tstd_Option_2c93d708::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_Intent>> ToNm<nmk_app::Tstd_Option_2fb2b9a5> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_2fb2b9a5 {
+        nmk_app::Tstd_Option_2fb2b9a5 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_2fb2b9a5::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_2fb2b9a5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_Intent>> OfNm<nmk_app::Tstd_Option_2fb2b9a5> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_2fb2b9a5) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_2fb2b9a5::C0 => None,
+            nmk_app::__nm_Tstd_Option_2fb2b9a5::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstrata_types_SummaryDecl>> ToNm<nmk_app::Tstd_Option_2ff8609c>
     for Option<R>
 {
@@ -2724,6 +3033,25 @@ impl<R: OfNm<nmk_app::Tstrata_types_SummaryDecl>> OfNm<nmk_app::Tstd_Option_2ff8
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_types_IndexBound>> ToNm<nmk_app::Tstd_Option_34ed3045> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_34ed3045 {
+        nmk_app::Tstd_Option_34ed3045 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_34ed3045::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_34ed3045::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_IndexBound>> OfNm<nmk_app::Tstd_Option_34ed3045> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_34ed3045) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_34ed3045::C0 => None,
+            nmk_app::__nm_Tstd_Option_34ed3045::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstrata_types_SegmentId>> ToNm<nmk_app::Tstd_Option_34f1e213> for Option<R> {
     fn to_nm(&self) -> nmk_app::Tstd_Option_34f1e213 {
         nmk_app::Tstd_Option_34f1e213 {
@@ -2739,6 +3067,29 @@ impl<R: OfNm<nmk_app::Tstrata_types_SegmentId>> OfNm<nmk_app::Tstd_Option_34f1e2
         match &*n.v {
             nmk_app::__nm_Tstd_Option_34f1e213::C0 => None,
             nmk_app::__nm_Tstd_Option_34f1e213::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<Arc<Vec<nmk_app::Tstrata_types_TenantOperationLeg>>>>
+    ToNm<nmk_app::Tstd_Option_3580dc77> for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_3580dc77 {
+        nmk_app::Tstd_Option_3580dc77 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_3580dc77::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_3580dc77::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<Arc<Vec<nmk_app::Tstrata_types_TenantOperationLeg>>>>
+    OfNm<nmk_app::Tstd_Option_3580dc77> for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_3580dc77) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_3580dc77::C0 => None,
+            nmk_app::__nm_Tstd_Option_3580dc77::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2854,6 +3205,48 @@ impl<R: OfNm<nmk_app::Tstrata_kernel_subject_export_ExportedRecord>>
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_types_TriggerDef>> ToNm<nmk_app::Tstd_Option_39bada3f> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_39bada3f {
+        nmk_app::Tstd_Option_39bada3f {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_39bada3f::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_39bada3f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_TriggerDef>> OfNm<nmk_app::Tstd_Option_39bada3f> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_39bada3f) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_39bada3f::C0 => None,
+            nmk_app::__nm_Tstd_Option_39bada3f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_LedgerPoolDecl>> ToNm<nmk_app::Tstd_Option_3b4505b3>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_3b4505b3 {
+        nmk_app::Tstd_Option_3b4505b3 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_3b4505b3::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_3b4505b3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_LedgerPoolDecl>> OfNm<nmk_app::Tstd_Option_3b4505b3>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_3b4505b3) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_3b4505b3::C0 => None,
+            nmk_app::__nm_Tstd_Option_3b4505b3::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<Arc<Vec<nmk_app::Tstrata_types_LedgerBucket>>>> ToNm<nmk_app::Tstd_Option_3b775134>
     for Option<R>
 {
@@ -2938,6 +3331,67 @@ impl<R: OfNm<nmk_app::Tstrata_types_LedgerPeriod>> OfNm<nmk_app::Tstd_Option_3e8
         match &*n.v {
             nmk_app::__nm_Tstd_Option_3e83249f::C0 => None,
             nmk_app::__nm_Tstd_Option_3e83249f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_Json>> ToNm<nmk_app::Tstd_Option_3ee93bd4> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_3ee93bd4 {
+        nmk_app::Tstd_Option_3ee93bd4 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_3ee93bd4::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_3ee93bd4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_Json>> OfNm<nmk_app::Tstd_Option_3ee93bd4> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_3ee93bd4) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_3ee93bd4::C0 => None,
+            nmk_app::__nm_Tstd_Option_3ee93bd4::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_AggregateDef>> ToNm<nmk_app::Tstd_Option_414b82b7>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_414b82b7 {
+        nmk_app::Tstd_Option_414b82b7 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_414b82b7::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_414b82b7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_AggregateDef>> OfNm<nmk_app::Tstd_Option_414b82b7>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_414b82b7) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_414b82b7::C0 => None,
+            nmk_app::__nm_Tstd_Option_414b82b7::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstd_Tuple3_16466d56>> ToNm<nmk_app::Tstd_Option_44cd6790> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_44cd6790 {
+        nmk_app::Tstd_Option_44cd6790 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_44cd6790::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_44cd6790::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstd_Tuple3_16466d56>> OfNm<nmk_app::Tstd_Option_44cd6790> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_44cd6790) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_44cd6790::C0 => None,
+            nmk_app::__nm_Tstd_Option_44cd6790::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3045,6 +3499,71 @@ impl<R: OfNm<nmk_app::Tstrata_kernel_subject_export_ExportCursor>>
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_kernel_dependencies_Reads>> ToNm<nmk_app::Tstd_Option_4c40ffcd>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_4c40ffcd {
+        nmk_app::Tstd_Option_4c40ffcd {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_4c40ffcd::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_4c40ffcd::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_dependencies_Reads>> OfNm<nmk_app::Tstd_Option_4c40ffcd>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_4c40ffcd) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_4c40ffcd::C0 => None,
+            nmk_app::__nm_Tstd_Option_4c40ffcd::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_kernel_query_plan_QueryPlan>> ToNm<nmk_app::Tstd_Option_4d2b4fbd>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_4d2b4fbd {
+        nmk_app::Tstd_Option_4d2b4fbd {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_4d2b4fbd::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_4d2b4fbd::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_query_plan_QueryPlan>> OfNm<nmk_app::Tstd_Option_4d2b4fbd>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_4d2b4fbd) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_4d2b4fbd::C0 => None,
+            nmk_app::__nm_Tstd_Option_4d2b4fbd::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstd_Tuple2_059acdc9>> ToNm<nmk_app::Tstd_Option_51a4190c> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_51a4190c {
+        nmk_app::Tstd_Option_51a4190c {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_51a4190c::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_51a4190c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstd_Tuple2_059acdc9>> OfNm<nmk_app::Tstd_Option_51a4190c> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_51a4190c) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_51a4190c::C0 => None,
+            nmk_app::__nm_Tstd_Option_51a4190c::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstd_Tuple2_e9b2764b>> ToNm<nmk_app::Tstd_Option_52fe3950> for Option<R> {
     fn to_nm(&self) -> nmk_app::Tstd_Option_52fe3950 {
         nmk_app::Tstd_Option_52fe3950 {
@@ -3060,6 +3579,29 @@ impl<R: OfNm<nmk_app::Tstd_Tuple2_e9b2764b>> OfNm<nmk_app::Tstd_Option_52fe3950>
         match &*n.v {
             nmk_app::__nm_Tstd_Option_52fe3950::C0 => None,
             nmk_app::__nm_Tstd_Option_52fe3950::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_ViewSection>> ToNm<nmk_app::Tstd_Option_52fe7aae>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_52fe7aae {
+        nmk_app::Tstd_Option_52fe7aae {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_52fe7aae::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_52fe7aae::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_ViewSection>> OfNm<nmk_app::Tstd_Option_52fe7aae>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_52fe7aae) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_52fe7aae::C0 => None,
+            nmk_app::__nm_Tstd_Option_52fe7aae::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3244,6 +3786,25 @@ impl<R: OfNm<nmk_app::Tstrata_types_LedgerDeclarations>> OfNm<nmk_app::Tstd_Opti
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_types_Principal>> ToNm<nmk_app::Tstd_Option_661ee55f> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_661ee55f {
+        nmk_app::Tstd_Option_661ee55f {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_661ee55f::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_661ee55f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_Principal>> OfNm<nmk_app::Tstd_Option_661ee55f> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_661ee55f) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_661ee55f::C0 => None,
+            nmk_app::__nm_Tstd_Option_661ee55f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstrata_types_DomainError>> ToNm<nmk_app::Tstd_Option_6699705b>
     for Option<R>
 {
@@ -3267,6 +3828,75 @@ impl<R: OfNm<nmk_app::Tstrata_types_DomainError>> OfNm<nmk_app::Tstd_Option_6699
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_types_ConstraintDef>> ToNm<nmk_app::Tstd_Option_67697896>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_67697896 {
+        nmk_app::Tstd_Option_67697896 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_67697896::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_67697896::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_ConstraintDef>> OfNm<nmk_app::Tstd_Option_67697896>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_67697896) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_67697896::C0 => None,
+            nmk_app::__nm_Tstd_Option_67697896::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_kernel_query_plan_FilterAccess>> ToNm<nmk_app::Tstd_Option_6916384a>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_6916384a {
+        nmk_app::Tstd_Option_6916384a {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_6916384a::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_6916384a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_query_plan_FilterAccess>> OfNm<nmk_app::Tstd_Option_6916384a>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_6916384a) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_6916384a::C0 => None,
+            nmk_app::__nm_Tstd_Option_6916384a::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_aggregates_Row>>>> ToNm<nmk_app::Tstd_Option_6a090b69>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_6a090b69 {
+        nmk_app::Tstd_Option_6a090b69 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_6a090b69::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_6a090b69::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_aggregates_Row>>>> OfNm<nmk_app::Tstd_Option_6a090b69>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_6a090b69) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_6a090b69::C0 => None,
+            nmk_app::__nm_Tstd_Option_6a090b69::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstd_Map_55f0dfeb>> ToNm<nmk_app::Tstd_Option_6e9b9f74> for Option<R> {
     fn to_nm(&self) -> nmk_app::Tstd_Option_6e9b9f74 {
         nmk_app::Tstd_Option_6e9b9f74 {
@@ -3282,6 +3912,44 @@ impl<R: OfNm<nmk_app::Tstd_Map_55f0dfeb>> OfNm<nmk_app::Tstd_Option_6e9b9f74> fo
         match &*n.v {
             nmk_app::__nm_Tstd_Option_6e9b9f74::C0 => None,
             nmk_app::__nm_Tstd_Option_6e9b9f74::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_UniqueDef>> ToNm<nmk_app::Tstd_Option_6ec737ea> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_6ec737ea {
+        nmk_app::Tstd_Option_6ec737ea {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_6ec737ea::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_6ec737ea::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_UniqueDef>> OfNm<nmk_app::Tstd_Option_6ec737ea> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_6ec737ea) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_6ec737ea::C0 => None,
+            nmk_app::__nm_Tstd_Option_6ec737ea::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_ViewDef>> ToNm<nmk_app::Tstd_Option_7596ef2f> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_7596ef2f {
+        nmk_app::Tstd_Option_7596ef2f {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_7596ef2f::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_7596ef2f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_ViewDef>> OfNm<nmk_app::Tstd_Option_7596ef2f> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_7596ef2f) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_7596ef2f::C0 => None,
+            nmk_app::__nm_Tstd_Option_7596ef2f::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3481,6 +4149,29 @@ impl<R: OfNm<Arc<Vec<nmk_app::Tstrata_types_UiOption>>>> OfNm<nmk_app::Tstd_Opti
         match &*n.v {
             nmk_app::__nm_Tstd_Option_7b468963::C0 => None,
             nmk_app::__nm_Tstd_Option_7b468963::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_TenantSchema>> ToNm<nmk_app::Tstd_Option_7beab53f>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_7beab53f {
+        nmk_app::Tstd_Option_7beab53f {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_7beab53f::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_7beab53f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_TenantSchema>> OfNm<nmk_app::Tstd_Option_7beab53f>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_7beab53f) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_7beab53f::C0 => None,
+            nmk_app::__nm_Tstd_Option_7beab53f::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3767,6 +4458,29 @@ impl<R: OfNm<i64>> OfNm<nmk_app::Tstd_Option_960e8fd3> for Option<R> {
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_types_SummaryState>> ToNm<nmk_app::Tstd_Option_987ee14d>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_987ee14d {
+        nmk_app::Tstd_Option_987ee14d {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_987ee14d::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_987ee14d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_SummaryState>> OfNm<nmk_app::Tstd_Option_987ee14d>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_987ee14d) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_987ee14d::C0 => None,
+            nmk_app::__nm_Tstd_Option_987ee14d::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstrata_kernel_erasure_Declared>> ToNm<nmk_app::Tstd_Option_98a2e51a>
     for Option<R>
 {
@@ -3809,6 +4523,29 @@ impl<R: OfNm<nmk_app::Tstrata_types_RecordId>> OfNm<nmk_app::Tstd_Option_9c2dd50
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_kernel_query_plan_Start>> ToNm<nmk_app::Tstd_Option_9f82d4c6>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_9f82d4c6 {
+        nmk_app::Tstd_Option_9f82d4c6 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_9f82d4c6::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_9f82d4c6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_query_plan_Start>> OfNm<nmk_app::Tstd_Option_9f82d4c6>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_9f82d4c6) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_9f82d4c6::C0 => None,
+            nmk_app::__nm_Tstd_Option_9f82d4c6::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<Arc<Vec<nmk_app::Tstrata_types_FieldId>>>> ToNm<nmk_app::Tstd_Option_a1c65d1b>
     for Option<R>
 {
@@ -3847,6 +4584,52 @@ impl<R: OfNm<nmk_app::Tstrata_types_SessionId>> OfNm<nmk_app::Tstd_Option_a1cfeb
         match &*n.v {
             nmk_app::__nm_Tstd_Option_a1cfebd0::C0 => None,
             nmk_app::__nm_Tstd_Option_a1cfebd0::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_InstalledProduct>> ToNm<nmk_app::Tstd_Option_a250239d>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_a250239d {
+        nmk_app::Tstd_Option_a250239d {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_a250239d::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_a250239d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_InstalledProduct>> OfNm<nmk_app::Tstd_Option_a250239d>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_a250239d) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_a250239d::C0 => None,
+            nmk_app::__nm_Tstd_Option_a250239d::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_Result_3a3c1d24>> ToNm<nmk_app::Tstd_Option_a43afa2c>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_a43afa2c {
+        nmk_app::Tstd_Option_a43afa2c {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_a43afa2c::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_a43afa2c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_Result_3a3c1d24>> OfNm<nmk_app::Tstd_Option_a43afa2c>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_a43afa2c) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_a43afa2c::C0 => None,
+            nmk_app::__nm_Tstd_Option_a43afa2c::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3984,6 +4767,25 @@ impl<R: OfNm<nmk_app::Tstrata_kernel_rules_Lookup>> OfNm<nmk_app::Tstd_Option_af
         match &*n.v {
             nmk_app::__nm_Tstd_Option_af2ab5ca::C0 => None,
             nmk_app::__nm_Tstd_Option_af2ab5ca::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_OrderKey>> ToNm<nmk_app::Tstd_Option_b0897ed0> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_b0897ed0 {
+        nmk_app::Tstd_Option_b0897ed0 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_b0897ed0::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_b0897ed0::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_OrderKey>> OfNm<nmk_app::Tstd_Option_b0897ed0> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_b0897ed0) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_b0897ed0::C0 => None,
+            nmk_app::__nm_Tstd_Option_b0897ed0::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4183,6 +4985,29 @@ impl<R: OfNm<nmk_app::Tstrata_types_SendRecipient>> OfNm<nmk_app::Tstd_Option_ba
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_kernel_query_plan_TypeStats>> ToNm<nmk_app::Tstd_Option_bb81b09c>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_bb81b09c {
+        nmk_app::Tstd_Option_bb81b09c {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_bb81b09c::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_bb81b09c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_query_plan_TypeStats>> OfNm<nmk_app::Tstd_Option_bb81b09c>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_bb81b09c) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_bb81b09c::C0 => None,
+            nmk_app::__nm_Tstd_Option_bb81b09c::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstrata_types_ObjectAction>> ToNm<nmk_app::Tstd_Option_bdfa7315>
     for Option<R>
 {
@@ -4328,6 +5153,29 @@ impl<R: OfNm<nmk_app::Tstd_Map_190c4ff7>> OfNm<nmk_app::Tstd_Option_c530722e> fo
         match &*n.v {
             nmk_app::__nm_Tstd_Option_c530722e::C0 => None,
             nmk_app::__nm_Tstd_Option_c530722e::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_kernel_query_plan_FieldStats>> ToNm<nmk_app::Tstd_Option_c7491922>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_c7491922 {
+        nmk_app::Tstd_Option_c7491922 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_c7491922::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_c7491922::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_query_plan_FieldStats>> OfNm<nmk_app::Tstd_Option_c7491922>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_c7491922) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_c7491922::C0 => None,
+            nmk_app::__nm_Tstd_Option_c7491922::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4492,6 +5340,29 @@ impl<R: OfNm<nmk_app::Tstd_Map_2d8a65c3>> OfNm<nmk_app::Tstd_Option_cd1e9084> fo
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_kernel_query_plan_IndexPlan>> ToNm<nmk_app::Tstd_Option_cd91190e>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_cd91190e {
+        nmk_app::Tstd_Option_cd91190e {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_cd91190e::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_cd91190e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_query_plan_IndexPlan>> OfNm<nmk_app::Tstd_Option_cd91190e>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_cd91190e) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_cd91190e::C0 => None,
+            nmk_app::__nm_Tstd_Option_cd91190e::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstrata_types_UiErrorField>> ToNm<nmk_app::Tstd_Option_d20b2e08>
     for Option<R>
 {
@@ -4614,6 +5485,25 @@ impl<R: OfNm<Arc<Vec<u8>>>> OfNm<nmk_app::Tstd_Option_d710a7be> for Option<R> {
     }
 }
 
+impl<R: ToNm<nmk_app::Tstd_Map_53439446>> ToNm<nmk_app::Tstd_Option_d7450b5e> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_d7450b5e {
+        nmk_app::Tstd_Option_d7450b5e {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_d7450b5e::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_d7450b5e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstd_Map_53439446>> OfNm<nmk_app::Tstd_Option_d7450b5e> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_d7450b5e) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_d7450b5e::C0 => None,
+            nmk_app::__nm_Tstd_Option_d7450b5e::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstrata_types_StateNeed>> ToNm<nmk_app::Tstd_Option_d7d56b19> for Option<R> {
     fn to_nm(&self) -> nmk_app::Tstd_Option_d7d56b19 {
         nmk_app::Tstd_Option_d7d56b19 {
@@ -4652,6 +5542,71 @@ impl<R: OfNm<nmk_app::Tstrata_types_SendReference>> OfNm<nmk_app::Tstd_Option_d7
         match &*n.v {
             nmk_app::__nm_Tstd_Option_d7e13fc9::C0 => None,
             nmk_app::__nm_Tstd_Option_d7e13fc9::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_kernel_query_plan_Probe>> ToNm<nmk_app::Tstd_Option_d8ae6517>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_d8ae6517 {
+        nmk_app::Tstd_Option_d8ae6517 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_d8ae6517::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_d8ae6517::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_query_plan_Probe>> OfNm<nmk_app::Tstd_Option_d8ae6517>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_d8ae6517) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_d8ae6517::C0 => None,
+            nmk_app::__nm_Tstd_Option_d8ae6517::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstd_Tuple2_41d852a0>> ToNm<nmk_app::Tstd_Option_d8d9c43b> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_d8d9c43b {
+        nmk_app::Tstd_Option_d8d9c43b {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_d8d9c43b::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_d8d9c43b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstd_Tuple2_41d852a0>> OfNm<nmk_app::Tstd_Option_d8d9c43b> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_d8d9c43b) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_d8d9c43b::C0 => None,
+            nmk_app::__nm_Tstd_Option_d8d9c43b::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_kernel_query_plan_Resolved>> ToNm<nmk_app::Tstd_Option_db8da725>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_db8da725 {
+        nmk_app::Tstd_Option_db8da725 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_db8da725::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_db8da725::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_query_plan_Resolved>> OfNm<nmk_app::Tstd_Option_db8da725>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_db8da725) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_db8da725::C0 => None,
+            nmk_app::__nm_Tstd_Option_db8da725::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4717,6 +5672,25 @@ impl<R: OfNm<nmk_app::Tstrata_types_SettingOverride>> OfNm<nmk_app::Tstd_Option_
         match &*n.v {
             nmk_app::__nm_Tstd_Option_deb35bda::C0 => None,
             nmk_app::__nm_Tstd_Option_deb35bda::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_QueryDef>> ToNm<nmk_app::Tstd_Option_deb6976a> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_deb6976a {
+        nmk_app::Tstd_Option_deb6976a {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_deb6976a::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_deb6976a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_QueryDef>> OfNm<nmk_app::Tstd_Option_deb6976a> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_deb6976a) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_deb6976a::C0 => None,
+            nmk_app::__nm_Tstd_Option_deb6976a::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4805,6 +5779,29 @@ impl<R: OfNm<nmk_app::Tstrata_types_ObjectTypeId>> OfNm<nmk_app::Tstd_Option_e24
     }
 }
 
+impl<R: ToNm<nmk_app::Tstrata_kernel_segments_WriteConflict>> ToNm<nmk_app::Tstd_Option_e5ee5a06>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_e5ee5a06 {
+        nmk_app::Tstd_Option_e5ee5a06 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_e5ee5a06::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_e5ee5a06::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_segments_WriteConflict>> OfNm<nmk_app::Tstd_Option_e5ee5a06>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_e5ee5a06) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_e5ee5a06::C0 => None,
+            nmk_app::__nm_Tstd_Option_e5ee5a06::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstrata_types_FieldId>> ToNm<nmk_app::Tstd_Option_e67dac91> for Option<R> {
     fn to_nm(&self) -> nmk_app::Tstd_Option_e67dac91 {
         nmk_app::Tstd_Option_e67dac91 {
@@ -4866,6 +5863,52 @@ impl<R: OfNm<nmk_app::Tstrata_types_PublicationDef>> OfNm<nmk_app::Tstd_Option_e
         match &*n.v {
             nmk_app::__nm_Tstd_Option_e79a6ca2::C0 => None,
             nmk_app::__nm_Tstd_Option_e79a6ca2::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_types_HeldOperation>> ToNm<nmk_app::Tstd_Option_e85340a8>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_e85340a8 {
+        nmk_app::Tstd_Option_e85340a8 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_e85340a8::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_e85340a8::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_types_HeldOperation>> OfNm<nmk_app::Tstd_Option_e85340a8>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_e85340a8) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_e85340a8::C0 => None,
+            nmk_app::__nm_Tstd_Option_e85340a8::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nmk_app::Tstrata_kernel_query_plan_Operand>> ToNm<nmk_app::Tstd_Option_e957be88>
+    for Option<R>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Option_e957be88 {
+        nmk_app::Tstd_Option_e957be88 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_e957be88::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_e957be88::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstrata_kernel_query_plan_Operand>> OfNm<nmk_app::Tstd_Option_e957be88>
+    for Option<R>
+{
+    fn of_nm(n: &nmk_app::Tstd_Option_e957be88) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_e957be88::C0 => None,
+            nmk_app::__nm_Tstd_Option_e957be88::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -5038,6 +6081,25 @@ impl<R: OfNm<nmk_app::Tstd_Tuple2_5da6abea>> OfNm<nmk_app::Tstd_Option_f4e579db>
     }
 }
 
+impl<R: ToNm<nmk_app::Tstd_Option_f8e46209>> ToNm<nmk_app::Tstd_Option_f50695c4> for Option<R> {
+    fn to_nm(&self) -> nmk_app::Tstd_Option_f50695c4 {
+        nmk_app::Tstd_Option_f50695c4 {
+            v: Arc::new(match self {
+                None => nmk_app::__nm_Tstd_Option_f50695c4::C0,
+                Some(x) => nmk_app::__nm_Tstd_Option_f50695c4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nmk_app::Tstd_Option_f8e46209>> OfNm<nmk_app::Tstd_Option_f50695c4> for Option<R> {
+    fn of_nm(n: &nmk_app::Tstd_Option_f50695c4) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstd_Option_f50695c4::C0 => None,
+            nmk_app::__nm_Tstd_Option_f50695c4::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nmk_app::Tstrata_types_Record>> ToNm<nmk_app::Tstd_Option_f8e46209> for Option<R> {
     fn to_nm(&self) -> nmk_app::Tstd_Option_f8e46209 {
         nmk_app::Tstd_Option_f8e46209 {
@@ -5150,6 +6212,56 @@ impl<T: OfNm<nmk_app::Tstrata_types_Grant> + Ord> OfNm<nmk_app::Tstd_Set_1aa56df
     }
 }
 
+impl<T: ToNm<nmk_app::Tstrata_kernel_segments_Target>> ToNm<nmk_app::Tstd_Set_1e124318>
+    for BTreeSet<T>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Set_1e124318 {
+        nmk_app::Tstd_Set_1e124318 {
+            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+        }
+    }
+}
+
+impl<T: OfNm<nmk_app::Tstrata_kernel_segments_Target> + Ord> OfNm<nmk_app::Tstd_Set_1e124318>
+    for BTreeSet<T>
+{
+    fn of_nm(n: &nmk_app::Tstd_Set_1e124318) -> Self {
+        n.f_0.iter().map(T::of_nm).collect()
+    }
+}
+
+impl<T: ToNm<nmk_app::Tstrata_kernel_segments_Referencing>> ToNm<nmk_app::Tstd_Set_20622254>
+    for BTreeSet<T>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Set_20622254 {
+        nmk_app::Tstd_Set_20622254 {
+            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+        }
+    }
+}
+
+impl<T: OfNm<nmk_app::Tstrata_kernel_segments_Referencing> + Ord> OfNm<nmk_app::Tstd_Set_20622254>
+    for BTreeSet<T>
+{
+    fn of_nm(n: &nmk_app::Tstd_Set_20622254) -> Self {
+        n.f_0.iter().map(T::of_nm).collect()
+    }
+}
+
+impl<T: ToNm<nmk_app::Tstrata_types_Value>> ToNm<nmk_app::Tstd_Set_254f2e53> for BTreeSet<T> {
+    fn to_nm(&self) -> nmk_app::Tstd_Set_254f2e53 {
+        nmk_app::Tstd_Set_254f2e53 {
+            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+        }
+    }
+}
+
+impl<T: OfNm<nmk_app::Tstrata_types_Value> + Ord> OfNm<nmk_app::Tstd_Set_254f2e53> for BTreeSet<T> {
+    fn of_nm(n: &nmk_app::Tstd_Set_254f2e53) -> Self {
+        n.f_0.iter().map(T::of_nm).collect()
+    }
+}
+
 impl<T: ToNm<Arc<str>>> ToNm<nmk_app::Tstd_Set_284063f7> for BTreeSet<T> {
     fn to_nm(&self) -> nmk_app::Tstd_Set_284063f7 {
         nmk_app::Tstd_Set_284063f7 {
@@ -5192,6 +6304,24 @@ impl<T: OfNm<nmk_app::Tstrata_types_Action> + Ord> OfNm<nmk_app::Tstd_Set_52c345
     for BTreeSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_52c34521) -> Self {
+        n.f_0.iter().map(T::of_nm).collect()
+    }
+}
+
+impl<T: ToNm<nmk_app::Tstrata_kernel_query_plan_IndexPair>> ToNm<nmk_app::Tstd_Set_79a5675e>
+    for BTreeSet<T>
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Set_79a5675e {
+        nmk_app::Tstd_Set_79a5675e {
+            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+        }
+    }
+}
+
+impl<T: OfNm<nmk_app::Tstrata_kernel_query_plan_IndexPair> + Ord> OfNm<nmk_app::Tstd_Set_79a5675e>
+    for BTreeSet<T>
+{
+    fn of_nm(n: &nmk_app::Tstd_Set_79a5675e) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
     }
 }
@@ -5296,6 +6426,22 @@ impl<T: OfNm<nmk_app::Tstrata_types_RecordId> + Ord> OfNm<nmk_app::Tstd_Set_bfa2
     }
 }
 
+impl<T: ToNm<nmk_app::Tstrata_types_Record>> ToNm<nmk_app::Tstd_Set_c175244e> for BTreeSet<T> {
+    fn to_nm(&self) -> nmk_app::Tstd_Set_c175244e {
+        nmk_app::Tstd_Set_c175244e {
+            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+        }
+    }
+}
+
+impl<T: OfNm<nmk_app::Tstrata_types_Record> + Ord> OfNm<nmk_app::Tstd_Set_c175244e>
+    for BTreeSet<T>
+{
+    fn of_nm(n: &nmk_app::Tstd_Set_c175244e) -> Self {
+        n.f_0.iter().map(T::of_nm).collect()
+    }
+}
+
 impl<T: ToNm<nmk_app::Tstrata_types_ObjectAction>> ToNm<nmk_app::Tstd_Set_ce3f58bf>
     for BTreeSet<T>
 {
@@ -5348,6 +6494,22 @@ impl<T: OfNm<nmk_app::Tstrata_types_ObjectTypeId> + Ord> OfNm<nmk_app::Tstd_Set_
     }
 }
 
+impl<T: ToNm<nmk_app::Tstd_Tuple2_8b48a8ec>> ToNm<nmk_app::Tstd_Set_f609819e> for BTreeSet<T> {
+    fn to_nm(&self) -> nmk_app::Tstd_Set_f609819e {
+        nmk_app::Tstd_Set_f609819e {
+            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+        }
+    }
+}
+
+impl<T: OfNm<nmk_app::Tstd_Tuple2_8b48a8ec> + Ord> OfNm<nmk_app::Tstd_Set_f609819e>
+    for BTreeSet<T>
+{
+    fn of_nm(n: &nmk_app::Tstd_Set_f609819e) -> Self {
+        n.f_0.iter().map(T::of_nm).collect()
+    }
+}
+
 impl<R0: ToNm<Arc<str>>, R1: ToNm<nmk_app::Tstrata_types_RowJoin>>
     ToNm<nmk_app::Tstd_Tuple2_00fe6f7c> for (R0, R1)
 {
@@ -5384,6 +6546,24 @@ impl<R0: OfNm<nmk_app::Tstrata_types_HoldRuleId>, R1: OfNm<nmk_app::Tstrata_type
     }
 }
 
+impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nmk_app::Tstrata_types_Record>>>>
+    ToNm<nmk_app::Tstd_Tuple2_034a4bb7> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_034a4bb7 {
+        nmk_app::Tstd_Tuple2_034a4bb7 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nmk_app::Tstrata_types_Record>>>>
+    OfNm<nmk_app::Tstd_Tuple2_034a4bb7> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_034a4bb7) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nmk_app::Tstrata_types_WorkflowId>, R1: ToNm<nmk_app::Tstrata_types_WorkflowDef>>
     ToNm<nmk_app::Tstd_Tuple2_05976207> for (R0, R1)
 {
@@ -5398,6 +6578,24 @@ impl<R0: OfNm<nmk_app::Tstrata_types_WorkflowId>, R1: OfNm<nmk_app::Tstrata_type
     OfNm<nmk_app::Tstd_Tuple2_05976207> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_05976207) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<Arc<str>>, R1: ToNm<nmk_app::Tstrata_kernel_query_plan_Atom>>
+    ToNm<nmk_app::Tstd_Tuple2_059acdc9> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_059acdc9 {
+        nmk_app::Tstd_Tuple2_059acdc9 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Arc<str>>, R1: OfNm<nmk_app::Tstrata_kernel_query_plan_Atom>>
+    OfNm<nmk_app::Tstd_Tuple2_059acdc9> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_059acdc9) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -5446,6 +6644,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<u8>, R1: ToNm<nmk_app::Tstrata_types_Value>> ToNm<nmk_app::Tstd_Tuple2_07de8b64>
+    for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_07de8b64 {
+        nmk_app::Tstd_Tuple2_07de8b64 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<u8>, R1: OfNm<nmk_app::Tstrata_types_Value>> OfNm<nmk_app::Tstd_Tuple2_07de8b64>
+    for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_07de8b64) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nmk_app::Tstrata_types_FieldId>, R1: ToNm<nmk_app::Tstrata_types_FieldDef>>
     ToNm<nmk_app::Tstd_Tuple2_0a298ea2> for (R0, R1)
 {
@@ -5460,6 +6676,24 @@ impl<R0: OfNm<nmk_app::Tstrata_types_FieldId>, R1: OfNm<nmk_app::Tstrata_types_F
     OfNm<nmk_app::Tstd_Tuple2_0a298ea2> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_0a298ea2) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstrata_types_FieldId>, R1: ToNm<nmk_app::Tstd_Tuple2_b29f2922>>
+    ToNm<nmk_app::Tstd_Tuple2_0a51185a> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_0a51185a {
+        nmk_app::Tstd_Tuple2_0a51185a {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_types_FieldId>, R1: OfNm<nmk_app::Tstd_Tuple2_b29f2922>>
+    OfNm<nmk_app::Tstd_Tuple2_0a51185a> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_0a51185a) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -5612,6 +6846,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<nmk_app::Tstrata_types_ObjectTypeId>, R1: ToNm<u8>>
+    ToNm<nmk_app::Tstd_Tuple2_168a05a7> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_168a05a7 {
+        nmk_app::Tstd_Tuple2_168a05a7 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_types_ObjectTypeId>, R1: OfNm<u8>>
+    OfNm<nmk_app::Tstd_Tuple2_168a05a7> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_168a05a7) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<u8>, R1: ToNm<Arc<str>>> ToNm<nmk_app::Tstd_Tuple2_18786e56> for (R0, R1) {
     fn to_nm(&self) -> nmk_app::Tstd_Tuple2_18786e56 {
         nmk_app::Tstd_Tuple2_18786e56 {
@@ -5622,6 +6874,28 @@ impl<R0: ToNm<u8>, R1: ToNm<Arc<str>>> ToNm<nmk_app::Tstd_Tuple2_18786e56> for (
 }
 impl<R0: OfNm<u8>, R1: OfNm<Arc<str>>> OfNm<nmk_app::Tstd_Tuple2_18786e56> for (R0, R1) {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_18786e56) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_Result_bf59562b>,
+        R1: ToNm<nmk_app::Tstrata_types_TenantSchema>,
+    > ToNm<nmk_app::Tstd_Tuple2_19b4253f> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_19b4253f {
+        nmk_app::Tstd_Tuple2_19b4253f {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_Result_bf59562b>,
+        R1: OfNm<nmk_app::Tstrata_types_TenantSchema>,
+    > OfNm<nmk_app::Tstd_Tuple2_19b4253f> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_19b4253f) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -5640,6 +6914,24 @@ impl<R0: OfNm<nmk_app::Tstrata_types_TeamId>, R1: OfNm<nmk_app::Tstrata_types_Te
     OfNm<nmk_app::Tstd_Tuple2_1a9a23c6> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_1a9a23c6) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstd_Option_4d2b4fbd>, R1: ToNm<nmk_app::Tstd_Option_ac72a09a>>
+    ToNm<nmk_app::Tstd_Tuple2_1aab4c24> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_1aab4c24 {
+        nmk_app::Tstd_Tuple2_1aab4c24 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstd_Option_4d2b4fbd>, R1: OfNm<nmk_app::Tstd_Option_ac72a09a>>
+    OfNm<nmk_app::Tstd_Tuple2_1aab4c24> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_1aab4c24) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -5860,6 +7152,24 @@ impl<R0: OfNm<Arc<str>>, R1: OfNm<nmk_app::Tstrata_types_SummaryGroup>>
     }
 }
 
+impl<R0: ToNm<nmk_app::Tstrata_types_SegmentPreview>, R1: ToNm<nmk_app::Tstd_Option_9c2dd50d>>
+    ToNm<nmk_app::Tstd_Tuple2_2e484fb6> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_2e484fb6 {
+        nmk_app::Tstd_Tuple2_2e484fb6 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_types_SegmentPreview>, R1: OfNm<nmk_app::Tstd_Option_9c2dd50d>>
+    OfNm<nmk_app::Tstd_Tuple2_2e484fb6> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_2e484fb6) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nmk_app::Tstrata_types_PrincipalId>, R1: ToNm<nmk_app::Tstd_Set_a4e5261e>>
     ToNm<nmk_app::Tstd_Tuple2_2e9cfd43> for (R0, R1)
 {
@@ -5954,6 +7264,24 @@ impl<R0: OfNm<nmk_app::Tstrata_types_FieldId>, R1: OfNm<nmk_app::Tstrata_types_U
     }
 }
 
+impl<R0: ToNm<u64>, R1: ToNm<nmk_app::Tstrata_kernel_segments_SegmentEvent>>
+    ToNm<nmk_app::Tstd_Tuple2_38149f98> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_38149f98 {
+        nmk_app::Tstd_Tuple2_38149f98 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<u64>, R1: OfNm<nmk_app::Tstrata_kernel_segments_SegmentEvent>>
+    OfNm<nmk_app::Tstd_Tuple2_38149f98> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_38149f98) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nmk_app::Tstrata_types_Result_6525f067>,
         R1: ToNm<nmk_app::Tstrata_kernel_model_core_tenant_rule_language_Parser>,
@@ -5976,6 +7304,46 @@ impl<
     }
 }
 
+impl<R0: ToNm<nmk_app::Tstrata_kernel_query_plan_QueryPlan>, R1: ToNm<u64>>
+    ToNm<nmk_app::Tstd_Tuple2_3b224119> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_3b224119 {
+        nmk_app::Tstd_Tuple2_3b224119 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_kernel_query_plan_QueryPlan>, R1: OfNm<u64>>
+    OfNm<nmk_app::Tstd_Tuple2_3b224119> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_3b224119) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_CmpOp>,
+        R1: ToNm<nmk_app::Tstrata_kernel_query_plan_Operand>,
+    > ToNm<nmk_app::Tstd_Tuple2_3e60253a> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_3e60253a {
+        nmk_app::Tstd_Tuple2_3e60253a {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_CmpOp>,
+        R1: OfNm<nmk_app::Tstrata_kernel_query_plan_Operand>,
+    > OfNm<nmk_app::Tstd_Tuple2_3e60253a> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_3e60253a) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nmk_app::Tstd_Set_284063f7>, R1: ToNm<Arc<Vec<Arc<str>>>>>
     ToNm<nmk_app::Tstd_Tuple2_40db81b6> for (R0, R1)
 {
@@ -5990,6 +7358,24 @@ impl<R0: OfNm<nmk_app::Tstd_Set_284063f7>, R1: OfNm<Arc<Vec<Arc<str>>>>>
     OfNm<nmk_app::Tstd_Tuple2_40db81b6> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_40db81b6) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstrata_types_Value>, R1: ToNm<u64>> ToNm<nmk_app::Tstd_Tuple2_41d852a0>
+    for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_41d852a0 {
+        nmk_app::Tstd_Tuple2_41d852a0 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_types_Value>, R1: OfNm<u64>> OfNm<nmk_app::Tstd_Tuple2_41d852a0>
+    for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_41d852a0) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6060,6 +7446,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<Arc<Vec<nmk_app::Tstrata_types_Value>>>>>>
+    ToNm<nmk_app::Tstd_Tuple2_4c82d59a> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_4c82d59a {
+        nmk_app::Tstd_Tuple2_4c82d59a {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<Arc<Vec<nmk_app::Tstrata_types_Value>>>>>>
+    OfNm<nmk_app::Tstd_Tuple2_4c82d59a> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_4c82d59a) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nmk_app::Tstrata_types_Result_bf6b37d9>,
         R1: ToNm<Arc<Vec<nmk_app::Tstrata_types_Check>>>,
@@ -6082,6 +7486,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<nmk_app::Tstrata_types_TenantSchema>, R1: ToNm<nmk_app::Tstd_Set_af8caed9>>
+    ToNm<nmk_app::Tstd_Tuple2_4e5103a2> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_4e5103a2 {
+        nmk_app::Tstd_Tuple2_4e5103a2 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_types_TenantSchema>, R1: OfNm<nmk_app::Tstd_Set_af8caed9>>
+    OfNm<nmk_app::Tstd_Tuple2_4e5103a2> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_4e5103a2) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nmk_app::Tstrata_types_CapabilityName>,
         R1: ToNm<nmk_app::Tstrata_types_CapabilityDef>,
@@ -6100,6 +7522,24 @@ impl<
     > OfNm<nmk_app::Tstd_Tuple2_50e573b2> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_50e573b2) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstrata_types_FieldId>, R1: ToNm<nmk_app::Tstrata_types_FieldType>>
+    ToNm<nmk_app::Tstd_Tuple2_51a06575> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_51a06575 {
+        nmk_app::Tstd_Tuple2_51a06575 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_types_FieldId>, R1: OfNm<nmk_app::Tstrata_types_FieldType>>
+    OfNm<nmk_app::Tstd_Tuple2_51a06575> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_51a06575) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6136,6 +7576,28 @@ impl<R0: OfNm<nmk_app::Tstd_Option_e67dac91>, R1: OfNm<nmk_app::Tstd_Set_9f8c6af
     OfNm<nmk_app::Tstd_Tuple2_5a4c7d23> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_5a4c7d23) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_Result_af8d8444>,
+        R1: ToNm<nmk_app::Tstrata_types_TenantSchema>,
+    > ToNm<nmk_app::Tstd_Tuple2_5af82ece> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_5af82ece {
+        nmk_app::Tstd_Tuple2_5af82ece {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_Result_af8d8444>,
+        R1: OfNm<nmk_app::Tstrata_types_TenantSchema>,
+    > OfNm<nmk_app::Tstd_Tuple2_5af82ece> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_5af82ece) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6198,6 +7660,60 @@ impl<
     }
 }
 
+impl<R0: ToNm<nmk_app::Tstd_Option_6699705b>, R1: ToNm<Arc<Vec<nmk_app::Tstrata_types_Check>>>>
+    ToNm<nmk_app::Tstd_Tuple2_62acca40> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_62acca40 {
+        nmk_app::Tstd_Tuple2_62acca40 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstd_Option_6699705b>, R1: OfNm<Arc<Vec<nmk_app::Tstrata_types_Check>>>>
+    OfNm<nmk_app::Tstd_Tuple2_62acca40> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_62acca40) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<u8>, R1: ToNm<nmk_app::Tstd_Set_a4e5261e>> ToNm<nmk_app::Tstd_Tuple2_6768db79>
+    for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_6768db79 {
+        nmk_app::Tstd_Tuple2_6768db79 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<u8>, R1: OfNm<nmk_app::Tstd_Set_a4e5261e>> OfNm<nmk_app::Tstd_Tuple2_6768db79>
+    for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_6768db79) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_38149f98>>>>
+    ToNm<nmk_app::Tstd_Tuple2_695b2d58> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_695b2d58 {
+        nmk_app::Tstd_Tuple2_695b2d58 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_38149f98>>>>
+    OfNm<nmk_app::Tstd_Tuple2_695b2d58> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_695b2d58) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nmk_app::Tstrata_types_LedgerUnit>,
         R1: ToNm<nmk_app::Tstrata_types_LedgerUnitDecl>,
@@ -6252,6 +7768,24 @@ impl<R0: OfNm<nmk_app::Tstrata_types_RecordId>, R1: OfNm<nmk_app::Tstrata_types_
     OfNm<nmk_app::Tstd_Tuple2_6f32a235> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_6f32a235) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstd_Map_2a33b0c7>, R1: ToNm<Arc<Vec<Arc<str>>>>>
+    ToNm<nmk_app::Tstd_Tuple2_7237f1b6> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_7237f1b6 {
+        nmk_app::Tstd_Tuple2_7237f1b6 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstd_Map_2a33b0c7>, R1: OfNm<Arc<Vec<Arc<str>>>>>
+    OfNm<nmk_app::Tstd_Tuple2_7237f1b6> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_7237f1b6) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6412,6 +7946,28 @@ impl<
     > OfNm<nmk_app::Tstd_Tuple2_88be949b> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_88be949b) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstd_Set_1e124318>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Referencing>>>,
+    > ToNm<nmk_app::Tstd_Tuple2_8a3fb8e3> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_8a3fb8e3 {
+        nmk_app::Tstd_Tuple2_8a3fb8e3 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstd_Set_1e124318>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Referencing>>>,
+    > OfNm<nmk_app::Tstd_Tuple2_8a3fb8e3> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_8a3fb8e3) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6590,6 +8146,24 @@ impl<R0: OfNm<Arc<str>>, R1: OfNm<Arc<Vec<nmk_app::Tstrata_types_LedgerEntry>>>>
     }
 }
 
+impl<R0: ToNm<nmk_app::Tstrata_kernel_segments_Raw>, R1: ToNm<Arc<Vec<Arc<str>>>>>
+    ToNm<nmk_app::Tstd_Tuple2_929602ba> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_929602ba {
+        nmk_app::Tstd_Tuple2_929602ba {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_kernel_segments_Raw>, R1: OfNm<Arc<Vec<Arc<str>>>>>
+    OfNm<nmk_app::Tstd_Tuple2_929602ba> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_929602ba) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Big>, R1: ToNm<Arc<str>>> ToNm<nmk_app::Tstd_Tuple2_95bd9b77> for (R0, R1) {
     fn to_nm(&self) -> nmk_app::Tstd_Tuple2_95bd9b77 {
         nmk_app::Tstd_Tuple2_95bd9b77 {
@@ -6645,6 +8219,86 @@ impl<R0: OfNm<nmk_app::Tstrata_types_FieldId>, R1: OfNm<Arc<Vec<Arc<str>>>>>
 }
 
 impl<
+        R0: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_07de8b64>>>,
+        R1: ToNm<nmk_app::Tstrata_types_SummaryGroup>,
+    > ToNm<nmk_app::Tstd_Tuple2_98e48396> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_98e48396 {
+        nmk_app::Tstd_Tuple2_98e48396 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_07de8b64>>>,
+        R1: OfNm<nmk_app::Tstrata_types_SummaryGroup>,
+    > OfNm<nmk_app::Tstd_Tuple2_98e48396> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_98e48396) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstd_Set_434a496e>, R1: ToNm<nmk_app::Tstd_Option_f8e46209>>
+    ToNm<nmk_app::Tstd_Tuple2_98faaeaa> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_98faaeaa {
+        nmk_app::Tstd_Tuple2_98faaeaa {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstd_Set_434a496e>, R1: OfNm<nmk_app::Tstd_Option_f8e46209>>
+    OfNm<nmk_app::Tstd_Tuple2_98faaeaa> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_98faaeaa) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
+        R0: ToNm<Arc<Vec<nmk_app::Tstrata_types_SegmentMember>>>,
+        R1: ToNm<nmk_app::Tstd_Option_1e1b3699>,
+    > ToNm<nmk_app::Tstd_Tuple2_99b49fcc> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_99b49fcc {
+        nmk_app::Tstd_Tuple2_99b49fcc {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<Arc<Vec<nmk_app::Tstrata_types_SegmentMember>>>,
+        R1: OfNm<nmk_app::Tstd_Option_1e1b3699>,
+    > OfNm<nmk_app::Tstd_Tuple2_99b49fcc> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_99b49fcc) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<Arc<str>>, R1: ToNm<nmk_app::Tstrata_types_TenantSchema>>
+    ToNm<nmk_app::Tstd_Tuple2_9bbf397c> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_9bbf397c {
+        nmk_app::Tstd_Tuple2_9bbf397c {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Arc<str>>, R1: OfNm<nmk_app::Tstrata_types_TenantSchema>>
+    OfNm<nmk_app::Tstd_Tuple2_9bbf397c> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_9bbf397c) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
         R0: ToNm<nmk_app::Tstrata_types_Result_4dad7280>,
         R1: ToNm<nmk_app::Tstrata_kernel_model_core_tenant_rule_language_Parser>,
     > ToNm<nmk_app::Tstd_Tuple2_9bdd9158> for (R0, R1)
@@ -6666,6 +8320,28 @@ impl<
     }
 }
 
+impl<
+        R0: ToNm<nmk_app::Tstrata_kernel_segments_Referencing>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_types_Record>>>,
+    > ToNm<nmk_app::Tstd_Tuple2_9c80922e> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_9c80922e {
+        nmk_app::Tstd_Tuple2_9c80922e {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_kernel_segments_Referencing>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_types_Record>>>,
+    > OfNm<nmk_app::Tstd_Tuple2_9c80922e> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_9c80922e) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Arc<str>>, R1: ToNm<nmk_app::Tstd_Tuple2_0f71ec24>>
     ToNm<nmk_app::Tstd_Tuple2_9ec58984> for (R0, R1)
 {
@@ -6680,6 +8356,28 @@ impl<R0: OfNm<Arc<str>>, R1: OfNm<nmk_app::Tstd_Tuple2_0f71ec24>>
     OfNm<nmk_app::Tstd_Tuple2_9ec58984> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_9ec58984) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
+        R0: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Target>>>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Batch>>>,
+    > ToNm<nmk_app::Tstd_Tuple2_9fae6ad9> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_9fae6ad9 {
+        nmk_app::Tstd_Tuple2_9fae6ad9 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Target>>>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Batch>>>,
+    > OfNm<nmk_app::Tstd_Tuple2_9fae6ad9> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_9fae6ad9) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6756,6 +8454,86 @@ impl<R0: OfNm<nmk_app::Tstrata_types_WorkflowId>, R1: OfNm<Arc<str>>>
     }
 }
 
+impl<
+        R0: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_07de8b64>>>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_aggregates_Row>>>,
+    > ToNm<nmk_app::Tstd_Tuple2_a62a73c8> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_a62a73c8 {
+        nmk_app::Tstd_Tuple2_a62a73c8 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_07de8b64>>>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_aggregates_Row>>>,
+    > OfNm<nmk_app::Tstd_Tuple2_a62a73c8> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_a62a73c8) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstd_Map_a09e0c29>, R1: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_a2ca5eaf>>>>
+    ToNm<nmk_app::Tstd_Tuple2_a62a8eea> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_a62a8eea {
+        nmk_app::Tstd_Tuple2_a62a8eea {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstd_Map_a09e0c29>, R1: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_a2ca5eaf>>>>
+    OfNm<nmk_app::Tstd_Tuple2_a62a8eea> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_a62a8eea) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<u8>, R1: ToNm<nmk_app::Tstd_Set_284063f7>> ToNm<nmk_app::Tstd_Tuple2_a8262514>
+    for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_a8262514 {
+        nmk_app::Tstd_Tuple2_a8262514 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<u8>, R1: OfNm<nmk_app::Tstd_Set_284063f7>> OfNm<nmk_app::Tstd_Tuple2_a8262514>
+    for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_a8262514) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
+        R0: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Target>>>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Referencing>>>,
+    > ToNm<nmk_app::Tstd_Tuple2_a9e8399a> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_a9e8399a {
+        nmk_app::Tstd_Tuple2_a9e8399a {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Target>>>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Referencing>>>,
+    > OfNm<nmk_app::Tstd_Tuple2_a9e8399a> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_a9e8399a) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nmk_app::Tstd_Tuple2_da862ef4>, R1: ToNm<nmk_app::Tstd_Option_f8e46209>>
     ToNm<nmk_app::Tstd_Tuple2_ad008f3c> for (R0, R1)
 {
@@ -6814,6 +8592,28 @@ impl<R0: OfNm<Arc<str>>, R1: OfNm<nmk_app::Tstrata_kernel_summary_Declared>>
     }
 }
 
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_Result_d495bdd6>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_types_Check>>>,
+    > ToNm<nmk_app::Tstd_Tuple2_ae1a42f6> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_ae1a42f6 {
+        nmk_app::Tstd_Tuple2_ae1a42f6 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_Result_d495bdd6>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_types_Check>>>,
+    > OfNm<nmk_app::Tstd_Tuple2_ae1a42f6> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_ae1a42f6) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Arc<Vec<Arc<Vec<u32>>>>>, R1: ToNm<Arc<Vec<u32>>>> ToNm<nmk_app::Tstd_Tuple2_ae8f356c>
     for (R0, R1)
 {
@@ -6846,6 +8646,24 @@ impl<R0: OfNm<nmk_app::Tstrata_types_SettingId>, R1: OfNm<u64>> OfNm<nmk_app::Ts
     for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_b1f478a3) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_98e48396>>>>
+    ToNm<nmk_app::Tstd_Tuple2_b2638e93> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_b2638e93 {
+        nmk_app::Tstd_Tuple2_b2638e93 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_98e48396>>>>
+    OfNm<nmk_app::Tstd_Tuple2_b2638e93> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_b2638e93) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6952,6 +8770,46 @@ impl<
     }
 }
 
+impl<
+        R0: ToNm<nmk_app::Tstd_Set_af8caed9>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_DependentId>>>,
+    > ToNm<nmk_app::Tstd_Tuple2_be592a6f> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_be592a6f {
+        nmk_app::Tstd_Tuple2_be592a6f {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstd_Set_af8caed9>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_DependentId>>>,
+    > OfNm<nmk_app::Tstd_Tuple2_be592a6f> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_be592a6f) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstd_Set_9f8c6afd>, R1: ToNm<Arc<Vec<Arc<str>>>>>
+    ToNm<nmk_app::Tstd_Tuple2_bf336508> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_bf336508 {
+        nmk_app::Tstd_Tuple2_bf336508 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstd_Set_9f8c6afd>, R1: OfNm<Arc<Vec<Arc<str>>>>>
+    OfNm<nmk_app::Tstd_Tuple2_bf336508> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_bf336508) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nmk_app::Tstrata_types_Timestamp>, R1: ToNm<nmk_app::Tstrata_types_PrincipalId>>
     ToNm<nmk_app::Tstd_Tuple2_c10e9fdf> for (R0, R1)
 {
@@ -7016,6 +8874,28 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<Arc<str>>> ToNm<nmk_app::Tstd_Tuple2_c93ae201>
 }
 impl<R0: OfNm<Arc<str>>, R1: OfNm<Arc<str>>> OfNm<nmk_app::Tstd_Tuple2_c93ae201> for (R0, R1) {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_c93ae201) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_FieldId>,
+        R1: ToNm<nmk_app::Tstrata_kernel_query_plan_FieldStats>,
+    > ToNm<nmk_app::Tstd_Tuple2_c9bbe0e9> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_c9bbe0e9 {
+        nmk_app::Tstd_Tuple2_c9bbe0e9 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_FieldId>,
+        R1: OfNm<nmk_app::Tstrata_kernel_query_plan_FieldStats>,
+    > OfNm<nmk_app::Tstd_Tuple2_c9bbe0e9> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_c9bbe0e9) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -7136,6 +9016,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<Arc<str>>, R1: ToNm<nmk_app::Tstd_Set_284063f7>> ToNm<nmk_app::Tstd_Tuple2_d023be05>
+    for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_d023be05 {
+        nmk_app::Tstd_Tuple2_d023be05 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Arc<str>>, R1: OfNm<nmk_app::Tstd_Set_284063f7>> OfNm<nmk_app::Tstd_Tuple2_d023be05>
+    for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_d023be05) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Arc<str>>, R1: ToNm<nmk_app::Tstrata_types_LedgerAccountId>>
     ToNm<nmk_app::Tstd_Tuple2_d27bc0a9> for (R0, R1)
 {
@@ -7204,6 +9102,24 @@ impl<R0: OfNm<nmk_app::Tstd_Map_53439446>, R1: OfNm<u8>> OfNm<nmk_app::Tstd_Tupl
     for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_d5b17545) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_ff752859>>>>
+    ToNm<nmk_app::Tstd_Tuple2_d66f9000> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_d66f9000 {
+        nmk_app::Tstd_Tuple2_d66f9000 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_ff752859>>>>
+    OfNm<nmk_app::Tstd_Tuple2_d66f9000> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_d66f9000) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -7284,6 +9200,46 @@ impl<R0: OfNm<nmk_app::Tstrata_types_FieldId>, R1: OfNm<nmk_app::Tstrata_types_V
     }
 }
 
+impl<
+        R0: ToNm<nmk_app::Tstd_Option_c822ccc5>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_types_ValueMap>>>,
+    > ToNm<nmk_app::Tstd_Tuple2_dc06b7c6> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_dc06b7c6 {
+        nmk_app::Tstd_Tuple2_dc06b7c6 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstd_Option_c822ccc5>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_types_ValueMap>>>,
+    > OfNm<nmk_app::Tstd_Tuple2_dc06b7c6> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_dc06b7c6) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstrata_types_TenantState>, R1: ToNm<nmk_app::Tstd_Set_434a496e>>
+    ToNm<nmk_app::Tstd_Tuple2_dcc56c7f> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_dcc56c7f {
+        nmk_app::Tstd_Tuple2_dcc56c7f {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_types_TenantState>, R1: OfNm<nmk_app::Tstd_Set_434a496e>>
+    OfNm<nmk_app::Tstd_Tuple2_dcc56c7f> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_dcc56c7f) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Arc<str>>, R1: ToNm<u8>> ToNm<nmk_app::Tstd_Tuple2_df812b3d> for (R0, R1) {
     fn to_nm(&self) -> nmk_app::Tstd_Tuple2_df812b3d {
         nmk_app::Tstd_Tuple2_df812b3d {
@@ -7338,6 +9294,24 @@ impl<
     > OfNm<nmk_app::Tstd_Tuple2_e24709cc> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_e24709cc) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstd_Option_cd91190e>, R1: ToNm<nmk_app::Tstd_Option_ac72a09a>>
+    ToNm<nmk_app::Tstd_Tuple2_e4792496> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_e4792496 {
+        nmk_app::Tstd_Tuple2_e4792496 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstd_Option_cd91190e>, R1: OfNm<nmk_app::Tstd_Option_ac72a09a>>
+    OfNm<nmk_app::Tstd_Tuple2_e4792496> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_e4792496) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -7436,6 +9410,24 @@ impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nmk_app::Tstrata_types_LedgerAccount>>>>
     OfNm<nmk_app::Tstd_Tuple2_ea10d023> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_ea10d023) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstrata_types_IndexBound>, R1: ToNm<nmk_app::Tstrata_types_IndexBound>>
+    ToNm<nmk_app::Tstd_Tuple2_eb5678cb> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_eb5678cb {
+        nmk_app::Tstd_Tuple2_eb5678cb {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_types_IndexBound>, R1: OfNm<nmk_app::Tstrata_types_IndexBound>>
+    OfNm<nmk_app::Tstd_Tuple2_eb5678cb> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_eb5678cb) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -7548,6 +9540,28 @@ impl<R0: OfNm<u8>, R1: OfNm<Arc<Vec<nmk_app::Tstrata_types_LedgerBucket>>>>
     }
 }
 
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_Result_8b9d1c78>,
+        R1: ToNm<nmk_app::Tstrata_kernel_segments_SegmentTables>,
+    > ToNm<nmk_app::Tstd_Tuple2_f875893f> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_f875893f {
+        nmk_app::Tstd_Tuple2_f875893f {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_Result_8b9d1c78>,
+        R1: OfNm<nmk_app::Tstrata_kernel_segments_SegmentTables>,
+    > OfNm<nmk_app::Tstd_Tuple2_f875893f> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_f875893f) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Arc<str>>, R1: ToNm<nmk_app::Tstrata_types_Expr>> ToNm<nmk_app::Tstd_Tuple2_f8850f8a>
     for (R0, R1)
 {
@@ -7562,6 +9576,42 @@ impl<R0: OfNm<Arc<str>>, R1: OfNm<nmk_app::Tstrata_types_Expr>> OfNm<nmk_app::Ts
     for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_f8850f8a) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstrata_kernel_segments_Decided>, R1: ToNm<nmk_app::Tstd_Set_f609819e>>
+    ToNm<nmk_app::Tstd_Tuple2_fada4cb3> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_fada4cb3 {
+        nmk_app::Tstd_Tuple2_fada4cb3 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_kernel_segments_Decided>, R1: OfNm<nmk_app::Tstd_Set_f609819e>>
+    OfNm<nmk_app::Tstd_Tuple2_fada4cb3> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_fada4cb3) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstrata_types_Value>, R1: ToNm<nmk_app::Tstrata_types_RecordId>>
+    ToNm<nmk_app::Tstd_Tuple2_ff752859> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_ff752859 {
+        nmk_app::Tstd_Tuple2_ff752859 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_types_Value>, R1: OfNm<nmk_app::Tstrata_types_RecordId>>
+    OfNm<nmk_app::Tstd_Tuple2_ff752859> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_ff752859) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -7581,6 +9631,56 @@ impl<R0: OfNm<i64>, R1: OfNm<nmk_app::Tstd_Option_75a97625>, R2: OfNm<u8>>
     OfNm<nmk_app::Tstd_Tuple3_0c7f3404> for (R0, R1, R2)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple3_0c7f3404) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_TenantOperationPostingOwner>,
+        R1: ToNm<nmk_app::Tstrata_types_LedgerUnit>,
+        R2: ToNm<nmk_app::Tstd_Option_28e54c83>,
+    > ToNm<nmk_app::Tstd_Tuple3_16466d56> for (R0, R1, R2)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple3_16466d56 {
+        nmk_app::Tstd_Tuple3_16466d56 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_TenantOperationPostingOwner>,
+        R1: OfNm<nmk_app::Tstrata_types_LedgerUnit>,
+        R2: OfNm<nmk_app::Tstd_Option_28e54c83>,
+    > OfNm<nmk_app::Tstd_Tuple3_16466d56> for (R0, R1, R2)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple3_16466d56) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_ObjectTypeDef>,
+        R1: ToNm<nmk_app::Tstrata_types_FieldDef>,
+        R2: ToNm<u8>,
+    > ToNm<nmk_app::Tstd_Tuple3_1c1ab26c> for (R0, R1, R2)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple3_1c1ab26c {
+        nmk_app::Tstd_Tuple3_1c1ab26c {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_ObjectTypeDef>,
+        R1: OfNm<nmk_app::Tstrata_types_FieldDef>,
+        R2: OfNm<u8>,
+    > OfNm<nmk_app::Tstd_Tuple3_1c1ab26c> for (R0, R1, R2)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple3_1c1ab26c) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
     }
 }
@@ -7679,6 +9779,31 @@ impl<
     }
 }
 
+impl<
+        R0: ToNm<nmk_app::Tstd_Set_129b97bf>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Target>>>,
+        R2: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Batch>>>,
+    > ToNm<nmk_app::Tstd_Tuple3_ac63af33> for (R0, R1, R2)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple3_ac63af33 {
+        nmk_app::Tstd_Tuple3_ac63af33 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstd_Set_129b97bf>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Target>>>,
+        R2: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Batch>>>,
+    > OfNm<nmk_app::Tstd_Tuple3_ac63af33> for (R0, R1, R2)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple3_ac63af33) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+    }
+}
+
 impl<R0: ToNm<nmk_app::Tstd_Set_9f8c6afd>, R1: ToNm<nmk_app::Tstd_Set_9f8c6afd>, R2: ToNm<u8>>
     ToNm<nmk_app::Tstd_Tuple3_bf0e2766> for (R0, R1, R2)
 {
@@ -7695,6 +9820,97 @@ impl<R0: OfNm<nmk_app::Tstd_Set_9f8c6afd>, R1: OfNm<nmk_app::Tstd_Set_9f8c6afd>,
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple3_bf0e2766) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_TenantSchema>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_Footprint>>>,
+        R2: ToNm<u8>,
+    > ToNm<nmk_app::Tstd_Tuple3_dba5dd4e> for (R0, R1, R2)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple3_dba5dd4e {
+        nmk_app::Tstd_Tuple3_dba5dd4e {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_TenantSchema>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_Footprint>>>,
+        R2: OfNm<u8>,
+    > OfNm<nmk_app::Tstd_Tuple3_dba5dd4e> for (R0, R1, R2)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple3_dba5dd4e) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstd_Option_db8da725>,
+        R1: ToNm<nmk_app::Tstd_Option_eb5e3c8e>,
+        R2: ToNm<nmk_app::Tstd_Option_34ed3045>,
+        R3: ToNm<nmk_app::Tstd_Option_34ed3045>,
+    > ToNm<nmk_app::Tstd_Tuple4_c72d3cc9> for (R0, R1, R2, R3)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple4_c72d3cc9 {
+        nmk_app::Tstd_Tuple4_c72d3cc9 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+            f_3: self.3.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstd_Option_db8da725>,
+        R1: OfNm<nmk_app::Tstd_Option_eb5e3c8e>,
+        R2: OfNm<nmk_app::Tstd_Option_34ed3045>,
+        R3: OfNm<nmk_app::Tstd_Option_34ed3045>,
+    > OfNm<nmk_app::Tstd_Tuple4_c72d3cc9> for (R0, R1, R2, R3)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple4_c72d3cc9) -> Self {
+        (
+            R0::of_nm(&n.f_0),
+            R1::of_nm(&n.f_1),
+            R2::of_nm(&n.f_2),
+            R3::of_nm(&n.f_3),
+        )
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_types_ObjectTypeId>,
+        R1: ToNm<nmk_app::Tstd_Option_28e54c83>,
+        R2: ToNm<nmk_app::Tstrata_types_AggregateDef>,
+        R3: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_51a06575>>>,
+    > ToNm<nmk_app::Tstd_Tuple4_c8c9642c> for (R0, R1, R2, R3)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple4_c8c9642c {
+        nmk_app::Tstd_Tuple4_c8c9642c {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+            f_3: self.3.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_types_ObjectTypeId>,
+        R1: OfNm<nmk_app::Tstd_Option_28e54c83>,
+        R2: OfNm<nmk_app::Tstrata_types_AggregateDef>,
+        R3: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_51a06575>>>,
+    > OfNm<nmk_app::Tstd_Tuple4_c8c9642c> for (R0, R1, R2, R3)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple4_c8c9642c) -> Self {
+        (
+            R0::of_nm(&n.f_0),
+            R1::of_nm(&n.f_1),
+            R2::of_nm(&n.f_2),
+            R3::of_nm(&n.f_3),
+        )
     }
 }
 
@@ -7762,6 +9978,43 @@ impl<
     > OfNm<nmk_app::Tstd_Tuple5_5f6c2af9> for (R0, R1, R2, R3, R4)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple5_5f6c2af9) -> Self {
+        (
+            R0::of_nm(&n.f_0),
+            R1::of_nm(&n.f_1),
+            R2::of_nm(&n.f_2),
+            R3::of_nm(&n.f_3),
+            R4::of_nm(&n.f_4),
+        )
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstd_Set_129b97bf>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Target>>>,
+        R2: ToNm<nmk_app::Tstd_Option_9c2dd50d>,
+        R3: ToNm<u8>,
+        R4: ToNm<Big>,
+    > ToNm<nmk_app::Tstd_Tuple5_6d2c9438> for (R0, R1, R2, R3, R4)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple5_6d2c9438 {
+        nmk_app::Tstd_Tuple5_6d2c9438 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+            f_3: self.3.to_nm(),
+            f_4: self.4.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstd_Set_129b97bf>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_segments_Target>>>,
+        R2: OfNm<nmk_app::Tstd_Option_9c2dd50d>,
+        R3: OfNm<u8>,
+        R4: OfNm<Big>,
+    > OfNm<nmk_app::Tstd_Tuple5_6d2c9438> for (R0, R1, R2, R3, R4)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple5_6d2c9438) -> Self {
         (
             R0::of_nm(&n.f_0),
             R1::of_nm(&n.f_1),
@@ -7861,6 +10114,62 @@ impl OfNm<nmk_app::Tstrata_kernel_audience_AudienceClass> for crate::audience::A
             }
             nmk_app::__nm_Tstrata_kernel_audience_AudienceClass::C2(x0) => {
                 crate::audience::AudienceClass::Individual(OfNm::of_nm(x0))
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_audience_Reading> for crate::audience::Reading<'_> {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_audience_Reading {
+        match self {
+            crate::audience::Reading::Query(x0) => nmk_app::Tstrata_kernel_audience_Reading {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_audience_Reading::C0(
+                    x0.to_nm(),
+                )),
+            },
+            crate::audience::Reading::View(x0) => nmk_app::Tstrata_kernel_audience_Reading {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_audience_Reading::C1(
+                    x0.to_nm(),
+                )),
+            },
+            crate::audience::Reading::Aggregate {
+                query: x0,
+                aggregate: x1,
+            } => nmk_app::Tstrata_kernel_audience_Reading {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_audience_Reading::C2(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_computed_Dependent> for crate::computed::Dependent {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_computed_Dependent {
+        match self {
+            crate::computed::Dependent {
+                object: x0,
+                reference: x1,
+                names: x2,
+            } => nmk_app::Tstrata_kernel_computed_Dependent {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_computed_Dependent> for crate::computed::Dependent {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_computed_Dependent) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            crate::computed::Dependent {
+                object: OfNm::of_nm(x0),
+                reference: OfNm::of_nm(x1),
+                names: OfNm::of_nm(x2),
             }
         }
     }
@@ -8065,6 +10374,40 @@ impl OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId> for crate::dependenc
     }
 }
 
+impl ToNm<nmk_app::Tstrata_kernel_dependencies_Footprint> for crate::dependencies::Footprint {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_dependencies_Footprint {
+        match self {
+            crate::dependencies::Footprint {
+                cells: x0,
+                objects: x1,
+                entities: x2,
+                created: x3,
+            } => nmk_app::Tstrata_kernel_dependencies_Footprint {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_dependencies_Footprint> for crate::dependencies::Footprint {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_dependencies_Footprint) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            crate::dependencies::Footprint {
+                cells: OfNm::of_nm(x0),
+                objects: OfNm::of_nm(x1),
+                entities: OfNm::of_nm(x2),
+                created: OfNm::of_nm(x3),
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_kernel_dependencies_Reads> for crate::dependencies::Reads {
     fn to_nm(&self) -> nmk_app::Tstrata_kernel_dependencies_Reads {
         match self {
@@ -8091,6 +10434,26 @@ impl OfNm<nmk_app::Tstrata_kernel_dependencies_Reads> for crate::dependencies::R
                 cells: OfNm::of_nm(x1),
                 uses: OfNm::of_nm(x2),
             }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_duties_Separation> for crate::duties::Separation {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_duties_Separation {
+        match self {
+            crate::duties::Separation {
+                id: x0,
+                left_duty: x1,
+                left: x2,
+                right_duty: x3,
+                right: x4,
+            } => nmk_app::Tstrata_kernel_duties_Separation {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+                f_4: x4.to_nm(),
+            },
         }
     }
 }
@@ -8194,6 +10557,24 @@ impl ToNm<nmk_app::Tstrata_kernel_expr_Env> for crate::expr::Env<'_> {
                 f_5: x5.to_nm(),
                 f_6: x6.to_nm(),
                 f_7: x7.to_nm(),
+            },
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_expr_TypeEnv> for crate::expr::TypeEnv<'_> {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_expr_TypeEnv {
+        match self {
+            crate::expr::TypeEnv {
+                fields: x0,
+                params: x1,
+                roles: x2,
+                objects: x3,
+            } => nmk_app::Tstrata_kernel_expr_TypeEnv {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
             },
         }
     }
@@ -8327,6 +10708,399 @@ impl OfNm<nmk_app::Tstrata_kernel_ledger_Replay> for crate::ledger::Replay {
     }
 }
 
+impl ToNm<nmk_app::Tstrata_kernel_query_plan_FieldStats> for crate::query_plan::FieldStats {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_query_plan_FieldStats {
+        match self {
+            crate::query_plan::FieldStats {
+                records: x0,
+                distinct: x1,
+                nulls: x2,
+                common: x3,
+            } => nmk_app::Tstrata_kernel_query_plan_FieldStats {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_query_plan_FieldStats> for crate::query_plan::FieldStats {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_query_plan_FieldStats) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            crate::query_plan::FieldStats {
+                records: OfNm::of_nm(x0),
+                distinct: OfNm::of_nm(x1),
+                nulls: OfNm::of_nm(x2),
+                common: OfNm::of_nm(x3),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_query_plan_FilterAccess> for crate::query_plan::FilterAccess {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_query_plan_FilterAccess {
+        match self {
+            crate::query_plan::FilterAccess::Scan => {
+                nmk_app::Tstrata_kernel_query_plan_FilterAccess {
+                    v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C0),
+                }
+            }
+            crate::query_plan::FilterAccess::Unknown => {
+                nmk_app::Tstrata_kernel_query_plan_FilterAccess {
+                    v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C1),
+                }
+            }
+            crate::query_plan::FilterAccess::Values {
+                field: x0,
+                values: x1,
+            } => nmk_app::Tstrata_kernel_query_plan_FilterAccess {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C2(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_query_plan_FilterAccess> for crate::query_plan::FilterAccess {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_query_plan_FilterAccess) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C0 => {
+                crate::query_plan::FilterAccess::Scan
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C1 => {
+                crate::query_plan::FilterAccess::Unknown
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C2(x0, x1) => {
+                crate::query_plan::FilterAccess::Values {
+                    field: OfNm::of_nm(x0),
+                    values: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_query_plan_IndexPair> for crate::query_plan::IndexPair {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_query_plan_IndexPair {
+        match self {
+            crate::query_plan::IndexPair {
+                object: x0,
+                field: x1,
+                order: x2,
+            } => nmk_app::Tstrata_kernel_query_plan_IndexPair {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_query_plan_IndexPair> for crate::query_plan::IndexPair {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_query_plan_IndexPair) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            crate::query_plan::IndexPair {
+                object: OfNm::of_nm(x0),
+                field: OfNm::of_nm(x1),
+                order: OfNm::of_nm(x2),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_query_plan_IndexPlan> for crate::query_plan::IndexPlan {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_query_plan_IndexPlan {
+        match self {
+            crate::query_plan::IndexPlan {
+                field: x0,
+                probe: x1,
+                order: x2,
+            } => nmk_app::Tstrata_kernel_query_plan_IndexPlan {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_query_plan_IndexPlan> for crate::query_plan::IndexPlan {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_query_plan_IndexPlan) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            crate::query_plan::IndexPlan {
+                field: OfNm::of_nm(x0),
+                probe: OfNm::of_nm(x1),
+                order: OfNm::of_nm(x2),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_query_plan_Operand> for crate::query_plan::Operand {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_query_plan_Operand {
+        match self {
+            crate::query_plan::Operand::Lit(x0) => nmk_app::Tstrata_kernel_query_plan_Operand {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_Operand::C0(
+                    x0.to_nm(),
+                )),
+            },
+            crate::query_plan::Operand::Param(x0) => nmk_app::Tstrata_kernel_query_plan_Operand {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_Operand::C1(
+                    x0.to_nm(),
+                )),
+            },
+            crate::query_plan::Operand::Principal => nmk_app::Tstrata_kernel_query_plan_Operand {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_Operand::C2),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_query_plan_Operand> for crate::query_plan::Operand {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_query_plan_Operand) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_kernel_query_plan_Operand::C0(x0) => {
+                crate::query_plan::Operand::Lit(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_Operand::C1(x0) => {
+                crate::query_plan::Operand::Param(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_Operand::C2 => {
+                crate::query_plan::Operand::Principal
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_query_plan_PlanOrder> for crate::query_plan::PlanOrder {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_query_plan_PlanOrder {
+        match self {
+            crate::query_plan::PlanOrder::Id => nmk_app::Tstrata_kernel_query_plan_PlanOrder {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_PlanOrder::C0),
+            },
+            crate::query_plan::PlanOrder::Field { descending: x0 } => {
+                nmk_app::Tstrata_kernel_query_plan_PlanOrder {
+                    v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_PlanOrder::C1(
+                        x0.to_nm(),
+                    )),
+                }
+            }
+            crate::query_plan::PlanOrder::By {
+                attribute: x0,
+                descending: x1,
+            } => nmk_app::Tstrata_kernel_query_plan_PlanOrder {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_PlanOrder::C2(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_query_plan_PlanOrder> for crate::query_plan::PlanOrder {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_query_plan_PlanOrder) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_kernel_query_plan_PlanOrder::C0 => {
+                crate::query_plan::PlanOrder::Id
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_PlanOrder::C1(x0) => {
+                crate::query_plan::PlanOrder::Field {
+                    descending: OfNm::of_nm(x0),
+                }
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_PlanOrder::C2(x0, x1) => {
+                crate::query_plan::PlanOrder::By {
+                    attribute: OfNm::of_nm(x0),
+                    descending: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_query_plan_Probe> for crate::query_plan::Probe {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_query_plan_Probe {
+        match self {
+            crate::query_plan::Probe::Eq(x0) => nmk_app::Tstrata_kernel_query_plan_Probe {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_Probe::C0(
+                    x0.to_nm(),
+                )),
+            },
+            crate::query_plan::Probe::InList(x0) => nmk_app::Tstrata_kernel_query_plan_Probe {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_Probe::C1(
+                    x0.to_nm(),
+                )),
+            },
+            crate::query_plan::Probe::InParam(x0) => nmk_app::Tstrata_kernel_query_plan_Probe {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_Probe::C2(
+                    x0.to_nm(),
+                )),
+            },
+            crate::query_plan::Probe::Range(x0) => nmk_app::Tstrata_kernel_query_plan_Probe {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_Probe::C3(
+                    x0.to_nm(),
+                )),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_query_plan_Probe> for crate::query_plan::Probe {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_query_plan_Probe) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_kernel_query_plan_Probe::C0(x0) => {
+                crate::query_plan::Probe::Eq(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_Probe::C1(x0) => {
+                crate::query_plan::Probe::InList(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_Probe::C2(x0) => {
+                crate::query_plan::Probe::InParam(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_Probe::C3(x0) => {
+                crate::query_plan::Probe::Range(OfNm::of_nm(x0))
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_query_plan_QueryPlan> for crate::query_plan::QueryPlan {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_query_plan_QueryPlan {
+        match self {
+            crate::query_plan::QueryPlan::Window => nmk_app::Tstrata_kernel_query_plan_QueryPlan {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_QueryPlan::C0),
+            },
+            crate::query_plan::QueryPlan::Index(x0) => {
+                nmk_app::Tstrata_kernel_query_plan_QueryPlan {
+                    v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_QueryPlan::C1(
+                        x0.to_nm(),
+                    )),
+                }
+            }
+            crate::query_plan::QueryPlan::Scan(x0) => {
+                nmk_app::Tstrata_kernel_query_plan_QueryPlan {
+                    v: Arc::new(nmk_app::__nm_Tstrata_kernel_query_plan_QueryPlan::C2(
+                        x0.to_nm(),
+                    )),
+                }
+            }
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_query_plan_QueryPlan> for crate::query_plan::QueryPlan {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_query_plan_QueryPlan) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_kernel_query_plan_QueryPlan::C0 => {
+                crate::query_plan::QueryPlan::Window
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_QueryPlan::C1(x0) => {
+                crate::query_plan::QueryPlan::Index(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_kernel_query_plan_QueryPlan::C2(x0) => {
+                crate::query_plan::QueryPlan::Scan(OfNm::of_nm(x0))
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_query_plan_TypeStats> for crate::query_plan::TypeStats {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_query_plan_TypeStats {
+        match self {
+            crate::query_plan::TypeStats {
+                records: x0,
+                fields: x1,
+            } => nmk_app::Tstrata_kernel_query_plan_TypeStats {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_query_plan_TypeStats> for crate::query_plan::TypeStats {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_query_plan_TypeStats) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            crate::query_plan::TypeStats {
+                records: OfNm::of_nm(x0),
+                fields: OfNm::of_nm(x1),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_retention_DuePage> for crate::retention::DuePage {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_retention_DuePage {
+        match self {
+            crate::retention::DuePage {
+                due: x0,
+                last: x1,
+                full: x2,
+            } => nmk_app::Tstrata_kernel_retention_DuePage {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_retention_DuePage> for crate::retention::DuePage {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_retention_DuePage) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            crate::retention::DuePage {
+                due: OfNm::of_nm(x0),
+                last: OfNm::of_nm(x1),
+                full: OfNm::of_nm(x2),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_rewrite_Read> for crate::rewrite::Read {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_rewrite_Read {
+        match self {
+            crate::rewrite::Read::Cell(x0) => nmk_app::Tstrata_kernel_rewrite_Read {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_rewrite_Read::C0(x0.to_nm())),
+            },
+            crate::rewrite::Read::Through {
+                reference: x0,
+                target: x1,
+            } => nmk_app::Tstrata_kernel_rewrite_Read {
+                v: Arc::new(nmk_app::__nm_Tstrata_kernel_rewrite_Read::C1(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_rewrite_Read> for crate::rewrite::Read {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_rewrite_Read) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_kernel_rewrite_Read::C0(x0) => {
+                crate::rewrite::Read::Cell(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_kernel_rewrite_Read::C1(x0, x1) => {
+                crate::rewrite::Read::Through {
+                    reference: OfNm::of_nm(x0),
+                    target: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_kernel_rules_Lookup> for crate::rules::Lookup<'_> {
     fn to_nm(&self) -> nmk_app::Tstrata_kernel_rules_Lookup {
         match self {
@@ -8372,6 +11146,32 @@ impl OfNm<nmk_app::Tstrata_kernel_search_SearchCursor> for crate::search::Search
             crate::search::SearchCursor {
                 object: OfNm::of_nm(x0),
                 id: OfNm::of_nm(x1),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_segments_Analysis> for crate::segments::Analysis {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_Analysis {
+        match self {
+            crate::segments::Analysis {
+                reads: x0,
+                indexable: x1,
+            } => nmk_app::Tstrata_kernel_segments_Analysis {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_segments_Analysis> for crate::segments::Analysis {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_segments_Analysis) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            crate::segments::Analysis {
+                reads: OfNm::of_nm(x0),
+                indexable: OfNm::of_nm(x1),
             }
         }
     }
@@ -8572,6 +11372,96 @@ impl OfNm<nmk_app::Tstrata_kernel_segments_BatchScope> for crate::segments::Batc
     }
 }
 
+impl ToNm<nmk_app::Tstrata_kernel_segments_ChangePlan> for crate::segments::ChangePlan {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_ChangePlan {
+        match self {
+            crate::segments::ChangePlan {
+                direct: x0,
+                referencing: x1,
+            } => nmk_app::Tstrata_kernel_segments_ChangePlan {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_segments_ChangePlan> for crate::segments::ChangePlan {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_segments_ChangePlan) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            crate::segments::ChangePlan {
+                direct: OfNm::of_nm(x0),
+                referencing: OfNm::of_nm(x1),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_segments_Decided> for crate::segments::Decided {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_Decided {
+        match self {
+            crate::segments::Decided {
+                write: x0,
+                events: x1,
+                failures: x2,
+            } => nmk_app::Tstrata_kernel_segments_Decided {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_segments_Decided> for crate::segments::Decided {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_segments_Decided) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            crate::segments::Decided {
+                write: OfNm::of_nm(x0),
+                events: OfNm::of_nm(x1),
+                failures: OfNm::of_nm(x2),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_segments_Defined> for crate::segments::Defined {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_Defined {
+        match self {
+            crate::segments::Defined {
+                segment: x0,
+                write: x1,
+                rebuild: x2,
+                evidence: x3,
+            } => nmk_app::Tstrata_kernel_segments_Defined {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_segments_Defined> for crate::segments::Defined {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_segments_Defined) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            crate::segments::Defined {
+                segment: OfNm::of_nm(x0),
+                write: OfNm::of_nm(x1),
+                rebuild: OfNm::of_nm(x2),
+                evidence: OfNm::of_nm(x3),
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_kernel_segments_Definition> for crate::segments::Definition {
     fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_Definition {
         match self {
@@ -8613,6 +11503,36 @@ impl OfNm<nmk_app::Tstrata_kernel_segments_Definition> for crate::segments::Defi
                 refresh_seconds: OfNm::of_nm(x4),
                 principal_field: OfNm::of_nm(x5),
                 visible_to_members: OfNm::of_nm(x6),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_segments_Evaluation> for crate::segments::Evaluation {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_Evaluation {
+        match self {
+            crate::segments::Evaluation {
+                member: x0,
+                wake: x1,
+                reads: x2,
+            } => nmk_app::Tstrata_kernel_segments_Evaluation {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_segments_Evaluation> for crate::segments::Evaluation {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_segments_Evaluation) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            crate::segments::Evaluation {
+                member: OfNm::of_nm(x0),
+                wake: OfNm::of_nm(x1),
+                reads: OfNm::of_nm(x2),
             }
         }
     }
@@ -8747,6 +11667,48 @@ impl OfNm<nmk_app::Tstrata_kernel_segments_Occasion> for crate::segments::Occasi
     }
 }
 
+impl ToNm<nmk_app::Tstrata_kernel_segments_Reads> for crate::segments::Reads {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_Reads {
+        match self {
+            crate::segments::Reads {
+                subject_fields: x0,
+                system_attributes: x1,
+                hops: x2,
+                time: x3,
+                roles: x4,
+                nodes: x5,
+            } => nmk_app::Tstrata_kernel_segments_Reads {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+                f_4: x4.to_nm(),
+                f_5: x5.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_segments_Reads> for crate::segments::Reads {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_segments_Reads) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            let x4 = &n.f_4;
+            let x5 = &n.f_5;
+            crate::segments::Reads {
+                subject_fields: OfNm::of_nm(x0),
+                system_attributes: OfNm::of_nm(x1),
+                hops: OfNm::of_nm(x2),
+                time: OfNm::of_nm(x3),
+                roles: OfNm::of_nm(x4),
+                nodes: OfNm::of_nm(x5),
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_kernel_segments_Referencing> for crate::segments::Referencing {
     fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_Referencing {
         match self {
@@ -8776,6 +11738,40 @@ impl OfNm<nmk_app::Tstrata_kernel_segments_Referencing> for crate::segments::Ref
                 object: OfNm::of_nm(x1),
                 field: OfNm::of_nm(x2),
                 record: OfNm::of_nm(x3),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_segments_Rows> for crate::segments::Rows {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_Rows {
+        match self {
+            crate::segments::Rows {
+                covered: x0,
+                memberships: x1,
+                wakes: x2,
+                erased: x3,
+            } => nmk_app::Tstrata_kernel_segments_Rows {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_segments_Rows> for crate::segments::Rows {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_segments_Rows) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            crate::segments::Rows {
+                covered: OfNm::of_nm(x0),
+                memberships: OfNm::of_nm(x1),
+                wakes: OfNm::of_nm(x2),
+                erased: OfNm::of_nm(x3),
             }
         }
     }
@@ -9131,6 +12127,24 @@ impl OfNm<nmk_app::Tstrata_kernel_segments_WakeChange> for crate::segments::Wake
                     person: OfNm::of_nm(x1),
                 }
             }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_kernel_segments_WriteConflict> for crate::segments::WriteConflict {
+    fn to_nm(&self) -> nmk_app::Tstrata_kernel_segments_WriteConflict {
+        match self {
+            crate::segments::WriteConflict(x0) => {
+                nmk_app::Tstrata_kernel_segments_WriteConflict { f_0: x0.to_nm() }
+            }
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_kernel_segments_WriteConflict> for crate::segments::WriteConflict {
+    fn of_nm(n: &nmk_app::Tstrata_kernel_segments_WriteConflict) -> Self {
+        {
+            let x0 = &n.f_0;
+            crate::segments::WriteConflict(OfNm::of_nm(x0))
         }
     }
 }
@@ -9604,6 +12618,40 @@ impl OfNm<nmk_app::Tstrata_types_AggregateDef> for strata_model_core::types::Agg
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_AggregateGroup> for strata_model_core::types::AggregateGroup {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_AggregateGroup {
+        match self {
+            strata_model_core::types::AggregateGroup {
+                key: x0,
+                key_second: x1,
+                value: x2,
+                rows: x3,
+            } => nmk_app::Tstrata_types_AggregateGroup {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_AggregateGroup> for strata_model_core::types::AggregateGroup {
+    fn of_nm(n: &nmk_app::Tstrata_types_AggregateGroup) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            strata_model_core::types::AggregateGroup {
+                key: OfNm::of_nm(x0),
+                key_second: OfNm::of_nm(x1),
+                value: OfNm::of_nm(x2),
+                rows: OfNm::of_nm(x3),
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_AggregateId> for strata_model_core::types::AggregateId {
     fn to_nm(&self) -> nmk_app::Tstrata_types_AggregateId {
         match self {
@@ -9674,6 +12722,90 @@ impl OfNm<nmk_app::Tstrata_types_AggregateKind> for strata_model_core::types::Ag
             }
             nmk_app::__nm_Tstrata_types_AggregateKind::C5 => {
                 strata_model_core::types::AggregateKind::Top
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_types_AggregateRequest> for strata_model_core::types::AggregateRequest {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_AggregateRequest {
+        match self {
+            strata_model_core::types::AggregateRequest {
+                query: x0,
+                aggregate: x1,
+                params: x2,
+                filter: x3,
+            } => nmk_app::Tstrata_types_AggregateRequest {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_AggregateRequest> for strata_model_core::types::AggregateRequest {
+    fn of_nm(n: &nmk_app::Tstrata_types_AggregateRequest) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            strata_model_core::types::AggregateRequest {
+                query: OfNm::of_nm(x0),
+                aggregate: OfNm::of_nm(x1),
+                params: OfNm::of_nm(x2),
+                filter: OfNm::of_nm(x3),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_types_AggregateResult> for strata_model_core::types::AggregateResult {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_AggregateResult {
+        match self {
+            strata_model_core::types::AggregateResult {
+                query: x0,
+                aggregate: x1,
+                groups: x2,
+                scanned: x3,
+                depends_on: x4,
+                revision: x5,
+                schema_version: x6,
+                maintained: x7,
+            } => nmk_app::Tstrata_types_AggregateResult {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+                f_4: x4.to_nm(),
+                f_5: x5.to_nm(),
+                f_6: x6.to_nm(),
+                f_7: x7.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_AggregateResult> for strata_model_core::types::AggregateResult {
+    fn of_nm(n: &nmk_app::Tstrata_types_AggregateResult) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            let x4 = &n.f_4;
+            let x5 = &n.f_5;
+            let x6 = &n.f_6;
+            let x7 = &n.f_7;
+            strata_model_core::types::AggregateResult {
+                query: OfNm::of_nm(x0),
+                aggregate: OfNm::of_nm(x1),
+                groups: OfNm::of_nm(x2),
+                scanned: OfNm::of_nm(x3),
+                depends_on: OfNm::of_nm(x4),
+                revision: OfNm::of_nm(x5),
+                schema_version: OfNm::of_nm(x6),
+                maintained: OfNm::of_nm(x7),
             }
         }
     }
@@ -9762,6 +12894,52 @@ impl OfNm<nmk_app::Tstrata_types_ArithOp> for strata_model_core::types::ArithOp 
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_AutomationDecline>
+    for strata_model_core::types::AutomationDecline
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_AutomationDecline {
+        match self {
+            strata_model_core::types::AutomationDecline {
+                trigger: x0,
+                automation: x1,
+                event_seq: x2,
+                hop: x3,
+                reason: x4,
+                detail: x5,
+            } => nmk_app::Tstrata_types_AutomationDecline {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+                f_4: x4.to_nm(),
+                f_5: x5.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_AutomationDecline>
+    for strata_model_core::types::AutomationDecline
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_AutomationDecline) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            let x4 = &n.f_4;
+            let x5 = &n.f_5;
+            strata_model_core::types::AutomationDecline {
+                trigger: OfNm::of_nm(x0),
+                automation: OfNm::of_nm(x1),
+                event_seq: OfNm::of_nm(x2),
+                hop: OfNm::of_nm(x3),
+                reason: OfNm::of_nm(x4),
+                detail: OfNm::of_nm(x5),
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_AutomationDef> for strata_model_core::types::AutomationDef {
     fn to_nm(&self) -> nmk_app::Tstrata_types_AutomationDef {
         match self {
@@ -9815,6 +12993,157 @@ impl OfNm<nmk_app::Tstrata_types_AutomationDef> for strata_model_core::types::Au
                 defined_at: OfNm::of_nm(x7),
                 suspended_for: OfNm::of_nm(x8),
                 state: OfNm::of_nm(x9),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_types_AutomationExceptionReason>
+    for strata_model_core::types::AutomationExceptionReason
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_AutomationExceptionReason {
+        match self {
+            strata_model_core::types::AutomationExceptionReason::HopLimit => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C0),
+                }
+            }
+            strata_model_core::types::AutomationExceptionReason::JobQuota => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C1),
+                }
+            }
+            strata_model_core::types::AutomationExceptionReason::RunAsSuspended => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C2),
+                }
+            }
+            strata_model_core::types::AutomationExceptionReason::AutomationInactive => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C3),
+                }
+            }
+            strata_model_core::types::AutomationExceptionReason::AutomationRemoved => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C4),
+                }
+            }
+            strata_model_core::types::AutomationExceptionReason::RunKeyRepeated => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C5),
+                }
+            }
+            strata_model_core::types::AutomationExceptionReason::ConditionFailed => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C6),
+                }
+            }
+            strata_model_core::types::AutomationExceptionReason::EventParked => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C7),
+                }
+            }
+            strata_model_core::types::AutomationExceptionReason::AttemptsExhausted => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C8),
+                }
+            }
+            strata_model_core::types::AutomationExceptionReason::DefinitionChanged => {
+                nmk_app::Tstrata_types_AutomationExceptionReason {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C9),
+                }
+            }
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_AutomationExceptionReason>
+    for strata_model_core::types::AutomationExceptionReason
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_AutomationExceptionReason) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C0 => {
+                strata_model_core::types::AutomationExceptionReason::HopLimit
+            }
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C1 => {
+                strata_model_core::types::AutomationExceptionReason::JobQuota
+            }
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C2 => {
+                strata_model_core::types::AutomationExceptionReason::RunAsSuspended
+            }
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C3 => {
+                strata_model_core::types::AutomationExceptionReason::AutomationInactive
+            }
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C4 => {
+                strata_model_core::types::AutomationExceptionReason::AutomationRemoved
+            }
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C5 => {
+                strata_model_core::types::AutomationExceptionReason::RunKeyRepeated
+            }
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C6 => {
+                strata_model_core::types::AutomationExceptionReason::ConditionFailed
+            }
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C7 => {
+                strata_model_core::types::AutomationExceptionReason::EventParked
+            }
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C8 => {
+                strata_model_core::types::AutomationExceptionReason::AttemptsExhausted
+            }
+            nmk_app::__nm_Tstrata_types_AutomationExceptionReason::C9 => {
+                strata_model_core::types::AutomationExceptionReason::DefinitionChanged
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_types_AutomationStart> for strata_model_core::types::AutomationStart {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_AutomationStart {
+        match self {
+            strata_model_core::types::AutomationStart {
+                trigger: x0,
+                automation: x1,
+                event_seq: x2,
+                hop: x3,
+                caused_by: x4,
+                on_behalf_of: x5,
+                definition_version: x6,
+                run_key: x7,
+                params: x8,
+            } => nmk_app::Tstrata_types_AutomationStart {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+                f_4: x4.to_nm(),
+                f_5: x5.to_nm(),
+                f_6: x6.to_nm(),
+                f_7: x7.to_nm(),
+                f_8: x8.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_AutomationStart> for strata_model_core::types::AutomationStart {
+    fn of_nm(n: &nmk_app::Tstrata_types_AutomationStart) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            let x4 = &n.f_4;
+            let x5 = &n.f_5;
+            let x6 = &n.f_6;
+            let x7 = &n.f_7;
+            let x8 = &n.f_8;
+            strata_model_core::types::AutomationStart {
+                trigger: OfNm::of_nm(x0),
+                automation: OfNm::of_nm(x1),
+                event_seq: OfNm::of_nm(x2),
+                hop: OfNm::of_nm(x3),
+                caused_by: OfNm::of_nm(x4),
+                on_behalf_of: OfNm::of_nm(x5),
+                definition_version: OfNm::of_nm(x6),
+                run_key: OfNm::of_nm(x7),
+                params: OfNm::of_nm(x8),
             }
         }
     }
@@ -10636,6 +13965,52 @@ impl OfNm<nmk_app::Tstrata_types_DomainError> for strata_model_core::types::Doma
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_DomainEvent> for strata_model_core::types::DomainEvent {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_DomainEvent {
+        match self {
+            strata_model_core::types::DomainEvent {
+                tenant: x0,
+                seq: x1,
+                revision: x2,
+                at: x3,
+                principal: x4,
+                correlation: x5,
+                body: x6,
+            } => nmk_app::Tstrata_types_DomainEvent {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+                f_4: x4.to_nm(),
+                f_5: x5.to_nm(),
+                f_6: x6.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_DomainEvent> for strata_model_core::types::DomainEvent {
+    fn of_nm(n: &nmk_app::Tstrata_types_DomainEvent) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            let x4 = &n.f_4;
+            let x5 = &n.f_5;
+            let x6 = &n.f_6;
+            strata_model_core::types::DomainEvent {
+                tenant: OfNm::of_nm(x0),
+                seq: OfNm::of_nm(x1),
+                revision: OfNm::of_nm(x2),
+                at: OfNm::of_nm(x3),
+                principal: OfNm::of_nm(x4),
+                correlation: OfNm::of_nm(x5),
+                body: OfNm::of_nm(x6),
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_DurationMs> for strata_model_core::prelude::DurationMs {
     fn to_nm(&self) -> nmk_app::Tstrata_types_DurationMs {
         match self {
@@ -10682,6 +14057,55 @@ impl OfNm<nmk_app::Tstrata_types_DurationUnit> for strata_model_core::types::Dur
             }
             nmk_app::__nm_Tstrata_types_DurationUnit::C2 => {
                 strata_model_core::types::DurationUnit::Minutes
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_types_Effect> for strata_model_core::types::Effect {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Effect {
+        match self {
+            strata_model_core::types::Effect::Publish { seq: x0 } => {
+                nmk_app::Tstrata_types_Effect {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Effect::C0(x0.to_nm())),
+                }
+            }
+            strata_model_core::types::Effect::RevokeSessions { principal: x0 } => {
+                nmk_app::Tstrata_types_Effect {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Effect::C1(x0.to_nm())),
+                }
+            }
+            strata_model_core::types::Effect::StartAutomation(x0) => {
+                nmk_app::Tstrata_types_Effect {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Effect::C2(x0.to_nm())),
+                }
+            }
+            strata_model_core::types::Effect::DeclineAutomation(x0) => {
+                nmk_app::Tstrata_types_Effect {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Effect::C3(x0.to_nm())),
+                }
+            }
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_Effect> for strata_model_core::types::Effect {
+    fn of_nm(n: &nmk_app::Tstrata_types_Effect) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Effect::C0(x0) => {
+                strata_model_core::types::Effect::Publish {
+                    seq: OfNm::of_nm(x0),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Effect::C1(x0) => {
+                strata_model_core::types::Effect::RevokeSessions {
+                    principal: OfNm::of_nm(x0),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Effect::C2(x0) => {
+                strata_model_core::types::Effect::StartAutomation(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_types_Effect::C3(x0) => {
+                strata_model_core::types::Effect::DeclineAutomation(OfNm::of_nm(x0))
             }
         }
     }
@@ -11396,6 +14820,33 @@ impl OfNm<nmk_app::Tstrata_types_EventKind> for strata_model_core::types::EventK
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_ExistingData> for strata_model_core::types::ExistingData {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_ExistingData {
+        match self {
+            strata_model_core::types::ExistingData::Reject => nmk_app::Tstrata_types_ExistingData {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_ExistingData::C0),
+            },
+            strata_model_core::types::ExistingData::Grandfather => {
+                nmk_app::Tstrata_types_ExistingData {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_ExistingData::C1),
+                }
+            }
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_ExistingData> for strata_model_core::types::ExistingData {
+    fn of_nm(n: &nmk_app::Tstrata_types_ExistingData) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_ExistingData::C0 => {
+                strata_model_core::types::ExistingData::Reject
+            }
+            nmk_app::__nm_Tstrata_types_ExistingData::C1 => {
+                strata_model_core::types::ExistingData::Grandfather
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_Expr> for strata_model_core::types::Expr {
     fn to_nm(&self) -> nmk_app::Tstrata_types_Expr {
         match self {
@@ -12082,6 +15533,33 @@ impl OfNm<nmk_app::Tstrata_types_HeldOperationId> for strata_model_core::types::
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_HoldDecision> for strata_model_core::types::HoldDecision {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_HoldDecision {
+        match self {
+            strata_model_core::types::HoldDecision::Approve => {
+                nmk_app::Tstrata_types_HoldDecision {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_HoldDecision::C0),
+                }
+            }
+            strata_model_core::types::HoldDecision::Reject => nmk_app::Tstrata_types_HoldDecision {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_HoldDecision::C1),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_HoldDecision> for strata_model_core::types::HoldDecision {
+    fn of_nm(n: &nmk_app::Tstrata_types_HoldDecision) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_HoldDecision::C0 => {
+                strata_model_core::types::HoldDecision::Approve
+            }
+            nmk_app::__nm_Tstrata_types_HoldDecision::C1 => {
+                strata_model_core::types::HoldDecision::Reject
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_HoldRule> for strata_model_core::types::HoldRule {
     fn to_nm(&self) -> nmk_app::Tstrata_types_HoldRule {
         match self {
@@ -12314,6 +15792,456 @@ impl OfNm<nmk_app::Tstrata_types_InstalledProduct> for strata_model_core::types:
                 platform: OfNm::of_nm(x2),
                 owns: OfNm::of_nm(x3),
                 schema_version: OfNm::of_nm(x4),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_types_Intent> for strata_model_core::types::Intent {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Intent {
+        match self {
+            strata_model_core::types::Intent::CreateTenant {
+                name: x0,
+                owner: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C0(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::ChangeSchema {
+                changes: x0,
+                expected_version: x1,
+                existing: x2,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C1(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::AssignRole {
+                principal: x0,
+                role: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C2(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::AssignScopedRole {
+                principal: x0,
+                role: x1,
+                object: x2,
+                scope: x3,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C3(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                    x3.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::RevokeRole {
+                principal: x0,
+                role: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C4(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::DefineTeam {
+                team: x0,
+                label: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C5(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::AssignTeamRole { team: x0, role: x1 } => {
+                nmk_app::Tstrata_types_Intent {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C6(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                }
+            }
+            strata_model_core::types::Intent::RevokeTeamRole { team: x0, role: x1 } => {
+                nmk_app::Tstrata_types_Intent {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C7(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                }
+            }
+            strata_model_core::types::Intent::AddTeamMember {
+                team: x0,
+                principal: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C8(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::RemoveTeamMember {
+                team: x0,
+                principal: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C9(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::CreateInvitation {
+                invitation: x0,
+                address: x1,
+                roles: x2,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C10(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::RedeemInvitation { invitation: x0 } => {
+                nmk_app::Tstrata_types_Intent {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C11(x0.to_nm())),
+                }
+            }
+            strata_model_core::types::Intent::RevokeInvitation { invitation: x0 } => {
+                nmk_app::Tstrata_types_Intent {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C12(x0.to_nm())),
+                }
+            }
+            strata_model_core::types::Intent::CreateRecord {
+                object: x0,
+                fields: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C13(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::UpdateRecord {
+                object: x0,
+                id: x1,
+                fields: x2,
+                expected_version: x3,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C14(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                    x3.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::DeleteRecord {
+                object: x0,
+                id: x1,
+                expected_version: x2,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C15(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::EraseSubject {
+                subject: x0,
+                resume_object: x1,
+                resume_after: x2,
+                held_objects: x3,
+                addressed_invitations: x4,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C16(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                    x3.to_nm(),
+                    x4.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::WriteSetting {
+                setting: x0,
+                level: x1,
+                team: x2,
+                value: x3,
+                expected_revision: x4,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C17(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                    x3.to_nm(),
+                    x4.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::InvokeOperation {
+                operation: x0,
+                inputs: x1,
+                idempotency_key: x2,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C18(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::PostLedger { postings: x0 } => {
+                nmk_app::Tstrata_types_Intent {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C19(x0.to_nm())),
+                }
+            }
+            strata_model_core::types::Intent::PostLedgerTransaction { transaction: x0 } => {
+                nmk_app::Tstrata_types_Intent {
+                    v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C20(x0.to_nm())),
+                }
+            }
+            strata_model_core::types::Intent::ExpireLedger {
+                unit: x0,
+                cutoff: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C21(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::ExpireRecords {
+                object: x0,
+                ids: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C22(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::RefreshComputed {
+                object: x0,
+                after: x1,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C23(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::FileHold {
+                change: x0,
+                approver: x1,
+                on_behalf_of: x2,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C24(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::DecideHold {
+                hold: x0,
+                decision: x1,
+                read_revision: x2,
+                reason: x3,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C25(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                    x3.to_nm(),
+                )),
+            },
+            strata_model_core::types::Intent::RevokeScopedRole {
+                principal: x0,
+                role: x1,
+                object: x2,
+            } => nmk_app::Tstrata_types_Intent {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_Intent::C26(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                )),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_Intent> for strata_model_core::types::Intent {
+    fn of_nm(n: &nmk_app::Tstrata_types_Intent) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Intent::C0(x0, x1) => {
+                strata_model_core::types::Intent::CreateTenant {
+                    name: OfNm::of_nm(x0),
+                    owner: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C1(x0, x1, x2) => {
+                strata_model_core::types::Intent::ChangeSchema {
+                    changes: OfNm::of_nm(x0),
+                    expected_version: OfNm::of_nm(x1),
+                    existing: OfNm::of_nm(x2),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C2(x0, x1) => {
+                strata_model_core::types::Intent::AssignRole {
+                    principal: OfNm::of_nm(x0),
+                    role: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C3(x0, x1, x2, x3) => {
+                strata_model_core::types::Intent::AssignScopedRole {
+                    principal: OfNm::of_nm(x0),
+                    role: OfNm::of_nm(x1),
+                    object: OfNm::of_nm(x2),
+                    scope: OfNm::of_nm(x3),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C4(x0, x1) => {
+                strata_model_core::types::Intent::RevokeRole {
+                    principal: OfNm::of_nm(x0),
+                    role: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C5(x0, x1) => {
+                strata_model_core::types::Intent::DefineTeam {
+                    team: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C6(x0, x1) => {
+                strata_model_core::types::Intent::AssignTeamRole {
+                    team: OfNm::of_nm(x0),
+                    role: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C7(x0, x1) => {
+                strata_model_core::types::Intent::RevokeTeamRole {
+                    team: OfNm::of_nm(x0),
+                    role: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C8(x0, x1) => {
+                strata_model_core::types::Intent::AddTeamMember {
+                    team: OfNm::of_nm(x0),
+                    principal: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C9(x0, x1) => {
+                strata_model_core::types::Intent::RemoveTeamMember {
+                    team: OfNm::of_nm(x0),
+                    principal: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C10(x0, x1, x2) => {
+                strata_model_core::types::Intent::CreateInvitation {
+                    invitation: OfNm::of_nm(x0),
+                    address: OfNm::of_nm(x1),
+                    roles: OfNm::of_nm(x2),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C11(x0) => {
+                strata_model_core::types::Intent::RedeemInvitation {
+                    invitation: OfNm::of_nm(x0),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C12(x0) => {
+                strata_model_core::types::Intent::RevokeInvitation {
+                    invitation: OfNm::of_nm(x0),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C13(x0, x1) => {
+                strata_model_core::types::Intent::CreateRecord {
+                    object: OfNm::of_nm(x0),
+                    fields: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C14(x0, x1, x2, x3) => {
+                strata_model_core::types::Intent::UpdateRecord {
+                    object: OfNm::of_nm(x0),
+                    id: OfNm::of_nm(x1),
+                    fields: OfNm::of_nm(x2),
+                    expected_version: OfNm::of_nm(x3),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C15(x0, x1, x2) => {
+                strata_model_core::types::Intent::DeleteRecord {
+                    object: OfNm::of_nm(x0),
+                    id: OfNm::of_nm(x1),
+                    expected_version: OfNm::of_nm(x2),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C16(x0, x1, x2, x3, x4) => {
+                strata_model_core::types::Intent::EraseSubject {
+                    subject: OfNm::of_nm(x0),
+                    resume_object: OfNm::of_nm(x1),
+                    resume_after: OfNm::of_nm(x2),
+                    held_objects: OfNm::of_nm(x3),
+                    addressed_invitations: OfNm::of_nm(x4),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C17(x0, x1, x2, x3, x4) => {
+                strata_model_core::types::Intent::WriteSetting {
+                    setting: OfNm::of_nm(x0),
+                    level: OfNm::of_nm(x1),
+                    team: OfNm::of_nm(x2),
+                    value: OfNm::of_nm(x3),
+                    expected_revision: OfNm::of_nm(x4),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C18(x0, x1, x2) => {
+                strata_model_core::types::Intent::InvokeOperation {
+                    operation: OfNm::of_nm(x0),
+                    inputs: OfNm::of_nm(x1),
+                    idempotency_key: OfNm::of_nm(x2),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C19(x0) => {
+                strata_model_core::types::Intent::PostLedger {
+                    postings: OfNm::of_nm(x0),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C20(x0) => {
+                strata_model_core::types::Intent::PostLedgerTransaction {
+                    transaction: OfNm::of_nm(x0),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C21(x0, x1) => {
+                strata_model_core::types::Intent::ExpireLedger {
+                    unit: OfNm::of_nm(x0),
+                    cutoff: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C22(x0, x1) => {
+                strata_model_core::types::Intent::ExpireRecords {
+                    object: OfNm::of_nm(x0),
+                    ids: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C23(x0, x1) => {
+                strata_model_core::types::Intent::RefreshComputed {
+                    object: OfNm::of_nm(x0),
+                    after: OfNm::of_nm(x1),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C24(x0, x1, x2) => {
+                strata_model_core::types::Intent::FileHold {
+                    change: OfNm::of_nm(x0),
+                    approver: OfNm::of_nm(x1),
+                    on_behalf_of: OfNm::of_nm(x2),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C25(x0, x1, x2, x3) => {
+                strata_model_core::types::Intent::DecideHold {
+                    hold: OfNm::of_nm(x0),
+                    decision: OfNm::of_nm(x1),
+                    read_revision: OfNm::of_nm(x2),
+                    reason: OfNm::of_nm(x3),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_Intent::C26(x0, x1, x2) => {
+                strata_model_core::types::Intent::RevokeScopedRole {
+                    principal: OfNm::of_nm(x0),
+                    role: OfNm::of_nm(x1),
+                    object: OfNm::of_nm(x2),
+                }
             }
         }
     }
@@ -12902,6 +16830,40 @@ impl OfNm<nmk_app::Tstrata_types_LedgerExpiry> for strata_model_core::types::Led
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_LedgerLeg> for strata_model_core::types::LedgerLeg {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_LedgerLeg {
+        match self {
+            strata_model_core::types::LedgerLeg {
+                owner: x0,
+                unit: x1,
+                amount: x2,
+                scope: x3,
+            } => nmk_app::Tstrata_types_LedgerLeg {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_LedgerLeg> for strata_model_core::types::LedgerLeg {
+    fn of_nm(n: &nmk_app::Tstrata_types_LedgerLeg) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            strata_model_core::types::LedgerLeg {
+                owner: OfNm::of_nm(x0),
+                unit: OfNm::of_nm(x1),
+                amount: OfNm::of_nm(x2),
+                scope: OfNm::of_nm(x3),
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_LedgerLimit> for strata_model_core::types::LedgerLimit {
     fn to_nm(&self) -> nmk_app::Tstrata_types_LedgerLimit {
         match self {
@@ -13402,6 +17364,48 @@ impl OfNm<nmk_app::Tstrata_types_LedgerState> for strata_model_core::types::Ledg
                 accounts: OfNm::of_nm(x0),
                 entries: OfNm::of_nm(x1),
                 limits: OfNm::of_nm(x2),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_types_LedgerTransaction>
+    for strata_model_core::types::LedgerTransaction
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_LedgerTransaction {
+        match self {
+            strata_model_core::types::LedgerTransaction {
+                operation: x0,
+                idempotency_key: x1,
+                reason: x2,
+                on_behalf_of: x3,
+                legs: x4,
+            } => nmk_app::Tstrata_types_LedgerTransaction {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+                f_4: x4.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_LedgerTransaction>
+    for strata_model_core::types::LedgerTransaction
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_LedgerTransaction) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            let x4 = &n.f_4;
+            strata_model_core::types::LedgerTransaction {
+                operation: OfNm::of_nm(x0),
+                idempotency_key: OfNm::of_nm(x1),
+                reason: OfNm::of_nm(x2),
+                on_behalf_of: OfNm::of_nm(x3),
+                legs: OfNm::of_nm(x4),
             }
         }
     }
@@ -14017,6 +18021,37 @@ impl OfNm<nmk_app::Tstrata_types_Output> for strata_model_core::types::Output {
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_PageCursor> for strata_model_core::types::PageCursor {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_PageCursor {
+        match self {
+            strata_model_core::types::PageCursor::After(x0) => nmk_app::Tstrata_types_PageCursor {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_PageCursor::C0(x0.to_nm())),
+            },
+            strata_model_core::types::PageCursor::Offset(x0) => nmk_app::Tstrata_types_PageCursor {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_PageCursor::C1(x0.to_nm())),
+            },
+            strata_model_core::types::PageCursor::At(x0) => nmk_app::Tstrata_types_PageCursor {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_PageCursor::C2(x0.to_nm())),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_PageCursor> for strata_model_core::types::PageCursor {
+    fn of_nm(n: &nmk_app::Tstrata_types_PageCursor) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_PageCursor::C0(x0) => {
+                strata_model_core::types::PageCursor::After(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_types_PageCursor::C1(x0) => {
+                strata_model_core::types::PageCursor::Offset(OfNm::of_nm(x0))
+            }
+            nmk_app::__nm_Tstrata_types_PageCursor::C2(x0) => {
+                strata_model_core::types::PageCursor::At(OfNm::of_nm(x0))
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_Permission> for strata_model_core::types::Permission {
     fn to_nm(&self) -> nmk_app::Tstrata_types_Permission {
         match self {
@@ -14464,6 +18499,55 @@ impl OfNm<nmk_app::Tstrata_types_QueryId> for strata_model_core::types::QueryId 
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_ReadRequest> for strata_model_core::types::ReadRequest {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_ReadRequest {
+        match self {
+            strata_model_core::types::ReadRequest::Named {
+                query: x0,
+                params: x1,
+                page_size: x2,
+                cursor: x3,
+            } => nmk_app::Tstrata_types_ReadRequest {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_ReadRequest::C0(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                    x2.to_nm(),
+                    x3.to_nm(),
+                )),
+            },
+            strata_model_core::types::ReadRequest::Records {
+                object: x0,
+                ids: x1,
+            } => nmk_app::Tstrata_types_ReadRequest {
+                v: Arc::new(nmk_app::__nm_Tstrata_types_ReadRequest::C1(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_ReadRequest> for strata_model_core::types::ReadRequest {
+    fn of_nm(n: &nmk_app::Tstrata_types_ReadRequest) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_ReadRequest::C0(x0, x1, x2, x3) => {
+                strata_model_core::types::ReadRequest::Named {
+                    query: OfNm::of_nm(x0),
+                    params: OfNm::of_nm(x1),
+                    page_size: OfNm::of_nm(x2),
+                    cursor: OfNm::of_nm(x3),
+                }
+            }
+            nmk_app::__nm_Tstrata_types_ReadRequest::C1(x0, x1) => {
+                strata_model_core::types::ReadRequest::Records {
+                    object: OfNm::of_nm(x0),
+                    ids: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_Record> for strata_model_core::types::Record {
     fn to_nm(&self) -> nmk_app::Tstrata_types_Record {
         match self {
@@ -14659,6 +18743,52 @@ impl<
     }
 }
 
+impl<A: ToNm<Arc<Vec<nmk_app::Tstrata_types_Expr>>>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_0cdf51ad> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_0cdf51ad {
+        nmk_app::Tstrata_types_Result_0cdf51ad {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_0cdf51ad::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_0cdf51ad::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nmk_app::Tstrata_types_Expr>>>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_0cdf51ad> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_0cdf51ad) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_0cdf51ad::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_0cdf51ad::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nmk_app::Tstrata_types_OrderKey>>>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_0debdeea> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_0debdeea {
+        nmk_app::Tstrata_types_Result_0debdeea {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_0debdeea::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_0debdeea::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nmk_app::Tstrata_types_OrderKey>>>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_0debdeea> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_0debdeea) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_0debdeea::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_0debdeea::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nmk_app::Tstd_Option_f8e46209>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
     ToNm<nmk_app::Tstrata_types_Result_0fb4ac60> for Result<A, E>
 {
@@ -14701,6 +18831,29 @@ impl<A: OfNm<nmk_app::Tstrata_types_TenantState>, E: OfNm<nmk_app::Tstrata_types
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_11ae3666::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_11ae3666::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstrata_types_AutomationStep>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_11cfdfbe> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_11cfdfbe {
+        nmk_app::Tstrata_types_Result_11cfdfbe {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_11cfdfbe::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_11cfdfbe::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_types_AutomationStep>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_11cfdfbe> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_11cfdfbe) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_11cfdfbe::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_11cfdfbe::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14836,6 +18989,33 @@ impl<
     }
 }
 
+impl<
+        A: ToNm<Arc<Vec<nmk_app::Tstrata_types_SegmentMember>>>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_26c40adc> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_26c40adc {
+        nmk_app::Tstrata_types_Result_26c40adc {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_26c40adc::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_26c40adc::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<Arc<Vec<nmk_app::Tstrata_types_SegmentMember>>>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_26c40adc> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_26c40adc) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_26c40adc::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_26c40adc::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nmk_app::Tstd_Tuple2_12ff1483>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
     ToNm<nmk_app::Tstrata_types_Result_306a0492> for Result<A, E>
 {
@@ -14882,6 +19062,52 @@ impl<A: OfNm<nmk_app::Tstd_Tuple2_95bd9b77>, E: OfNm<Arc<str>>>
     }
 }
 
+impl<A: ToNm<nmk_app::Tstd_Map_43abfc77>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_335fe3b6> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_335fe3b6 {
+        nmk_app::Tstrata_types_Result_335fe3b6 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_335fe3b6::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_335fe3b6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Map_43abfc77>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_335fe3b6> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_335fe3b6) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_335fe3b6::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_335fe3b6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Option_b7a94a80>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_358e0e88> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_358e0e88 {
+        nmk_app::Tstrata_types_Result_358e0e88 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_358e0e88::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_358e0e88::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Option_b7a94a80>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_358e0e88> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_358e0e88) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_358e0e88::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_358e0e88::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nmk_app::Tstrata_types_LedgerOwner>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
     ToNm<nmk_app::Tstrata_types_Result_3847f1f4> for Result<A, E>
 {
@@ -14901,6 +19127,60 @@ impl<A: OfNm<nmk_app::Tstrata_types_LedgerOwner>, E: OfNm<nmk_app::Tstrata_types
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_3847f1f4::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_3847f1f4::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nmk_app::Tstrata_kernel_segments_Decided>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_3861bb73> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_3861bb73 {
+        nmk_app::Tstrata_types_Result_3861bb73 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_3861bb73::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_3861bb73::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nmk_app::Tstrata_kernel_segments_Decided>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_3861bb73> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_3861bb73) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_3861bb73::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_3861bb73::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nmk_app::Tstrata_types_AggregateResult>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_3a3c1d24> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_3a3c1d24 {
+        nmk_app::Tstrata_types_Result_3a3c1d24 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_3a3c1d24::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_3a3c1d24::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nmk_app::Tstrata_types_AggregateResult>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_3a3c1d24> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_3a3c1d24) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_3a3c1d24::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_3a3c1d24::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14928,6 +19208,98 @@ impl<A: OfNm<u32>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
     }
 }
 
+impl<A: ToNm<nmk_app::Tstrata_types_Record>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
+    ToNm<nmk_app::Tstrata_types_Result_41d419d2> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_41d419d2 {
+        nmk_app::Tstrata_types_Result_41d419d2 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_41d419d2::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_41d419d2::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_types_Record>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
+    OfNm<nmk_app::Tstrata_types_Result_41d419d2> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_41d419d2) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_41d419d2::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_41d419d2::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Option_2353a9db>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
+    ToNm<nmk_app::Tstrata_types_Result_435492ef> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_435492ef {
+        nmk_app::Tstrata_types_Result_435492ef {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_435492ef::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_435492ef::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Option_2353a9db>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
+    OfNm<nmk_app::Tstrata_types_Result_435492ef> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_435492ef) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_435492ef::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_435492ef::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Tuple2_fada4cb3>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
+    ToNm<nmk_app::Tstrata_types_Result_44c501b1> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_44c501b1 {
+        nmk_app::Tstrata_types_Result_44c501b1 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_44c501b1::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_44c501b1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Tuple2_fada4cb3>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
+    OfNm<nmk_app::Tstrata_types_Result_44c501b1> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_44c501b1) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_44c501b1::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_44c501b1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nmk_app::Tstrata_types_FieldId>>>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_45087c4d> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_45087c4d {
+        nmk_app::Tstrata_types_Result_45087c4d {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_45087c4d::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_45087c4d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nmk_app::Tstrata_types_FieldId>>>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_45087c4d> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_45087c4d) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_45087c4d::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_45087c4d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<
         A: ToNm<nmk_app::Tstrata_types_LedgerUnit>,
         E: ToNm<nmk_app::Tstrata_kernel_model_TypeConstraintViolation>,
@@ -14951,6 +19323,33 @@ impl<
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_46ef12a2::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_46ef12a2::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nmk_app::Tstrata_kernel_segments_Evaluation>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_472c5b80> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_472c5b80 {
+        nmk_app::Tstrata_types_Result_472c5b80 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_472c5b80::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_472c5b80::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nmk_app::Tstrata_kernel_segments_Evaluation>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_472c5b80> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_472c5b80) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_472c5b80::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_472c5b80::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -15020,6 +19419,75 @@ impl<A: OfNm<nmk_app::Tstrata_types_Expr>, E: OfNm<Arc<str>>>
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_51e0da99::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_51e0da99::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstrata_types_Shape>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_5281cd8e> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_5281cd8e {
+        nmk_app::Tstrata_types_Result_5281cd8e {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_5281cd8e::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_5281cd8e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_types_Shape>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_5281cd8e> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_5281cd8e) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_5281cd8e::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_5281cd8e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Tuple2_0a298ea2>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_567d44e7> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_567d44e7 {
+        nmk_app::Tstrata_types_Result_567d44e7 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_567d44e7::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_567d44e7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Tuple2_0a298ea2>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_567d44e7> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_567d44e7) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_567d44e7::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_567d44e7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nmk_app::Tstrata_types_AggregateDef>>>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_5a91c367> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_5a91c367 {
+        nmk_app::Tstrata_types_Result_5a91c367 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_5a91c367::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_5a91c367::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nmk_app::Tstrata_types_AggregateDef>>>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_5a91c367> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_5a91c367) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_5a91c367::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_5a91c367::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -15124,6 +19592,29 @@ impl<
     }
 }
 
+impl<A: ToNm<Arc<Vec<nmk_app::Tstrata_types_WorkflowTransition>>>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_68a988c6> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_68a988c6 {
+        nmk_app::Tstrata_types_Result_68a988c6 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_68a988c6::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_68a988c6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nmk_app::Tstrata_types_WorkflowTransition>>>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_68a988c6> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_68a988c6) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_68a988c6::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_68a988c6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<
         A: ToNm<nmk_app::Tstrata_kernel_ledger_Reach>,
         E: ToNm<nmk_app::Tstrata_types_DomainError>,
@@ -15147,6 +19638,29 @@ impl<
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_691c0f6f::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_691c0f6f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Tuple2_99b49fcc>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
+    ToNm<nmk_app::Tstrata_types_Result_693af206> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_693af206 {
+        nmk_app::Tstrata_types_Result_693af206 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_693af206::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_693af206::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Tuple2_99b49fcc>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
+    OfNm<nmk_app::Tstrata_types_Result_693af206> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_693af206) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_693af206::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_693af206::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -15255,6 +19769,29 @@ impl<A: OfNm<nmk_app::Tstd_Option_59b01493>, E: OfNm<nmk_app::Tstrata_types_Eval
     }
 }
 
+impl<A: ToNm<nmk_app::Tstd_Tuple2_2e484fb6>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
+    ToNm<nmk_app::Tstrata_types_Result_81a8c75d> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_81a8c75d {
+        nmk_app::Tstrata_types_Result_81a8c75d {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_81a8c75d::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_81a8c75d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Tuple2_2e484fb6>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
+    OfNm<nmk_app::Tstrata_types_Result_81a8c75d> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_81a8c75d) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_81a8c75d::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_81a8c75d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nmk_app::Tstrata_types_Value>, E: ToNm<nmk_app::Tstrata_types_EvalError>>
     ToNm<nmk_app::Tstrata_types_Result_862bda5f> for Result<A, E>
 {
@@ -15301,6 +19838,29 @@ impl<A: OfNm<nmk_app::Tstd_Set_284063f7>, E: OfNm<Arc<str>>>
     }
 }
 
+impl<A: ToNm<u8>, E: ToNm<nmk_app::Tstrata_kernel_segments_WriteConflict>>
+    ToNm<nmk_app::Tstrata_types_Result_8b9d1c78> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_8b9d1c78 {
+        nmk_app::Tstrata_types_Result_8b9d1c78 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_8b9d1c78::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_8b9d1c78::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<u8>, E: OfNm<nmk_app::Tstrata_kernel_segments_WriteConflict>>
+    OfNm<nmk_app::Tstrata_types_Result_8b9d1c78> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_8b9d1c78) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_8b9d1c78::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_8b9d1c78::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nmk_app::Tstd_Tuple3_0c7f3404>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
     ToNm<nmk_app::Tstrata_types_Result_8d16c8ab> for Result<A, E>
 {
@@ -15343,6 +19903,121 @@ impl<A: OfNm<i64>, E: OfNm<u64>> OfNm<nmk_app::Tstrata_types_Result_937e7a6c> fo
     }
 }
 
+impl<A: ToNm<nmk_app::Tstd_Tuple2_135984bc>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
+    ToNm<nmk_app::Tstrata_types_Result_957c1b66> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_957c1b66 {
+        nmk_app::Tstrata_types_Result_957c1b66 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_957c1b66::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_957c1b66::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Tuple2_135984bc>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
+    OfNm<nmk_app::Tstrata_types_Result_957c1b66> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_957c1b66) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_957c1b66::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_957c1b66::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstrata_kernel_segments_Analysis>, E: ToNm<Arc<Vec<Arc<str>>>>>
+    ToNm<nmk_app::Tstrata_types_Result_971ee488> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_971ee488 {
+        nmk_app::Tstrata_types_Result_971ee488 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_971ee488::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_971ee488::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_kernel_segments_Analysis>, E: OfNm<Arc<Vec<Arc<str>>>>>
+    OfNm<nmk_app::Tstrata_types_Result_971ee488> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_971ee488) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_971ee488::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_971ee488::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Tuple2_dc06b7c6>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
+    ToNm<nmk_app::Tstrata_types_Result_9f885fb7> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_9f885fb7 {
+        nmk_app::Tstrata_types_Result_9f885fb7 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_9f885fb7::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_9f885fb7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Tuple2_dc06b7c6>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
+    OfNm<nmk_app::Tstrata_types_Result_9f885fb7> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_9f885fb7) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_9f885fb7::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_9f885fb7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Option_28e54c83>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_9f986ba3> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_9f986ba3 {
+        nmk_app::Tstrata_types_Result_9f986ba3 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_9f986ba3::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_9f986ba3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Option_28e54c83>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_9f986ba3> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_9f986ba3) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_9f986ba3::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_9f986ba3::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Map_fbadeb07>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_9fde56c7> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_9fde56c7 {
+        nmk_app::Tstrata_types_Result_9fde56c7 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_9fde56c7::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_9fde56c7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Map_fbadeb07>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_9fde56c7> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_9fde56c7) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_9fde56c7::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_9fde56c7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<
         A: ToNm<nmk_app::Tstrata_types_TeamId>,
         E: ToNm<nmk_app::Tstrata_kernel_model_TypeConstraintViolation>,
@@ -15370,6 +20045,29 @@ impl<
     }
 }
 
+impl<A: ToNm<nmk_app::Tstd_Option_477ee66a>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_a483b3ec> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_a483b3ec {
+        nmk_app::Tstrata_types_Result_a483b3ec {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_a483b3ec::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_a483b3ec::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Option_477ee66a>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_a483b3ec> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_a483b3ec) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_a483b3ec::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_a483b3ec::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<
         A: ToNm<nmk_app::Tstrata_types_PrincipalId>,
         E: ToNm<nmk_app::Tstrata_kernel_model_TypeConstraintViolation>,
@@ -15393,6 +20091,175 @@ impl<
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_a974e693::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_a974e693::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Map_be31dcb4>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_ac914ddd> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_ac914ddd {
+        nmk_app::Tstrata_types_Result_ac914ddd {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_ac914ddd::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_ac914ddd::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Map_be31dcb4>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_ac914ddd> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_ac914ddd) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_ac914ddd::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_ac914ddd::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<Arc<Vec<nmk_app::Tstrata_types_FieldId>>>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_ad5e655a> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_ad5e655a {
+        nmk_app::Tstrata_types_Result_ad5e655a {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_ad5e655a::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_ad5e655a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<Arc<Vec<nmk_app::Tstrata_types_FieldId>>>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_ad5e655a> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_ad5e655a) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_ad5e655a::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_ad5e655a::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Option_e79a6ca2>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_af4f4cf7> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_af4f4cf7 {
+        nmk_app::Tstrata_types_Result_af4f4cf7 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_af4f4cf7::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_af4f4cf7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Option_e79a6ca2>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_af4f4cf7> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_af4f4cf7) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_af4f4cf7::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_af4f4cf7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nmk_app::Tstrata_kernel_segments_Defined>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_af620026> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_af620026 {
+        nmk_app::Tstrata_types_Result_af620026 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_af620026::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_af620026::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nmk_app::Tstrata_kernel_segments_Defined>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_af620026> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_af620026) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_af620026::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_af620026::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_DependentId>>>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_af8d8444> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_af8d8444 {
+        nmk_app::Tstrata_types_Result_af8d8444 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_af8d8444::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_af8d8444::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_DependentId>>>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_af8d8444> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_af8d8444) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_af8d8444::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_af8d8444::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Option_e67dac91>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_af9d5fe1> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_af9d5fe1 {
+        nmk_app::Tstrata_types_Result_af9d5fe1 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_af9d5fe1::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_af9d5fe1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Option_e67dac91>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_af9d5fe1> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_af9d5fe1) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_af9d5fe1::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_af9d5fe1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Option_a1c65d1b>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_b0cdcc13> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_b0cdcc13 {
+        nmk_app::Tstrata_types_Result_b0cdcc13 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_b0cdcc13::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_b0cdcc13::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Option_a1c65d1b>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_b0cdcc13> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_b0cdcc13) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_b0cdcc13::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_b0cdcc13::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -15443,6 +20310,29 @@ impl<A: OfNm<i64>, E: OfNm<nmk_app::Tstrata_types_EvalError>>
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_bbb79185::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_bbb79185::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Tuple2_4e5103a2>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_bbbc54a1> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_bbbc54a1 {
+        nmk_app::Tstrata_types_Result_bbbc54a1 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_bbbc54a1::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_bbbc54a1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Tuple2_4e5103a2>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_bbbc54a1> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_bbbc54a1) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_bbbc54a1::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_bbbc54a1::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -15589,6 +20479,106 @@ impl<
     }
 }
 
+impl<
+        A: ToNm<nmk_app::Tstrata_types_SegmentTestResult>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_c7f8ac6c> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_c7f8ac6c {
+        nmk_app::Tstrata_types_Result_c7f8ac6c {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_c7f8ac6c::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_c7f8ac6c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nmk_app::Tstrata_types_SegmentTestResult>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_c7f8ac6c> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_c7f8ac6c) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_c7f8ac6c::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_c7f8ac6c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Option_c822ccc5>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
+    ToNm<nmk_app::Tstrata_types_Result_ca7b3d99> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_ca7b3d99 {
+        nmk_app::Tstrata_types_Result_ca7b3d99 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_ca7b3d99::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_ca7b3d99::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Option_c822ccc5>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
+    OfNm<nmk_app::Tstrata_types_Result_ca7b3d99> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_ca7b3d99) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_ca7b3d99::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_ca7b3d99::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstrata_types_ViewDef>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_cc5ebdc6> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_cc5ebdc6 {
+        nmk_app::Tstrata_types_Result_cc5ebdc6 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_cc5ebdc6::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_cc5ebdc6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_types_ViewDef>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_cc5ebdc6> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_cc5ebdc6) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_cc5ebdc6::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_cc5ebdc6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nmk_app::Tstrata_kernel_segments_Analysis>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_d495bdd6> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_d495bdd6 {
+        nmk_app::Tstrata_types_Result_d495bdd6 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_d495bdd6::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_d495bdd6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nmk_app::Tstrata_kernel_segments_Analysis>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_d495bdd6> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_d495bdd6) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_d495bdd6::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_d495bdd6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nmk_app::Tstd_Tuple2_7b8fa3eb>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
     ToNm<nmk_app::Tstrata_types_Result_d6a6af9b> for Result<A, E>
 {
@@ -15612,6 +20602,29 @@ impl<A: OfNm<nmk_app::Tstd_Tuple2_7b8fa3eb>, E: OfNm<nmk_app::Tstrata_types_Doma
     }
 }
 
+impl<A: ToNm<nmk_app::Tstd_Map_24ea284f>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_db3949fc> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_db3949fc {
+        nmk_app::Tstrata_types_Result_db3949fc {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_db3949fc::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_db3949fc::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Map_24ea284f>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_db3949fc> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_db3949fc) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_db3949fc::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_db3949fc::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nmk_app::Tstd_Option_7a827052>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
     ToNm<nmk_app::Tstrata_types_Result_dbc2092e> for Result<A, E>
 {
@@ -15631,6 +20644,56 @@ impl<A: OfNm<nmk_app::Tstd_Option_7a827052>, E: OfNm<nmk_app::Tstrata_types_Doma
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_dbc2092e::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_dbc2092e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstd_Tuple2_a62a8eea>, E: ToNm<nmk_app::Tstrata_types_DomainError>>
+    ToNm<nmk_app::Tstrata_types_Result_dc975978> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_dc975978 {
+        nmk_app::Tstrata_types_Result_dc975978 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_dc975978::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_dc975978::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstd_Tuple2_a62a8eea>, E: OfNm<nmk_app::Tstrata_types_DomainError>>
+    OfNm<nmk_app::Tstrata_types_Result_dc975978> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_dc975978) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_dc975978::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_dc975978::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<Arc<Vec<nmk_app::Tstrata_types_AggregateGroup>>>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_df077c9f> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_df077c9f {
+        nmk_app::Tstrata_types_Result_df077c9f {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_df077c9f::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_df077c9f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<Arc<Vec<nmk_app::Tstrata_types_AggregateGroup>>>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_df077c9f> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_df077c9f) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_df077c9f::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_df077c9f::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -15662,6 +20725,29 @@ impl<
     }
 }
 
+impl<A: ToNm<nmk_app::Tstrata_kernel_query_plan_QueryPlan>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_e38d6b4c> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_e38d6b4c {
+        nmk_app::Tstrata_types_Result_e38d6b4c {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_e38d6b4c::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_e38d6b4c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_kernel_query_plan_QueryPlan>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_e38d6b4c> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_e38d6b4c) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_e38d6b4c::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_e38d6b4c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nmk_app::Tstd_Tuple3_77dd2460>, E: ToNm<nmk_app::Tstd_Tuple2_921eda06>>
     ToNm<nmk_app::Tstrata_types_Result_e4a67d84> for Result<A, E>
 {
@@ -15681,6 +20767,52 @@ impl<A: OfNm<nmk_app::Tstd_Tuple3_77dd2460>, E: OfNm<nmk_app::Tstd_Tuple2_921eda
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_e4a67d84::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_e4a67d84::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstrata_kernel_query_plan_IndexPlan>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_e4ffcd7d> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_e4ffcd7d {
+        nmk_app::Tstrata_types_Result_e4ffcd7d {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_e4ffcd7d::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_e4ffcd7d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_kernel_query_plan_IndexPlan>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_e4ffcd7d> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_e4ffcd7d) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_e4ffcd7d::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_e4ffcd7d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstrata_types_ObjectTypeDef>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_e536e12a> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_e536e12a {
+        nmk_app::Tstrata_types_Result_e536e12a {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_e536e12a::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_e536e12a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_types_ObjectTypeDef>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_e536e12a> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_e536e12a) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_e536e12a::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_e536e12a::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -15758,6 +20890,29 @@ impl<A: OfNm<nmk_app::Tstd_Option_3b8476c3>, E: OfNm<nmk_app::Tstrata_types_Doma
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_edcafb61::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_edcafb61::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstrata_types_ViewSection>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_ef75d7ff> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_ef75d7ff {
+        nmk_app::Tstrata_types_Result_ef75d7ff {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_ef75d7ff::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_ef75d7ff::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_types_ViewSection>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_ef75d7ff> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_ef75d7ff) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_ef75d7ff::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_ef75d7ff::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -15858,6 +21013,33 @@ impl<A: OfNm<u8>, E: OfNm<nmk_app::Tstrata_types_EvalError>>
     }
 }
 
+impl<
+        A: ToNm<nmk_app::Tstrata_kernel_retention_DuePage>,
+        E: ToNm<nmk_app::Tstrata_types_DomainError>,
+    > ToNm<nmk_app::Tstrata_types_Result_faa702cf> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_faa702cf {
+        nmk_app::Tstrata_types_Result_faa702cf {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_faa702cf::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_faa702cf::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nmk_app::Tstrata_kernel_retention_DuePage>,
+        E: OfNm<nmk_app::Tstrata_types_DomainError>,
+    > OfNm<nmk_app::Tstrata_types_Result_faa702cf> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_faa702cf) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_faa702cf::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_faa702cf::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nmk_app::Tstrata_types_Value>, E: ToNm<Arc<str>>>
     ToNm<nmk_app::Tstrata_types_Result_fb6d630f> for Result<A, E>
 {
@@ -15877,6 +21059,29 @@ impl<A: OfNm<nmk_app::Tstrata_types_Value>, E: OfNm<Arc<str>>>
         match &*n.v {
             nmk_app::__nm_Tstrata_types_Result_fb6d630f::C0(x) => Ok(A::of_nm(x)),
             nmk_app::__nm_Tstrata_types_Result_fb6d630f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nmk_app::Tstrata_types_FieldId>, E: ToNm<Arc<str>>>
+    ToNm<nmk_app::Tstrata_types_Result_fda84735> for Result<A, E>
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_Result_fda84735 {
+        nmk_app::Tstrata_types_Result_fda84735 {
+            v: Arc::new(match self {
+                Ok(x) => nmk_app::__nm_Tstrata_types_Result_fda84735::C0(x.to_nm()),
+                Err(x) => nmk_app::__nm_Tstrata_types_Result_fda84735::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nmk_app::Tstrata_types_FieldId>, E: OfNm<Arc<str>>>
+    OfNm<nmk_app::Tstrata_types_Result_fda84735> for Result<A, E>
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_Result_fda84735) -> Self {
+        match &*n.v {
+            nmk_app::__nm_Tstrata_types_Result_fda84735::C0(x) => Ok(A::of_nm(x)),
+            nmk_app::__nm_Tstrata_types_Result_fda84735::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -16991,6 +22196,36 @@ impl OfNm<nmk_app::Tstrata_types_SegmentKey> for strata_model_core::types::Segme
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_SegmentMember> for strata_model_core::types::SegmentMember {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_SegmentMember {
+        match self {
+            strata_model_core::types::SegmentMember {
+                person: x0,
+                since: x1,
+                version: x2,
+            } => nmk_app::Tstrata_types_SegmentMember {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_SegmentMember> for strata_model_core::types::SegmentMember {
+    fn of_nm(n: &nmk_app::Tstrata_types_SegmentMember) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            strata_model_core::types::SegmentMember {
+                person: OfNm::of_nm(x0),
+                since: OfNm::of_nm(x1),
+                version: OfNm::of_nm(x2),
+            }
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_SegmentMembershipEvent>
     for strata_model_core::types::SegmentMembershipEvent
 {
@@ -17036,6 +22271,32 @@ impl OfNm<nmk_app::Tstrata_types_SegmentMembershipEvent>
                 version: OfNm::of_nm(x4),
                 revision: OfNm::of_nm(x5),
                 hop: OfNm::of_nm(x6),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_types_SegmentPreview> for strata_model_core::types::SegmentPreview {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_SegmentPreview {
+        match self {
+            strata_model_core::types::SegmentPreview {
+                matched: x0,
+                examined: x1,
+            } => nmk_app::Tstrata_types_SegmentPreview {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_SegmentPreview> for strata_model_core::types::SegmentPreview {
+    fn of_nm(n: &nmk_app::Tstrata_types_SegmentPreview) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            strata_model_core::types::SegmentPreview {
+                matched: OfNm::of_nm(x0),
+                examined: OfNm::of_nm(x1),
             }
         }
     }
@@ -17111,6 +22372,36 @@ impl OfNm<nmk_app::Tstrata_types_SegmentSummary> for strata_model_core::types::S
                 segment: OfNm::of_nm(x0),
                 name: OfNm::of_nm(x1),
                 since: OfNm::of_nm(x2),
+            }
+        }
+    }
+}
+
+impl ToNm<nmk_app::Tstrata_types_SegmentTestResult>
+    for strata_model_core::types::SegmentTestResult
+{
+    fn to_nm(&self) -> nmk_app::Tstrata_types_SegmentTestResult {
+        match self {
+            strata_model_core::types::SegmentTestResult {
+                member: x0,
+                reads: x1,
+            } => nmk_app::Tstrata_types_SegmentTestResult {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_SegmentTestResult>
+    for strata_model_core::types::SegmentTestResult
+{
+    fn of_nm(n: &nmk_app::Tstrata_types_SegmentTestResult) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            strata_model_core::types::SegmentTestResult {
+                member: OfNm::of_nm(x0),
+                reads: OfNm::of_nm(x1),
             }
         }
     }
@@ -20232,6 +25523,24 @@ impl OfNm<nmk_app::Tstrata_types_Value> for strata_model_core::types::Value {
     }
 }
 
+impl ToNm<nmk_app::Tstrata_types_ValueMap> for strata_model_core::types::ValueMap {
+    fn to_nm(&self) -> nmk_app::Tstrata_types_ValueMap {
+        match self {
+            strata_model_core::types::ValueMap(x0) => {
+                nmk_app::Tstrata_types_ValueMap { f_0: x0.to_nm() }
+            }
+        }
+    }
+}
+impl OfNm<nmk_app::Tstrata_types_ValueMap> for strata_model_core::types::ValueMap {
+    fn of_nm(n: &nmk_app::Tstrata_types_ValueMap) -> Self {
+        {
+            let x0 = &n.f_0;
+            strata_model_core::types::ValueMap(OfNm::of_nm(x0))
+        }
+    }
+}
+
 impl ToNm<nmk_app::Tstrata_types_ViewDef> for strata_model_core::types::ViewDef {
     fn to_nm(&self) -> nmk_app::Tstrata_types_ViewDef {
         match self {
@@ -20427,6 +25736,14536 @@ impl OfNm<nmk_app::Tstrata_types_WorkflowTransition>
                 to: OfNm::of_nm(x2),
                 guard: OfNm::of_nm(x3),
                 set: OfNm::of_nm(x4),
+            }
+        }
+    }
+}
+
+/// The conversions to the planted emission (`noema/core/<crate>/planted`): the same translation
+/// with the planted defects in place. A swapped function that reaches one calls it while its
+/// switch is on (feature `planted-bugs`), so the tests that must catch the defect keep their meaning.
+#[cfg(feature = "planted-bugs")]
+pub(crate) mod planted {
+    use super::{OfNm, ToNm};
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::sync::Arc;
+
+    use nmkp_rt::Big;
+
+    /// Runs one call of the emitted code: its guards (fuel, depth, allocation) start afresh, as for a
+    /// root call. A Noema `fail` is a panic in the caller's thread, as the Rust it replaces panicked.
+    pub(crate) fn call<R>(f: impl FnOnce() -> R) -> R {
+        nmkp_app::__nm_guard_begin(u64::MAX);
+        f()
+    }
+
+    impl ToNm<Big> for usize {
+        fn to_nm(&self) -> Big {
+            nmkp_rt::__nm_bofu(*self as u128)
+        }
+    }
+    impl OfNm<Big> for usize {
+        fn of_nm(n: &Big) -> Self {
+            usize::try_from(nmkp_rt::__nm_btos(n.clone()))
+                .expect("a Noema int read back as usize is in range")
+        }
+    }
+    impl ToNm<Big> for isize {
+        fn to_nm(&self) -> Big {
+            nmkp_rt::__nm_bofs(*self as i128)
+        }
+    }
+    impl OfNm<Big> for isize {
+        fn of_nm(n: &Big) -> Self {
+            isize::try_from(nmkp_rt::__nm_btos(n.clone()))
+                .expect("a Noema int read back as isize is in range")
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_UiElement>>
+        ToNm<nmkp_app::Tstd_Map_074347ad> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_074347ad {
+            nmkp_app::Tstd_Map_074347ad {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_8c469107 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_UiElement>>
+        OfNm<nmkp_app::Tstd_Map_074347ad> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_074347ad) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_ConstraintId>,
+            V: ToNm<nmkp_app::Tstrata_types_UniqueDef>,
+        > ToNm<nmkp_app::Tstd_Map_0cc11342> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_0cc11342 {
+            nmkp_app::Tstd_Map_0cc11342 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_2418c7fc {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_ConstraintId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_UniqueDef>,
+        > OfNm<nmkp_app::Tstd_Map_0cc11342> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_0cc11342) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_TeamId>, V: ToNm<nmkp_app::Tstrata_types_TeamDef>>
+        ToNm<nmkp_app::Tstd_Map_190c4ff7> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_190c4ff7 {
+            nmkp_app::Tstd_Map_190c4ff7 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_1a9a23c6 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_TeamId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_TeamDef>,
+        > OfNm<nmkp_app::Tstd_Map_190c4ff7> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_190c4ff7) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_LedgerPoolName>,
+            V: ToNm<nmkp_app::Tstrata_types_LedgerPoolDecl>,
+        > ToNm<nmkp_app::Tstd_Map_19741f96> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_19741f96 {
+            nmkp_app::Tstd_Map_19741f96 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_44ac1e82 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_LedgerPoolName> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_LedgerPoolDecl>,
+        > OfNm<nmkp_app::Tstd_Map_19741f96> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_19741f96) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_TokenDecl>>
+        ToNm<nmkp_app::Tstd_Map_19a9c94d> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_19a9c94d {
+            nmkp_app::Tstd_Map_19a9c94d {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_f132b38e {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_TokenDecl>>
+        OfNm<nmkp_app::Tstd_Map_19a9c94d> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_19a9c94d) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_HeldOperationId>,
+            V: ToNm<nmkp_app::Tstrata_types_HeldOperation>,
+        > ToNm<nmkp_app::Tstd_Map_1df81b76> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_1df81b76 {
+            nmkp_app::Tstd_Map_1df81b76 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_e6fda874 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_HeldOperationId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_HeldOperation>,
+        > OfNm<nmkp_app::Tstd_Map_1df81b76> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_1df81b76) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_StepName>,
+            V: ToNm<nmkp_app::Tstrata_types_AutomationStepDef>,
+        > ToNm<nmkp_app::Tstd_Map_24ea284f> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_24ea284f {
+            nmkp_app::Tstd_Map_24ea284f {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_f4f1e80d {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_StepName> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_AutomationStepDef>,
+        > OfNm<nmkp_app::Tstd_Map_24ea284f> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_24ea284f) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_ViewId>, V: ToNm<nmkp_app::Tstrata_types_ViewDef>>
+        ToNm<nmkp_app::Tstd_Map_2cf67cf9> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_2cf67cf9 {
+            nmkp_app::Tstd_Map_2cf67cf9 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_d585d050 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_ViewId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_ViewDef>,
+        > OfNm<nmkp_app::Tstd_Map_2cf67cf9> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_2cf67cf9) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_WorkflowId>,
+            V: ToNm<nmkp_app::Tstrata_types_AutomationDef>,
+        > ToNm<nmkp_app::Tstd_Map_2d8a65c3> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_2d8a65c3 {
+            nmkp_app::Tstd_Map_2d8a65c3 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_cd9fd621 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_WorkflowId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_AutomationDef>,
+        > OfNm<nmkp_app::Tstd_Map_2d8a65c3> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_2d8a65c3) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_RoleId>,
+            V: ToNm<Arc<Vec<nmkp_app::Tstrata_types_Permission>>>,
+        > ToNm<nmkp_app::Tstd_Map_31574068> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_31574068 {
+            nmkp_app::Tstd_Map_31574068 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_d72919e0 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_RoleId> + Ord,
+            V: OfNm<Arc<Vec<nmkp_app::Tstrata_types_Permission>>>,
+        > OfNm<nmkp_app::Tstd_Map_31574068> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_31574068) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_FieldId>, V: ToNm<nmkp_app::Tstrata_types_FieldDef>>
+        ToNm<nmkp_app::Tstd_Map_32c06dab> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_32c06dab {
+            nmkp_app::Tstd_Map_32c06dab {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_0a298ea2 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_FieldId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_FieldDef>,
+        > OfNm<nmkp_app::Tstd_Map_32c06dab> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_32c06dab) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_SummaryGroup>>
+        ToNm<nmkp_app::Tstd_Map_37b1562c> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_37b1562c {
+            nmkp_app::Tstd_Map_37b1562c {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_2dbfe524 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_SummaryGroup>>
+        OfNm<nmkp_app::Tstd_Map_37b1562c> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_37b1562c) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_Json>> ToNm<nmkp_app::Tstd_Map_3e2222ea>
+        for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_3e2222ea {
+            nmkp_app::Tstd_Map_3e2222ea {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_10f8778a {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_Json>>
+        OfNm<nmkp_app::Tstd_Map_3e2222ea> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_3e2222ea) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstd_Map_3e2222ea> for serde_json::Map<String, serde_json::Value> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_3e2222ea {
+            nmkp_app::Tstd_Map_3e2222ea {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_10f8778a {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstd_Map_3e2222ea> for serde_json::Map<String, serde_json::Value> {
+        fn of_nm(n: &nmkp_app::Tstd_Map_3e2222ea) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (String::of_nm(&e.f_0), serde_json::Value::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_TenantOperationId>,
+            V: ToNm<nmkp_app::Tstrata_types_TenantOperationDef>,
+        > ToNm<nmkp_app::Tstd_Map_4319e4a8> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_4319e4a8 {
+            nmkp_app::Tstd_Map_4319e4a8 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_91c38160 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_TenantOperationId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_TenantOperationDef>,
+        > OfNm<nmkp_app::Tstd_Map_4319e4a8> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_4319e4a8) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_FieldId>, V: ToNm<nmkp_app::Tstrata_types_Expr>>
+        ToNm<nmkp_app::Tstd_Map_43abfc77> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_43abfc77 {
+            nmkp_app::Tstd_Map_43abfc77 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_a2ca5eaf {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<nmkp_app::Tstrata_types_FieldId> + Ord, V: OfNm<nmkp_app::Tstrata_types_Expr>>
+        OfNm<nmkp_app::Tstd_Map_43abfc77> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_43abfc77) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_ObjectTypeId>, V: ToNm<nmkp_app::Tstd_Map_b6bfd7da>>
+        ToNm<nmkp_app::Tstd_Map_4bb70482> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_4bb70482 {
+            nmkp_app::Tstd_Map_4bb70482 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_f2b70a2f {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_ObjectTypeId> + Ord,
+            V: OfNm<nmkp_app::Tstd_Map_b6bfd7da>,
+        > OfNm<nmkp_app::Tstd_Map_4bb70482> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_4bb70482) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_FieldId>, V: ToNm<nmkp_app::Tstrata_types_Value>>
+        ToNm<nmkp_app::Tstd_Map_53439446> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_53439446 {
+            nmkp_app::Tstd_Map_53439446 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_dbd99d95 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_FieldId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_Value>,
+        > OfNm<nmkp_app::Tstd_Map_53439446> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_53439446) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_RowJoin>>
+        ToNm<nmkp_app::Tstd_Map_55f0dfeb> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_55f0dfeb {
+            nmkp_app::Tstd_Map_55f0dfeb {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_00fe6f7c {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_RowJoin>>
+        OfNm<nmkp_app::Tstd_Map_55f0dfeb> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_55f0dfeb) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_ConstraintId>,
+            V: ToNm<nmkp_app::Tstrata_types_ConstraintDef>,
+        > ToNm<nmkp_app::Tstd_Map_59763ed2> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_59763ed2 {
+            nmkp_app::Tstd_Map_59763ed2 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_cf495002 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_ConstraintId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_ConstraintDef>,
+        > OfNm<nmkp_app::Tstd_Map_59763ed2> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_59763ed2) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_TenantId>,
+            V: ToNm<nmkp_app::Tstrata_types_TenantState>,
+        > ToNm<nmkp_app::Tstd_Map_5d3037b4> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_5d3037b4 {
+            nmkp_app::Tstd_Map_5d3037b4 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_cd5cfc42 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_TenantId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_TenantState>,
+        > OfNm<nmkp_app::Tstd_Map_5d3037b4> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_5d3037b4) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_TemplateId>,
+            V: ToNm<nmkp_app::Tstrata_types_NoticeTemplateDecl>,
+        > ToNm<nmkp_app::Tstd_Map_6067714f> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_6067714f {
+            nmkp_app::Tstd_Map_6067714f {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_07461b06 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_TemplateId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_NoticeTemplateDecl>,
+        > OfNm<nmkp_app::Tstd_Map_6067714f> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_6067714f) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_LedgerAccount>>
+        ToNm<nmkp_app::Tstd_Map_6a04d885> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_6a04d885 {
+            nmkp_app::Tstd_Map_6a04d885 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_ca22d448 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_LedgerAccount>>
+        OfNm<nmkp_app::Tstd_Map_6a04d885> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_6a04d885) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_Value>, V: ToNm<i128>> ToNm<nmkp_app::Tstd_Map_787012b6>
+        for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_787012b6 {
+            nmkp_app::Tstd_Map_787012b6 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_ce8b803a {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<nmkp_app::Tstrata_types_Value> + Ord, V: OfNm<i128>>
+        OfNm<nmkp_app::Tstd_Map_787012b6> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_787012b6) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_Value>>
+        ToNm<nmkp_app::Tstd_Map_7ba94ddd> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_7ba94ddd {
+            nmkp_app::Tstd_Map_7ba94ddd {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_21f6e423 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_Value>>
+        OfNm<nmkp_app::Tstd_Map_7ba94ddd> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_7ba94ddd) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_ObjectTypeId>,
+            V: ToNm<nmkp_app::Tstrata_types_ObjectTypeDef>,
+        > ToNm<nmkp_app::Tstd_Map_8000f1a8> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_8000f1a8 {
+            nmkp_app::Tstd_Map_8000f1a8 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_bb2985d5 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_ObjectTypeId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_ObjectTypeDef>,
+        > OfNm<nmkp_app::Tstd_Map_8000f1a8> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_8000f1a8) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_QueryId>, V: ToNm<nmkp_app::Tstrata_types_QueryDef>>
+        ToNm<nmkp_app::Tstd_Map_83000ed9> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_83000ed9 {
+            nmkp_app::Tstd_Map_83000ed9 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_81d8a9a3 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_QueryId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_QueryDef>,
+        > OfNm<nmkp_app::Tstd_Map_83000ed9> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_83000ed9) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_ProductId>,
+            V: ToNm<nmkp_app::Tstrata_types_InstalledProduct>,
+        > ToNm<nmkp_app::Tstd_Map_876041ad> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_876041ad {
+            nmkp_app::Tstd_Map_876041ad {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_e24709cc {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_ProductId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_InstalledProduct>,
+        > OfNm<nmkp_app::Tstd_Map_876041ad> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_876041ad) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_TemplateId>,
+            V: ToNm<nmkp_app::Tstrata_types_MailTemplateDecl>,
+        > ToNm<nmkp_app::Tstd_Map_89c59361> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_89c59361 {
+            nmkp_app::Tstd_Map_89c59361 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_e0dbabe7 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_TemplateId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_MailTemplateDecl>,
+        > OfNm<nmkp_app::Tstd_Map_89c59361> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_89c59361) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_07de8b64>>>,
+            V: ToNm<Arc<Vec<nmkp_app::Tstrata_kernel_aggregates_Row>>>,
+        > ToNm<nmkp_app::Tstd_Map_8da33cbf> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_8da33cbf {
+            nmkp_app::Tstd_Map_8da33cbf {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_a62a73c8 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<Arc<Vec<nmkp_app::Tstd_Tuple2_07de8b64>>> + Ord,
+            V: OfNm<Arc<Vec<nmkp_app::Tstrata_kernel_aggregates_Row>>>,
+        > OfNm<nmkp_app::Tstd_Map_8da33cbf> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_8da33cbf) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_LedgerUnit>,
+            V: ToNm<nmkp_app::Tstrata_types_LedgerUnitDecl>,
+        > ToNm<nmkp_app::Tstd_Map_918c0c4a> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_918c0c4a {
+            nmkp_app::Tstd_Map_918c0c4a {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_6b78a7a0 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_LedgerUnit> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_LedgerUnitDecl>,
+        > OfNm<nmkp_app::Tstd_Map_918c0c4a> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_918c0c4a) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<Arc<Vec<nmkp_app::Tstrata_types_LedgerEntry>>>>
+        ToNm<nmkp_app::Tstd_Map_928d38c4> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_928d38c4 {
+            nmkp_app::Tstd_Map_928d38c4 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_9239d91d {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<Arc<Vec<nmkp_app::Tstrata_types_LedgerEntry>>>>
+        OfNm<nmkp_app::Tstd_Map_928d38c4> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_928d38c4) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_FieldId>, V: ToNm<nmkp_app::Tstrata_types_FieldType>>
+        ToNm<nmkp_app::Tstd_Map_a09e0c29> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_a09e0c29 {
+            nmkp_app::Tstd_Map_a09e0c29 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_51a06575 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_FieldId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_FieldType>,
+        > OfNm<nmkp_app::Tstd_Map_a09e0c29> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_a09e0c29) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_TriggerId>,
+            V: ToNm<nmkp_app::Tstrata_types_TriggerDef>,
+        > ToNm<nmkp_app::Tstd_Map_a25d6b91> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_a25d6b91 {
+            nmkp_app::Tstd_Map_a25d6b91 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_54c62a41 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_TriggerId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_TriggerDef>,
+        > OfNm<nmkp_app::Tstd_Map_a25d6b91> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_a25d6b91) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_HoldRuleId>,
+            V: ToNm<nmkp_app::Tstrata_types_HoldRule>,
+        > ToNm<nmkp_app::Tstd_Map_b34b1416> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_b34b1416 {
+            nmkp_app::Tstd_Map_b34b1416 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_01560dd5 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_HoldRuleId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_HoldRule>,
+        > OfNm<nmkp_app::Tstd_Map_b34b1416> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_b34b1416) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_PrincipalId>, V: ToNm<nmkp_app::Tstd_Set_a4e5261e>>
+        ToNm<nmkp_app::Tstd_Map_b4c7e4e8> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_b4c7e4e8 {
+            nmkp_app::Tstd_Map_b4c7e4e8 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_2e9cfd43 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_PrincipalId> + Ord,
+            V: OfNm<nmkp_app::Tstd_Set_a4e5261e>,
+        > OfNm<nmkp_app::Tstd_Map_b4c7e4e8> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_b4c7e4e8) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_RecordId>, V: ToNm<nmkp_app::Tstrata_types_Record>>
+        ToNm<nmkp_app::Tstd_Map_b6bfd7da> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_b6bfd7da {
+            nmkp_app::Tstd_Map_b6bfd7da {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_6f32a235 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_RecordId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_Record>,
+        > OfNm<nmkp_app::Tstd_Map_b6bfd7da> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_b6bfd7da) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_FieldId>,
+            V: ToNm<nmkp_app::Tstrata_types_UiFieldDisplay>,
+        > ToNm<nmkp_app::Tstd_Map_b6eb4a85> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_b6eb4a85 {
+            nmkp_app::Tstd_Map_b6eb4a85 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_36398dd8 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_FieldId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_UiFieldDisplay>,
+        > OfNm<nmkp_app::Tstd_Map_b6eb4a85> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_b6eb4a85) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_InvitationId>,
+            V: ToNm<nmkp_app::Tstrata_types_InvitationDef>,
+        > ToNm<nmkp_app::Tstd_Map_ba2d27d0> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_ba2d27d0 {
+            nmkp_app::Tstd_Map_ba2d27d0 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_b2b1ccab {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_InvitationId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_InvitationDef>,
+        > OfNm<nmkp_app::Tstd_Map_ba2d27d0> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_ba2d27d0) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_ArgSource>>
+        ToNm<nmkp_app::Tstd_Map_be31dcb4> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_be31dcb4 {
+            nmkp_app::Tstd_Map_be31dcb4 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_ee79482c {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_ArgSource>>
+        OfNm<nmkp_app::Tstd_Map_be31dcb4> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_be31dcb4) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_PolicyId>, V: ToNm<nmkp_app::Tstrata_types_PolicyDef>>
+        ToNm<nmkp_app::Tstd_Map_c09b7cca> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_c09b7cca {
+            nmkp_app::Tstd_Map_c09b7cca {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_a242547d {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_PolicyId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_PolicyDef>,
+        > OfNm<nmkp_app::Tstd_Map_c09b7cca> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_c09b7cca) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_WorkflowId>,
+            V: ToNm<nmkp_app::Tstrata_types_WorkflowDef>,
+        > ToNm<nmkp_app::Tstd_Map_c971934e> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_c971934e {
+            nmkp_app::Tstd_Map_c971934e {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_05976207 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_WorkflowId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_WorkflowDef>,
+        > OfNm<nmkp_app::Tstd_Map_c971934e> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_c971934e) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_SettingId>,
+            V: ToNm<nmkp_app::Tstrata_types_SettingDef>,
+        > ToNm<nmkp_app::Tstd_Map_ca3cda9c> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_ca3cda9c {
+            nmkp_app::Tstd_Map_ca3cda9c {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_ce2945c9 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_SettingId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_SettingDef>,
+        > OfNm<nmkp_app::Tstd_Map_ca3cda9c> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_ca3cda9c) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_RowMark>>
+        ToNm<nmkp_app::Tstd_Map_cca7c101> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_cca7c101 {
+            nmkp_app::Tstd_Map_cca7c101 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_5e3756a3 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_RowMark>>
+        OfNm<nmkp_app::Tstd_Map_cca7c101> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_cca7c101) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_Expr>> ToNm<nmkp_app::Tstd_Map_ce0fae1e>
+        for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_ce0fae1e {
+            nmkp_app::Tstd_Map_ce0fae1e {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_f8850f8a {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_Expr>>
+        OfNm<nmkp_app::Tstd_Map_ce0fae1e> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_ce0fae1e) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_CapabilityName>,
+            V: ToNm<nmkp_app::Tstrata_types_CapabilityDef>,
+        > ToNm<nmkp_app::Tstd_Map_d4f4b733> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_d4f4b733 {
+            nmkp_app::Tstd_Map_d4f4b733 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_50e573b2 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_CapabilityName> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_CapabilityDef>,
+        > OfNm<nmkp_app::Tstd_Map_d4f4b733> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_d4f4b733) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_RoleId>, V: ToNm<nmkp_app::Tstrata_types_RoleDef>>
+        ToNm<nmkp_app::Tstd_Map_d57eb5a3> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_d57eb5a3 {
+            nmkp_app::Tstd_Map_d57eb5a3 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_243d0800 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_RoleId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_RoleDef>,
+        > OfNm<nmkp_app::Tstd_Map_d57eb5a3> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_d57eb5a3) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_SettingOverride>>
+        ToNm<nmkp_app::Tstd_Map_dc9deafb> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_dc9deafb {
+            nmkp_app::Tstd_Map_dc9deafb {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_34a61b54 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_SettingOverride>>
+        OfNm<nmkp_app::Tstd_Map_dc9deafb> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_dc9deafb) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_SummaryState>>
+        ToNm<nmkp_app::Tstd_Map_e0bd5aa4> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_e0bd5aa4 {
+            nmkp_app::Tstd_Map_e0bd5aa4 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_10cbc939 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_SummaryState>>
+        OfNm<nmkp_app::Tstd_Map_e0bd5aa4> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_e0bd5aa4) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<nmkp_app::Tstrata_types_SettingId>, V: ToNm<u64>> ToNm<nmkp_app::Tstd_Map_e27ac76d>
+        for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_e27ac76d {
+            nmkp_app::Tstd_Map_e27ac76d {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_b1f478a3 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<nmkp_app::Tstrata_types_SettingId> + Ord, V: OfNm<u64>>
+        OfNm<nmkp_app::Tstd_Map_e27ac76d> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_e27ac76d) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_kernel_summary_Declared>>
+        ToNm<nmkp_app::Tstd_Map_e838bb02> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_e838bb02 {
+            nmkp_app::Tstd_Map_e838bb02 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_adeac801 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_kernel_summary_Declared>>
+        OfNm<nmkp_app::Tstd_Map_e838bb02> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_e838bb02) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<
+            K: ToNm<nmkp_app::Tstrata_types_SeparationId>,
+            V: ToNm<nmkp_app::Tstrata_types_SeparationDef>,
+        > ToNm<nmkp_app::Tstd_Map_f76c967d> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_f76c967d {
+            nmkp_app::Tstd_Map_f76c967d {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_88be949b {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<
+            K: OfNm<nmkp_app::Tstrata_types_SeparationId> + Ord,
+            V: OfNm<nmkp_app::Tstrata_types_SeparationDef>,
+        > OfNm<nmkp_app::Tstd_Map_f76c967d> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_f76c967d) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<Arc<str>>> ToNm<nmkp_app::Tstd_Map_f7883c28> for BTreeMap<K, V> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_f7883c28 {
+            nmkp_app::Tstd_Map_f7883c28 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_c93ae201 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<Arc<str>>> OfNm<nmkp_app::Tstd_Map_f7883c28>
+        for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_f7883c28) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<K: ToNm<Arc<str>>, V: ToNm<nmkp_app::Tstrata_types_ViewSection>>
+        ToNm<nmkp_app::Tstd_Map_fbadeb07> for BTreeMap<K, V>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Map_fbadeb07 {
+            nmkp_app::Tstd_Map_fbadeb07 {
+                f_0: Arc::new(
+                    self.iter()
+                        .map(|(k, v)| nmkp_app::Tstd_Tuple2_12d38a66 {
+                            f_0: k.to_nm(),
+                            f_1: v.to_nm(),
+                        })
+                        .collect(),
+                ),
+            }
+        }
+    }
+
+    impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmkp_app::Tstrata_types_ViewSection>>
+        OfNm<nmkp_app::Tstd_Map_fbadeb07> for BTreeMap<K, V>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Map_fbadeb07) -> Self {
+            n.f_0
+                .iter()
+                .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+                .collect()
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Set_ea0251ef>> ToNm<nmkp_app::Tstd_Option_0035ef32> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_0035ef32 {
+            nmkp_app::Tstd_Option_0035ef32 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_0035ef32::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_0035ef32::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Set_ea0251ef>> OfNm<nmkp_app::Tstd_Option_0035ef32> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_0035ef32) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_0035ef32::C0 => None,
+                nmkp_app::__nm_Tstd_Option_0035ef32::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_d4f4b733>> ToNm<nmkp_app::Tstd_Option_036c948e> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_036c948e {
+            nmkp_app::Tstd_Option_036c948e {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_036c948e::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_036c948e::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_d4f4b733>> OfNm<nmkp_app::Tstd_Option_036c948e> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_036c948e) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_036c948e::C0 => None,
+                nmkp_app::__nm_Tstd_Option_036c948e::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerAmount>> ToNm<nmkp_app::Tstd_Option_04403683>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_04403683 {
+            nmkp_app::Tstd_Option_04403683 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_04403683::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_04403683::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerAmount>> OfNm<nmkp_app::Tstd_Option_04403683>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_04403683) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_04403683::C0 => None,
+                nmkp_app::__nm_Tstd_Option_04403683::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_kernel_summary_Declared>> ToNm<nmkp_app::Tstd_Option_0802e22f>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_0802e22f {
+            nmkp_app::Tstd_Option_0802e22f {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_0802e22f::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_0802e22f::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_kernel_summary_Declared>> OfNm<nmkp_app::Tstd_Option_0802e22f>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_0802e22f) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_0802e22f::C0 => None,
+                nmkp_app::__nm_Tstd_Option_0802e22f::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_6067714f>> ToNm<nmkp_app::Tstd_Option_08182db2> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_08182db2 {
+            nmkp_app::Tstd_Option_08182db2 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_08182db2::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_08182db2::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_6067714f>> OfNm<nmkp_app::Tstd_Option_08182db2> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_08182db2) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_08182db2::C0 => None,
+                nmkp_app::__nm_Tstd_Option_08182db2::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SettingLevel>> ToNm<nmkp_app::Tstd_Option_0a901e80>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_0a901e80 {
+            nmkp_app::Tstd_Option_0a901e80 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_0a901e80::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_0a901e80::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SettingLevel>> OfNm<nmkp_app::Tstd_Option_0a901e80>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_0a901e80) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_0a901e80::C0 => None,
+                nmkp_app::__nm_Tstd_Option_0a901e80::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_FieldDef>> ToNm<nmkp_app::Tstd_Option_0e9265c3> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_0e9265c3 {
+            nmkp_app::Tstd_Option_0e9265c3 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_0e9265c3::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_0e9265c3::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_FieldDef>> OfNm<nmkp_app::Tstd_Option_0e9265c3> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_0e9265c3) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_0e9265c3::C0 => None,
+                nmkp_app::__nm_Tstd_Option_0e9265c3::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_TreeDef>> ToNm<nmkp_app::Tstd_Option_1397fb54> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_1397fb54 {
+            nmkp_app::Tstd_Option_1397fb54 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_1397fb54::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_1397fb54::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_TreeDef>> OfNm<nmkp_app::Tstd_Option_1397fb54> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_1397fb54) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_1397fb54::C0 => None,
+                nmkp_app::__nm_Tstd_Option_1397fb54::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerScope>> ToNm<nmkp_app::Tstd_Option_19a690c6>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_19a690c6 {
+            nmkp_app::Tstd_Option_19a690c6 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_19a690c6::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_19a690c6::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerScope>> OfNm<nmkp_app::Tstd_Option_19a690c6>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_19a690c6) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_19a690c6::C0 => None,
+                nmkp_app::__nm_Tstd_Option_19a690c6::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_PrincipalId>> ToNm<nmkp_app::Tstd_Option_1e1b3699>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_1e1b3699 {
+            nmkp_app::Tstd_Option_1e1b3699 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_1e1b3699::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_1e1b3699::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_PrincipalId>> OfNm<nmkp_app::Tstd_Option_1e1b3699>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_1e1b3699) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_1e1b3699::C0 => None,
+                nmkp_app::__nm_Tstd_Option_1e1b3699::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerUnit>> ToNm<nmkp_app::Tstd_Option_1e37c2cf>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_1e37c2cf {
+            nmkp_app::Tstd_Option_1e37c2cf {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_1e37c2cf::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_1e37c2cf::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerUnit>> OfNm<nmkp_app::Tstd_Option_1e37c2cf>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_1e37c2cf) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_1e37c2cf::C0 => None,
+                nmkp_app::__nm_Tstd_Option_1e37c2cf::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<Arc<Vec<nmkp_app::Tstrata_types_Permission>>>> ToNm<nmkp_app::Tstd_Option_236bd226>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_236bd226 {
+            nmkp_app::Tstd_Option_236bd226 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_236bd226::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_236bd226::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<Arc<Vec<nmkp_app::Tstrata_types_Permission>>>> OfNm<nmkp_app::Tstd_Option_236bd226>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_236bd226) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_236bd226::C0 => None,
+                nmkp_app::__nm_Tstd_Option_236bd226::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_Normalisation>> ToNm<nmkp_app::Tstd_Option_256324a5>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_256324a5 {
+            nmkp_app::Tstd_Option_256324a5 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_256324a5::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_256324a5::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_Normalisation>> OfNm<nmkp_app::Tstd_Option_256324a5>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_256324a5) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_256324a5::C0 => None,
+                nmkp_app::__nm_Tstd_Option_256324a5::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_FieldType>> ToNm<nmkp_app::Tstd_Option_265ff280>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_265ff280 {
+            nmkp_app::Tstd_Option_265ff280 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_265ff280::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_265ff280::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_FieldType>> OfNm<nmkp_app::Tstd_Option_265ff280>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_265ff280) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_265ff280::C0 => None,
+                nmkp_app::__nm_Tstd_Option_265ff280::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_Expr>> ToNm<nmkp_app::Tstd_Option_28e54c83> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_28e54c83 {
+            nmkp_app::Tstd_Option_28e54c83 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_28e54c83::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_28e54c83::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_Expr>> OfNm<nmkp_app::Tstd_Option_28e54c83> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_28e54c83) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_28e54c83::C0 => None,
+                nmkp_app::__nm_Tstd_Option_28e54c83::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerExpiry>> ToNm<nmkp_app::Tstd_Option_28ed1865>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_28ed1865 {
+            nmkp_app::Tstd_Option_28ed1865 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_28ed1865::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_28ed1865::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerExpiry>> OfNm<nmkp_app::Tstd_Option_28ed1865>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_28ed1865) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_28ed1865::C0 => None,
+                nmkp_app::__nm_Tstd_Option_28ed1865::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SummaryDecl>> ToNm<nmkp_app::Tstd_Option_2ff8609c>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_2ff8609c {
+            nmkp_app::Tstd_Option_2ff8609c {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_2ff8609c::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_2ff8609c::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SummaryDecl>> OfNm<nmkp_app::Tstd_Option_2ff8609c>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_2ff8609c) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_2ff8609c::C0 => None,
+                nmkp_app::__nm_Tstd_Option_2ff8609c::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SegmentId>> ToNm<nmkp_app::Tstd_Option_34f1e213>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_34f1e213 {
+            nmkp_app::Tstd_Option_34f1e213 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_34f1e213::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_34f1e213::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SegmentId>> OfNm<nmkp_app::Tstd_Option_34f1e213>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_34f1e213) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_34f1e213::C0 => None,
+                nmkp_app::__nm_Tstd_Option_34f1e213::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_UiWhenRefused>> ToNm<nmkp_app::Tstd_Option_3624ff86>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_3624ff86 {
+            nmkp_app::Tstd_Option_3624ff86 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_3624ff86::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_3624ff86::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_UiWhenRefused>> OfNm<nmkp_app::Tstd_Option_3624ff86>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_3624ff86) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_3624ff86::C0 => None,
+                nmkp_app::__nm_Tstd_Option_3624ff86::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_TenantOperationSubject>>
+        ToNm<nmkp_app::Tstd_Option_36a743c9> for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_36a743c9 {
+            nmkp_app::Tstd_Option_36a743c9 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_36a743c9::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_36a743c9::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_TenantOperationSubject>>
+        OfNm<nmkp_app::Tstd_Option_36a743c9> for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_36a743c9) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_36a743c9::C0 => None,
+                nmkp_app::__nm_Tstd_Option_36a743c9::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_4319e4a8>> ToNm<nmkp_app::Tstd_Option_3723395b> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_3723395b {
+            nmkp_app::Tstd_Option_3723395b {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_3723395b::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_3723395b::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_4319e4a8>> OfNm<nmkp_app::Tstd_Option_3723395b> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_3723395b) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_3723395b::C0 => None,
+                nmkp_app::__nm_Tstd_Option_3723395b::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<Arc<Vec<nmkp_app::Tstrata_types_LedgerBucket>>>>
+        ToNm<nmkp_app::Tstd_Option_3b775134> for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_3b775134 {
+            nmkp_app::Tstd_Option_3b775134 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_3b775134::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_3b775134::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<Arc<Vec<nmkp_app::Tstrata_types_LedgerBucket>>>>
+        OfNm<nmkp_app::Tstd_Option_3b775134> for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_3b775134) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_3b775134::C0 => None,
+                nmkp_app::__nm_Tstd_Option_3b775134::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_ProductId>> ToNm<nmkp_app::Tstd_Option_3c059af0>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_3c059af0 {
+            nmkp_app::Tstd_Option_3c059af0 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_3c059af0::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_3c059af0::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_ProductId>> OfNm<nmkp_app::Tstd_Option_3c059af0>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_3c059af0) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_3c059af0::C0 => None,
+                nmkp_app::__nm_Tstd_Option_3c059af0::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerPeriod>> ToNm<nmkp_app::Tstd_Option_3e83249f>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_3e83249f {
+            nmkp_app::Tstd_Option_3e83249f {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_3e83249f::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_3e83249f::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerPeriod>> OfNm<nmkp_app::Tstd_Option_3e83249f>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_3e83249f) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_3e83249f::C0 => None,
+                nmkp_app::__nm_Tstd_Option_3e83249f::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_AggregateDef>> ToNm<nmkp_app::Tstd_Option_414b82b7>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_414b82b7 {
+            nmkp_app::Tstd_Option_414b82b7 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_414b82b7::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_414b82b7::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_AggregateDef>> OfNm<nmkp_app::Tstd_Option_414b82b7>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_414b82b7) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_414b82b7::C0 => None,
+                nmkp_app::__nm_Tstd_Option_414b82b7::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_be31dcb4>> ToNm<nmkp_app::Tstd_Option_4754939d> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_4754939d {
+            nmkp_app::Tstd_Option_4754939d {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_4754939d::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_4754939d::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_be31dcb4>> OfNm<nmkp_app::Tstd_Option_4754939d> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_4754939d) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_4754939d::C0 => None,
+                nmkp_app::__nm_Tstd_Option_4754939d::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_RetentionRule>> ToNm<nmkp_app::Tstd_Option_477ee66a>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_477ee66a {
+            nmkp_app::Tstd_Option_477ee66a {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_477ee66a::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_477ee66a::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_RetentionRule>> OfNm<nmkp_app::Tstd_Option_477ee66a>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_477ee66a) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_477ee66a::C0 => None,
+                nmkp_app::__nm_Tstd_Option_477ee66a::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_Shape>> ToNm<nmkp_app::Tstd_Option_4876a7a4> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_4876a7a4 {
+            nmkp_app::Tstd_Option_4876a7a4 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_4876a7a4::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_4876a7a4::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_Shape>> OfNm<nmkp_app::Tstd_Option_4876a7a4> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_4876a7a4) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_4876a7a4::C0 => None,
+                nmkp_app::__nm_Tstd_Option_4876a7a4::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_89c59361>> ToNm<nmkp_app::Tstd_Option_4aadd276> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_4aadd276 {
+            nmkp_app::Tstd_Option_4aadd276 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_4aadd276::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_4aadd276::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_89c59361>> OfNm<nmkp_app::Tstd_Option_4aadd276> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_4aadd276) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_4aadd276::C0 => None,
+                nmkp_app::__nm_Tstd_Option_4aadd276::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Tuple2_059acdc9>> ToNm<nmkp_app::Tstd_Option_51a4190c> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_51a4190c {
+            nmkp_app::Tstd_Option_51a4190c {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_51a4190c::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_51a4190c::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Tuple2_059acdc9>> OfNm<nmkp_app::Tstd_Option_51a4190c> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_51a4190c) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_51a4190c::C0 => None,
+                nmkp_app::__nm_Tstd_Option_51a4190c::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_TeamId>> ToNm<nmkp_app::Tstd_Option_55a4d743> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_55a4d743 {
+            nmkp_app::Tstd_Option_55a4d743 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_55a4d743::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_55a4d743::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_TeamId>> OfNm<nmkp_app::Tstd_Option_55a4d743> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_55a4d743) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_55a4d743::C0 => None,
+                nmkp_app::__nm_Tstd_Option_55a4d743::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_kernel_model_core_tenant_rule_language_Record>>
+        ToNm<nmkp_app::Tstd_Option_59b01493> for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_59b01493 {
+            nmkp_app::Tstd_Option_59b01493 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_59b01493::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_59b01493::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_kernel_model_core_tenant_rule_language_Record>>
+        OfNm<nmkp_app::Tstd_Option_59b01493> for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_59b01493) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_59b01493::C0 => None,
+                nmkp_app::__nm_Tstd_Option_59b01493::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LanguageTag>> ToNm<nmkp_app::Tstd_Option_5db7c0d0>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_5db7c0d0 {
+            nmkp_app::Tstd_Option_5db7c0d0 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_5db7c0d0::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_5db7c0d0::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LanguageTag>> OfNm<nmkp_app::Tstd_Option_5db7c0d0>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_5db7c0d0) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_5db7c0d0::C0 => None,
+                nmkp_app::__nm_Tstd_Option_5db7c0d0::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<Arc<Vec<nmkp_app::Tstrata_types_ScopedRole>>>> ToNm<nmkp_app::Tstd_Option_5ecd551b>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_5ecd551b {
+            nmkp_app::Tstd_Option_5ecd551b {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_5ecd551b::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_5ecd551b::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<Arc<Vec<nmkp_app::Tstrata_types_ScopedRole>>>> OfNm<nmkp_app::Tstd_Option_5ecd551b>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_5ecd551b) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_5ecd551b::C0 => None,
+                nmkp_app::__nm_Tstd_Option_5ecd551b::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SchemaVersion>> ToNm<nmkp_app::Tstd_Option_5fb31810>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_5fb31810 {
+            nmkp_app::Tstd_Option_5fb31810 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_5fb31810::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_5fb31810::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SchemaVersion>> OfNm<nmkp_app::Tstd_Option_5fb31810>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_5fb31810) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_5fb31810::C0 => None,
+                nmkp_app::__nm_Tstd_Option_5fb31810::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_TenantState>> ToNm<nmkp_app::Tstd_Option_6085bea9>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_6085bea9 {
+            nmkp_app::Tstd_Option_6085bea9 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_6085bea9::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_6085bea9::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_TenantState>> OfNm<nmkp_app::Tstd_Option_6085bea9>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_6085bea9) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_6085bea9::C0 => None,
+                nmkp_app::__nm_Tstd_Option_6085bea9::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerDeclarations>> ToNm<nmkp_app::Tstd_Option_65b8b3a0>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_65b8b3a0 {
+            nmkp_app::Tstd_Option_65b8b3a0 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_65b8b3a0::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_65b8b3a0::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerDeclarations>> OfNm<nmkp_app::Tstd_Option_65b8b3a0>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_65b8b3a0) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_65b8b3a0::C0 => None,
+                nmkp_app::__nm_Tstd_Option_65b8b3a0::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_Principal>> ToNm<nmkp_app::Tstd_Option_661ee55f>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_661ee55f {
+            nmkp_app::Tstd_Option_661ee55f {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_661ee55f::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_661ee55f::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_Principal>> OfNm<nmkp_app::Tstd_Option_661ee55f>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_661ee55f) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_661ee55f::C0 => None,
+                nmkp_app::__nm_Tstd_Option_661ee55f::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_DomainError>> ToNm<nmkp_app::Tstd_Option_6699705b>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_6699705b {
+            nmkp_app::Tstd_Option_6699705b {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_6699705b::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_6699705b::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_DomainError>> OfNm<nmkp_app::Tstd_Option_6699705b>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_6699705b) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_6699705b::C0 => None,
+                nmkp_app::__nm_Tstd_Option_6699705b::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_kernel_query_plan_FilterAccess>>
+        ToNm<nmkp_app::Tstd_Option_6916384a> for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_6916384a {
+            nmkp_app::Tstd_Option_6916384a {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_6916384a::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_6916384a::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_kernel_query_plan_FilterAccess>>
+        OfNm<nmkp_app::Tstd_Option_6916384a> for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_6916384a) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_6916384a::C0 => None,
+                nmkp_app::__nm_Tstd_Option_6916384a::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<Arc<Vec<nmkp_app::Tstrata_kernel_aggregates_Row>>>>
+        ToNm<nmkp_app::Tstd_Option_6a090b69> for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_6a090b69 {
+            nmkp_app::Tstd_Option_6a090b69 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_6a090b69::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_6a090b69::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<Arc<Vec<nmkp_app::Tstrata_kernel_aggregates_Row>>>>
+        OfNm<nmkp_app::Tstd_Option_6a090b69> for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_6a090b69) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_6a090b69::C0 => None,
+                nmkp_app::__nm_Tstd_Option_6a090b69::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_55f0dfeb>> ToNm<nmkp_app::Tstd_Option_6e9b9f74> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_6e9b9f74 {
+            nmkp_app::Tstd_Option_6e9b9f74 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_6e9b9f74::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_6e9b9f74::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_55f0dfeb>> OfNm<nmkp_app::Tstd_Option_6e9b9f74> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_6e9b9f74) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_6e9b9f74::C0 => None,
+                nmkp_app::__nm_Tstd_Option_6e9b9f74::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_AutomationState>> ToNm<nmkp_app::Tstd_Option_7689685b>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_7689685b {
+            nmkp_app::Tstd_Option_7689685b {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_7689685b::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_7689685b::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_AutomationState>> OfNm<nmkp_app::Tstd_Option_7689685b>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_7689685b) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_7689685b::C0 => None,
+                nmkp_app::__nm_Tstd_Option_7689685b::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_IndexPosition>> ToNm<nmkp_app::Tstd_Option_7793767e>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_7793767e {
+            nmkp_app::Tstd_Option_7793767e {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_7793767e::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_7793767e::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_IndexPosition>> OfNm<nmkp_app::Tstd_Option_7793767e>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_7793767e) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_7793767e::C0 => None,
+                nmkp_app::__nm_Tstd_Option_7793767e::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_876041ad>> ToNm<nmkp_app::Tstd_Option_7acb0ed7> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_7acb0ed7 {
+            nmkp_app::Tstd_Option_7acb0ed7 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_7acb0ed7::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_7acb0ed7::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_876041ad>> OfNm<nmkp_app::Tstd_Option_7acb0ed7> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_7acb0ed7) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_7acb0ed7::C0 => None,
+                nmkp_app::__nm_Tstd_Option_7acb0ed7::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<Arc<Vec<nmkp_app::Tstrata_types_UiOption>>>> ToNm<nmkp_app::Tstd_Option_7b468963>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_7b468963 {
+            nmkp_app::Tstd_Option_7b468963 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_7b468963::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_7b468963::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<Arc<Vec<nmkp_app::Tstrata_types_UiOption>>>> OfNm<nmkp_app::Tstd_Option_7b468963>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_7b468963) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_7b468963::C0 => None,
+                nmkp_app::__nm_Tstd_Option_7b468963::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Tuple3_80823475>> ToNm<nmkp_app::Tstd_Option_7c596d00> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_7c596d00 {
+            nmkp_app::Tstd_Option_7c596d00 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_7c596d00::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_7c596d00::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Tuple3_80823475>> OfNm<nmkp_app::Tstd_Option_7c596d00> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_7c596d00) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_7c596d00::C0 => None,
+                nmkp_app::__nm_Tstd_Option_7c596d00::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerState>> ToNm<nmkp_app::Tstd_Option_7f437f1b>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_7f437f1b {
+            nmkp_app::Tstd_Option_7f437f1b {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_7f437f1b::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_7f437f1b::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerState>> OfNm<nmkp_app::Tstd_Option_7f437f1b>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_7f437f1b) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_7f437f1b::C0 => None,
+                nmkp_app::__nm_Tstd_Option_7f437f1b::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_AutomationDef>> ToNm<nmkp_app::Tstd_Option_83b42bd5>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_83b42bd5 {
+            nmkp_app::Tstd_Option_83b42bd5 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_83b42bd5::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_83b42bd5::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_AutomationDef>> OfNm<nmkp_app::Tstd_Option_83b42bd5>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_83b42bd5) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_83b42bd5::C0 => None,
+                nmkp_app::__nm_Tstd_Option_83b42bd5::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_f7883c28>> ToNm<nmkp_app::Tstd_Option_8bca4f8a> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_8bca4f8a {
+            nmkp_app::Tstd_Option_8bca4f8a {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_8bca4f8a::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_8bca4f8a::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_f7883c28>> OfNm<nmkp_app::Tstd_Option_8bca4f8a> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_8bca4f8a) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_8bca4f8a::C0 => None,
+                nmkp_app::__nm_Tstd_Option_8bca4f8a::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_StepRetry>> ToNm<nmkp_app::Tstd_Option_8bec8ae4>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_8bec8ae4 {
+            nmkp_app::Tstd_Option_8bec8ae4 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_8bec8ae4::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_8bec8ae4::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_StepRetry>> OfNm<nmkp_app::Tstd_Option_8bec8ae4>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_8bec8ae4) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_8bec8ae4::C0 => None,
+                nmkp_app::__nm_Tstd_Option_8bec8ae4::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_1df81b76>> ToNm<nmkp_app::Tstd_Option_8d0e0e39> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_8d0e0e39 {
+            nmkp_app::Tstd_Option_8d0e0e39 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_8d0e0e39::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_8d0e0e39::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_1df81b76>> OfNm<nmkp_app::Tstd_Option_8d0e0e39> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_8d0e0e39) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_8d0e0e39::C0 => None,
+                nmkp_app::__nm_Tstd_Option_8d0e0e39::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_RoleId>> ToNm<nmkp_app::Tstd_Option_9106fc70> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_9106fc70 {
+            nmkp_app::Tstd_Option_9106fc70 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_9106fc70::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_9106fc70::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_RoleId>> OfNm<nmkp_app::Tstd_Option_9106fc70> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_9106fc70) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_9106fc70::C0 => None,
+                nmkp_app::__nm_Tstd_Option_9106fc70::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_b6bfd7da>> ToNm<nmkp_app::Tstd_Option_91f6afcc> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_91f6afcc {
+            nmkp_app::Tstd_Option_91f6afcc {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_91f6afcc::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_91f6afcc::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_b6bfd7da>> OfNm<nmkp_app::Tstd_Option_91f6afcc> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_91f6afcc) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_91f6afcc::C0 => None,
+                nmkp_app::__nm_Tstd_Option_91f6afcc::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SettingAllowed>> ToNm<nmkp_app::Tstd_Option_94b86190>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_94b86190 {
+            nmkp_app::Tstd_Option_94b86190 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_94b86190::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_94b86190::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SettingAllowed>> OfNm<nmkp_app::Tstd_Option_94b86190>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_94b86190) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_94b86190::C0 => None,
+                nmkp_app::__nm_Tstd_Option_94b86190::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_WorkflowId>> ToNm<nmkp_app::Tstd_Option_95a49c0d>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_95a49c0d {
+            nmkp_app::Tstd_Option_95a49c0d {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_95a49c0d::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_95a49c0d::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_WorkflowId>> OfNm<nmkp_app::Tstd_Option_95a49c0d>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_95a49c0d) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_95a49c0d::C0 => None,
+                nmkp_app::__nm_Tstd_Option_95a49c0d::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<i64>> ToNm<nmkp_app::Tstd_Option_960e8fd3> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_960e8fd3 {
+            nmkp_app::Tstd_Option_960e8fd3 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_960e8fd3::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_960e8fd3::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<i64>> OfNm<nmkp_app::Tstd_Option_960e8fd3> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_960e8fd3) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_960e8fd3::C0 => None,
+                nmkp_app::__nm_Tstd_Option_960e8fd3::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SummaryState>> ToNm<nmkp_app::Tstd_Option_987ee14d>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_987ee14d {
+            nmkp_app::Tstd_Option_987ee14d {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_987ee14d::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_987ee14d::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SummaryState>> OfNm<nmkp_app::Tstd_Option_987ee14d>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_987ee14d) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_987ee14d::C0 => None,
+                nmkp_app::__nm_Tstd_Option_987ee14d::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_RecordId>> ToNm<nmkp_app::Tstd_Option_9c2dd50d> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_9c2dd50d {
+            nmkp_app::Tstd_Option_9c2dd50d {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_9c2dd50d::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_9c2dd50d::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_RecordId>> OfNm<nmkp_app::Tstd_Option_9c2dd50d> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_9c2dd50d) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_9c2dd50d::C0 => None,
+                nmkp_app::__nm_Tstd_Option_9c2dd50d::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<Arc<Vec<nmkp_app::Tstrata_types_FieldId>>>> ToNm<nmkp_app::Tstd_Option_a1c65d1b>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_a1c65d1b {
+            nmkp_app::Tstd_Option_a1c65d1b {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_a1c65d1b::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_a1c65d1b::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<Arc<Vec<nmkp_app::Tstrata_types_FieldId>>>> OfNm<nmkp_app::Tstd_Option_a1c65d1b>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_a1c65d1b) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_a1c65d1b::C0 => None,
+                nmkp_app::__nm_Tstd_Option_a1c65d1b::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SessionId>> ToNm<nmkp_app::Tstd_Option_a1cfebd0>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_a1cfebd0 {
+            nmkp_app::Tstd_Option_a1cfebd0 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_a1cfebd0::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_a1cfebd0::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SessionId>> OfNm<nmkp_app::Tstd_Option_a1cfebd0>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_a1cfebd0) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_a1cfebd0::C0 => None,
+                nmkp_app::__nm_Tstd_Option_a1cfebd0::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_Result_3a3c1d24>> ToNm<nmkp_app::Tstd_Option_a43afa2c>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_a43afa2c {
+            nmkp_app::Tstd_Option_a43afa2c {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_a43afa2c::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_a43afa2c::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_Result_3a3c1d24>> OfNm<nmkp_app::Tstd_Option_a43afa2c>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_a43afa2c) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_a43afa2c::C0 => None,
+                nmkp_app::__nm_Tstd_Option_a43afa2c::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_DurationMs>> ToNm<nmkp_app::Tstd_Option_a74aeb0f>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_a74aeb0f {
+            nmkp_app::Tstd_Option_a74aeb0f {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_a74aeb0f::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_a74aeb0f::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_DurationMs>> OfNm<nmkp_app::Tstd_Option_a74aeb0f>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_a74aeb0f) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_a74aeb0f::C0 => None,
+                nmkp_app::__nm_Tstd_Option_a74aeb0f::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_f76c967d>> ToNm<nmkp_app::Tstd_Option_a89b1db4> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_a89b1db4 {
+            nmkp_app::Tstd_Option_a89b1db4 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_a89b1db4::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_a89b1db4::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_f76c967d>> OfNm<nmkp_app::Tstd_Option_a89b1db4> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_a89b1db4) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_a89b1db4::C0 => None,
+                nmkp_app::__nm_Tstd_Option_a89b1db4::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<Arc<str>>> ToNm<nmkp_app::Tstd_Option_ac72a09a> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_ac72a09a {
+            nmkp_app::Tstd_Option_ac72a09a {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_ac72a09a::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_ac72a09a::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<Arc<str>>> OfNm<nmkp_app::Tstd_Option_ac72a09a> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_ac72a09a) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_ac72a09a::C0 => None,
+                nmkp_app::__nm_Tstd_Option_ac72a09a::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_e0bd5aa4>> ToNm<nmkp_app::Tstd_Option_ac97cff9> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_ac97cff9 {
+            nmkp_app::Tstd_Option_ac97cff9 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_ac97cff9::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_ac97cff9::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_e0bd5aa4>> OfNm<nmkp_app::Tstd_Option_ac97cff9> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_ac97cff9) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_ac97cff9::C0 => None,
+                nmkp_app::__nm_Tstd_Option_ac97cff9::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_b34b1416>> ToNm<nmkp_app::Tstd_Option_ad3387a8> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_ad3387a8 {
+            nmkp_app::Tstd_Option_ad3387a8 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_ad3387a8::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_ad3387a8::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_b34b1416>> OfNm<nmkp_app::Tstd_Option_ad3387a8> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_ad3387a8) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_ad3387a8::C0 => None,
+                nmkp_app::__nm_Tstd_Option_ad3387a8::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_StepName>> ToNm<nmkp_app::Tstd_Option_aee9d329> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_aee9d329 {
+            nmkp_app::Tstd_Option_aee9d329 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_aee9d329::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_aee9d329::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_StepName>> OfNm<nmkp_app::Tstd_Option_aee9d329> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_aee9d329) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_aee9d329::C0 => None,
+                nmkp_app::__nm_Tstd_Option_aee9d329::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_kernel_rules_Lookup>> ToNm<nmkp_app::Tstd_Option_af2ab5ca>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_af2ab5ca {
+            nmkp_app::Tstd_Option_af2ab5ca {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_af2ab5ca::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_af2ab5ca::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_kernel_rules_Lookup>> OfNm<nmkp_app::Tstd_Option_af2ab5ca>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_af2ab5ca) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_af2ab5ca::C0 => None,
+                nmkp_app::__nm_Tstd_Option_af2ab5ca::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_AgentCall>> ToNm<nmkp_app::Tstd_Option_b1f4c429>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_b1f4c429 {
+            nmkp_app::Tstd_Option_b1f4c429 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_b1f4c429::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_b1f4c429::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_AgentCall>> OfNm<nmkp_app::Tstd_Option_b1f4c429>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_b1f4c429) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_b1f4c429::C0 => None,
+                nmkp_app::__nm_Tstd_Option_b1f4c429::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_Timestamp>> ToNm<nmkp_app::Tstd_Option_b2614e51>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_b2614e51 {
+            nmkp_app::Tstd_Option_b2614e51 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_b2614e51::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_b2614e51::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_Timestamp>> OfNm<nmkp_app::Tstd_Option_b2614e51>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_b2614e51) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_b2614e51::C0 => None,
+                nmkp_app::__nm_Tstd_Option_b2614e51::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<Arc<Vec<nmkp_app::Tstrata_types_AggregateDef>>>>
+        ToNm<nmkp_app::Tstd_Option_b7a94a80> for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_b7a94a80 {
+            nmkp_app::Tstd_Option_b7a94a80 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_b7a94a80::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_b7a94a80::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<Arc<Vec<nmkp_app::Tstrata_types_AggregateDef>>>>
+        OfNm<nmkp_app::Tstd_Option_b7a94a80> for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_b7a94a80) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_b7a94a80::C0 => None,
+                nmkp_app::__nm_Tstd_Option_b7a94a80::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_19a9c94d>> ToNm<nmkp_app::Tstd_Option_b7b7d024> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_b7b7d024 {
+            nmkp_app::Tstd_Option_b7b7d024 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_b7b7d024::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_b7b7d024::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_19a9c94d>> OfNm<nmkp_app::Tstd_Option_b7b7d024> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_b7b7d024) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_b7b7d024::C0 => None,
+                nmkp_app::__nm_Tstd_Option_b7b7d024::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_AggregateId>> ToNm<nmkp_app::Tstd_Option_b8b0810d>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_b8b0810d {
+            nmkp_app::Tstd_Option_b8b0810d {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_b8b0810d::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_b8b0810d::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_AggregateId>> OfNm<nmkp_app::Tstd_Option_b8b0810d>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_b8b0810d) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_b8b0810d::C0 => None,
+                nmkp_app::__nm_Tstd_Option_b8b0810d::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SendRecipient>> ToNm<nmkp_app::Tstd_Option_ba93b7cf>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_ba93b7cf {
+            nmkp_app::Tstd_Option_ba93b7cf {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_ba93b7cf::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_ba93b7cf::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SendRecipient>> OfNm<nmkp_app::Tstd_Option_ba93b7cf>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_ba93b7cf) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_ba93b7cf::C0 => None,
+                nmkp_app::__nm_Tstd_Option_ba93b7cf::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_ObjectAction>> ToNm<nmkp_app::Tstd_Option_bdfa7315>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_bdfa7315 {
+            nmkp_app::Tstd_Option_bdfa7315 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_bdfa7315::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_bdfa7315::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_ObjectAction>> OfNm<nmkp_app::Tstd_Option_bdfa7315>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_bdfa7315) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_bdfa7315::C0 => None,
+                nmkp_app::__nm_Tstd_Option_bdfa7315::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_kernel_expr_Row>> ToNm<nmkp_app::Tstd_Option_be7687be>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_be7687be {
+            nmkp_app::Tstd_Option_be7687be {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_be7687be::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_be7687be::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_kernel_expr_Row>> OfNm<nmkp_app::Tstd_Option_be7687be>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_be7687be) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_be7687be::C0 => None,
+                nmkp_app::__nm_Tstd_Option_be7687be::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerPoolName>> ToNm<nmkp_app::Tstd_Option_be921c6a>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_be921c6a {
+            nmkp_app::Tstd_Option_be921c6a {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_be921c6a::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_be921c6a::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerPoolName>> OfNm<nmkp_app::Tstd_Option_be921c6a>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_be921c6a) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_be921c6a::C0 => None,
+                nmkp_app::__nm_Tstd_Option_be921c6a::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Set_a4e5261e>> ToNm<nmkp_app::Tstd_Option_c3522f9c> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_c3522f9c {
+            nmkp_app::Tstd_Option_c3522f9c {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_c3522f9c::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_c3522f9c::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Set_a4e5261e>> OfNm<nmkp_app::Tstd_Option_c3522f9c> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_c3522f9c) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_c3522f9c::C0 => None,
+                nmkp_app::__nm_Tstd_Option_c3522f9c::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_190c4ff7>> ToNm<nmkp_app::Tstd_Option_c530722e> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_c530722e {
+            nmkp_app::Tstd_Option_c530722e {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_c530722e::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_c530722e::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_190c4ff7>> OfNm<nmkp_app::Tstd_Option_c530722e> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_c530722e) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_c530722e::C0 => None,
+                nmkp_app::__nm_Tstd_Option_c530722e::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_Value>> ToNm<nmkp_app::Tstd_Option_c822ccc5> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_c822ccc5 {
+            nmkp_app::Tstd_Option_c822ccc5 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_c822ccc5::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_c822ccc5::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_Value>> OfNm<nmkp_app::Tstd_Option_c822ccc5> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_c822ccc5) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_c822ccc5::C0 => None,
+                nmkp_app::__nm_Tstd_Option_c822ccc5::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_ObjectTypeDef>> ToNm<nmkp_app::Tstd_Option_c840c1c2>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_c840c1c2 {
+            nmkp_app::Tstd_Option_c840c1c2 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_c840c1c2::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_c840c1c2::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_ObjectTypeDef>> OfNm<nmkp_app::Tstd_Option_c840c1c2>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_c840c1c2) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_c840c1c2::C0 => None,
+                nmkp_app::__nm_Tstd_Option_c840c1c2::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_0cc11342>> ToNm<nmkp_app::Tstd_Option_c9be13ba> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_c9be13ba {
+            nmkp_app::Tstd_Option_c9be13ba {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_c9be13ba::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_c9be13ba::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_0cc11342>> OfNm<nmkp_app::Tstd_Option_c9be13ba> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_c9be13ba) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_c9be13ba::C0 => None,
+                nmkp_app::__nm_Tstd_Option_c9be13ba::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_cca7c101>> ToNm<nmkp_app::Tstd_Option_cc8dbedf> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_cc8dbedf {
+            nmkp_app::Tstd_Option_cc8dbedf {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_cc8dbedf::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_cc8dbedf::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_cca7c101>> OfNm<nmkp_app::Tstd_Option_cc8dbedf> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_cc8dbedf) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_cc8dbedf::C0 => None,
+                nmkp_app::__nm_Tstd_Option_cc8dbedf::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_2d8a65c3>> ToNm<nmkp_app::Tstd_Option_cd1e9084> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_cd1e9084 {
+            nmkp_app::Tstd_Option_cd1e9084 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_cd1e9084::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_cd1e9084::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_2d8a65c3>> OfNm<nmkp_app::Tstd_Option_cd1e9084> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_cd1e9084) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_cd1e9084::C0 => None,
+                nmkp_app::__nm_Tstd_Option_cd1e9084::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_UiErrorField>> ToNm<nmkp_app::Tstd_Option_d20b2e08>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_d20b2e08 {
+            nmkp_app::Tstd_Option_d20b2e08 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_d20b2e08::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_d20b2e08::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_UiErrorField>> OfNm<nmkp_app::Tstd_Option_d20b2e08>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_d20b2e08) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_d20b2e08::C0 => None,
+                nmkp_app::__nm_Tstd_Option_d20b2e08::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_TimeBucket>> ToNm<nmkp_app::Tstd_Option_d2b846bf>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_d2b846bf {
+            nmkp_app::Tstd_Option_d2b846bf {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_d2b846bf::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_d2b846bf::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_TimeBucket>> OfNm<nmkp_app::Tstd_Option_d2b846bf>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_d2b846bf) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_d2b846bf::C0 => None,
+                nmkp_app::__nm_Tstd_Option_d2b846bf::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_PersonalDeclaration>> ToNm<nmkp_app::Tstd_Option_d492c3dc>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_d492c3dc {
+            nmkp_app::Tstd_Option_d492c3dc {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_d492c3dc::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_d492c3dc::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_PersonalDeclaration>> OfNm<nmkp_app::Tstd_Option_d492c3dc>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_d492c3dc) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_d492c3dc::C0 => None,
+                nmkp_app::__nm_Tstd_Option_d492c3dc::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_ca3cda9c>> ToNm<nmkp_app::Tstd_Option_d569fa66> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_d569fa66 {
+            nmkp_app::Tstd_Option_d569fa66 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_d569fa66::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_d569fa66::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_ca3cda9c>> OfNm<nmkp_app::Tstd_Option_d569fa66> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_d569fa66) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_d569fa66::C0 => None,
+                nmkp_app::__nm_Tstd_Option_d569fa66::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_31574068>> ToNm<nmkp_app::Tstd_Option_d6ed177d> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_d6ed177d {
+            nmkp_app::Tstd_Option_d6ed177d {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_d6ed177d::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_d6ed177d::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_31574068>> OfNm<nmkp_app::Tstd_Option_d6ed177d> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_d6ed177d) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_d6ed177d::C0 => None,
+                nmkp_app::__nm_Tstd_Option_d6ed177d::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_StateNeed>> ToNm<nmkp_app::Tstd_Option_d7d56b19>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_d7d56b19 {
+            nmkp_app::Tstd_Option_d7d56b19 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_d7d56b19::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_d7d56b19::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_StateNeed>> OfNm<nmkp_app::Tstd_Option_d7d56b19>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_d7d56b19) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_d7d56b19::C0 => None,
+                nmkp_app::__nm_Tstd_Option_d7d56b19::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SendReference>> ToNm<nmkp_app::Tstd_Option_d7e13fc9>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_d7e13fc9 {
+            nmkp_app::Tstd_Option_d7e13fc9 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_d7e13fc9::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_d7e13fc9::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SendReference>> OfNm<nmkp_app::Tstd_Option_d7e13fc9>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_d7e13fc9) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_d7e13fc9::C0 => None,
+                nmkp_app::__nm_Tstd_Option_d7e13fc9::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<u64>> ToNm<nmkp_app::Tstd_Option_dc91a3d8> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_dc91a3d8 {
+            nmkp_app::Tstd_Option_dc91a3d8 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_dc91a3d8::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_dc91a3d8::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<u64>> OfNm<nmkp_app::Tstd_Option_dc91a3d8> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_dc91a3d8) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_dc91a3d8::C0 => None,
+                nmkp_app::__nm_Tstd_Option_dc91a3d8::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_QueryDef>> ToNm<nmkp_app::Tstd_Option_deb6976a> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_deb6976a {
+            nmkp_app::Tstd_Option_deb6976a {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_deb6976a::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_deb6976a::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_QueryDef>> OfNm<nmkp_app::Tstd_Option_deb6976a> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_deb6976a) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_deb6976a::C0 => None,
+                nmkp_app::__nm_Tstd_Option_deb6976a::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<u32>> ToNm<nmkp_app::Tstd_Option_e029f5cd> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_e029f5cd {
+            nmkp_app::Tstd_Option_e029f5cd {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_e029f5cd::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_e029f5cd::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<u32>> OfNm<nmkp_app::Tstd_Option_e029f5cd> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_e029f5cd) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_e029f5cd::C0 => None,
+                nmkp_app::__nm_Tstd_Option_e029f5cd::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_ba2d27d0>> ToNm<nmkp_app::Tstd_Option_e14a480e> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_e14a480e {
+            nmkp_app::Tstd_Option_e14a480e {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_e14a480e::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_e14a480e::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_ba2d27d0>> OfNm<nmkp_app::Tstd_Option_e14a480e> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_e14a480e) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_e14a480e::C0 => None,
+                nmkp_app::__nm_Tstd_Option_e14a480e::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_ObjectTypeId>> ToNm<nmkp_app::Tstd_Option_e247e6e2>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_e247e6e2 {
+            nmkp_app::Tstd_Option_e247e6e2 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_e247e6e2::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_e247e6e2::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_ObjectTypeId>> OfNm<nmkp_app::Tstd_Option_e247e6e2>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_e247e6e2) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_e247e6e2::C0 => None,
+                nmkp_app::__nm_Tstd_Option_e247e6e2::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_FieldId>> ToNm<nmkp_app::Tstd_Option_e67dac91> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_e67dac91 {
+            nmkp_app::Tstd_Option_e67dac91 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_e67dac91::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_e67dac91::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_FieldId>> OfNm<nmkp_app::Tstd_Option_e67dac91> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_e67dac91) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_e67dac91::C0 => None,
+                nmkp_app::__nm_Tstd_Option_e67dac91::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<Arc<Vec<nmkp_app::Tstrata_types_LedgerLimit>>>>
+        ToNm<nmkp_app::Tstd_Option_e6c55bcd> for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_e6c55bcd {
+            nmkp_app::Tstd_Option_e6c55bcd {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_e6c55bcd::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_e6c55bcd::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<Arc<Vec<nmkp_app::Tstrata_types_LedgerLimit>>>>
+        OfNm<nmkp_app::Tstd_Option_e6c55bcd> for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_e6c55bcd) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_e6c55bcd::C0 => None,
+                nmkp_app::__nm_Tstd_Option_e6c55bcd::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_PublicationDef>> ToNm<nmkp_app::Tstd_Option_e79a6ca2>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_e79a6ca2 {
+            nmkp_app::Tstd_Option_e79a6ca2 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_e79a6ca2::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_e79a6ca2::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_PublicationDef>> OfNm<nmkp_app::Tstd_Option_e79a6ca2>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_e79a6ca2) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_e79a6ca2::C0 => None,
+                nmkp_app::__nm_Tstd_Option_e79a6ca2::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_kernel_query_plan_Operand>> ToNm<nmkp_app::Tstd_Option_e957be88>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_e957be88 {
+            nmkp_app::Tstd_Option_e957be88 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_e957be88::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_e957be88::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_kernel_query_plan_Operand>> OfNm<nmkp_app::Tstd_Option_e957be88>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_e957be88) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_e957be88::C0 => None,
+                nmkp_app::__nm_Tstd_Option_e957be88::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerTransferLimits>> ToNm<nmkp_app::Tstd_Option_eb0c804e>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_eb0c804e {
+            nmkp_app::Tstd_Option_eb0c804e {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_eb0c804e::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_eb0c804e::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerTransferLimits>> OfNm<nmkp_app::Tstd_Option_eb0c804e>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_eb0c804e) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_eb0c804e::C0 => None,
+                nmkp_app::__nm_Tstd_Option_eb0c804e::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<u8>> ToNm<nmkp_app::Tstd_Option_eb5e3c8e> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_eb5e3c8e {
+            nmkp_app::Tstd_Option_eb5e3c8e {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_eb5e3c8e::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_eb5e3c8e::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<u8>> OfNm<nmkp_app::Tstd_Option_eb5e3c8e> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_eb5e3c8e) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_eb5e3c8e::C0 => None,
+                nmkp_app::__nm_Tstd_Option_eb5e3c8e::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_a25d6b91>> ToNm<nmkp_app::Tstd_Option_ebc7eed1> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_ebc7eed1 {
+            nmkp_app::Tstd_Option_ebc7eed1 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_ebc7eed1::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_ebc7eed1::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_a25d6b91>> OfNm<nmkp_app::Tstd_Option_ebc7eed1> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_ebc7eed1) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_ebc7eed1::C0 => None,
+                nmkp_app::__nm_Tstd_Option_ebc7eed1::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstd_Map_074347ad>> ToNm<nmkp_app::Tstd_Option_edc7e578> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_edc7e578 {
+            nmkp_app::Tstd_Option_edc7e578 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_edc7e578::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_edc7e578::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstd_Map_074347ad>> OfNm<nmkp_app::Tstd_Option_edc7e578> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_edc7e578) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_edc7e578::C0 => None,
+                nmkp_app::__nm_Tstd_Option_edc7e578::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_PlatformCompat>> ToNm<nmkp_app::Tstd_Option_eecd993a>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_eecd993a {
+            nmkp_app::Tstd_Option_eecd993a {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_eecd993a::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_eecd993a::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_PlatformCompat>> OfNm<nmkp_app::Tstd_Option_eecd993a>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_eecd993a) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_eecd993a::C0 => None,
+                nmkp_app::__nm_Tstd_Option_eecd993a::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_SettingValues>> ToNm<nmkp_app::Tstd_Option_f1560149>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_f1560149 {
+            nmkp_app::Tstd_Option_f1560149 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_f1560149::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_f1560149::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_SettingValues>> OfNm<nmkp_app::Tstd_Option_f1560149>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_f1560149) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_f1560149::C0 => None,
+                nmkp_app::__nm_Tstd_Option_f1560149::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_AgentPolicy>> ToNm<nmkp_app::Tstd_Option_f2a84d40>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_f2a84d40 {
+            nmkp_app::Tstd_Option_f2a84d40 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_f2a84d40::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_f2a84d40::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_AgentPolicy>> OfNm<nmkp_app::Tstd_Option_f2a84d40>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_f2a84d40) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_f2a84d40::C0 => None,
+                nmkp_app::__nm_Tstd_Option_f2a84d40::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_Record>> ToNm<nmkp_app::Tstd_Option_f8e46209> for Option<R> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_f8e46209 {
+            nmkp_app::Tstd_Option_f8e46209 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_f8e46209::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_f8e46209::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_Record>> OfNm<nmkp_app::Tstd_Option_f8e46209> for Option<R> {
+        fn of_nm(n: &nmkp_app::Tstd_Option_f8e46209) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_f8e46209::C0 => None,
+                nmkp_app::__nm_Tstd_Option_f8e46209::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_HoldRuleId>> ToNm<nmkp_app::Tstd_Option_f944c8a9>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_f944c8a9 {
+            nmkp_app::Tstd_Option_f944c8a9 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_f944c8a9::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_f944c8a9::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_HoldRuleId>> OfNm<nmkp_app::Tstd_Option_f944c8a9>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_f944c8a9) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_f944c8a9::C0 => None,
+                nmkp_app::__nm_Tstd_Option_f944c8a9::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl<R: ToNm<nmkp_app::Tstrata_types_LedgerOwner>> ToNm<nmkp_app::Tstd_Option_fa0a2375>
+        for Option<R>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Option_fa0a2375 {
+            nmkp_app::Tstd_Option_fa0a2375 {
+                v: Arc::new(match self {
+                    None => nmkp_app::__nm_Tstd_Option_fa0a2375::C0,
+                    Some(x) => nmkp_app::__nm_Tstd_Option_fa0a2375::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<R: OfNm<nmkp_app::Tstrata_types_LedgerOwner>> OfNm<nmkp_app::Tstd_Option_fa0a2375>
+        for Option<R>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Option_fa0a2375) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Option_fa0a2375::C0 => None,
+                nmkp_app::__nm_Tstd_Option_fa0a2375::C1(x) => Some(R::of_nm(x)),
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstd_Ordering> for std::cmp::Ordering {
+        fn to_nm(&self) -> nmkp_app::Tstd_Ordering {
+            nmkp_app::Tstd_Ordering {
+                v: Arc::new(match self {
+                    std::cmp::Ordering::Less => nmkp_app::__nm_Tstd_Ordering::C0,
+                    std::cmp::Ordering::Equal => nmkp_app::__nm_Tstd_Ordering::C1,
+                    std::cmp::Ordering::Greater => nmkp_app::__nm_Tstd_Ordering::C2,
+                }),
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstd_Ordering> for std::cmp::Ordering {
+        fn of_nm(n: &nmkp_app::Tstd_Ordering) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstd_Ordering::C0 => std::cmp::Ordering::Less,
+                nmkp_app::__nm_Tstd_Ordering::C1 => std::cmp::Ordering::Equal,
+                nmkp_app::__nm_Tstd_Ordering::C2 => std::cmp::Ordering::Greater,
+            }
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_PrincipalId>> ToNm<nmkp_app::Tstd_Set_129b97bf>
+        for BTreeSet<T>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_129b97bf {
+            nmkp_app::Tstd_Set_129b97bf {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_PrincipalId> + Ord> OfNm<nmkp_app::Tstd_Set_129b97bf>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_129b97bf) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_Grant>> ToNm<nmkp_app::Tstd_Set_1aa56dfa> for BTreeSet<T> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_1aa56dfa {
+            nmkp_app::Tstd_Set_1aa56dfa {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_Grant> + Ord> OfNm<nmkp_app::Tstd_Set_1aa56dfa>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_1aa56dfa) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_Value>> ToNm<nmkp_app::Tstd_Set_254f2e53> for BTreeSet<T> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_254f2e53 {
+            nmkp_app::Tstd_Set_254f2e53 {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_Value> + Ord> OfNm<nmkp_app::Tstd_Set_254f2e53>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_254f2e53) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<Arc<str>>> ToNm<nmkp_app::Tstd_Set_284063f7> for BTreeSet<T> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_284063f7 {
+            nmkp_app::Tstd_Set_284063f7 {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<Arc<str>> + Ord> OfNm<nmkp_app::Tstd_Set_284063f7> for BTreeSet<T> {
+        fn of_nm(n: &nmkp_app::Tstd_Set_284063f7) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_StateNeed>> ToNm<nmkp_app::Tstd_Set_434a496e> for BTreeSet<T> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_434a496e {
+            nmkp_app::Tstd_Set_434a496e {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_StateNeed> + Ord> OfNm<nmkp_app::Tstd_Set_434a496e>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_434a496e) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_Action>> ToNm<nmkp_app::Tstd_Set_52c34521> for BTreeSet<T> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_52c34521 {
+            nmkp_app::Tstd_Set_52c34521 {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_Action> + Ord> OfNm<nmkp_app::Tstd_Set_52c34521>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_52c34521) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_FieldId>> ToNm<nmkp_app::Tstd_Set_9f8c6afd> for BTreeSet<T> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_9f8c6afd {
+            nmkp_app::Tstd_Set_9f8c6afd {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_FieldId> + Ord> OfNm<nmkp_app::Tstd_Set_9f8c6afd>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_9f8c6afd) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_RoleId>> ToNm<nmkp_app::Tstd_Set_a4e5261e> for BTreeSet<T> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_a4e5261e {
+            nmkp_app::Tstd_Set_a4e5261e {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_RoleId> + Ord> OfNm<nmkp_app::Tstd_Set_a4e5261e>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_a4e5261e) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_SettingLevel>> ToNm<nmkp_app::Tstd_Set_be3942e6>
+        for BTreeSet<T>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_be3942e6 {
+            nmkp_app::Tstd_Set_be3942e6 {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_SettingLevel> + Ord> OfNm<nmkp_app::Tstd_Set_be3942e6>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_be3942e6) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_RecordId>> ToNm<nmkp_app::Tstd_Set_bfa29576> for BTreeSet<T> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_bfa29576 {
+            nmkp_app::Tstd_Set_bfa29576 {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_RecordId> + Ord> OfNm<nmkp_app::Tstd_Set_bfa29576>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_bfa29576) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_ObjectAction>> ToNm<nmkp_app::Tstd_Set_ce3f58bf>
+        for BTreeSet<T>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_ce3f58bf {
+            nmkp_app::Tstd_Set_ce3f58bf {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_ObjectAction> + Ord> OfNm<nmkp_app::Tstd_Set_ce3f58bf>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_ce3f58bf) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<T: ToNm<nmkp_app::Tstrata_types_ObjectTypeId>> ToNm<nmkp_app::Tstd_Set_ea0251ef>
+        for BTreeSet<T>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_ea0251ef {
+            nmkp_app::Tstd_Set_ea0251ef {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<nmkp_app::Tstrata_types_ObjectTypeId> + Ord> OfNm<nmkp_app::Tstd_Set_ea0251ef>
+        for BTreeSet<T>
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Set_ea0251ef) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_RowJoin>>
+        ToNm<nmkp_app::Tstd_Tuple2_00fe6f7c> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_00fe6f7c {
+            nmkp_app::Tstd_Tuple2_00fe6f7c {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_RowJoin>>
+        OfNm<nmkp_app::Tstd_Tuple2_00fe6f7c> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_00fe6f7c) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_HoldRuleId>,
+            R1: ToNm<nmkp_app::Tstrata_types_HoldRule>,
+        > ToNm<nmkp_app::Tstd_Tuple2_01560dd5> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_01560dd5 {
+            nmkp_app::Tstd_Tuple2_01560dd5 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_HoldRuleId>,
+            R1: OfNm<nmkp_app::Tstrata_types_HoldRule>,
+        > OfNm<nmkp_app::Tstd_Tuple2_01560dd5> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_01560dd5) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nmkp_app::Tstrata_types_Record>>>>
+        ToNm<nmkp_app::Tstd_Tuple2_034a4bb7> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_034a4bb7 {
+            nmkp_app::Tstd_Tuple2_034a4bb7 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nmkp_app::Tstrata_types_Record>>>>
+        OfNm<nmkp_app::Tstd_Tuple2_034a4bb7> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_034a4bb7) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_WorkflowId>,
+            R1: ToNm<nmkp_app::Tstrata_types_WorkflowDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_05976207> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_05976207 {
+            nmkp_app::Tstd_Tuple2_05976207 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_WorkflowId>,
+            R1: OfNm<nmkp_app::Tstrata_types_WorkflowDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_05976207> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_05976207) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_kernel_query_plan_Atom>>
+        ToNm<nmkp_app::Tstd_Tuple2_059acdc9> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_059acdc9 {
+            nmkp_app::Tstd_Tuple2_059acdc9 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_kernel_query_plan_Atom>>
+        OfNm<nmkp_app::Tstd_Tuple2_059acdc9> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_059acdc9) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_TemplateId>,
+            R1: ToNm<nmkp_app::Tstrata_types_NoticeTemplateDecl>,
+        > ToNm<nmkp_app::Tstd_Tuple2_07461b06> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_07461b06 {
+            nmkp_app::Tstd_Tuple2_07461b06 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_TemplateId>,
+            R1: OfNm<nmkp_app::Tstrata_types_NoticeTemplateDecl>,
+        > OfNm<nmkp_app::Tstd_Tuple2_07461b06> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_07461b06) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<u8>, R1: ToNm<nmkp_app::Tstrata_types_Value>> ToNm<nmkp_app::Tstd_Tuple2_07de8b64>
+        for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_07de8b64 {
+            nmkp_app::Tstd_Tuple2_07de8b64 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<u8>, R1: OfNm<nmkp_app::Tstrata_types_Value>> OfNm<nmkp_app::Tstd_Tuple2_07de8b64>
+        for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_07de8b64) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_FieldId>, R1: ToNm<nmkp_app::Tstrata_types_FieldDef>>
+        ToNm<nmkp_app::Tstd_Tuple2_0a298ea2> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_0a298ea2 {
+            nmkp_app::Tstd_Tuple2_0a298ea2 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_FieldId>, R1: OfNm<nmkp_app::Tstrata_types_FieldDef>>
+        OfNm<nmkp_app::Tstd_Tuple2_0a298ea2> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_0a298ea2) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_SummaryState>>
+        ToNm<nmkp_app::Tstd_Tuple2_10cbc939> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_10cbc939 {
+            nmkp_app::Tstd_Tuple2_10cbc939 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_SummaryState>>
+        OfNm<nmkp_app::Tstd_Tuple2_10cbc939> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_10cbc939) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_Json>>
+        ToNm<nmkp_app::Tstd_Tuple2_10f8778a> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_10f8778a {
+            nmkp_app::Tstd_Tuple2_10f8778a {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_Json>>
+        OfNm<nmkp_app::Tstd_Tuple2_10f8778a> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_10f8778a) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_ViewSection>>
+        ToNm<nmkp_app::Tstd_Tuple2_12d38a66> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_12d38a66 {
+            nmkp_app::Tstd_Tuple2_12d38a66 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_ViewSection>>
+        OfNm<nmkp_app::Tstd_Tuple2_12d38a66> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_12d38a66) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_TeamId>, R1: ToNm<nmkp_app::Tstrata_types_TeamDef>>
+        ToNm<nmkp_app::Tstd_Tuple2_1a9a23c6> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_1a9a23c6 {
+            nmkp_app::Tstd_Tuple2_1a9a23c6 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_TeamId>, R1: OfNm<nmkp_app::Tstrata_types_TeamDef>>
+        OfNm<nmkp_app::Tstd_Tuple2_1a9a23c6> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_1a9a23c6) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<u8>, R1: ToNm<Big>> ToNm<nmkp_app::Tstd_Tuple2_1cc43dc5> for (R0, R1) {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_1cc43dc5 {
+            nmkp_app::Tstd_Tuple2_1cc43dc5 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<u8>, R1: OfNm<Big>> OfNm<nmkp_app::Tstd_Tuple2_1cc43dc5> for (R0, R1) {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_1cc43dc5) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstd_Ordering>, R1: ToNm<Big>> ToNm<nmkp_app::Tstd_Tuple2_1f11c8a7>
+        for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_1f11c8a7 {
+            nmkp_app::Tstd_Tuple2_1f11c8a7 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstd_Ordering>, R1: OfNm<Big>> OfNm<nmkp_app::Tstd_Tuple2_1f11c8a7>
+        for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_1f11c8a7) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_Value>>
+        ToNm<nmkp_app::Tstd_Tuple2_21f6e423> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_21f6e423 {
+            nmkp_app::Tstd_Tuple2_21f6e423 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_Value>>
+        OfNm<nmkp_app::Tstd_Tuple2_21f6e423> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_21f6e423) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_ConstraintId>,
+            R1: ToNm<nmkp_app::Tstrata_types_UniqueDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_2418c7fc> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_2418c7fc {
+            nmkp_app::Tstd_Tuple2_2418c7fc {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_ConstraintId>,
+            R1: OfNm<nmkp_app::Tstrata_types_UniqueDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_2418c7fc> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_2418c7fc) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_RoleId>, R1: ToNm<nmkp_app::Tstrata_types_RoleDef>>
+        ToNm<nmkp_app::Tstd_Tuple2_243d0800> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_243d0800 {
+            nmkp_app::Tstd_Tuple2_243d0800 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_RoleId>, R1: OfNm<nmkp_app::Tstrata_types_RoleDef>>
+        OfNm<nmkp_app::Tstd_Tuple2_243d0800> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_243d0800) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_SummaryGroup>>
+        ToNm<nmkp_app::Tstd_Tuple2_2dbfe524> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_2dbfe524 {
+            nmkp_app::Tstd_Tuple2_2dbfe524 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_SummaryGroup>>
+        OfNm<nmkp_app::Tstd_Tuple2_2dbfe524> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_2dbfe524) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_PrincipalId>, R1: ToNm<nmkp_app::Tstd_Set_a4e5261e>>
+        ToNm<nmkp_app::Tstd_Tuple2_2e9cfd43> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_2e9cfd43 {
+            nmkp_app::Tstd_Tuple2_2e9cfd43 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_PrincipalId>, R1: OfNm<nmkp_app::Tstd_Set_a4e5261e>>
+        OfNm<nmkp_app::Tstd_Tuple2_2e9cfd43> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_2e9cfd43) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_SettingOverride>>
+        ToNm<nmkp_app::Tstd_Tuple2_34a61b54> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_34a61b54 {
+            nmkp_app::Tstd_Tuple2_34a61b54 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_SettingOverride>>
+        OfNm<nmkp_app::Tstd_Tuple2_34a61b54> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_34a61b54) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_FieldId>,
+            R1: ToNm<nmkp_app::Tstrata_types_UiFieldDisplay>,
+        > ToNm<nmkp_app::Tstd_Tuple2_36398dd8> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_36398dd8 {
+            nmkp_app::Tstd_Tuple2_36398dd8 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_FieldId>,
+            R1: OfNm<nmkp_app::Tstrata_types_UiFieldDisplay>,
+        > OfNm<nmkp_app::Tstd_Tuple2_36398dd8> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_36398dd8) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_CmpOp>,
+            R1: ToNm<nmkp_app::Tstrata_kernel_query_plan_Operand>,
+        > ToNm<nmkp_app::Tstd_Tuple2_3e60253a> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_3e60253a {
+            nmkp_app::Tstd_Tuple2_3e60253a {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_CmpOp>,
+            R1: OfNm<nmkp_app::Tstrata_kernel_query_plan_Operand>,
+        > OfNm<nmkp_app::Tstd_Tuple2_3e60253a> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_3e60253a) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_LedgerPoolName>,
+            R1: ToNm<nmkp_app::Tstrata_types_LedgerPoolDecl>,
+        > ToNm<nmkp_app::Tstd_Tuple2_44ac1e82> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_44ac1e82 {
+            nmkp_app::Tstd_Tuple2_44ac1e82 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_LedgerPoolName>,
+            R1: OfNm<nmkp_app::Tstrata_types_LedgerPoolDecl>,
+        > OfNm<nmkp_app::Tstd_Tuple2_44ac1e82> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_44ac1e82) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<Arc<Vec<nmkp_app::Tstrata_types_Value>>>>>>
+        ToNm<nmkp_app::Tstd_Tuple2_4c82d59a> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_4c82d59a {
+            nmkp_app::Tstd_Tuple2_4c82d59a {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<Arc<Vec<nmkp_app::Tstrata_types_Value>>>>>>
+        OfNm<nmkp_app::Tstd_Tuple2_4c82d59a> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_4c82d59a) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_CapabilityName>,
+            R1: ToNm<nmkp_app::Tstrata_types_CapabilityDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_50e573b2> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_50e573b2 {
+            nmkp_app::Tstd_Tuple2_50e573b2 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_CapabilityName>,
+            R1: OfNm<nmkp_app::Tstrata_types_CapabilityDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_50e573b2> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_50e573b2) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_FieldId>,
+            R1: ToNm<nmkp_app::Tstrata_types_FieldType>,
+        > ToNm<nmkp_app::Tstd_Tuple2_51a06575> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_51a06575 {
+            nmkp_app::Tstd_Tuple2_51a06575 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_FieldId>,
+            R1: OfNm<nmkp_app::Tstrata_types_FieldType>,
+        > OfNm<nmkp_app::Tstd_Tuple2_51a06575> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_51a06575) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_TriggerId>,
+            R1: ToNm<nmkp_app::Tstrata_types_TriggerDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_54c62a41> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_54c62a41 {
+            nmkp_app::Tstd_Tuple2_54c62a41 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_TriggerId>,
+            R1: OfNm<nmkp_app::Tstrata_types_TriggerDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_54c62a41> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_54c62a41) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_RowMark>>
+        ToNm<nmkp_app::Tstd_Tuple2_5e3756a3> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_5e3756a3 {
+            nmkp_app::Tstd_Tuple2_5e3756a3 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_RowMark>>
+        OfNm<nmkp_app::Tstd_Tuple2_5e3756a3> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_5e3756a3) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_LedgerUnit>,
+            R1: ToNm<nmkp_app::Tstrata_types_LedgerUnitDecl>,
+        > ToNm<nmkp_app::Tstd_Tuple2_6b78a7a0> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_6b78a7a0 {
+            nmkp_app::Tstd_Tuple2_6b78a7a0 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_LedgerUnit>,
+            R1: OfNm<nmkp_app::Tstrata_types_LedgerUnitDecl>,
+        > OfNm<nmkp_app::Tstd_Tuple2_6b78a7a0> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_6b78a7a0) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_RecordId>, R1: ToNm<nmkp_app::Tstrata_types_Record>>
+        ToNm<nmkp_app::Tstd_Tuple2_6f32a235> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_6f32a235 {
+            nmkp_app::Tstd_Tuple2_6f32a235 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_RecordId>, R1: OfNm<nmkp_app::Tstrata_types_Record>>
+        OfNm<nmkp_app::Tstd_Tuple2_6f32a235> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_6f32a235) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_QueryId>, R1: ToNm<nmkp_app::Tstrata_types_QueryDef>>
+        ToNm<nmkp_app::Tstd_Tuple2_81d8a9a3> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_81d8a9a3 {
+            nmkp_app::Tstd_Tuple2_81d8a9a3 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_QueryId>, R1: OfNm<nmkp_app::Tstrata_types_QueryDef>>
+        OfNm<nmkp_app::Tstd_Tuple2_81d8a9a3> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_81d8a9a3) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_SeparationId>,
+            R1: ToNm<nmkp_app::Tstrata_types_SeparationDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_88be949b> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_88be949b {
+            nmkp_app::Tstd_Tuple2_88be949b {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_SeparationId>,
+            R1: OfNm<nmkp_app::Tstrata_types_SeparationDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_88be949b> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_88be949b) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_UiElement>>
+        ToNm<nmkp_app::Tstd_Tuple2_8c469107> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_8c469107 {
+            nmkp_app::Tstd_Tuple2_8c469107 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_UiElement>>
+        OfNm<nmkp_app::Tstd_Tuple2_8c469107> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_8c469107) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_TenantOperationId>,
+            R1: ToNm<nmkp_app::Tstrata_types_TenantOperationDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_91c38160> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_91c38160 {
+            nmkp_app::Tstd_Tuple2_91c38160 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_TenantOperationId>,
+            R1: OfNm<nmkp_app::Tstrata_types_TenantOperationDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_91c38160> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_91c38160) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<Arc<Vec<nmkp_app::Tstrata_types_Check>>>,
+            R1: ToNm<nmkp_app::Tstd_Option_d7d56b19>,
+        > ToNm<nmkp_app::Tstd_Tuple2_921eda06> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_921eda06 {
+            nmkp_app::Tstd_Tuple2_921eda06 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<Arc<Vec<nmkp_app::Tstrata_types_Check>>>,
+            R1: OfNm<nmkp_app::Tstd_Option_d7d56b19>,
+        > OfNm<nmkp_app::Tstd_Tuple2_921eda06> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_921eda06) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<Arc<Vec<nmkp_app::Tstrata_types_LedgerEntry>>>>
+        ToNm<nmkp_app::Tstd_Tuple2_9239d91d> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_9239d91d {
+            nmkp_app::Tstd_Tuple2_9239d91d {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<Arc<Vec<nmkp_app::Tstrata_types_LedgerEntry>>>>
+        OfNm<nmkp_app::Tstd_Tuple2_9239d91d> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_9239d91d) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_07de8b64>>>,
+            R1: ToNm<nmkp_app::Tstrata_types_SummaryGroup>,
+        > ToNm<nmkp_app::Tstd_Tuple2_98e48396> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_98e48396 {
+            nmkp_app::Tstd_Tuple2_98e48396 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<Arc<Vec<nmkp_app::Tstd_Tuple2_07de8b64>>>,
+            R1: OfNm<nmkp_app::Tstrata_types_SummaryGroup>,
+        > OfNm<nmkp_app::Tstd_Tuple2_98e48396> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_98e48396) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_PolicyId>,
+            R1: ToNm<nmkp_app::Tstrata_types_PolicyDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_a242547d> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_a242547d {
+            nmkp_app::Tstd_Tuple2_a242547d {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_PolicyId>,
+            R1: OfNm<nmkp_app::Tstrata_types_PolicyDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_a242547d> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_a242547d) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_FieldId>, R1: ToNm<nmkp_app::Tstrata_types_Expr>>
+        ToNm<nmkp_app::Tstd_Tuple2_a2ca5eaf> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_a2ca5eaf {
+            nmkp_app::Tstd_Tuple2_a2ca5eaf {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_FieldId>, R1: OfNm<nmkp_app::Tstrata_types_Expr>>
+        OfNm<nmkp_app::Tstd_Tuple2_a2ca5eaf> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_a2ca5eaf) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_07de8b64>>>,
+            R1: ToNm<Arc<Vec<nmkp_app::Tstrata_kernel_aggregates_Row>>>,
+        > ToNm<nmkp_app::Tstd_Tuple2_a62a73c8> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_a62a73c8 {
+            nmkp_app::Tstd_Tuple2_a62a73c8 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<Arc<Vec<nmkp_app::Tstd_Tuple2_07de8b64>>>,
+            R1: OfNm<Arc<Vec<nmkp_app::Tstrata_kernel_aggregates_Row>>>,
+        > OfNm<nmkp_app::Tstd_Tuple2_a62a73c8> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_a62a73c8) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstd_Map_a09e0c29>,
+            R1: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_a2ca5eaf>>>,
+        > ToNm<nmkp_app::Tstd_Tuple2_a62a8eea> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_a62a8eea {
+            nmkp_app::Tstd_Tuple2_a62a8eea {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstd_Map_a09e0c29>,
+            R1: OfNm<Arc<Vec<nmkp_app::Tstd_Tuple2_a2ca5eaf>>>,
+        > OfNm<nmkp_app::Tstd_Tuple2_a62a8eea> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_a62a8eea) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_kernel_summary_Declared>>
+        ToNm<nmkp_app::Tstd_Tuple2_adeac801> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_adeac801 {
+            nmkp_app::Tstd_Tuple2_adeac801 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_kernel_summary_Declared>>
+        OfNm<nmkp_app::Tstd_Tuple2_adeac801> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_adeac801) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<Vec<Arc<Vec<u32>>>>>, R1: ToNm<Arc<Vec<u32>>>>
+        ToNm<nmkp_app::Tstd_Tuple2_ae8f356c> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_ae8f356c {
+            nmkp_app::Tstd_Tuple2_ae8f356c {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<Vec<Arc<Vec<u32>>>>>, R1: OfNm<Arc<Vec<u32>>>>
+        OfNm<nmkp_app::Tstd_Tuple2_ae8f356c> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_ae8f356c) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_SettingId>, R1: ToNm<u64>>
+        ToNm<nmkp_app::Tstd_Tuple2_b1f478a3> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_b1f478a3 {
+            nmkp_app::Tstd_Tuple2_b1f478a3 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_SettingId>, R1: OfNm<u64>>
+        OfNm<nmkp_app::Tstd_Tuple2_b1f478a3> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_b1f478a3) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_98e48396>>>>
+        ToNm<nmkp_app::Tstd_Tuple2_b2638e93> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_b2638e93 {
+            nmkp_app::Tstd_Tuple2_b2638e93 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nmkp_app::Tstd_Tuple2_98e48396>>>>
+        OfNm<nmkp_app::Tstd_Tuple2_b2638e93> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_b2638e93) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_InvitationId>,
+            R1: ToNm<nmkp_app::Tstrata_types_InvitationDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_b2b1ccab> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_b2b1ccab {
+            nmkp_app::Tstd_Tuple2_b2b1ccab {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_InvitationId>,
+            R1: OfNm<nmkp_app::Tstrata_types_InvitationDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_b2b1ccab> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_b2b1ccab) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_ObjectTypeId>,
+            R1: ToNm<nmkp_app::Tstrata_types_ObjectTypeDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_bb2985d5> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_bb2985d5 {
+            nmkp_app::Tstd_Tuple2_bb2985d5 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_ObjectTypeId>,
+            R1: OfNm<nmkp_app::Tstrata_types_ObjectTypeDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_bb2985d5> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_bb2985d5) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<Arc<str>>> ToNm<nmkp_app::Tstd_Tuple2_c93ae201> for (R0, R1) {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_c93ae201 {
+            nmkp_app::Tstd_Tuple2_c93ae201 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<Arc<str>>> OfNm<nmkp_app::Tstd_Tuple2_c93ae201> for (R0, R1) {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_c93ae201) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_LedgerAccount>>
+        ToNm<nmkp_app::Tstd_Tuple2_ca22d448> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_ca22d448 {
+            nmkp_app::Tstd_Tuple2_ca22d448 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_LedgerAccount>>
+        OfNm<nmkp_app::Tstd_Tuple2_ca22d448> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_ca22d448) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_TenantId>,
+            R1: ToNm<nmkp_app::Tstrata_types_TenantState>,
+        > ToNm<nmkp_app::Tstd_Tuple2_cd5cfc42> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_cd5cfc42 {
+            nmkp_app::Tstd_Tuple2_cd5cfc42 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_TenantId>,
+            R1: OfNm<nmkp_app::Tstrata_types_TenantState>,
+        > OfNm<nmkp_app::Tstd_Tuple2_cd5cfc42> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_cd5cfc42) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_WorkflowId>,
+            R1: ToNm<nmkp_app::Tstrata_types_AutomationDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_cd9fd621> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_cd9fd621 {
+            nmkp_app::Tstd_Tuple2_cd9fd621 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_WorkflowId>,
+            R1: OfNm<nmkp_app::Tstrata_types_AutomationDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_cd9fd621> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_cd9fd621) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_SettingId>,
+            R1: ToNm<nmkp_app::Tstrata_types_SettingDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_ce2945c9> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_ce2945c9 {
+            nmkp_app::Tstd_Tuple2_ce2945c9 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_SettingId>,
+            R1: OfNm<nmkp_app::Tstrata_types_SettingDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_ce2945c9> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_ce2945c9) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_Value>, R1: ToNm<i128>>
+        ToNm<nmkp_app::Tstd_Tuple2_ce8b803a> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_ce8b803a {
+            nmkp_app::Tstd_Tuple2_ce8b803a {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_Value>, R1: OfNm<i128>>
+        OfNm<nmkp_app::Tstd_Tuple2_ce8b803a> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_ce8b803a) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_ConstraintId>,
+            R1: ToNm<nmkp_app::Tstrata_types_ConstraintDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_cf495002> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_cf495002 {
+            nmkp_app::Tstd_Tuple2_cf495002 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_ConstraintId>,
+            R1: OfNm<nmkp_app::Tstrata_types_ConstraintDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_cf495002> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_cf495002) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_ViewId>, R1: ToNm<nmkp_app::Tstrata_types_ViewDef>>
+        ToNm<nmkp_app::Tstd_Tuple2_d585d050> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_d585d050 {
+            nmkp_app::Tstd_Tuple2_d585d050 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_ViewId>, R1: OfNm<nmkp_app::Tstrata_types_ViewDef>>
+        OfNm<nmkp_app::Tstd_Tuple2_d585d050> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_d585d050) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_ff752859>>>>
+        ToNm<nmkp_app::Tstd_Tuple2_d66f9000> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_d66f9000 {
+            nmkp_app::Tstd_Tuple2_d66f9000 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nmkp_app::Tstd_Tuple2_ff752859>>>>
+        OfNm<nmkp_app::Tstd_Tuple2_d66f9000> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_d66f9000) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_RoleId>,
+            R1: ToNm<Arc<Vec<nmkp_app::Tstrata_types_Permission>>>,
+        > ToNm<nmkp_app::Tstd_Tuple2_d72919e0> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_d72919e0 {
+            nmkp_app::Tstd_Tuple2_d72919e0 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_RoleId>,
+            R1: OfNm<Arc<Vec<nmkp_app::Tstrata_types_Permission>>>,
+        > OfNm<nmkp_app::Tstd_Tuple2_d72919e0> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_d72919e0) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_FieldId>, R1: ToNm<nmkp_app::Tstrata_types_Value>>
+        ToNm<nmkp_app::Tstd_Tuple2_dbd99d95> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_dbd99d95 {
+            nmkp_app::Tstd_Tuple2_dbd99d95 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_FieldId>, R1: OfNm<nmkp_app::Tstrata_types_Value>>
+        OfNm<nmkp_app::Tstd_Tuple2_dbd99d95> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_dbd99d95) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstd_Option_c822ccc5>,
+            R1: ToNm<Arc<Vec<nmkp_app::Tstrata_types_ValueMap>>>,
+        > ToNm<nmkp_app::Tstd_Tuple2_dc06b7c6> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_dc06b7c6 {
+            nmkp_app::Tstd_Tuple2_dc06b7c6 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstd_Option_c822ccc5>,
+            R1: OfNm<Arc<Vec<nmkp_app::Tstrata_types_ValueMap>>>,
+        > OfNm<nmkp_app::Tstd_Tuple2_dc06b7c6> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_dc06b7c6) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_TemplateId>,
+            R1: ToNm<nmkp_app::Tstrata_types_MailTemplateDecl>,
+        > ToNm<nmkp_app::Tstd_Tuple2_e0dbabe7> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_e0dbabe7 {
+            nmkp_app::Tstd_Tuple2_e0dbabe7 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_TemplateId>,
+            R1: OfNm<nmkp_app::Tstrata_types_MailTemplateDecl>,
+        > OfNm<nmkp_app::Tstd_Tuple2_e0dbabe7> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_e0dbabe7) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_ProductId>,
+            R1: ToNm<nmkp_app::Tstrata_types_InstalledProduct>,
+        > ToNm<nmkp_app::Tstd_Tuple2_e24709cc> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_e24709cc {
+            nmkp_app::Tstd_Tuple2_e24709cc {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_ProductId>,
+            R1: OfNm<nmkp_app::Tstrata_types_InstalledProduct>,
+        > OfNm<nmkp_app::Tstd_Tuple2_e24709cc> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_e24709cc) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_HeldOperationId>,
+            R1: ToNm<nmkp_app::Tstrata_types_HeldOperation>,
+        > ToNm<nmkp_app::Tstd_Tuple2_e6fda874> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_e6fda874 {
+            nmkp_app::Tstd_Tuple2_e6fda874 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_HeldOperationId>,
+            R1: OfNm<nmkp_app::Tstrata_types_HeldOperation>,
+        > OfNm<nmkp_app::Tstd_Tuple2_e6fda874> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_e6fda874) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<i64>, R1: ToNm<i64>> ToNm<nmkp_app::Tstd_Tuple2_ebe226a8> for (R0, R1) {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_ebe226a8 {
+            nmkp_app::Tstd_Tuple2_ebe226a8 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<i64>, R1: OfNm<i64>> OfNm<nmkp_app::Tstd_Tuple2_ebe226a8> for (R0, R1) {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_ebe226a8) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_ArgSource>>
+        ToNm<nmkp_app::Tstd_Tuple2_ee79482c> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_ee79482c {
+            nmkp_app::Tstd_Tuple2_ee79482c {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_ArgSource>>
+        OfNm<nmkp_app::Tstd_Tuple2_ee79482c> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_ee79482c) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_TokenDecl>>
+        ToNm<nmkp_app::Tstd_Tuple2_f132b38e> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_f132b38e {
+            nmkp_app::Tstd_Tuple2_f132b38e {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_TokenDecl>>
+        OfNm<nmkp_app::Tstd_Tuple2_f132b38e> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_f132b38e) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_ObjectTypeId>, R1: ToNm<nmkp_app::Tstd_Map_b6bfd7da>>
+        ToNm<nmkp_app::Tstd_Tuple2_f2b70a2f> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_f2b70a2f {
+            nmkp_app::Tstd_Tuple2_f2b70a2f {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_ObjectTypeId>, R1: OfNm<nmkp_app::Tstd_Map_b6bfd7da>>
+        OfNm<nmkp_app::Tstd_Tuple2_f2b70a2f> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_f2b70a2f) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_StepName>,
+            R1: ToNm<nmkp_app::Tstrata_types_AutomationStepDef>,
+        > ToNm<nmkp_app::Tstd_Tuple2_f4f1e80d> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_f4f1e80d {
+            nmkp_app::Tstd_Tuple2_f4f1e80d {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_StepName>,
+            R1: OfNm<nmkp_app::Tstrata_types_AutomationStepDef>,
+        > OfNm<nmkp_app::Tstd_Tuple2_f4f1e80d> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_f4f1e80d) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<str>>, R1: ToNm<nmkp_app::Tstrata_types_Expr>>
+        ToNm<nmkp_app::Tstd_Tuple2_f8850f8a> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_f8850f8a {
+            nmkp_app::Tstd_Tuple2_f8850f8a {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<str>>, R1: OfNm<nmkp_app::Tstrata_types_Expr>>
+        OfNm<nmkp_app::Tstd_Tuple2_f8850f8a> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_f8850f8a) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_types_Value>, R1: ToNm<nmkp_app::Tstrata_types_RecordId>>
+        ToNm<nmkp_app::Tstd_Tuple2_ff752859> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_ff752859 {
+            nmkp_app::Tstd_Tuple2_ff752859 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_types_Value>, R1: OfNm<nmkp_app::Tstrata_types_RecordId>>
+        OfNm<nmkp_app::Tstd_Tuple2_ff752859> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_ff752859) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<
+            R0: ToNm<u8>,
+            R1: ToNm<Arc<Vec<nmkp_app::Tstrata_types_Check>>>,
+            R2: ToNm<nmkp_app::Tstd_Option_d7d56b19>,
+        > ToNm<nmkp_app::Tstd_Tuple3_77dd2460> for (R0, R1, R2)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple3_77dd2460 {
+            nmkp_app::Tstd_Tuple3_77dd2460 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+                f_2: self.2.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<u8>,
+            R1: OfNm<Arc<Vec<nmkp_app::Tstrata_types_Check>>>,
+            R2: OfNm<nmkp_app::Tstd_Option_d7d56b19>,
+        > OfNm<nmkp_app::Tstd_Tuple3_77dd2460> for (R0, R1, R2)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple3_77dd2460) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_types_ObjectTypeId>,
+            R1: ToNm<nmkp_app::Tstrata_types_OnDelete>,
+            R2: ToNm<u8>,
+        > ToNm<nmkp_app::Tstd_Tuple3_80823475> for (R0, R1, R2)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple3_80823475 {
+            nmkp_app::Tstd_Tuple3_80823475 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+                f_2: self.2.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_types_ObjectTypeId>,
+            R1: OfNm<nmkp_app::Tstrata_types_OnDelete>,
+            R2: OfNm<u8>,
+        > OfNm<nmkp_app::Tstd_Tuple3_80823475> for (R0, R1, R2)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple3_80823475) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+        }
+    }
+
+    impl<R0: ToNm<Big>, R1: ToNm<Big>, R2: ToNm<Big>> ToNm<nmkp_app::Tstd_Tuple3_91cd3e37>
+        for (R0, R1, R2)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple3_91cd3e37 {
+            nmkp_app::Tstd_Tuple3_91cd3e37 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+                f_2: self.2.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Big>, R1: OfNm<Big>, R2: OfNm<Big>> OfNm<nmkp_app::Tstd_Tuple3_91cd3e37>
+        for (R0, R1, R2)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple3_91cd3e37) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_kernel_expr_Env> for crate::expr::Env<'_> {
+        fn to_nm(&self) -> nmkp_app::Tstrata_kernel_expr_Env {
+            match self {
+                crate::expr::Env {
+                    record: x0,
+                    old: x1,
+                    new: x2,
+                    params: x3,
+                    now: x4,
+                    principal: x5,
+                    roles: x6,
+                    lookup: x7,
+                } => nmkp_app::Tstrata_kernel_expr_Env {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                },
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_kernel_query_plan_FilterAccess> for crate::query_plan::FilterAccess {
+        fn to_nm(&self) -> nmkp_app::Tstrata_kernel_query_plan_FilterAccess {
+            match self {
+                crate::query_plan::FilterAccess::Scan => {
+                    nmkp_app::Tstrata_kernel_query_plan_FilterAccess {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C0),
+                    }
+                }
+                crate::query_plan::FilterAccess::Unknown => {
+                    nmkp_app::Tstrata_kernel_query_plan_FilterAccess {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C1),
+                    }
+                }
+                crate::query_plan::FilterAccess::Values {
+                    field: x0,
+                    values: x1,
+                } => nmkp_app::Tstrata_kernel_query_plan_FilterAccess {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C2(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_kernel_query_plan_FilterAccess> for crate::query_plan::FilterAccess {
+        fn of_nm(n: &nmkp_app::Tstrata_kernel_query_plan_FilterAccess) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C0 => {
+                    crate::query_plan::FilterAccess::Scan
+                }
+                nmkp_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C1 => {
+                    crate::query_plan::FilterAccess::Unknown
+                }
+                nmkp_app::__nm_Tstrata_kernel_query_plan_FilterAccess::C2(x0, x1) => {
+                    crate::query_plan::FilterAccess::Values {
+                        field: OfNm::of_nm(x0),
+                        values: OfNm::of_nm(x1),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_kernel_query_plan_Operand> for crate::query_plan::Operand {
+        fn to_nm(&self) -> nmkp_app::Tstrata_kernel_query_plan_Operand {
+            match self {
+                crate::query_plan::Operand::Lit(x0) => {
+                    nmkp_app::Tstrata_kernel_query_plan_Operand {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_Operand::C0(
+                            x0.to_nm(),
+                        )),
+                    }
+                }
+                crate::query_plan::Operand::Param(x0) => {
+                    nmkp_app::Tstrata_kernel_query_plan_Operand {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_Operand::C1(
+                            x0.to_nm(),
+                        )),
+                    }
+                }
+                crate::query_plan::Operand::Principal => {
+                    nmkp_app::Tstrata_kernel_query_plan_Operand {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_Operand::C2),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_kernel_query_plan_Operand> for crate::query_plan::Operand {
+        fn of_nm(n: &nmkp_app::Tstrata_kernel_query_plan_Operand) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_kernel_query_plan_Operand::C0(x0) => {
+                    crate::query_plan::Operand::Lit(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_kernel_query_plan_Operand::C1(x0) => {
+                    crate::query_plan::Operand::Param(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_kernel_query_plan_Operand::C2 => {
+                    crate::query_plan::Operand::Principal
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_kernel_query_plan_Probe> for crate::query_plan::Probe {
+        fn to_nm(&self) -> nmkp_app::Tstrata_kernel_query_plan_Probe {
+            match self {
+                crate::query_plan::Probe::Eq(x0) => nmkp_app::Tstrata_kernel_query_plan_Probe {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_Probe::C0(
+                        x0.to_nm(),
+                    )),
+                },
+                crate::query_plan::Probe::InList(x0) => nmkp_app::Tstrata_kernel_query_plan_Probe {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_Probe::C1(
+                        x0.to_nm(),
+                    )),
+                },
+                crate::query_plan::Probe::InParam(x0) => {
+                    nmkp_app::Tstrata_kernel_query_plan_Probe {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_Probe::C2(
+                            x0.to_nm(),
+                        )),
+                    }
+                }
+                crate::query_plan::Probe::Range(x0) => nmkp_app::Tstrata_kernel_query_plan_Probe {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_kernel_query_plan_Probe::C3(
+                        x0.to_nm(),
+                    )),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_kernel_query_plan_Probe> for crate::query_plan::Probe {
+        fn of_nm(n: &nmkp_app::Tstrata_kernel_query_plan_Probe) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_kernel_query_plan_Probe::C0(x0) => {
+                    crate::query_plan::Probe::Eq(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_kernel_query_plan_Probe::C1(x0) => {
+                    crate::query_plan::Probe::InList(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_kernel_query_plan_Probe::C2(x0) => {
+                    crate::query_plan::Probe::InParam(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_kernel_query_plan_Probe::C3(x0) => {
+                    crate::query_plan::Probe::Range(OfNm::of_nm(x0))
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_kernel_rules_Lookup> for crate::rules::Lookup<'_> {
+        fn to_nm(&self) -> nmkp_app::Tstrata_kernel_rules_Lookup {
+            match self {
+                crate::rules::Lookup {
+                    tenant: x0,
+                    coverage: x1,
+                } => nmkp_app::Tstrata_kernel_rules_Lookup {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_kernel_rules_Subject> for crate::rules::Subject<'_> {
+        fn to_nm(&self) -> nmkp_app::Tstrata_kernel_rules_Subject {
+            match self {
+                crate::rules::Subject { old: x0, new: x1 } => {
+                    nmkp_app::Tstrata_kernel_rules_Subject {
+                        f_0: x0.to_nm(),
+                        f_1: x1.to_nm(),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_kernel_summary_Acc> for crate::summary::Acc {
+        fn to_nm(&self) -> nmkp_app::Tstrata_kernel_summary_Acc {
+            match self {
+                crate::summary::Acc {
+                    count: x0,
+                    valued: x1,
+                    sum: x2,
+                    values: x3,
+                } => nmkp_app::Tstrata_kernel_summary_Acc {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_kernel_summary_Acc> for crate::summary::Acc {
+        fn of_nm(n: &nmkp_app::Tstrata_kernel_summary_Acc) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                crate::summary::Acc {
+                    count: OfNm::of_nm(x0),
+                    valued: OfNm::of_nm(x1),
+                    sum: OfNm::of_nm(x2),
+                    values: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_kernel_summary_Declared> for crate::summary::Declared<'_> {
+        fn to_nm(&self) -> nmkp_app::Tstrata_kernel_summary_Declared {
+            match self {
+                crate::summary::Declared {
+                    query: x0,
+                    agg: x1,
+                    decl: x2,
+                } => nmkp_app::Tstrata_kernel_summary_Declared {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_kernel_world_World> for crate::world::World {
+        fn to_nm(&self) -> nmkp_app::Tstrata_kernel_world_World {
+            match self {
+                crate::world::World { tenants: x0 } => {
+                    nmkp_app::Tstrata_kernel_world_World { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_kernel_world_World> for crate::world::World {
+        fn of_nm(n: &nmkp_app::Tstrata_kernel_world_World) -> Self {
+            {
+                let x0 = &n.f_0;
+                crate::world::World {
+                    tenants: OfNm::of_nm(x0),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Action> for strata_model_core::types::Action {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Action {
+            match self {
+                strata_model_core::types::Action::Read => nmkp_app::Tstrata_types_Action {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Action::C0),
+                },
+                strata_model_core::types::Action::Create => nmkp_app::Tstrata_types_Action {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Action::C1),
+                },
+                strata_model_core::types::Action::Update => nmkp_app::Tstrata_types_Action {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Action::C2),
+                },
+                strata_model_core::types::Action::Delete => nmkp_app::Tstrata_types_Action {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Action::C3),
+                },
+                strata_model_core::types::Action::Manage => nmkp_app::Tstrata_types_Action {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Action::C4),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Action> for strata_model_core::types::Action {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Action) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Action::C0 => strata_model_core::types::Action::Read,
+                nmkp_app::__nm_Tstrata_types_Action::C1 => strata_model_core::types::Action::Create,
+                nmkp_app::__nm_Tstrata_types_Action::C2 => strata_model_core::types::Action::Update,
+                nmkp_app::__nm_Tstrata_types_Action::C3 => strata_model_core::types::Action::Delete,
+                nmkp_app::__nm_Tstrata_types_Action::C4 => strata_model_core::types::Action::Manage,
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AgentCall> for strata_model_core::types::AgentCall {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AgentCall {
+            match self {
+                strata_model_core::types::AgentCall {
+                    agent: x0,
+                    scopes: x1,
+                } => nmkp_app::Tstrata_types_AgentCall {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AgentCall> for strata_model_core::types::AgentCall {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AgentCall) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::AgentCall {
+                    agent: OfNm::of_nm(x0),
+                    scopes: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AgentPolicy> for strata_model_core::types::AgentPolicy {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AgentPolicy {
+            match self {
+                strata_model_core::types::AgentPolicy::Direct => {
+                    nmkp_app::Tstrata_types_AgentPolicy {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AgentPolicy::C0),
+                    }
+                }
+                strata_model_core::types::AgentPolicy::Preview => {
+                    nmkp_app::Tstrata_types_AgentPolicy {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AgentPolicy::C1),
+                    }
+                }
+                strata_model_core::types::AgentPolicy::Approval => {
+                    nmkp_app::Tstrata_types_AgentPolicy {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AgentPolicy::C2),
+                    }
+                }
+                strata_model_core::types::AgentPolicy::Deny => {
+                    nmkp_app::Tstrata_types_AgentPolicy {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AgentPolicy::C3),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AgentPolicy> for strata_model_core::types::AgentPolicy {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AgentPolicy) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_AgentPolicy::C0 => {
+                    strata_model_core::types::AgentPolicy::Direct
+                }
+                nmkp_app::__nm_Tstrata_types_AgentPolicy::C1 => {
+                    strata_model_core::types::AgentPolicy::Preview
+                }
+                nmkp_app::__nm_Tstrata_types_AgentPolicy::C2 => {
+                    strata_model_core::types::AgentPolicy::Approval
+                }
+                nmkp_app::__nm_Tstrata_types_AgentPolicy::C3 => {
+                    strata_model_core::types::AgentPolicy::Deny
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AggregateDef> for strata_model_core::types::AggregateDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AggregateDef {
+            match self {
+                strata_model_core::types::AggregateDef {
+                    id: x0,
+                    kind: x1,
+                    field: x2,
+                    group_by: x3,
+                    group_by_second: x4,
+                    n: x5,
+                    descending: x6,
+                    scan_bound: x7,
+                    bucket: x8,
+                    maintained: x9,
+                } => nmkp_app::Tstrata_types_AggregateDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AggregateDef> for strata_model_core::types::AggregateDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AggregateDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                strata_model_core::types::AggregateDef {
+                    id: OfNm::of_nm(x0),
+                    kind: OfNm::of_nm(x1),
+                    field: OfNm::of_nm(x2),
+                    group_by: OfNm::of_nm(x3),
+                    group_by_second: OfNm::of_nm(x4),
+                    n: OfNm::of_nm(x5),
+                    descending: OfNm::of_nm(x6),
+                    scan_bound: OfNm::of_nm(x7),
+                    bucket: OfNm::of_nm(x8),
+                    maintained: OfNm::of_nm(x9),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AggregateGroup> for strata_model_core::types::AggregateGroup {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AggregateGroup {
+            match self {
+                strata_model_core::types::AggregateGroup {
+                    key: x0,
+                    key_second: x1,
+                    value: x2,
+                    rows: x3,
+                } => nmkp_app::Tstrata_types_AggregateGroup {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AggregateGroup> for strata_model_core::types::AggregateGroup {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AggregateGroup) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::AggregateGroup {
+                    key: OfNm::of_nm(x0),
+                    key_second: OfNm::of_nm(x1),
+                    value: OfNm::of_nm(x2),
+                    rows: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AggregateId> for strata_model_core::types::AggregateId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AggregateId {
+            match self {
+                strata_model_core::types::AggregateId(x0) => {
+                    nmkp_app::Tstrata_types_AggregateId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AggregateId> for strata_model_core::types::AggregateId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AggregateId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::AggregateId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AggregateKind> for strata_model_core::types::AggregateKind {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AggregateKind {
+            match self {
+                strata_model_core::types::AggregateKind::Count => {
+                    nmkp_app::Tstrata_types_AggregateKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AggregateKind::C0),
+                    }
+                }
+                strata_model_core::types::AggregateKind::Sum => {
+                    nmkp_app::Tstrata_types_AggregateKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AggregateKind::C1),
+                    }
+                }
+                strata_model_core::types::AggregateKind::Average => {
+                    nmkp_app::Tstrata_types_AggregateKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AggregateKind::C2),
+                    }
+                }
+                strata_model_core::types::AggregateKind::Minimum => {
+                    nmkp_app::Tstrata_types_AggregateKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AggregateKind::C3),
+                    }
+                }
+                strata_model_core::types::AggregateKind::Maximum => {
+                    nmkp_app::Tstrata_types_AggregateKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AggregateKind::C4),
+                    }
+                }
+                strata_model_core::types::AggregateKind::Top => {
+                    nmkp_app::Tstrata_types_AggregateKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AggregateKind::C5),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AggregateKind> for strata_model_core::types::AggregateKind {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AggregateKind) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_AggregateKind::C0 => {
+                    strata_model_core::types::AggregateKind::Count
+                }
+                nmkp_app::__nm_Tstrata_types_AggregateKind::C1 => {
+                    strata_model_core::types::AggregateKind::Sum
+                }
+                nmkp_app::__nm_Tstrata_types_AggregateKind::C2 => {
+                    strata_model_core::types::AggregateKind::Average
+                }
+                nmkp_app::__nm_Tstrata_types_AggregateKind::C3 => {
+                    strata_model_core::types::AggregateKind::Minimum
+                }
+                nmkp_app::__nm_Tstrata_types_AggregateKind::C4 => {
+                    strata_model_core::types::AggregateKind::Maximum
+                }
+                nmkp_app::__nm_Tstrata_types_AggregateKind::C5 => {
+                    strata_model_core::types::AggregateKind::Top
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AggregateRequest> for strata_model_core::types::AggregateRequest {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AggregateRequest {
+            match self {
+                strata_model_core::types::AggregateRequest {
+                    query: x0,
+                    aggregate: x1,
+                    params: x2,
+                    filter: x3,
+                } => nmkp_app::Tstrata_types_AggregateRequest {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AggregateRequest> for strata_model_core::types::AggregateRequest {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AggregateRequest) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::AggregateRequest {
+                    query: OfNm::of_nm(x0),
+                    aggregate: OfNm::of_nm(x1),
+                    params: OfNm::of_nm(x2),
+                    filter: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AggregateResult> for strata_model_core::types::AggregateResult {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AggregateResult {
+            match self {
+                strata_model_core::types::AggregateResult {
+                    query: x0,
+                    aggregate: x1,
+                    groups: x2,
+                    scanned: x3,
+                    depends_on: x4,
+                    revision: x5,
+                    schema_version: x6,
+                    maintained: x7,
+                } => nmkp_app::Tstrata_types_AggregateResult {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AggregateResult> for strata_model_core::types::AggregateResult {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AggregateResult) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                strata_model_core::types::AggregateResult {
+                    query: OfNm::of_nm(x0),
+                    aggregate: OfNm::of_nm(x1),
+                    groups: OfNm::of_nm(x2),
+                    scanned: OfNm::of_nm(x3),
+                    depends_on: OfNm::of_nm(x4),
+                    revision: OfNm::of_nm(x5),
+                    schema_version: OfNm::of_nm(x6),
+                    maintained: OfNm::of_nm(x7),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ArgSource> for strata_model_core::types::ArgSource {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ArgSource {
+            match self {
+                strata_model_core::types::ArgSource::Route(x0) => {
+                    nmkp_app::Tstrata_types_ArgSource {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ArgSource::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::ArgSource::Request(x0) => {
+                    nmkp_app::Tstrata_types_ArgSource {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ArgSource::C1(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::ArgSource::Const(x0) => {
+                    nmkp_app::Tstrata_types_ArgSource {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ArgSource::C2(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::ArgSource::Section {
+                    section: x0,
+                    attribute: x1,
+                } => nmkp_app::Tstrata_types_ArgSource {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_ArgSource::C3(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::ArgSource::Setting(x0) => {
+                    nmkp_app::Tstrata_types_ArgSource {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ArgSource::C4(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::ArgSource::Principal => {
+                    nmkp_app::Tstrata_types_ArgSource {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ArgSource::C5),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ArgSource> for strata_model_core::types::ArgSource {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ArgSource) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_ArgSource::C0(x0) => {
+                    strata_model_core::types::ArgSource::Route(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_ArgSource::C1(x0) => {
+                    strata_model_core::types::ArgSource::Request(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_ArgSource::C2(x0) => {
+                    strata_model_core::types::ArgSource::Const(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_ArgSource::C3(x0, x1) => {
+                    strata_model_core::types::ArgSource::Section {
+                        section: OfNm::of_nm(x0),
+                        attribute: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_ArgSource::C4(x0) => {
+                    strata_model_core::types::ArgSource::Setting(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_ArgSource::C5 => {
+                    strata_model_core::types::ArgSource::Principal
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ArithOp> for strata_model_core::types::ArithOp {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ArithOp {
+            match self {
+                strata_model_core::types::ArithOp::Add => nmkp_app::Tstrata_types_ArithOp {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_ArithOp::C0),
+                },
+                strata_model_core::types::ArithOp::Sub => nmkp_app::Tstrata_types_ArithOp {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_ArithOp::C1),
+                },
+                strata_model_core::types::ArithOp::Mul => nmkp_app::Tstrata_types_ArithOp {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_ArithOp::C2),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ArithOp> for strata_model_core::types::ArithOp {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ArithOp) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_ArithOp::C0 => strata_model_core::types::ArithOp::Add,
+                nmkp_app::__nm_Tstrata_types_ArithOp::C1 => strata_model_core::types::ArithOp::Sub,
+                nmkp_app::__nm_Tstrata_types_ArithOp::C2 => strata_model_core::types::ArithOp::Mul,
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AutomationDef> for strata_model_core::types::AutomationDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AutomationDef {
+            match self {
+                strata_model_core::types::AutomationDef {
+                    id: x0,
+                    label: x1,
+                    run_as: x2,
+                    run_key: x3,
+                    start: x4,
+                    steps: x5,
+                    defined_by: x6,
+                    defined_at: x7,
+                    suspended_for: x8,
+                    state: x9,
+                } => nmkp_app::Tstrata_types_AutomationDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AutomationDef> for strata_model_core::types::AutomationDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AutomationDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                strata_model_core::types::AutomationDef {
+                    id: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                    run_as: OfNm::of_nm(x2),
+                    run_key: OfNm::of_nm(x3),
+                    start: OfNm::of_nm(x4),
+                    steps: OfNm::of_nm(x5),
+                    defined_by: OfNm::of_nm(x6),
+                    defined_at: OfNm::of_nm(x7),
+                    suspended_for: OfNm::of_nm(x8),
+                    state: OfNm::of_nm(x9),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AutomationState> for strata_model_core::types::AutomationState {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AutomationState {
+            match self {
+                strata_model_core::types::AutomationState::Draft => {
+                    nmkp_app::Tstrata_types_AutomationState {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationState::C0),
+                    }
+                }
+                strata_model_core::types::AutomationState::Active => {
+                    nmkp_app::Tstrata_types_AutomationState {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationState::C1),
+                    }
+                }
+                strata_model_core::types::AutomationState::Suspended => {
+                    nmkp_app::Tstrata_types_AutomationState {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationState::C2),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AutomationState> for strata_model_core::types::AutomationState {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AutomationState) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_AutomationState::C0 => {
+                    strata_model_core::types::AutomationState::Draft
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationState::C1 => {
+                    strata_model_core::types::AutomationState::Active
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationState::C2 => {
+                    strata_model_core::types::AutomationState::Suspended
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AutomationStep> for strata_model_core::types::AutomationStep {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AutomationStep {
+            match self {
+                strata_model_core::types::AutomationStep::CreateRecord {
+                    object: x0,
+                    fields: x1,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C0(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::UpdateRecord {
+                    object: x0,
+                    record: x1,
+                    fields: x2,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C1(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::DeleteRecord {
+                    object: x0,
+                    record: x1,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C2(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::PostLedger {
+                    owner: x0,
+                    unit: x1,
+                    amount: x2,
+                    reason: x3,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C3(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::SendMail {
+                    template: x0,
+                    to: x1,
+                    address: x2,
+                    segment: x3,
+                    category: x4,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C4(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                        x4.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::CreateNotice {
+                    template: x0,
+                    to: x1,
+                    segment: x2,
+                    record: x3,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C5(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::SendDigest {
+                    category: x0,
+                    template: x1,
+                    since: x2,
+                    until: x3,
+                    recipient: x4,
+                    reference: x5,
+                    idempotency_key: x6,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C6(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                        x4.to_nm(),
+                        x5.to_nm(),
+                        x6.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::CallWebhook {
+                    subscription: x0,
+                    body: x1,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C7(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::WaitFor { duration: x0 } => {
+                    nmkp_app::Tstrata_types_AutomationStep {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C8(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::AutomationStep::WaitUntil { at: x0 } => {
+                    nmkp_app::Tstrata_types_AutomationStep {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C9(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::AutomationStep::Branch {
+                    condition: x0,
+                    object: x1,
+                    record: x2,
+                    then: x3,
+                    r#else: x4,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C10(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                        x4.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::FanOut {
+                    segment: x0,
+                    batch: x1,
+                    each: x2,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C11(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::RequestApproval {
+                    policy: x0,
+                    timeout: x1,
+                    approved: x2,
+                    refused: x3,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C12(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+                strata_model_core::types::AutomationStep::End => {
+                    nmkp_app::Tstrata_types_AutomationStep {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C13),
+                    }
+                }
+                strata_model_core::types::AutomationStep::InvokeOperation {
+                    operation: x0,
+                    inputs: x1,
+                } => nmkp_app::Tstrata_types_AutomationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_AutomationStep::C14(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AutomationStep> for strata_model_core::types::AutomationStep {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AutomationStep) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C0(x0, x1) => {
+                    strata_model_core::types::AutomationStep::CreateRecord {
+                        object: OfNm::of_nm(x0),
+                        fields: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C1(x0, x1, x2) => {
+                    strata_model_core::types::AutomationStep::UpdateRecord {
+                        object: OfNm::of_nm(x0),
+                        record: OfNm::of_nm(x1),
+                        fields: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C2(x0, x1) => {
+                    strata_model_core::types::AutomationStep::DeleteRecord {
+                        object: OfNm::of_nm(x0),
+                        record: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C3(x0, x1, x2, x3) => {
+                    strata_model_core::types::AutomationStep::PostLedger {
+                        owner: OfNm::of_nm(x0),
+                        unit: OfNm::of_nm(x1),
+                        amount: OfNm::of_nm(x2),
+                        reason: OfNm::of_nm(x3),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C4(x0, x1, x2, x3, x4) => {
+                    strata_model_core::types::AutomationStep::SendMail {
+                        template: OfNm::of_nm(x0),
+                        to: OfNm::of_nm(x1),
+                        address: OfNm::of_nm(x2),
+                        segment: OfNm::of_nm(x3),
+                        category: OfNm::of_nm(x4),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C5(x0, x1, x2, x3) => {
+                    strata_model_core::types::AutomationStep::CreateNotice {
+                        template: OfNm::of_nm(x0),
+                        to: OfNm::of_nm(x1),
+                        segment: OfNm::of_nm(x2),
+                        record: OfNm::of_nm(x3),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C6(x0, x1, x2, x3, x4, x5, x6) => {
+                    strata_model_core::types::AutomationStep::SendDigest {
+                        category: OfNm::of_nm(x0),
+                        template: OfNm::of_nm(x1),
+                        since: OfNm::of_nm(x2),
+                        until: OfNm::of_nm(x3),
+                        recipient: OfNm::of_nm(x4),
+                        reference: OfNm::of_nm(x5),
+                        idempotency_key: OfNm::of_nm(x6),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C7(x0, x1) => {
+                    strata_model_core::types::AutomationStep::CallWebhook {
+                        subscription: OfNm::of_nm(x0),
+                        body: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C8(x0) => {
+                    strata_model_core::types::AutomationStep::WaitFor {
+                        duration: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C9(x0) => {
+                    strata_model_core::types::AutomationStep::WaitUntil {
+                        at: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C10(x0, x1, x2, x3, x4) => {
+                    strata_model_core::types::AutomationStep::Branch {
+                        condition: OfNm::of_nm(x0),
+                        object: OfNm::of_nm(x1),
+                        record: OfNm::of_nm(x2),
+                        then: OfNm::of_nm(x3),
+                        r#else: OfNm::of_nm(x4),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C11(x0, x1, x2) => {
+                    strata_model_core::types::AutomationStep::FanOut {
+                        segment: OfNm::of_nm(x0),
+                        batch: OfNm::of_nm(x1),
+                        each: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C12(x0, x1, x2, x3) => {
+                    strata_model_core::types::AutomationStep::RequestApproval {
+                        policy: OfNm::of_nm(x0),
+                        timeout: OfNm::of_nm(x1),
+                        approved: OfNm::of_nm(x2),
+                        refused: OfNm::of_nm(x3),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C13 => {
+                    strata_model_core::types::AutomationStep::End
+                }
+                nmkp_app::__nm_Tstrata_types_AutomationStep::C14(x0, x1) => {
+                    strata_model_core::types::AutomationStep::InvokeOperation {
+                        operation: OfNm::of_nm(x0),
+                        inputs: OfNm::of_nm(x1),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_AutomationStepDef>
+        for strata_model_core::types::AutomationStepDef
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_AutomationStepDef {
+            match self {
+                strata_model_core::types::AutomationStepDef {
+                    action: x0,
+                    next: x1,
+                    retry: x2,
+                    timeout: x3,
+                    compensate: x4,
+                } => nmkp_app::Tstrata_types_AutomationStepDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_AutomationStepDef>
+        for strata_model_core::types::AutomationStepDef
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_AutomationStepDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                strata_model_core::types::AutomationStepDef {
+                    action: OfNm::of_nm(x0),
+                    next: OfNm::of_nm(x1),
+                    retry: OfNm::of_nm(x2),
+                    timeout: OfNm::of_nm(x3),
+                    compensate: OfNm::of_nm(x4),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_BranchTest> for strata_model_core::types::BranchTest {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_BranchTest {
+            match self {
+                strata_model_core::types::BranchTest::Found { binding: x0 } => {
+                    nmkp_app::Tstrata_types_BranchTest {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_BranchTest::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::BranchTest::Condition { expr: x0 } => {
+                    nmkp_app::Tstrata_types_BranchTest {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_BranchTest::C1(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_BranchTest> for strata_model_core::types::BranchTest {
+        fn of_nm(n: &nmkp_app::Tstrata_types_BranchTest) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_BranchTest::C0(x0) => {
+                    strata_model_core::types::BranchTest::Found {
+                        binding: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_BranchTest::C1(x0) => {
+                    strata_model_core::types::BranchTest::Condition {
+                        expr: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_CapabilityDef> for strata_model_core::types::CapabilityDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_CapabilityDef {
+            match self {
+                strata_model_core::types::CapabilityDef {
+                    id: x0,
+                    name: x1,
+                    description: x2,
+                } => nmkp_app::Tstrata_types_CapabilityDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_CapabilityDef> for strata_model_core::types::CapabilityDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_CapabilityDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::CapabilityDef {
+                    id: OfNm::of_nm(x0),
+                    name: OfNm::of_nm(x1),
+                    description: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_CapabilityName> for strata_model_core::types::CapabilityName {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_CapabilityName {
+            match self {
+                strata_model_core::types::CapabilityName(x0) => {
+                    nmkp_app::Tstrata_types_CapabilityName { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_CapabilityName> for strata_model_core::types::CapabilityName {
+        fn of_nm(n: &nmkp_app::Tstrata_types_CapabilityName) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::CapabilityName(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Check> for strata_model_core::types::Check {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Check {
+            match self {
+                strata_model_core::types::Check {
+                    rule: x0,
+                    passed: x1,
+                    detail: x2,
+                } => nmkp_app::Tstrata_types_Check {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Check> for strata_model_core::types::Check {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Check) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::Check {
+                    rule: OfNm::of_nm(x0),
+                    passed: OfNm::of_nm(x1),
+                    detail: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_CmpOp> for strata_model_core::types::CmpOp {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_CmpOp {
+            match self {
+                strata_model_core::types::CmpOp::Eq => nmkp_app::Tstrata_types_CmpOp {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_CmpOp::C0),
+                },
+                strata_model_core::types::CmpOp::Ne => nmkp_app::Tstrata_types_CmpOp {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_CmpOp::C1),
+                },
+                strata_model_core::types::CmpOp::Lt => nmkp_app::Tstrata_types_CmpOp {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_CmpOp::C2),
+                },
+                strata_model_core::types::CmpOp::Le => nmkp_app::Tstrata_types_CmpOp {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_CmpOp::C3),
+                },
+                strata_model_core::types::CmpOp::Gt => nmkp_app::Tstrata_types_CmpOp {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_CmpOp::C4),
+                },
+                strata_model_core::types::CmpOp::Ge => nmkp_app::Tstrata_types_CmpOp {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_CmpOp::C5),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_CmpOp> for strata_model_core::types::CmpOp {
+        fn of_nm(n: &nmkp_app::Tstrata_types_CmpOp) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_CmpOp::C0 => strata_model_core::types::CmpOp::Eq,
+                nmkp_app::__nm_Tstrata_types_CmpOp::C1 => strata_model_core::types::CmpOp::Ne,
+                nmkp_app::__nm_Tstrata_types_CmpOp::C2 => strata_model_core::types::CmpOp::Lt,
+                nmkp_app::__nm_Tstrata_types_CmpOp::C3 => strata_model_core::types::CmpOp::Le,
+                nmkp_app::__nm_Tstrata_types_CmpOp::C4 => strata_model_core::types::CmpOp::Gt,
+                nmkp_app::__nm_Tstrata_types_CmpOp::C5 => strata_model_core::types::CmpOp::Ge,
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ConstraintDef> for strata_model_core::types::ConstraintDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ConstraintDef {
+            match self {
+                strata_model_core::types::ConstraintDef {
+                    id: x0,
+                    expr: x1,
+                    message: x2,
+                } => nmkp_app::Tstrata_types_ConstraintDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ConstraintDef> for strata_model_core::types::ConstraintDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ConstraintDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::ConstraintDef {
+                    id: OfNm::of_nm(x0),
+                    expr: OfNm::of_nm(x1),
+                    message: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ConstraintId> for strata_model_core::types::ConstraintId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ConstraintId {
+            match self {
+                strata_model_core::types::ConstraintId(x0) => {
+                    nmkp_app::Tstrata_types_ConstraintId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ConstraintId> for strata_model_core::types::ConstraintId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ConstraintId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::ConstraintId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Context> for strata_model_core::types::Context {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Context {
+            match self {
+                strata_model_core::types::Context {
+                    tenant: x0,
+                    principal: x1,
+                    session: x2,
+                    now: x3,
+                    correlation: x4,
+                    verified_address: x5,
+                    idempotency_key: x6,
+                    language: x7,
+                    hop: x8,
+                    agent: x9,
+                } => nmkp_app::Tstrata_types_Context {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Context> for strata_model_core::types::Context {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Context) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                strata_model_core::types::Context {
+                    tenant: OfNm::of_nm(x0),
+                    principal: OfNm::of_nm(x1),
+                    session: OfNm::of_nm(x2),
+                    now: OfNm::of_nm(x3),
+                    correlation: OfNm::of_nm(x4),
+                    verified_address: OfNm::of_nm(x5),
+                    idempotency_key: OfNm::of_nm(x6),
+                    language: OfNm::of_nm(x7),
+                    hop: OfNm::of_nm(x8),
+                    agent: OfNm::of_nm(x9),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Coverage> for strata_model_core::types::Coverage {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Coverage {
+            match self {
+                strata_model_core::types::Coverage::Complete => nmkp_app::Tstrata_types_Coverage {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Coverage::C0),
+                },
+                strata_model_core::types::Coverage::Partial(x0) => {
+                    nmkp_app::Tstrata_types_Coverage {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Coverage::C1(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Coverage> for strata_model_core::types::Coverage {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Coverage) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Coverage::C0 => {
+                    strata_model_core::types::Coverage::Complete
+                }
+                nmkp_app::__nm_Tstrata_types_Coverage::C1(x0) => {
+                    strata_model_core::types::Coverage::Partial(OfNm::of_nm(x0))
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_DataSubject> for strata_model_core::types::DataSubject {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_DataSubject {
+            match self {
+                strata_model_core::types::DataSubject::Creator => {
+                    nmkp_app::Tstrata_types_DataSubject {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_DataSubject::C0),
+                    }
+                }
+                strata_model_core::types::DataSubject::Field { field: x0 } => {
+                    nmkp_app::Tstrata_types_DataSubject {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_DataSubject::C1(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_DataSubject> for strata_model_core::types::DataSubject {
+        fn of_nm(n: &nmkp_app::Tstrata_types_DataSubject) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_DataSubject::C0 => {
+                    strata_model_core::types::DataSubject::Creator
+                }
+                nmkp_app::__nm_Tstrata_types_DataSubject::C1(x0) => {
+                    strata_model_core::types::DataSubject::Field {
+                        field: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_DomainError> for strata_model_core::types::DomainError {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_DomainError {
+            match self {
+                strata_model_core::types::DomainError {
+                    kind: x0,
+                    message: x1,
+                    evidence: x2,
+                    missing: x3,
+                } => nmkp_app::Tstrata_types_DomainError {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_DomainError> for strata_model_core::types::DomainError {
+        fn of_nm(n: &nmkp_app::Tstrata_types_DomainError) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::DomainError {
+                    kind: OfNm::of_nm(x0),
+                    message: OfNm::of_nm(x1),
+                    evidence: OfNm::of_nm(x2),
+                    missing: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_DurationMs> for strata_model_core::prelude::DurationMs {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_DurationMs {
+            match self {
+                strata_model_core::prelude::DurationMs(x0) => {
+                    nmkp_app::Tstrata_types_DurationMs { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_DurationMs> for strata_model_core::prelude::DurationMs {
+        fn of_nm(n: &nmkp_app::Tstrata_types_DurationMs) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::prelude::DurationMs(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_DurationUnit> for strata_model_core::types::DurationUnit {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_DurationUnit {
+            match self {
+                strata_model_core::types::DurationUnit::Days => {
+                    nmkp_app::Tstrata_types_DurationUnit {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_DurationUnit::C0),
+                    }
+                }
+                strata_model_core::types::DurationUnit::Hours => {
+                    nmkp_app::Tstrata_types_DurationUnit {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_DurationUnit::C1),
+                    }
+                }
+                strata_model_core::types::DurationUnit::Minutes => {
+                    nmkp_app::Tstrata_types_DurationUnit {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_DurationUnit::C2),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_DurationUnit> for strata_model_core::types::DurationUnit {
+        fn of_nm(n: &nmkp_app::Tstrata_types_DurationUnit) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_DurationUnit::C0 => {
+                    strata_model_core::types::DurationUnit::Days
+                }
+                nmkp_app::__nm_Tstrata_types_DurationUnit::C1 => {
+                    strata_model_core::types::DurationUnit::Hours
+                }
+                nmkp_app::__nm_Tstrata_types_DurationUnit::C2 => {
+                    strata_model_core::types::DurationUnit::Minutes
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_EmailAddress> for strata_model_core::types::EmailAddress {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_EmailAddress {
+            match self {
+                strata_model_core::types::EmailAddress(x0) => {
+                    nmkp_app::Tstrata_types_EmailAddress { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_EmailAddress> for strata_model_core::types::EmailAddress {
+        fn of_nm(n: &nmkp_app::Tstrata_types_EmailAddress) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::EmailAddress(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_EntityKind> for strata_model_core::types::EntityKind {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_EntityKind {
+            match self {
+                strata_model_core::types::EntityKind::Object => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C0),
+                    }
+                }
+                strata_model_core::types::EntityKind::Role => nmkp_app::Tstrata_types_EntityKind {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C1),
+                },
+                strata_model_core::types::EntityKind::Capability => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C2),
+                    }
+                }
+                strata_model_core::types::EntityKind::Policy => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C3),
+                    }
+                }
+                strata_model_core::types::EntityKind::Workflow => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C4),
+                    }
+                }
+                strata_model_core::types::EntityKind::Query => nmkp_app::Tstrata_types_EntityKind {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C5),
+                },
+                strata_model_core::types::EntityKind::View => nmkp_app::Tstrata_types_EntityKind {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C6),
+                },
+                strata_model_core::types::EntityKind::Segment => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C7),
+                    }
+                }
+                strata_model_core::types::EntityKind::Setting => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C8),
+                    }
+                }
+                strata_model_core::types::EntityKind::LedgerUnit => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C9),
+                    }
+                }
+                strata_model_core::types::EntityKind::LedgerPool => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C10),
+                    }
+                }
+                strata_model_core::types::EntityKind::LedgerLimit => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C11),
+                    }
+                }
+                strata_model_core::types::EntityKind::MailTemplate => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C12),
+                    }
+                }
+                strata_model_core::types::EntityKind::NoticeTemplate => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C13),
+                    }
+                }
+                strata_model_core::types::EntityKind::Token => nmkp_app::Tstrata_types_EntityKind {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C14),
+                },
+                strata_model_core::types::EntityKind::Trigger => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C15),
+                    }
+                }
+                strata_model_core::types::EntityKind::Automation => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C16),
+                    }
+                }
+                strata_model_core::types::EntityKind::Operation => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C17),
+                    }
+                }
+                strata_model_core::types::EntityKind::UiElement => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C18),
+                    }
+                }
+                strata_model_core::types::EntityKind::HoldRule => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C19),
+                    }
+                }
+                strata_model_core::types::EntityKind::Separation => {
+                    nmkp_app::Tstrata_types_EntityKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_EntityKind::C20),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_EntityKind> for strata_model_core::types::EntityKind {
+        fn of_nm(n: &nmkp_app::Tstrata_types_EntityKind) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_EntityKind::C0 => {
+                    strata_model_core::types::EntityKind::Object
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C1 => {
+                    strata_model_core::types::EntityKind::Role
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C2 => {
+                    strata_model_core::types::EntityKind::Capability
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C3 => {
+                    strata_model_core::types::EntityKind::Policy
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C4 => {
+                    strata_model_core::types::EntityKind::Workflow
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C5 => {
+                    strata_model_core::types::EntityKind::Query
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C6 => {
+                    strata_model_core::types::EntityKind::View
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C7 => {
+                    strata_model_core::types::EntityKind::Segment
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C8 => {
+                    strata_model_core::types::EntityKind::Setting
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C9 => {
+                    strata_model_core::types::EntityKind::LedgerUnit
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C10 => {
+                    strata_model_core::types::EntityKind::LedgerPool
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C11 => {
+                    strata_model_core::types::EntityKind::LedgerLimit
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C12 => {
+                    strata_model_core::types::EntityKind::MailTemplate
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C13 => {
+                    strata_model_core::types::EntityKind::NoticeTemplate
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C14 => {
+                    strata_model_core::types::EntityKind::Token
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C15 => {
+                    strata_model_core::types::EntityKind::Trigger
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C16 => {
+                    strata_model_core::types::EntityKind::Automation
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C17 => {
+                    strata_model_core::types::EntityKind::Operation
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C18 => {
+                    strata_model_core::types::EntityKind::UiElement
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C19 => {
+                    strata_model_core::types::EntityKind::HoldRule
+                }
+                nmkp_app::__nm_Tstrata_types_EntityKind::C20 => {
+                    strata_model_core::types::EntityKind::Separation
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_EntityRef> for strata_model_core::types::EntityRef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_EntityRef {
+            match self {
+                strata_model_core::types::EntityRef { kind: x0, id: x1 } => {
+                    nmkp_app::Tstrata_types_EntityRef {
+                        f_0: x0.to_nm(),
+                        f_1: x1.to_nm(),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_EntityRef> for strata_model_core::types::EntityRef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_EntityRef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::EntityRef {
+                    kind: OfNm::of_nm(x0),
+                    id: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ErrorKind> for strata_model_core::types::ErrorKind {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ErrorKind {
+            match self {
+                strata_model_core::types::ErrorKind::TenantMismatch => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C0),
+                    }
+                }
+                strata_model_core::types::ErrorKind::TenantExists => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C1),
+                    }
+                }
+                strata_model_core::types::ErrorKind::TenantNotFound => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C2),
+                    }
+                }
+                strata_model_core::types::ErrorKind::Unauthorized => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C3),
+                    }
+                }
+                strata_model_core::types::ErrorKind::UnknownObject => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C4),
+                    }
+                }
+                strata_model_core::types::ErrorKind::UnknownField => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C5),
+                    }
+                }
+                strata_model_core::types::ErrorKind::UnknownRecord => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C6),
+                    }
+                }
+                strata_model_core::types::ErrorKind::UnknownRole => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C7),
+                    }
+                }
+                strata_model_core::types::ErrorKind::UnknownQuery => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C8),
+                    }
+                }
+                strata_model_core::types::ErrorKind::TypeMismatch => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C9),
+                    }
+                }
+                strata_model_core::types::ErrorKind::MissingRequired => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C10),
+                    }
+                }
+                strata_model_core::types::ErrorKind::ConstraintViolated => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C11),
+                    }
+                }
+                strata_model_core::types::ErrorKind::UniqueViolated => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C12),
+                    }
+                }
+                strata_model_core::types::ErrorKind::DanglingReference => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C13),
+                    }
+                }
+                strata_model_core::types::ErrorKind::StillReferenced => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C14),
+                    }
+                }
+                strata_model_core::types::ErrorKind::WorkflowViolation => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C15),
+                    }
+                }
+                strata_model_core::types::ErrorKind::VersionConflict => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C16),
+                    }
+                }
+                strata_model_core::types::ErrorKind::SchemaConflict => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C17),
+                    }
+                }
+                strata_model_core::types::ErrorKind::InvalidSchema => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C18),
+                    }
+                }
+                strata_model_core::types::ErrorKind::MigrationRejected => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C19),
+                    }
+                }
+                strata_model_core::types::ErrorKind::InsufficientState => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C20),
+                    }
+                }
+                strata_model_core::types::ErrorKind::Evaluation => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C21),
+                    }
+                }
+                strata_model_core::types::ErrorKind::InvalidIntent => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C22),
+                    }
+                }
+                strata_model_core::types::ErrorKind::LimitExceeded => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C23),
+                    }
+                }
+                strata_model_core::types::ErrorKind::IdempotencyMismatch => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C24),
+                    }
+                }
+                strata_model_core::types::ErrorKind::SelfAction => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C25),
+                    }
+                }
+                strata_model_core::types::ErrorKind::LastOwner => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C26),
+                    }
+                }
+                strata_model_core::types::ErrorKind::ConflictingRoles => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C27),
+                    }
+                }
+                strata_model_core::types::ErrorKind::ScopeUnknownField => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C28),
+                    }
+                }
+                strata_model_core::types::ErrorKind::ViewReadOnly => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C29),
+                    }
+                }
+                strata_model_core::types::ErrorKind::AudienceNotPermitted => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C30),
+                    }
+                }
+                strata_model_core::types::ErrorKind::ApproverPermission => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C31),
+                    }
+                }
+                strata_model_core::types::ErrorKind::HoldExpired => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C32),
+                    }
+                }
+                strata_model_core::types::ErrorKind::StaleHold => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C33),
+                    }
+                }
+                strata_model_core::types::ErrorKind::AgentCeilingDenies => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C34),
+                    }
+                }
+                strata_model_core::types::ErrorKind::AgentDenied => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C35),
+                    }
+                }
+                strata_model_core::types::ErrorKind::AgentAdminPower => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C36),
+                    }
+                }
+                strata_model_core::types::ErrorKind::AppendOnly => {
+                    nmkp_app::Tstrata_types_ErrorKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ErrorKind::C37),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ErrorKind> for strata_model_core::types::ErrorKind {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ErrorKind) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C0 => {
+                    strata_model_core::types::ErrorKind::TenantMismatch
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C1 => {
+                    strata_model_core::types::ErrorKind::TenantExists
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C2 => {
+                    strata_model_core::types::ErrorKind::TenantNotFound
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C3 => {
+                    strata_model_core::types::ErrorKind::Unauthorized
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C4 => {
+                    strata_model_core::types::ErrorKind::UnknownObject
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C5 => {
+                    strata_model_core::types::ErrorKind::UnknownField
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C6 => {
+                    strata_model_core::types::ErrorKind::UnknownRecord
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C7 => {
+                    strata_model_core::types::ErrorKind::UnknownRole
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C8 => {
+                    strata_model_core::types::ErrorKind::UnknownQuery
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C9 => {
+                    strata_model_core::types::ErrorKind::TypeMismatch
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C10 => {
+                    strata_model_core::types::ErrorKind::MissingRequired
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C11 => {
+                    strata_model_core::types::ErrorKind::ConstraintViolated
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C12 => {
+                    strata_model_core::types::ErrorKind::UniqueViolated
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C13 => {
+                    strata_model_core::types::ErrorKind::DanglingReference
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C14 => {
+                    strata_model_core::types::ErrorKind::StillReferenced
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C15 => {
+                    strata_model_core::types::ErrorKind::WorkflowViolation
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C16 => {
+                    strata_model_core::types::ErrorKind::VersionConflict
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C17 => {
+                    strata_model_core::types::ErrorKind::SchemaConflict
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C18 => {
+                    strata_model_core::types::ErrorKind::InvalidSchema
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C19 => {
+                    strata_model_core::types::ErrorKind::MigrationRejected
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C20 => {
+                    strata_model_core::types::ErrorKind::InsufficientState
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C21 => {
+                    strata_model_core::types::ErrorKind::Evaluation
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C22 => {
+                    strata_model_core::types::ErrorKind::InvalidIntent
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C23 => {
+                    strata_model_core::types::ErrorKind::LimitExceeded
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C24 => {
+                    strata_model_core::types::ErrorKind::IdempotencyMismatch
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C25 => {
+                    strata_model_core::types::ErrorKind::SelfAction
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C26 => {
+                    strata_model_core::types::ErrorKind::LastOwner
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C27 => {
+                    strata_model_core::types::ErrorKind::ConflictingRoles
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C28 => {
+                    strata_model_core::types::ErrorKind::ScopeUnknownField
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C29 => {
+                    strata_model_core::types::ErrorKind::ViewReadOnly
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C30 => {
+                    strata_model_core::types::ErrorKind::AudienceNotPermitted
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C31 => {
+                    strata_model_core::types::ErrorKind::ApproverPermission
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C32 => {
+                    strata_model_core::types::ErrorKind::HoldExpired
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C33 => {
+                    strata_model_core::types::ErrorKind::StaleHold
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C34 => {
+                    strata_model_core::types::ErrorKind::AgentCeilingDenies
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C35 => {
+                    strata_model_core::types::ErrorKind::AgentDenied
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C36 => {
+                    strata_model_core::types::ErrorKind::AgentAdminPower
+                }
+                nmkp_app::__nm_Tstrata_types_ErrorKind::C37 => {
+                    strata_model_core::types::ErrorKind::AppendOnly
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_EvalError>
+        for strata_model_core::tenant_rule_language::EvalError
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_EvalError {
+            match self {
+                strata_model_core::tenant_rule_language::EvalError(x0) => {
+                    nmkp_app::Tstrata_types_EvalError { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_EvalError>
+        for strata_model_core::tenant_rule_language::EvalError
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_EvalError) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::tenant_rule_language::EvalError(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_EventKind> for strata_model_core::types::EventKind {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_EventKind {
+            match self {
+                strata_model_core::types::EventKind(x0) => {
+                    nmkp_app::Tstrata_types_EventKind { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_EventKind> for strata_model_core::types::EventKind {
+        fn of_nm(n: &nmkp_app::Tstrata_types_EventKind) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::EventKind(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Expr> for strata_model_core::types::Expr {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Expr {
+            match self {
+                strata_model_core::types::Expr::Lit(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C0(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::Var(x0, x1) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C1(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::Expr::Through(x0, x1, x2) => {
+                    nmkp_app::Tstrata_types_Expr {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C2(
+                            x0.to_nm(),
+                            x1.to_nm(),
+                            x2.to_nm(),
+                        )),
+                    }
+                }
+                strata_model_core::types::Expr::Param(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C3(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::Now => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C4),
+                },
+                strata_model_core::types::Expr::Principal => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C5),
+                },
+                strata_model_core::types::Expr::HasRole(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C6(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::Not(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C7(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::And(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C8(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::Or(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C9(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::Cmp(x0, x1, x2) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C10(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::Expr::In(x0, x1) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C11(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::Expr::IsNull(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C12(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::Len(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C13(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::Lower(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C14(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::Contains(x0, x1) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C15(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::Expr::StartsWith(x0, x1) => {
+                    nmkp_app::Tstrata_types_Expr {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C16(
+                            x0.to_nm(),
+                            x1.to_nm(),
+                        )),
+                    }
+                }
+                strata_model_core::types::Expr::IsSlug(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C17(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::Graphemes(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C18(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::IsEmoji(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C19(x0.to_nm())),
+                },
+                strata_model_core::types::Expr::AncestorOf(x0, x1, x2, x3) => {
+                    nmkp_app::Tstrata_types_Expr {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C20(
+                            x0.to_nm(),
+                            x1.to_nm(),
+                            x2.to_nm(),
+                            x3.to_nm(),
+                        )),
+                    }
+                }
+                strata_model_core::types::Expr::If(x0, x1, x2) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C21(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::Expr::Arith(x0, x1, x2) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C22(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::Expr::MsBetween(x0, x1) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C23(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::Expr::Duration(x0, x1) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C24(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::Expr::Concat(x0, x1) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C25(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::Expr::Text(x0) => nmkp_app::Tstrata_types_Expr {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Expr::C26(x0.to_nm())),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Expr> for strata_model_core::types::Expr {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Expr) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Expr::C0(x0) => {
+                    strata_model_core::types::Expr::Lit(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C1(x0, x1) => {
+                    strata_model_core::types::Expr::Var(OfNm::of_nm(x0), OfNm::of_nm(x1))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C2(x0, x1, x2) => {
+                    strata_model_core::types::Expr::Through(
+                        OfNm::of_nm(x0),
+                        OfNm::of_nm(x1),
+                        OfNm::of_nm(x2),
+                    )
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C3(x0) => {
+                    strata_model_core::types::Expr::Param(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C4 => strata_model_core::types::Expr::Now,
+                nmkp_app::__nm_Tstrata_types_Expr::C5 => strata_model_core::types::Expr::Principal,
+                nmkp_app::__nm_Tstrata_types_Expr::C6(x0) => {
+                    strata_model_core::types::Expr::HasRole(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C7(x0) => {
+                    strata_model_core::types::Expr::Not(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C8(x0) => {
+                    strata_model_core::types::Expr::And(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C9(x0) => {
+                    strata_model_core::types::Expr::Or(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C10(x0, x1, x2) => {
+                    strata_model_core::types::Expr::Cmp(
+                        OfNm::of_nm(x0),
+                        OfNm::of_nm(x1),
+                        OfNm::of_nm(x2),
+                    )
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C11(x0, x1) => {
+                    strata_model_core::types::Expr::In(OfNm::of_nm(x0), OfNm::of_nm(x1))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C12(x0) => {
+                    strata_model_core::types::Expr::IsNull(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C13(x0) => {
+                    strata_model_core::types::Expr::Len(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C14(x0) => {
+                    strata_model_core::types::Expr::Lower(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C15(x0, x1) => {
+                    strata_model_core::types::Expr::Contains(OfNm::of_nm(x0), OfNm::of_nm(x1))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C16(x0, x1) => {
+                    strata_model_core::types::Expr::StartsWith(OfNm::of_nm(x0), OfNm::of_nm(x1))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C17(x0) => {
+                    strata_model_core::types::Expr::IsSlug(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C18(x0) => {
+                    strata_model_core::types::Expr::Graphemes(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C19(x0) => {
+                    strata_model_core::types::Expr::IsEmoji(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C20(x0, x1, x2, x3) => {
+                    strata_model_core::types::Expr::AncestorOf(
+                        OfNm::of_nm(x0),
+                        OfNm::of_nm(x1),
+                        OfNm::of_nm(x2),
+                        OfNm::of_nm(x3),
+                    )
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C21(x0, x1, x2) => {
+                    strata_model_core::types::Expr::If(
+                        OfNm::of_nm(x0),
+                        OfNm::of_nm(x1),
+                        OfNm::of_nm(x2),
+                    )
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C22(x0, x1, x2) => {
+                    strata_model_core::types::Expr::Arith(
+                        OfNm::of_nm(x0),
+                        OfNm::of_nm(x1),
+                        OfNm::of_nm(x2),
+                    )
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C23(x0, x1) => {
+                    strata_model_core::types::Expr::MsBetween(OfNm::of_nm(x0), OfNm::of_nm(x1))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C24(x0, x1) => {
+                    strata_model_core::types::Expr::Duration(OfNm::of_nm(x0), OfNm::of_nm(x1))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C25(x0, x1) => {
+                    strata_model_core::types::Expr::Concat(OfNm::of_nm(x0), OfNm::of_nm(x1))
+                }
+                nmkp_app::__nm_Tstrata_types_Expr::C26(x0) => {
+                    strata_model_core::types::Expr::Text(OfNm::of_nm(x0))
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Expression> for strata_model_core::types::Expression {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Expression {
+            match self {
+                strata_model_core::types::Expression(x0) => {
+                    nmkp_app::Tstrata_types_Expression { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Expression> for strata_model_core::types::Expression {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Expression) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::Expression(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_FieldDef> for strata_model_core::types::FieldDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_FieldDef {
+            match self {
+                strata_model_core::types::FieldDef {
+                    id: x0,
+                    label: x1,
+                    ty: x2,
+                    required: x3,
+                    unique: x4,
+                    default: x5,
+                    read: x6,
+                    personal: x7,
+                    normalise: x8,
+                    computed: x9,
+                } => nmkp_app::Tstrata_types_FieldDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_FieldDef> for strata_model_core::types::FieldDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_FieldDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                strata_model_core::types::FieldDef {
+                    id: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                    ty: OfNm::of_nm(x2),
+                    required: OfNm::of_nm(x3),
+                    unique: OfNm::of_nm(x4),
+                    default: OfNm::of_nm(x5),
+                    read: OfNm::of_nm(x6),
+                    personal: OfNm::of_nm(x7),
+                    normalise: OfNm::of_nm(x8),
+                    computed: OfNm::of_nm(x9),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_FieldId> for strata_model_core::types::FieldId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_FieldId {
+            match self {
+                strata_model_core::types::FieldId(x0) => {
+                    nmkp_app::Tstrata_types_FieldId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_FieldId> for strata_model_core::types::FieldId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_FieldId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::FieldId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_FieldType> for strata_model_core::types::FieldType {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_FieldType {
+            match self {
+                strata_model_core::types::FieldType::Str => nmkp_app::Tstrata_types_FieldType {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_FieldType::C0),
+                },
+                strata_model_core::types::FieldType::Int => nmkp_app::Tstrata_types_FieldType {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_FieldType::C1),
+                },
+                strata_model_core::types::FieldType::Bool => nmkp_app::Tstrata_types_FieldType {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_FieldType::C2),
+                },
+                strata_model_core::types::FieldType::Time => nmkp_app::Tstrata_types_FieldType {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_FieldType::C3),
+                },
+                strata_model_core::types::FieldType::Ref {
+                    target: x0,
+                    on_delete: x1,
+                } => nmkp_app::Tstrata_types_FieldType {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_FieldType::C4(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::FieldType::List(x0) => {
+                    nmkp_app::Tstrata_types_FieldType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_FieldType::C5(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::FieldType::File {
+                    media_types: x0,
+                    max_bytes: x1,
+                    renditions: x2,
+                } => nmkp_app::Tstrata_types_FieldType {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_FieldType::C6(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::FieldType::Language => {
+                    nmkp_app::Tstrata_types_FieldType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_FieldType::C7),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_FieldType> for strata_model_core::types::FieldType {
+        fn of_nm(n: &nmkp_app::Tstrata_types_FieldType) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_FieldType::C0 => {
+                    strata_model_core::types::FieldType::Str
+                }
+                nmkp_app::__nm_Tstrata_types_FieldType::C1 => {
+                    strata_model_core::types::FieldType::Int
+                }
+                nmkp_app::__nm_Tstrata_types_FieldType::C2 => {
+                    strata_model_core::types::FieldType::Bool
+                }
+                nmkp_app::__nm_Tstrata_types_FieldType::C3 => {
+                    strata_model_core::types::FieldType::Time
+                }
+                nmkp_app::__nm_Tstrata_types_FieldType::C4(x0, x1) => {
+                    strata_model_core::types::FieldType::Ref {
+                        target: OfNm::of_nm(x0),
+                        on_delete: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_FieldType::C5(x0) => {
+                    strata_model_core::types::FieldType::List(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_FieldType::C6(x0, x1, x2) => {
+                    strata_model_core::types::FieldType::File {
+                        media_types: OfNm::of_nm(x0),
+                        max_bytes: OfNm::of_nm(x1),
+                        renditions: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_FieldType::C7 => {
+                    strata_model_core::types::FieldType::Language
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Grant> for strata_model_core::types::Grant {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Grant {
+            match self {
+                strata_model_core::types::Grant::Capability(x0) => nmkp_app::Tstrata_types_Grant {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Grant::C0(x0.to_nm())),
+                },
+                strata_model_core::types::Grant::Object(x0, x1) => nmkp_app::Tstrata_types_Grant {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Grant::C1(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Grant> for strata_model_core::types::Grant {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Grant) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Grant::C0(x0) => {
+                    strata_model_core::types::Grant::Capability(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Grant::C1(x0, x1) => {
+                    strata_model_core::types::Grant::Object(OfNm::of_nm(x0), OfNm::of_nm(x1))
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_HeldChange> for strata_model_core::types::HeldChange {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_HeldChange {
+            match self {
+                strata_model_core::types::HeldChange::InvokeOperation {
+                    operation: x0,
+                    inputs: x1,
+                    idempotency_key: x2,
+                } => nmkp_app::Tstrata_types_HeldChange {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_HeldChange::C0(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::HeldChange::AssignRole {
+                    principal: x0,
+                    role: x1,
+                } => nmkp_app::Tstrata_types_HeldChange {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_HeldChange::C1(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::HeldChange::RevokeRole {
+                    principal: x0,
+                    role: x1,
+                } => nmkp_app::Tstrata_types_HeldChange {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_HeldChange::C2(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::HeldChange::AssignTeamRole { team: x0, role: x1 } => {
+                    nmkp_app::Tstrata_types_HeldChange {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_HeldChange::C3(
+                            x0.to_nm(),
+                            x1.to_nm(),
+                        )),
+                    }
+                }
+                strata_model_core::types::HeldChange::RevokeTeamRole { team: x0, role: x1 } => {
+                    nmkp_app::Tstrata_types_HeldChange {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_HeldChange::C4(
+                            x0.to_nm(),
+                            x1.to_nm(),
+                        )),
+                    }
+                }
+                strata_model_core::types::HeldChange::AddTeamMember {
+                    team: x0,
+                    principal: x1,
+                } => nmkp_app::Tstrata_types_HeldChange {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_HeldChange::C5(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::HeldChange::RemoveTeamMember {
+                    team: x0,
+                    principal: x1,
+                } => nmkp_app::Tstrata_types_HeldChange {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_HeldChange::C6(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::HeldChange::CreateInvitation {
+                    invitation: x0,
+                    address: x1,
+                    roles: x2,
+                } => nmkp_app::Tstrata_types_HeldChange {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_HeldChange::C7(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::HeldChange::WriteSetting {
+                    setting: x0,
+                    level: x1,
+                    team: x2,
+                    value: x3,
+                    expected_revision: x4,
+                } => nmkp_app::Tstrata_types_HeldChange {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_HeldChange::C8(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                        x4.to_nm(),
+                    )),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_HeldChange> for strata_model_core::types::HeldChange {
+        fn of_nm(n: &nmkp_app::Tstrata_types_HeldChange) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_HeldChange::C0(x0, x1, x2) => {
+                    strata_model_core::types::HeldChange::InvokeOperation {
+                        operation: OfNm::of_nm(x0),
+                        inputs: OfNm::of_nm(x1),
+                        idempotency_key: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HeldChange::C1(x0, x1) => {
+                    strata_model_core::types::HeldChange::AssignRole {
+                        principal: OfNm::of_nm(x0),
+                        role: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HeldChange::C2(x0, x1) => {
+                    strata_model_core::types::HeldChange::RevokeRole {
+                        principal: OfNm::of_nm(x0),
+                        role: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HeldChange::C3(x0, x1) => {
+                    strata_model_core::types::HeldChange::AssignTeamRole {
+                        team: OfNm::of_nm(x0),
+                        role: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HeldChange::C4(x0, x1) => {
+                    strata_model_core::types::HeldChange::RevokeTeamRole {
+                        team: OfNm::of_nm(x0),
+                        role: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HeldChange::C5(x0, x1) => {
+                    strata_model_core::types::HeldChange::AddTeamMember {
+                        team: OfNm::of_nm(x0),
+                        principal: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HeldChange::C6(x0, x1) => {
+                    strata_model_core::types::HeldChange::RemoveTeamMember {
+                        team: OfNm::of_nm(x0),
+                        principal: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HeldChange::C7(x0, x1, x2) => {
+                    strata_model_core::types::HeldChange::CreateInvitation {
+                        invitation: OfNm::of_nm(x0),
+                        address: OfNm::of_nm(x1),
+                        roles: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HeldChange::C8(x0, x1, x2, x3, x4) => {
+                    strata_model_core::types::HeldChange::WriteSetting {
+                        setting: OfNm::of_nm(x0),
+                        level: OfNm::of_nm(x1),
+                        team: OfNm::of_nm(x2),
+                        value: OfNm::of_nm(x3),
+                        expected_revision: OfNm::of_nm(x4),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_HeldOperation> for strata_model_core::types::HeldOperation {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_HeldOperation {
+            match self {
+                strata_model_core::types::HeldOperation {
+                    id: x0,
+                    rule: x1,
+                    approver: x2,
+                    change: x3,
+                    requester: x4,
+                    on_behalf_of: x5,
+                    filed_at: x6,
+                    expires_at: x7,
+                    input_hash: x8,
+                    revision: x9,
+                    state: x10,
+                    decided_by: x11,
+                    decided_at: x12,
+                    reason: x13,
+                    agent: x14,
+                } => nmkp_app::Tstrata_types_HeldOperation {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                    f_10: x10.to_nm(),
+                    f_11: x11.to_nm(),
+                    f_12: x12.to_nm(),
+                    f_13: x13.to_nm(),
+                    f_14: x14.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_HeldOperation> for strata_model_core::types::HeldOperation {
+        fn of_nm(n: &nmkp_app::Tstrata_types_HeldOperation) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                let x10 = &n.f_10;
+                let x11 = &n.f_11;
+                let x12 = &n.f_12;
+                let x13 = &n.f_13;
+                let x14 = &n.f_14;
+                strata_model_core::types::HeldOperation {
+                    id: OfNm::of_nm(x0),
+                    rule: OfNm::of_nm(x1),
+                    approver: OfNm::of_nm(x2),
+                    change: OfNm::of_nm(x3),
+                    requester: OfNm::of_nm(x4),
+                    on_behalf_of: OfNm::of_nm(x5),
+                    filed_at: OfNm::of_nm(x6),
+                    expires_at: OfNm::of_nm(x7),
+                    input_hash: OfNm::of_nm(x8),
+                    revision: OfNm::of_nm(x9),
+                    state: OfNm::of_nm(x10),
+                    decided_by: OfNm::of_nm(x11),
+                    decided_at: OfNm::of_nm(x12),
+                    reason: OfNm::of_nm(x13),
+                    agent: OfNm::of_nm(x14),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_HeldOperationId> for strata_model_core::types::HeldOperationId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_HeldOperationId {
+            match self {
+                strata_model_core::types::HeldOperationId(x0) => {
+                    nmkp_app::Tstrata_types_HeldOperationId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_HeldOperationId> for strata_model_core::types::HeldOperationId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_HeldOperationId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::HeldOperationId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_HoldRule> for strata_model_core::types::HoldRule {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_HoldRule {
+            match self {
+                strata_model_core::types::HoldRule {
+                    id: x0,
+                    label: x1,
+                    target: x2,
+                    when: x3,
+                    approver: x4,
+                } => nmkp_app::Tstrata_types_HoldRule {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_HoldRule> for strata_model_core::types::HoldRule {
+        fn of_nm(n: &nmkp_app::Tstrata_types_HoldRule) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                strata_model_core::types::HoldRule {
+                    id: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                    target: OfNm::of_nm(x2),
+                    when: OfNm::of_nm(x3),
+                    approver: OfNm::of_nm(x4),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_HoldRuleId> for strata_model_core::types::HoldRuleId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_HoldRuleId {
+            match self {
+                strata_model_core::types::HoldRuleId(x0) => {
+                    nmkp_app::Tstrata_types_HoldRuleId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_HoldRuleId> for strata_model_core::types::HoldRuleId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_HoldRuleId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::HoldRuleId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_HoldState> for strata_model_core::types::HoldState {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_HoldState {
+            match self {
+                strata_model_core::types::HoldState::Pending => nmkp_app::Tstrata_types_HoldState {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_HoldState::C0),
+                },
+                strata_model_core::types::HoldState::Applied => nmkp_app::Tstrata_types_HoldState {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_HoldState::C1),
+                },
+                strata_model_core::types::HoldState::Rejected => {
+                    nmkp_app::Tstrata_types_HoldState {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_HoldState::C2),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_HoldState> for strata_model_core::types::HoldState {
+        fn of_nm(n: &nmkp_app::Tstrata_types_HoldState) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_HoldState::C0 => {
+                    strata_model_core::types::HoldState::Pending
+                }
+                nmkp_app::__nm_Tstrata_types_HoldState::C1 => {
+                    strata_model_core::types::HoldState::Applied
+                }
+                nmkp_app::__nm_Tstrata_types_HoldState::C2 => {
+                    strata_model_core::types::HoldState::Rejected
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_HoldTarget> for strata_model_core::types::HoldTarget {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_HoldTarget {
+            match self {
+                strata_model_core::types::HoldTarget::Operation { operation: x0 } => {
+                    nmkp_app::Tstrata_types_HoldTarget {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_HoldTarget::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::HoldTarget::Role { role: x0 } => {
+                    nmkp_app::Tstrata_types_HoldTarget {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_HoldTarget::C1(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::HoldTarget::Setting { setting: x0 } => {
+                    nmkp_app::Tstrata_types_HoldTarget {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_HoldTarget::C2(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_HoldTarget> for strata_model_core::types::HoldTarget {
+        fn of_nm(n: &nmkp_app::Tstrata_types_HoldTarget) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_HoldTarget::C0(x0) => {
+                    strata_model_core::types::HoldTarget::Operation {
+                        operation: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HoldTarget::C1(x0) => {
+                    strata_model_core::types::HoldTarget::Role {
+                        role: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_HoldTarget::C2(x0) => {
+                    strata_model_core::types::HoldTarget::Setting {
+                        setting: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Identifier> for strata_model_core::types::Identifier {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Identifier {
+            match self {
+                strata_model_core::types::Identifier(x0) => {
+                    nmkp_app::Tstrata_types_Identifier { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Identifier> for strata_model_core::types::Identifier {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Identifier) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::Identifier(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_IndexBound> for strata_model_core::types::IndexBound {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_IndexBound {
+            match self {
+                strata_model_core::types::IndexBound {
+                    value: x0,
+                    inclusive: x1,
+                } => nmkp_app::Tstrata_types_IndexBound {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_IndexBound> for strata_model_core::types::IndexBound {
+        fn of_nm(n: &nmkp_app::Tstrata_types_IndexBound) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::IndexBound {
+                    value: OfNm::of_nm(x0),
+                    inclusive: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_IndexPosition> for strata_model_core::types::IndexPosition {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_IndexPosition {
+            match self {
+                strata_model_core::types::IndexPosition { value: x0, id: x1 } => {
+                    nmkp_app::Tstrata_types_IndexPosition {
+                        f_0: x0.to_nm(),
+                        f_1: x1.to_nm(),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_IndexPosition> for strata_model_core::types::IndexPosition {
+        fn of_nm(n: &nmkp_app::Tstrata_types_IndexPosition) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::IndexPosition {
+                    value: OfNm::of_nm(x0),
+                    id: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_InstalledProduct> for strata_model_core::types::InstalledProduct {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_InstalledProduct {
+            match self {
+                strata_model_core::types::InstalledProduct {
+                    product: x0,
+                    version: x1,
+                    platform: x2,
+                    owns: x3,
+                    schema_version: x4,
+                } => nmkp_app::Tstrata_types_InstalledProduct {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_InstalledProduct> for strata_model_core::types::InstalledProduct {
+        fn of_nm(n: &nmkp_app::Tstrata_types_InstalledProduct) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                strata_model_core::types::InstalledProduct {
+                    product: OfNm::of_nm(x0),
+                    version: OfNm::of_nm(x1),
+                    platform: OfNm::of_nm(x2),
+                    owns: OfNm::of_nm(x3),
+                    schema_version: OfNm::of_nm(x4),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_InvitationDef> for strata_model_core::types::InvitationDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_InvitationDef {
+            match self {
+                strata_model_core::types::InvitationDef {
+                    id: x0,
+                    address: x1,
+                    roles: x2,
+                    created_by: x3,
+                    redeemed_by: x4,
+                    expires_at: x5,
+                    revoked_by: x6,
+                } => nmkp_app::Tstrata_types_InvitationDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_InvitationDef> for strata_model_core::types::InvitationDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_InvitationDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                strata_model_core::types::InvitationDef {
+                    id: OfNm::of_nm(x0),
+                    address: OfNm::of_nm(x1),
+                    roles: OfNm::of_nm(x2),
+                    created_by: OfNm::of_nm(x3),
+                    redeemed_by: OfNm::of_nm(x4),
+                    expires_at: OfNm::of_nm(x5),
+                    revoked_by: OfNm::of_nm(x6),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_InvitationId> for strata_model_core::types::InvitationId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_InvitationId {
+            match self {
+                strata_model_core::types::InvitationId(x0) => {
+                    nmkp_app::Tstrata_types_InvitationId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_InvitationId> for strata_model_core::types::InvitationId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_InvitationId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::InvitationId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Json> for serde_json::Value {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Json {
+            nmkp_app::Tstrata_types_Json {
+                v: Arc::new(match self {
+                    serde_json::Value::Null => nmkp_app::__nm_Tstrata_types_Json::C0,
+                    serde_json::Value::Bool(b) => nmkp_app::__nm_Tstrata_types_Json::C1(b.to_nm()),
+                    serde_json::Value::Number(x) => {
+                        nmkp_app::__nm_Tstrata_types_Json::C2(Arc::from(x.to_string()))
+                    }
+                    serde_json::Value::String(s) => {
+                        nmkp_app::__nm_Tstrata_types_Json::C3(s.to_nm())
+                    }
+                    serde_json::Value::Array(xs) => {
+                        nmkp_app::__nm_Tstrata_types_Json::C4(xs.to_nm())
+                    }
+                    serde_json::Value::Object(m) => {
+                        nmkp_app::__nm_Tstrata_types_Json::C5(
+                            ToNm::<nmkp_app::Tstd_Map_3e2222ea>::to_nm(m),
+                        )
+                    }
+                }),
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Json> for serde_json::Value {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Json) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Json::C0 => serde_json::Value::Null,
+                nmkp_app::__nm_Tstrata_types_Json::C1(b) => serde_json::Value::Bool(bool::of_nm(b)),
+                nmkp_app::__nm_Tstrata_types_Json::C2(x) => serde_json::Value::Number(
+                    serde_json::from_str(x).expect("a Noema JNum holds a number's text"),
+                ),
+                nmkp_app::__nm_Tstrata_types_Json::C3(s) => {
+                    serde_json::Value::String(String::of_nm(s))
+                }
+                nmkp_app::__nm_Tstrata_types_Json::C4(xs) => {
+                    serde_json::Value::Array(OfNm::of_nm(xs))
+                }
+                nmkp_app::__nm_Tstrata_types_Json::C5(m) => {
+                    serde_json::Value::Object(OfNm::of_nm(m))
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LanguageTag> for strata_model_core::types::LanguageTag {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LanguageTag {
+            match self {
+                strata_model_core::types::LanguageTag(x0) => {
+                    nmkp_app::Tstrata_types_LanguageTag { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LanguageTag> for strata_model_core::types::LanguageTag {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LanguageTag) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::LanguageTag(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerAccount> for strata_model_core::types::LedgerAccount {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerAccount {
+            match self {
+                strata_model_core::types::LedgerAccount {
+                    account: x0,
+                    owner: x1,
+                    unit: x2,
+                    scope: x3,
+                    balance: x4,
+                    last_sequence: x5,
+                    opened_at: x6,
+                    periods: x7,
+                    buckets: x8,
+                    head_hash: x9,
+                } => nmkp_app::Tstrata_types_LedgerAccount {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerAccount> for strata_model_core::types::LedgerAccount {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerAccount) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                strata_model_core::types::LedgerAccount {
+                    account: OfNm::of_nm(x0),
+                    owner: OfNm::of_nm(x1),
+                    unit: OfNm::of_nm(x2),
+                    scope: OfNm::of_nm(x3),
+                    balance: OfNm::of_nm(x4),
+                    last_sequence: OfNm::of_nm(x5),
+                    opened_at: OfNm::of_nm(x6),
+                    periods: OfNm::of_nm(x7),
+                    buckets: OfNm::of_nm(x8),
+                    head_hash: OfNm::of_nm(x9),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerAccountId> for strata_model_core::types::LedgerAccountId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerAccountId {
+            match self {
+                strata_model_core::types::LedgerAccountId(x0) => {
+                    nmkp_app::Tstrata_types_LedgerAccountId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerAccountId> for strata_model_core::types::LedgerAccountId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerAccountId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::LedgerAccountId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerAmount> for strata_model_core::types::LedgerAmount {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerAmount {
+            match self {
+                strata_model_core::types::LedgerAmount(x0) => {
+                    nmkp_app::Tstrata_types_LedgerAmount { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerAmount> for strata_model_core::types::LedgerAmount {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerAmount) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::LedgerAmount(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerBucket> for strata_model_core::types::LedgerBucket {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerBucket {
+            match self {
+                strata_model_core::types::LedgerBucket {
+                    period_start: x0,
+                    remaining: x1,
+                } => nmkp_app::Tstrata_types_LedgerBucket {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerBucket> for strata_model_core::types::LedgerBucket {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerBucket) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::LedgerBucket {
+                    period_start: OfNm::of_nm(x0),
+                    remaining: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerDeclarations>
+        for strata_model_core::types::LedgerDeclarations
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerDeclarations {
+            match self {
+                strata_model_core::types::LedgerDeclarations {
+                    units: x0,
+                    pools: x1,
+                    limits: x2,
+                } => nmkp_app::Tstrata_types_LedgerDeclarations {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerDeclarations>
+        for strata_model_core::types::LedgerDeclarations
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerDeclarations) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::LedgerDeclarations {
+                    units: OfNm::of_nm(x0),
+                    pools: OfNm::of_nm(x1),
+                    limits: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerEntry> for strata_model_core::types::LedgerEntry {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerEntry {
+            match self {
+                strata_model_core::types::LedgerEntry {
+                    account: x0,
+                    sequence: x1,
+                    amount: x2,
+                    idempotency_key: x3,
+                    reason: x4,
+                    caused_by: x5,
+                    at: x6,
+                    corrects: x7,
+                    transaction: x8,
+                    previous_hash: x9,
+                    hash: x10,
+                } => nmkp_app::Tstrata_types_LedgerEntry {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                    f_10: x10.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerEntry> for strata_model_core::types::LedgerEntry {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerEntry) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                let x10 = &n.f_10;
+                strata_model_core::types::LedgerEntry {
+                    account: OfNm::of_nm(x0),
+                    sequence: OfNm::of_nm(x1),
+                    amount: OfNm::of_nm(x2),
+                    idempotency_key: OfNm::of_nm(x3),
+                    reason: OfNm::of_nm(x4),
+                    caused_by: OfNm::of_nm(x5),
+                    at: OfNm::of_nm(x6),
+                    corrects: OfNm::of_nm(x7),
+                    transaction: OfNm::of_nm(x8),
+                    previous_hash: OfNm::of_nm(x9),
+                    hash: OfNm::of_nm(x10),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerExpiry> for strata_model_core::types::LedgerExpiry {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerExpiry {
+            match self {
+                strata_model_core::types::LedgerExpiry {
+                    period: x0,
+                    periods: x1,
+                } => nmkp_app::Tstrata_types_LedgerExpiry {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerExpiry> for strata_model_core::types::LedgerExpiry {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerExpiry) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::LedgerExpiry {
+                    period: OfNm::of_nm(x0),
+                    periods: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerLimit> for strata_model_core::types::LedgerLimit {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerLimit {
+            match self {
+                strata_model_core::types::LedgerLimit {
+                    unit: x0,
+                    owner: x1,
+                    floor: x2,
+                    cap: x3,
+                    period_cap: x4,
+                    period: x5,
+                    scope: x6,
+                    additions_only: x7,
+                } => nmkp_app::Tstrata_types_LedgerLimit {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerLimit> for strata_model_core::types::LedgerLimit {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerLimit) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                strata_model_core::types::LedgerLimit {
+                    unit: OfNm::of_nm(x0),
+                    owner: OfNm::of_nm(x1),
+                    floor: OfNm::of_nm(x2),
+                    cap: OfNm::of_nm(x3),
+                    period_cap: OfNm::of_nm(x4),
+                    period: OfNm::of_nm(x5),
+                    scope: OfNm::of_nm(x6),
+                    additions_only: OfNm::of_nm(x7),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerNeed> for strata_model_core::types::LedgerNeed {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerNeed {
+            match self {
+                strata_model_core::types::LedgerNeed::Account { account: x0 } => {
+                    nmkp_app::Tstrata_types_LedgerNeed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerNeed::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::LedgerNeed::EntryByKey {
+                    account: x0,
+                    key: x1,
+                } => nmkp_app::Tstrata_types_LedgerNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerNeed::C1(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::LedgerNeed::Entries {
+                    account: x0,
+                    after: x1,
+                    limit: x2,
+                } => nmkp_app::Tstrata_types_LedgerNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerNeed::C2(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::LedgerNeed::Ranked {
+                    unit: x0,
+                    scope: x1,
+                    order: x2,
+                    offset: x3,
+                    limit: x4,
+                } => nmkp_app::Tstrata_types_LedgerNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerNeed::C3(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                        x4.to_nm(),
+                    )),
+                },
+                strata_model_core::types::LedgerNeed::UnitUsed { unit: x0 } => {
+                    nmkp_app::Tstrata_types_LedgerNeed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerNeed::C4(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::LedgerNeed::PoolUsed { pool: x0 } => {
+                    nmkp_app::Tstrata_types_LedgerNeed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerNeed::C5(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::LedgerNeed::Limit {
+                    owner: x0,
+                    unit: x1,
+                    scope: x2,
+                } => nmkp_app::Tstrata_types_LedgerNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerNeed::C6(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::LedgerNeed::Limits => {
+                    nmkp_app::Tstrata_types_LedgerNeed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerNeed::C7),
+                    }
+                }
+                strata_model_core::types::LedgerNeed::Expiring {
+                    unit: x0,
+                    cutoff: x1,
+                    limit: x2,
+                } => nmkp_app::Tstrata_types_LedgerNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerNeed::C8(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerNeed> for strata_model_core::types::LedgerNeed {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerNeed) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_LedgerNeed::C0(x0) => {
+                    strata_model_core::types::LedgerNeed::Account {
+                        account: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerNeed::C1(x0, x1) => {
+                    strata_model_core::types::LedgerNeed::EntryByKey {
+                        account: OfNm::of_nm(x0),
+                        key: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerNeed::C2(x0, x1, x2) => {
+                    strata_model_core::types::LedgerNeed::Entries {
+                        account: OfNm::of_nm(x0),
+                        after: OfNm::of_nm(x1),
+                        limit: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerNeed::C3(x0, x1, x2, x3, x4) => {
+                    strata_model_core::types::LedgerNeed::Ranked {
+                        unit: OfNm::of_nm(x0),
+                        scope: OfNm::of_nm(x1),
+                        order: OfNm::of_nm(x2),
+                        offset: OfNm::of_nm(x3),
+                        limit: OfNm::of_nm(x4),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerNeed::C4(x0) => {
+                    strata_model_core::types::LedgerNeed::UnitUsed {
+                        unit: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerNeed::C5(x0) => {
+                    strata_model_core::types::LedgerNeed::PoolUsed {
+                        pool: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerNeed::C6(x0, x1, x2) => {
+                    strata_model_core::types::LedgerNeed::Limit {
+                        owner: OfNm::of_nm(x0),
+                        unit: OfNm::of_nm(x1),
+                        scope: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerNeed::C7 => {
+                    strata_model_core::types::LedgerNeed::Limits
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerNeed::C8(x0, x1, x2) => {
+                    strata_model_core::types::LedgerNeed::Expiring {
+                        unit: OfNm::of_nm(x0),
+                        cutoff: OfNm::of_nm(x1),
+                        limit: OfNm::of_nm(x2),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerOrder> for strata_model_core::types::LedgerOrder {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerOrder {
+            match self {
+                strata_model_core::types::LedgerOrder::GreatestFirst => {
+                    nmkp_app::Tstrata_types_LedgerOrder {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerOrder::C0),
+                    }
+                }
+                strata_model_core::types::LedgerOrder::LeastFirst => {
+                    nmkp_app::Tstrata_types_LedgerOrder {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerOrder::C1),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerOrder> for strata_model_core::types::LedgerOrder {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerOrder) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_LedgerOrder::C0 => {
+                    strata_model_core::types::LedgerOrder::GreatestFirst
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerOrder::C1 => {
+                    strata_model_core::types::LedgerOrder::LeastFirst
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerOwner> for strata_model_core::types::LedgerOwner {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerOwner {
+            match self {
+                strata_model_core::types::LedgerOwner::Principal { principal: x0 } => {
+                    nmkp_app::Tstrata_types_LedgerOwner {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerOwner::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::LedgerOwner::Pool { pool: x0 } => {
+                    nmkp_app::Tstrata_types_LedgerOwner {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerOwner::C1(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerOwner> for strata_model_core::types::LedgerOwner {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerOwner) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_LedgerOwner::C0(x0) => {
+                    strata_model_core::types::LedgerOwner::Principal {
+                        principal: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerOwner::C1(x0) => {
+                    strata_model_core::types::LedgerOwner::Pool {
+                        pool: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerPeriod> for strata_model_core::types::LedgerPeriod {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerPeriod {
+            match self {
+                strata_model_core::types::LedgerPeriod::Hour => {
+                    nmkp_app::Tstrata_types_LedgerPeriod {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerPeriod::C0),
+                    }
+                }
+                strata_model_core::types::LedgerPeriod::Day => {
+                    nmkp_app::Tstrata_types_LedgerPeriod {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerPeriod::C1),
+                    }
+                }
+                strata_model_core::types::LedgerPeriod::Week => {
+                    nmkp_app::Tstrata_types_LedgerPeriod {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerPeriod::C2),
+                    }
+                }
+                strata_model_core::types::LedgerPeriod::Month => {
+                    nmkp_app::Tstrata_types_LedgerPeriod {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_LedgerPeriod::C3),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerPeriod> for strata_model_core::types::LedgerPeriod {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerPeriod) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_LedgerPeriod::C0 => {
+                    strata_model_core::types::LedgerPeriod::Hour
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerPeriod::C1 => {
+                    strata_model_core::types::LedgerPeriod::Day
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerPeriod::C2 => {
+                    strata_model_core::types::LedgerPeriod::Week
+                }
+                nmkp_app::__nm_Tstrata_types_LedgerPeriod::C3 => {
+                    strata_model_core::types::LedgerPeriod::Month
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerPeriodTotal>
+        for strata_model_core::types::LedgerPeriodTotal
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerPeriodTotal {
+            match self {
+                strata_model_core::types::LedgerPeriodTotal {
+                    period: x0,
+                    start: x1,
+                    credits: x2,
+                } => nmkp_app::Tstrata_types_LedgerPeriodTotal {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerPeriodTotal>
+        for strata_model_core::types::LedgerPeriodTotal
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerPeriodTotal) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::LedgerPeriodTotal {
+                    period: OfNm::of_nm(x0),
+                    start: OfNm::of_nm(x1),
+                    credits: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerPoolDecl> for strata_model_core::types::LedgerPoolDecl {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerPoolDecl {
+            match self {
+                strata_model_core::types::LedgerPoolDecl {
+                    pool: x0,
+                    description: x1,
+                    parent: x2,
+                } => nmkp_app::Tstrata_types_LedgerPoolDecl {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerPoolDecl> for strata_model_core::types::LedgerPoolDecl {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerPoolDecl) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::LedgerPoolDecl {
+                    pool: OfNm::of_nm(x0),
+                    description: OfNm::of_nm(x1),
+                    parent: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerPoolName> for strata_model_core::types::LedgerPoolName {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerPoolName {
+            match self {
+                strata_model_core::types::LedgerPoolName(x0) => {
+                    nmkp_app::Tstrata_types_LedgerPoolName { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerPoolName> for strata_model_core::types::LedgerPoolName {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerPoolName) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::LedgerPoolName(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerScope> for strata_model_core::types::LedgerScope {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerScope {
+            match self {
+                strata_model_core::types::LedgerScope(x0) => {
+                    nmkp_app::Tstrata_types_LedgerScope { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerScope> for strata_model_core::types::LedgerScope {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerScope) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::LedgerScope(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerState> for strata_model_core::types::LedgerState {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerState {
+            match self {
+                strata_model_core::types::LedgerState {
+                    accounts: x0,
+                    entries: x1,
+                    limits: x2,
+                } => nmkp_app::Tstrata_types_LedgerState {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerState> for strata_model_core::types::LedgerState {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerState) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::LedgerState {
+                    accounts: OfNm::of_nm(x0),
+                    entries: OfNm::of_nm(x1),
+                    limits: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerTransferLimits>
+        for strata_model_core::types::LedgerTransferLimits
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerTransferLimits {
+            match self {
+                strata_model_core::types::LedgerTransferLimits { min: x0, max: x1 } => {
+                    nmkp_app::Tstrata_types_LedgerTransferLimits {
+                        f_0: x0.to_nm(),
+                        f_1: x1.to_nm(),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerTransferLimits>
+        for strata_model_core::types::LedgerTransferLimits
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerTransferLimits) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::LedgerTransferLimits {
+                    min: OfNm::of_nm(x0),
+                    max: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerUnit> for strata_model_core::types::LedgerUnit {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerUnit {
+            match self {
+                strata_model_core::types::LedgerUnit(x0) => {
+                    nmkp_app::Tstrata_types_LedgerUnit { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerUnit> for strata_model_core::types::LedgerUnit {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerUnit) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::LedgerUnit(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_LedgerUnitDecl> for strata_model_core::types::LedgerUnitDecl {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_LedgerUnitDecl {
+            match self {
+                strata_model_core::types::LedgerUnitDecl {
+                    unit: x0,
+                    description: x1,
+                    expiry: x2,
+                    transfer: x3,
+                } => nmkp_app::Tstrata_types_LedgerUnitDecl {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_LedgerUnitDecl> for strata_model_core::types::LedgerUnitDecl {
+        fn of_nm(n: &nmkp_app::Tstrata_types_LedgerUnitDecl) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::LedgerUnitDecl {
+                    unit: OfNm::of_nm(x0),
+                    description: OfNm::of_nm(x1),
+                    expiry: OfNm::of_nm(x2),
+                    transfer: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_MailTemplateDecl> for strata_model_core::types::MailTemplateDecl {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_MailTemplateDecl {
+            match self {
+                strata_model_core::types::MailTemplateDecl {
+                    template: x0,
+                    subject: x1,
+                    body: x2,
+                } => nmkp_app::Tstrata_types_MailTemplateDecl {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_MailTemplateDecl> for strata_model_core::types::MailTemplateDecl {
+        fn of_nm(n: &nmkp_app::Tstrata_types_MailTemplateDecl) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::MailTemplateDecl {
+                    template: OfNm::of_nm(x0),
+                    subject: OfNm::of_nm(x1),
+                    body: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_MessageCategoryId>
+        for strata_model_core::types::MessageCategoryId
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_MessageCategoryId {
+            match self {
+                strata_model_core::types::MessageCategoryId(x0) => {
+                    nmkp_app::Tstrata_types_MessageCategoryId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_MessageCategoryId>
+        for strata_model_core::types::MessageCategoryId
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_MessageCategoryId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::MessageCategoryId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Normalisation> for strata_model_core::types::Normalisation {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Normalisation {
+            match self {
+                strata_model_core::types::Normalisation::Nfc => {
+                    nmkp_app::Tstrata_types_Normalisation {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Normalisation::C0),
+                    }
+                }
+                strata_model_core::types::Normalisation::Emoji => {
+                    nmkp_app::Tstrata_types_Normalisation {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Normalisation::C1),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Normalisation> for strata_model_core::types::Normalisation {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Normalisation) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Normalisation::C0 => {
+                    strata_model_core::types::Normalisation::Nfc
+                }
+                nmkp_app::__nm_Tstrata_types_Normalisation::C1 => {
+                    strata_model_core::types::Normalisation::Emoji
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_NoticeTemplateDecl>
+        for strata_model_core::types::NoticeTemplateDecl
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_NoticeTemplateDecl {
+            match self {
+                strata_model_core::types::NoticeTemplateDecl {
+                    template: x0,
+                    title: x1,
+                    body: x2,
+                } => nmkp_app::Tstrata_types_NoticeTemplateDecl {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_NoticeTemplateDecl>
+        for strata_model_core::types::NoticeTemplateDecl
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_NoticeTemplateDecl) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::NoticeTemplateDecl {
+                    template: OfNm::of_nm(x0),
+                    title: OfNm::of_nm(x1),
+                    body: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ObjectAction> for strata_model_core::types::ObjectAction {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ObjectAction {
+            match self {
+                strata_model_core::types::ObjectAction::Read => {
+                    nmkp_app::Tstrata_types_ObjectAction {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ObjectAction::C0),
+                    }
+                }
+                strata_model_core::types::ObjectAction::Create => {
+                    nmkp_app::Tstrata_types_ObjectAction {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ObjectAction::C1),
+                    }
+                }
+                strata_model_core::types::ObjectAction::Update => {
+                    nmkp_app::Tstrata_types_ObjectAction {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ObjectAction::C2),
+                    }
+                }
+                strata_model_core::types::ObjectAction::Delete => {
+                    nmkp_app::Tstrata_types_ObjectAction {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_ObjectAction::C3),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ObjectAction> for strata_model_core::types::ObjectAction {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ObjectAction) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_ObjectAction::C0 => {
+                    strata_model_core::types::ObjectAction::Read
+                }
+                nmkp_app::__nm_Tstrata_types_ObjectAction::C1 => {
+                    strata_model_core::types::ObjectAction::Create
+                }
+                nmkp_app::__nm_Tstrata_types_ObjectAction::C2 => {
+                    strata_model_core::types::ObjectAction::Update
+                }
+                nmkp_app::__nm_Tstrata_types_ObjectAction::C3 => {
+                    strata_model_core::types::ObjectAction::Delete
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ObjectTypeDef> for strata_model_core::types::ObjectTypeDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ObjectTypeDef {
+            match self {
+                strata_model_core::types::ObjectTypeDef {
+                    id: x0,
+                    label: x1,
+                    fields: x2,
+                    constraints: x3,
+                    retention: x4,
+                    publication: x5,
+                    language_field: x6,
+                    translation_group: x7,
+                    unique: x8,
+                    searchable: x9,
+                    append_only: x10,
+                } => nmkp_app::Tstrata_types_ObjectTypeDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                    f_10: x10.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ObjectTypeDef> for strata_model_core::types::ObjectTypeDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ObjectTypeDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                let x10 = &n.f_10;
+                strata_model_core::types::ObjectTypeDef {
+                    id: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                    fields: OfNm::of_nm(x2),
+                    constraints: OfNm::of_nm(x3),
+                    retention: OfNm::of_nm(x4),
+                    publication: OfNm::of_nm(x5),
+                    language_field: OfNm::of_nm(x6),
+                    translation_group: OfNm::of_nm(x7),
+                    unique: OfNm::of_nm(x8),
+                    searchable: OfNm::of_nm(x9),
+                    append_only: OfNm::of_nm(x10),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ObjectTypeId> for strata_model_core::types::ObjectTypeId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ObjectTypeId {
+            match self {
+                strata_model_core::types::ObjectTypeId(x0) => {
+                    nmkp_app::Tstrata_types_ObjectTypeId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ObjectTypeId> for strata_model_core::types::ObjectTypeId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ObjectTypeId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::ObjectTypeId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_OnDelete> for strata_model_core::types::OnDelete {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_OnDelete {
+            match self {
+                strata_model_core::types::OnDelete::Restrict => nmkp_app::Tstrata_types_OnDelete {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_OnDelete::C0),
+                },
+                strata_model_core::types::OnDelete::SetNull => nmkp_app::Tstrata_types_OnDelete {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_OnDelete::C1),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_OnDelete> for strata_model_core::types::OnDelete {
+        fn of_nm(n: &nmkp_app::Tstrata_types_OnDelete) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_OnDelete::C0 => {
+                    strata_model_core::types::OnDelete::Restrict
+                }
+                nmkp_app::__nm_Tstrata_types_OnDelete::C1 => {
+                    strata_model_core::types::OnDelete::SetNull
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_OperationSettingLevel>
+        for strata_model_core::types::OperationSettingLevel
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_OperationSettingLevel {
+            match self {
+                strata_model_core::types::OperationSettingLevel::Person => {
+                    nmkp_app::Tstrata_types_OperationSettingLevel {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_OperationSettingLevel::C0),
+                    }
+                }
+                strata_model_core::types::OperationSettingLevel::Tenant => {
+                    nmkp_app::Tstrata_types_OperationSettingLevel {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_OperationSettingLevel::C1),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_OperationSettingLevel>
+        for strata_model_core::types::OperationSettingLevel
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_OperationSettingLevel) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_OperationSettingLevel::C0 => {
+                    strata_model_core::types::OperationSettingLevel::Person
+                }
+                nmkp_app::__nm_Tstrata_types_OperationSettingLevel::C1 => {
+                    strata_model_core::types::OperationSettingLevel::Tenant
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_OrderKey> for strata_model_core::types::OrderKey {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_OrderKey {
+            match self {
+                strata_model_core::types::OrderKey {
+                    field: x0,
+                    descending: x1,
+                } => nmkp_app::Tstrata_types_OrderKey {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_OrderKey> for strata_model_core::types::OrderKey {
+        fn of_nm(n: &nmkp_app::Tstrata_types_OrderKey) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::OrderKey {
+                    field: OfNm::of_nm(x0),
+                    descending: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Permission> for strata_model_core::types::Permission {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Permission {
+            match self {
+                strata_model_core::types::Permission::Capability(x0) => {
+                    nmkp_app::Tstrata_types_Permission {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Permission::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::Permission::Object {
+                    object: x0,
+                    actions: x1,
+                } => nmkp_app::Tstrata_types_Permission {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Permission::C1(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Permission> for strata_model_core::types::Permission {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Permission) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Permission::C0(x0) => {
+                    strata_model_core::types::Permission::Capability(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Permission::C1(x0, x1) => {
+                    strata_model_core::types::Permission::Object {
+                        object: OfNm::of_nm(x0),
+                        actions: OfNm::of_nm(x1),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_PersonalDeclaration>
+        for strata_model_core::types::PersonalDeclaration
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_PersonalDeclaration {
+            match self {
+                strata_model_core::types::PersonalDeclaration {
+                    kind: x0,
+                    subject: x1,
+                    searchable: x2,
+                } => nmkp_app::Tstrata_types_PersonalDeclaration {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_PersonalDeclaration>
+        for strata_model_core::types::PersonalDeclaration
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_PersonalDeclaration) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::PersonalDeclaration {
+                    kind: OfNm::of_nm(x0),
+                    subject: OfNm::of_nm(x1),
+                    searchable: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_PersonalKind> for strata_model_core::types::PersonalKind {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_PersonalKind {
+            match self {
+                strata_model_core::types::PersonalKind::Name => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C0),
+                    }
+                }
+                strata_model_core::types::PersonalKind::EmailAddress => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C1),
+                    }
+                }
+                strata_model_core::types::PersonalKind::PhoneNumber => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C2),
+                    }
+                }
+                strata_model_core::types::PersonalKind::PostalAddress => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C3),
+                    }
+                }
+                strata_model_core::types::PersonalKind::Identifier => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C4),
+                    }
+                }
+                strata_model_core::types::PersonalKind::DateOfBirth => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C5),
+                    }
+                }
+                strata_model_core::types::PersonalKind::Location => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C6),
+                    }
+                }
+                strata_model_core::types::PersonalKind::Financial => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C7),
+                    }
+                }
+                strata_model_core::types::PersonalKind::SpecialCategory => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C8),
+                    }
+                }
+                strata_model_core::types::PersonalKind::FreeText => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C9),
+                    }
+                }
+                strata_model_core::types::PersonalKind::File => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C10),
+                    }
+                }
+                strata_model_core::types::PersonalKind::Other => {
+                    nmkp_app::Tstrata_types_PersonalKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_PersonalKind::C11),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_PersonalKind> for strata_model_core::types::PersonalKind {
+        fn of_nm(n: &nmkp_app::Tstrata_types_PersonalKind) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C0 => {
+                    strata_model_core::types::PersonalKind::Name
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C1 => {
+                    strata_model_core::types::PersonalKind::EmailAddress
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C2 => {
+                    strata_model_core::types::PersonalKind::PhoneNumber
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C3 => {
+                    strata_model_core::types::PersonalKind::PostalAddress
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C4 => {
+                    strata_model_core::types::PersonalKind::Identifier
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C5 => {
+                    strata_model_core::types::PersonalKind::DateOfBirth
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C6 => {
+                    strata_model_core::types::PersonalKind::Location
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C7 => {
+                    strata_model_core::types::PersonalKind::Financial
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C8 => {
+                    strata_model_core::types::PersonalKind::SpecialCategory
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C9 => {
+                    strata_model_core::types::PersonalKind::FreeText
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C10 => {
+                    strata_model_core::types::PersonalKind::File
+                }
+                nmkp_app::__nm_Tstrata_types_PersonalKind::C11 => {
+                    strata_model_core::types::PersonalKind::Other
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_PlatformCompat> for strata_model_core::types::PlatformCompat {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_PlatformCompat {
+            match self {
+                strata_model_core::types::PlatformCompat { min: x0, below: x1 } => {
+                    nmkp_app::Tstrata_types_PlatformCompat {
+                        f_0: x0.to_nm(),
+                        f_1: x1.to_nm(),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_PlatformCompat> for strata_model_core::types::PlatformCompat {
+        fn of_nm(n: &nmkp_app::Tstrata_types_PlatformCompat) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::PlatformCompat {
+                    min: OfNm::of_nm(x0),
+                    below: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_PolicyDef> for strata_model_core::types::PolicyDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_PolicyDef {
+            match self {
+                strata_model_core::types::PolicyDef {
+                    id: x0,
+                    role: x1,
+                    resource: x2,
+                    actions: x3,
+                    condition: x4,
+                } => nmkp_app::Tstrata_types_PolicyDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_PolicyDef> for strata_model_core::types::PolicyDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_PolicyDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                strata_model_core::types::PolicyDef {
+                    id: OfNm::of_nm(x0),
+                    role: OfNm::of_nm(x1),
+                    resource: OfNm::of_nm(x2),
+                    actions: OfNm::of_nm(x3),
+                    condition: OfNm::of_nm(x4),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_PolicyId> for strata_model_core::types::PolicyId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_PolicyId {
+            match self {
+                strata_model_core::types::PolicyId(x0) => {
+                    nmkp_app::Tstrata_types_PolicyId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_PolicyId> for strata_model_core::types::PolicyId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_PolicyId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::PolicyId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Principal> for strata_model_core::types::Principal {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Principal {
+            match self {
+                strata_model_core::types::Principal::System => nmkp_app::Tstrata_types_Principal {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Principal::C0),
+                },
+                strata_model_core::types::Principal::Anonymous => {
+                    nmkp_app::Tstrata_types_Principal {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Principal::C1),
+                    }
+                }
+                strata_model_core::types::Principal::User(x0) => {
+                    nmkp_app::Tstrata_types_Principal {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Principal::C2(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Principal> for strata_model_core::types::Principal {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Principal) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Principal::C0 => {
+                    strata_model_core::types::Principal::System
+                }
+                nmkp_app::__nm_Tstrata_types_Principal::C1 => {
+                    strata_model_core::types::Principal::Anonymous
+                }
+                nmkp_app::__nm_Tstrata_types_Principal::C2(x0) => {
+                    strata_model_core::types::Principal::User(OfNm::of_nm(x0))
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_PrincipalId> for strata_model_core::types::PrincipalId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_PrincipalId {
+            match self {
+                strata_model_core::types::PrincipalId(x0) => {
+                    nmkp_app::Tstrata_types_PrincipalId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_PrincipalId> for strata_model_core::types::PrincipalId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_PrincipalId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::PrincipalId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ProductId> for strata_model_core::types::ProductId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ProductId {
+            match self {
+                strata_model_core::types::ProductId(x0) => {
+                    nmkp_app::Tstrata_types_ProductId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ProductId> for strata_model_core::types::ProductId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ProductId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::ProductId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_PublicationDef> for strata_model_core::types::PublicationDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_PublicationDef {
+            match self {
+                strata_model_core::types::PublicationDef {
+                    state_field: x0,
+                    draft: x1,
+                    published: x2,
+                    withdrawn: x3,
+                    in_review: x4,
+                    approved: x5,
+                    time_field: x6,
+                    review_workflow: x7,
+                    review_run_field: x8,
+                } => nmkp_app::Tstrata_types_PublicationDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_PublicationDef> for strata_model_core::types::PublicationDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_PublicationDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                strata_model_core::types::PublicationDef {
+                    state_field: OfNm::of_nm(x0),
+                    draft: OfNm::of_nm(x1),
+                    published: OfNm::of_nm(x2),
+                    withdrawn: OfNm::of_nm(x3),
+                    in_review: OfNm::of_nm(x4),
+                    approved: OfNm::of_nm(x5),
+                    time_field: OfNm::of_nm(x6),
+                    review_workflow: OfNm::of_nm(x7),
+                    review_run_field: OfNm::of_nm(x8),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_QueryDef> for strata_model_core::types::QueryDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_QueryDef {
+            match self {
+                strata_model_core::types::QueryDef {
+                    id: x0,
+                    object: x1,
+                    filter: x2,
+                    params: x3,
+                    order: x4,
+                    limit: x5,
+                    aggregates: x6,
+                    declared_fields: x7,
+                    tree: x8,
+                } => nmkp_app::Tstrata_types_QueryDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_QueryDef> for strata_model_core::types::QueryDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_QueryDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                strata_model_core::types::QueryDef {
+                    id: OfNm::of_nm(x0),
+                    object: OfNm::of_nm(x1),
+                    filter: OfNm::of_nm(x2),
+                    params: OfNm::of_nm(x3),
+                    order: OfNm::of_nm(x4),
+                    limit: OfNm::of_nm(x5),
+                    aggregates: OfNm::of_nm(x6),
+                    declared_fields: OfNm::of_nm(x7),
+                    tree: OfNm::of_nm(x8),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_QueryId> for strata_model_core::types::QueryId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_QueryId {
+            match self {
+                strata_model_core::types::QueryId(x0) => {
+                    nmkp_app::Tstrata_types_QueryId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_QueryId> for strata_model_core::types::QueryId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_QueryId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::QueryId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Record> for strata_model_core::types::Record {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Record {
+            match self {
+                strata_model_core::types::Record {
+                    id: x0,
+                    object: x1,
+                    version: x2,
+                    created_by: x3,
+                    created_at: x4,
+                    updated_at: x5,
+                    fields: x6,
+                } => nmkp_app::Tstrata_types_Record {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Record> for strata_model_core::types::Record {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Record) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                strata_model_core::types::Record {
+                    id: OfNm::of_nm(x0),
+                    object: OfNm::of_nm(x1),
+                    version: OfNm::of_nm(x2),
+                    created_by: OfNm::of_nm(x3),
+                    created_at: OfNm::of_nm(x4),
+                    updated_at: OfNm::of_nm(x5),
+                    fields: OfNm::of_nm(x6),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_RecordId> for strata_model_core::types::RecordId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_RecordId {
+            match self {
+                strata_model_core::types::RecordId(x0) => {
+                    nmkp_app::Tstrata_types_RecordId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_RecordId> for strata_model_core::types::RecordId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_RecordId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::RecordId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_RenditionDef> for strata_model_core::types::RenditionDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_RenditionDef {
+            match self {
+                strata_model_core::types::RenditionDef {
+                    name: x0,
+                    width: x1,
+                    height: x2,
+                    format: x3,
+                } => nmkp_app::Tstrata_types_RenditionDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_RenditionDef> for strata_model_core::types::RenditionDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_RenditionDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::RenditionDef {
+                    name: OfNm::of_nm(x0),
+                    width: OfNm::of_nm(x1),
+                    height: OfNm::of_nm(x2),
+                    format: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Resource> for strata_model_core::types::Resource {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Resource {
+            match self {
+                strata_model_core::types::Resource::Object(x0) => {
+                    nmkp_app::Tstrata_types_Resource {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Resource::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::Resource::AnyObject => nmkp_app::Tstrata_types_Resource {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Resource::C1),
+                },
+                strata_model_core::types::Resource::Schema => nmkp_app::Tstrata_types_Resource {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Resource::C2),
+                },
+                strata_model_core::types::Resource::Members => nmkp_app::Tstrata_types_Resource {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Resource::C3),
+                },
+                strata_model_core::types::Resource::Ledger { unit: x0 } => {
+                    nmkp_app::Tstrata_types_Resource {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Resource::C4(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Resource> for strata_model_core::types::Resource {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Resource) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Resource::C0(x0) => {
+                    strata_model_core::types::Resource::Object(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Resource::C1 => {
+                    strata_model_core::types::Resource::AnyObject
+                }
+                nmkp_app::__nm_Tstrata_types_Resource::C2 => {
+                    strata_model_core::types::Resource::Schema
+                }
+                nmkp_app::__nm_Tstrata_types_Resource::C3 => {
+                    strata_model_core::types::Resource::Members
+                }
+                nmkp_app::__nm_Tstrata_types_Resource::C4(x0) => {
+                    strata_model_core::types::Resource::Ledger {
+                        unit: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstd_Option_f8e46209>, E: ToNm<nmkp_app::Tstrata_types_DomainError>>
+        ToNm<nmkp_app::Tstrata_types_Result_0fb4ac60> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_0fb4ac60 {
+            nmkp_app::Tstrata_types_Result_0fb4ac60 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_0fb4ac60::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_0fb4ac60::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstd_Option_f8e46209>, E: OfNm<nmkp_app::Tstrata_types_DomainError>>
+        OfNm<nmkp_app::Tstrata_types_Result_0fb4ac60> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_0fb4ac60) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_0fb4ac60::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_0fb4ac60::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<
+            A: ToNm<nmkp_app::Tstrata_types_AggregateResult>,
+            E: ToNm<nmkp_app::Tstrata_types_DomainError>,
+        > ToNm<nmkp_app::Tstrata_types_Result_3a3c1d24> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_3a3c1d24 {
+            nmkp_app::Tstrata_types_Result_3a3c1d24 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_3a3c1d24::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_3a3c1d24::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<
+            A: OfNm<nmkp_app::Tstrata_types_AggregateResult>,
+            E: OfNm<nmkp_app::Tstrata_types_DomainError>,
+        > OfNm<nmkp_app::Tstrata_types_Result_3a3c1d24> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_3a3c1d24) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_3a3c1d24::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_3a3c1d24::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstd_Tuple2_0a298ea2>, E: ToNm<Arc<str>>>
+        ToNm<nmkp_app::Tstrata_types_Result_567d44e7> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_567d44e7 {
+            nmkp_app::Tstrata_types_Result_567d44e7 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_567d44e7::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_567d44e7::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstd_Tuple2_0a298ea2>, E: OfNm<Arc<str>>>
+        OfNm<nmkp_app::Tstrata_types_Result_567d44e7> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_567d44e7) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_567d44e7::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_567d44e7::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<u8>, E: ToNm<Arc<str>>> ToNm<nmkp_app::Tstrata_types_Result_6525f067>
+        for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_6525f067 {
+            nmkp_app::Tstrata_types_Result_6525f067 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_6525f067::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_6525f067::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<u8>, E: OfNm<Arc<str>>> OfNm<nmkp_app::Tstrata_types_Result_6525f067>
+        for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_6525f067) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_6525f067::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_6525f067::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<
+            A: ToNm<nmkp_app::Tstrata_types_ObjectTypeId>,
+            E: ToNm<nmkp_app::Tstrata_kernel_model_TypeConstraintViolation>,
+        > ToNm<nmkp_app::Tstrata_types_Result_7a93bc8b> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_7a93bc8b {
+            nmkp_app::Tstrata_types_Result_7a93bc8b {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_7a93bc8b::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_7a93bc8b::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<
+            A: OfNm<nmkp_app::Tstrata_types_ObjectTypeId>,
+            E: OfNm<nmkp_app::Tstrata_kernel_model_TypeConstraintViolation>,
+        > OfNm<nmkp_app::Tstrata_types_Result_7a93bc8b> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_7a93bc8b) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_7a93bc8b::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_7a93bc8b::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstd_Option_59b01493>, E: ToNm<nmkp_app::Tstrata_types_EvalError>>
+        ToNm<nmkp_app::Tstrata_types_Result_7ece02a5> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_7ece02a5 {
+            nmkp_app::Tstrata_types_Result_7ece02a5 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_7ece02a5::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_7ece02a5::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstd_Option_59b01493>, E: OfNm<nmkp_app::Tstrata_types_EvalError>>
+        OfNm<nmkp_app::Tstrata_types_Result_7ece02a5> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_7ece02a5) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_7ece02a5::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_7ece02a5::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstrata_types_Value>, E: ToNm<nmkp_app::Tstrata_types_EvalError>>
+        ToNm<nmkp_app::Tstrata_types_Result_862bda5f> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_862bda5f {
+            nmkp_app::Tstrata_types_Result_862bda5f {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_862bda5f::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_862bda5f::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstrata_types_Value>, E: OfNm<nmkp_app::Tstrata_types_EvalError>>
+        OfNm<nmkp_app::Tstrata_types_Result_862bda5f> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_862bda5f) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_862bda5f::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_862bda5f::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstd_Set_284063f7>, E: ToNm<Arc<str>>>
+        ToNm<nmkp_app::Tstrata_types_Result_8ab5c1dc> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_8ab5c1dc {
+            nmkp_app::Tstrata_types_Result_8ab5c1dc {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_8ab5c1dc::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_8ab5c1dc::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstd_Set_284063f7>, E: OfNm<Arc<str>>>
+        OfNm<nmkp_app::Tstrata_types_Result_8ab5c1dc> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_8ab5c1dc) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_8ab5c1dc::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_8ab5c1dc::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstd_Tuple2_dc06b7c6>, E: ToNm<nmkp_app::Tstrata_types_DomainError>>
+        ToNm<nmkp_app::Tstrata_types_Result_9f885fb7> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_9f885fb7 {
+            nmkp_app::Tstrata_types_Result_9f885fb7 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_9f885fb7::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_9f885fb7::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstd_Tuple2_dc06b7c6>, E: OfNm<nmkp_app::Tstrata_types_DomainError>>
+        OfNm<nmkp_app::Tstrata_types_Result_9f885fb7> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_9f885fb7) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_9f885fb7::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_9f885fb7::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<
+            A: ToNm<nmkp_app::Tstrata_types_FieldId>,
+            E: ToNm<nmkp_app::Tstrata_kernel_model_TypeConstraintViolation>,
+        > ToNm<nmkp_app::Tstrata_types_Result_b389dc1d> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_b389dc1d {
+            nmkp_app::Tstrata_types_Result_b389dc1d {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_b389dc1d::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_b389dc1d::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<
+            A: OfNm<nmkp_app::Tstrata_types_FieldId>,
+            E: OfNm<nmkp_app::Tstrata_kernel_model_TypeConstraintViolation>,
+        > OfNm<nmkp_app::Tstrata_types_Result_b389dc1d> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_b389dc1d) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_b389dc1d::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_b389dc1d::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<i64>, E: ToNm<nmkp_app::Tstrata_types_EvalError>>
+        ToNm<nmkp_app::Tstrata_types_Result_bbb79185> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_bbb79185 {
+            nmkp_app::Tstrata_types_Result_bbb79185 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_bbb79185::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_bbb79185::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<i64>, E: OfNm<nmkp_app::Tstrata_types_EvalError>>
+        OfNm<nmkp_app::Tstrata_types_Result_bbb79185> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_bbb79185) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_bbb79185::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_bbb79185::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<Arc<str>>, E: ToNm<Arc<str>>> ToNm<nmkp_app::Tstrata_types_Result_bf59562b>
+        for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_bf59562b {
+            nmkp_app::Tstrata_types_Result_bf59562b {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_bf59562b::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_bf59562b::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<Arc<str>>, E: OfNm<Arc<str>>> OfNm<nmkp_app::Tstrata_types_Result_bf59562b>
+        for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_bf59562b) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_bf59562b::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_bf59562b::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<u8>, E: ToNm<nmkp_app::Tstrata_types_DomainError>>
+        ToNm<nmkp_app::Tstrata_types_Result_c4a3b3f7> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_c4a3b3f7 {
+            nmkp_app::Tstrata_types_Result_c4a3b3f7 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_c4a3b3f7::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_c4a3b3f7::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<u8>, E: OfNm<nmkp_app::Tstrata_types_DomainError>>
+        OfNm<nmkp_app::Tstrata_types_Result_c4a3b3f7> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_c4a3b3f7) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_c4a3b3f7::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_c4a3b3f7::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstd_Option_c822ccc5>, E: ToNm<nmkp_app::Tstrata_types_DomainError>>
+        ToNm<nmkp_app::Tstrata_types_Result_ca7b3d99> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_ca7b3d99 {
+            nmkp_app::Tstrata_types_Result_ca7b3d99 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_ca7b3d99::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_ca7b3d99::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstd_Option_c822ccc5>, E: OfNm<nmkp_app::Tstrata_types_DomainError>>
+        OfNm<nmkp_app::Tstrata_types_Result_ca7b3d99> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_ca7b3d99) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_ca7b3d99::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_ca7b3d99::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstd_Tuple2_a62a8eea>, E: ToNm<nmkp_app::Tstrata_types_DomainError>>
+        ToNm<nmkp_app::Tstrata_types_Result_dc975978> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_dc975978 {
+            nmkp_app::Tstrata_types_Result_dc975978 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_dc975978::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_dc975978::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstd_Tuple2_a62a8eea>, E: OfNm<nmkp_app::Tstrata_types_DomainError>>
+        OfNm<nmkp_app::Tstrata_types_Result_dc975978> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_dc975978) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_dc975978::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_dc975978::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<
+            A: ToNm<Arc<Vec<nmkp_app::Tstrata_types_AggregateGroup>>>,
+            E: ToNm<nmkp_app::Tstrata_types_DomainError>,
+        > ToNm<nmkp_app::Tstrata_types_Result_df077c9f> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_df077c9f {
+            nmkp_app::Tstrata_types_Result_df077c9f {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_df077c9f::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_df077c9f::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<
+            A: OfNm<Arc<Vec<nmkp_app::Tstrata_types_AggregateGroup>>>,
+            E: OfNm<nmkp_app::Tstrata_types_DomainError>,
+        > OfNm<nmkp_app::Tstrata_types_Result_df077c9f> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_df077c9f) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_df077c9f::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_df077c9f::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstd_Tuple3_77dd2460>, E: ToNm<nmkp_app::Tstd_Tuple2_921eda06>>
+        ToNm<nmkp_app::Tstrata_types_Result_e4a67d84> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_e4a67d84 {
+            nmkp_app::Tstrata_types_Result_e4a67d84 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_e4a67d84::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_e4a67d84::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstd_Tuple3_77dd2460>, E: OfNm<nmkp_app::Tstd_Tuple2_921eda06>>
+        OfNm<nmkp_app::Tstrata_types_Result_e4a67d84> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_e4a67d84) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_e4a67d84::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_e4a67d84::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<
+            A: ToNm<Arc<Vec<nmkp_app::Tstrata_types_Record>>>,
+            E: ToNm<nmkp_app::Tstrata_types_DomainError>,
+        > ToNm<nmkp_app::Tstrata_types_Result_ead41353> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_ead41353 {
+            nmkp_app::Tstrata_types_Result_ead41353 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_ead41353::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_ead41353::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<
+            A: OfNm<Arc<Vec<nmkp_app::Tstrata_types_Record>>>,
+            E: OfNm<nmkp_app::Tstrata_types_DomainError>,
+        > OfNm<nmkp_app::Tstrata_types_Result_ead41353> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_ead41353) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_ead41353::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_ead41353::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<u8>, E: ToNm<Arc<str>>> ToNm<nmkp_app::Tstrata_types_Result_f41683d1>
+        for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_f41683d1 {
+            nmkp_app::Tstrata_types_Result_f41683d1 {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_f41683d1::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_f41683d1::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<u8>, E: OfNm<Arc<str>>> OfNm<nmkp_app::Tstrata_types_Result_f41683d1>
+        for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_f41683d1) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_f41683d1::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_f41683d1::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<u8>, E: ToNm<nmkp_app::Tstrata_types_EvalError>>
+        ToNm<nmkp_app::Tstrata_types_Result_f9bc265d> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_f9bc265d {
+            nmkp_app::Tstrata_types_Result_f9bc265d {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_f9bc265d::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_f9bc265d::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<u8>, E: OfNm<nmkp_app::Tstrata_types_EvalError>>
+        OfNm<nmkp_app::Tstrata_types_Result_f9bc265d> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_f9bc265d) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_f9bc265d::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_f9bc265d::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl<A: ToNm<nmkp_app::Tstrata_types_Value>, E: ToNm<Arc<str>>>
+        ToNm<nmkp_app::Tstrata_types_Result_fb6d630f> for Result<A, E>
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Result_fb6d630f {
+            nmkp_app::Tstrata_types_Result_fb6d630f {
+                v: Arc::new(match self {
+                    Ok(x) => nmkp_app::__nm_Tstrata_types_Result_fb6d630f::C0(x.to_nm()),
+                    Err(x) => nmkp_app::__nm_Tstrata_types_Result_fb6d630f::C1(x.to_nm()),
+                }),
+            }
+        }
+    }
+    impl<A: OfNm<nmkp_app::Tstrata_types_Value>, E: OfNm<Arc<str>>>
+        OfNm<nmkp_app::Tstrata_types_Result_fb6d630f> for Result<A, E>
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Result_fb6d630f) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Result_fb6d630f::C0(x) => Ok(A::of_nm(x)),
+                nmkp_app::__nm_Tstrata_types_Result_fb6d630f::C1(x) => Err(E::of_nm(x)),
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_RetentionRule> for strata_model_core::types::RetentionRule {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_RetentionRule {
+            match self {
+                strata_model_core::types::RetentionRule { days: x0, from: x1 } => {
+                    nmkp_app::Tstrata_types_RetentionRule {
+                        f_0: x0.to_nm(),
+                        f_1: x1.to_nm(),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_RetentionRule> for strata_model_core::types::RetentionRule {
+        fn of_nm(n: &nmkp_app::Tstrata_types_RetentionRule) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::RetentionRule {
+                    days: OfNm::of_nm(x0),
+                    from: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_RetentionStart> for strata_model_core::types::RetentionStart {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_RetentionStart {
+            match self {
+                strata_model_core::types::RetentionStart::Created => {
+                    nmkp_app::Tstrata_types_RetentionStart {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_RetentionStart::C0),
+                    }
+                }
+                strata_model_core::types::RetentionStart::LastChanged => {
+                    nmkp_app::Tstrata_types_RetentionStart {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_RetentionStart::C1),
+                    }
+                }
+                strata_model_core::types::RetentionStart::Field { field: x0 } => {
+                    nmkp_app::Tstrata_types_RetentionStart {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_RetentionStart::C2(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_RetentionStart> for strata_model_core::types::RetentionStart {
+        fn of_nm(n: &nmkp_app::Tstrata_types_RetentionStart) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_RetentionStart::C0 => {
+                    strata_model_core::types::RetentionStart::Created
+                }
+                nmkp_app::__nm_Tstrata_types_RetentionStart::C1 => {
+                    strata_model_core::types::RetentionStart::LastChanged
+                }
+                nmkp_app::__nm_Tstrata_types_RetentionStart::C2(x0) => {
+                    strata_model_core::types::RetentionStart::Field {
+                        field: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_RoleDef> for strata_model_core::types::RoleDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_RoleDef {
+            match self {
+                strata_model_core::types::RoleDef { id: x0, label: x1 } => {
+                    nmkp_app::Tstrata_types_RoleDef {
+                        f_0: x0.to_nm(),
+                        f_1: x1.to_nm(),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_RoleDef> for strata_model_core::types::RoleDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_RoleDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::RoleDef {
+                    id: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_RoleId> for strata_model_core::types::RoleId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_RoleId {
+            match self {
+                strata_model_core::types::RoleId(x0) => {
+                    nmkp_app::Tstrata_types_RoleId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_RoleId> for strata_model_core::types::RoleId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_RoleId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::RoleId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_RowJoin> for strata_model_core::types::RowJoin {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_RowJoin {
+            match self {
+                strata_model_core::types::RowJoin {
+                    query: x0,
+                    aggregate: x1,
+                    key: x2,
+                    args: x3,
+                } => nmkp_app::Tstrata_types_RowJoin {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_RowJoin> for strata_model_core::types::RowJoin {
+        fn of_nm(n: &nmkp_app::Tstrata_types_RowJoin) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::RowJoin {
+                    query: OfNm::of_nm(x0),
+                    aggregate: OfNm::of_nm(x1),
+                    key: OfNm::of_nm(x2),
+                    args: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_RowMark> for strata_model_core::types::RowMark {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_RowMark {
+            match self {
+                strata_model_core::types::RowMark {
+                    query: x0,
+                    aggregate: x1,
+                    key: x2,
+                    args: x3,
+                } => nmkp_app::Tstrata_types_RowMark {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_RowMark> for strata_model_core::types::RowMark {
+        fn of_nm(n: &nmkp_app::Tstrata_types_RowMark) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::RowMark {
+                    query: OfNm::of_nm(x0),
+                    aggregate: OfNm::of_nm(x1),
+                    key: OfNm::of_nm(x2),
+                    args: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_RunAs> for strata_model_core::types::RunAs {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_RunAs {
+            match self {
+                strata_model_core::types::RunAs { roles: x0 } => {
+                    nmkp_app::Tstrata_types_RunAs { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_RunAs> for strata_model_core::types::RunAs {
+        fn of_nm(n: &nmkp_app::Tstrata_types_RunAs) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::RunAs {
+                    roles: OfNm::of_nm(x0),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ScheduleId> for strata_model_core::types::ScheduleId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ScheduleId {
+            match self {
+                strata_model_core::types::ScheduleId(x0) => {
+                    nmkp_app::Tstrata_types_ScheduleId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ScheduleId> for strata_model_core::types::ScheduleId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ScheduleId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::ScheduleId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SchemaVersion> for strata_model_core::types::SchemaVersion {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SchemaVersion {
+            match self {
+                strata_model_core::types::SchemaVersion(x0) => {
+                    nmkp_app::Tstrata_types_SchemaVersion { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SchemaVersion> for strata_model_core::types::SchemaVersion {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SchemaVersion) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::SchemaVersion(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Scope> for strata_model_core::types::Scope {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Scope {
+            match self {
+                strata_model_core::types::Scope::Record => nmkp_app::Tstrata_types_Scope {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Scope::C0),
+                },
+                strata_model_core::types::Scope::Old => nmkp_app::Tstrata_types_Scope {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Scope::C1),
+                },
+                strata_model_core::types::Scope::New => nmkp_app::Tstrata_types_Scope {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Scope::C2),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Scope> for strata_model_core::types::Scope {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Scope) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Scope::C0 => strata_model_core::types::Scope::Record,
+                nmkp_app::__nm_Tstrata_types_Scope::C1 => strata_model_core::types::Scope::Old,
+                nmkp_app::__nm_Tstrata_types_Scope::C2 => strata_model_core::types::Scope::New,
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ScopedRole> for strata_model_core::types::ScopedRole {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ScopedRole {
+            match self {
+                strata_model_core::types::ScopedRole {
+                    principal: x0,
+                    role: x1,
+                    object: x2,
+                    scope: x3,
+                } => nmkp_app::Tstrata_types_ScopedRole {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ScopedRole> for strata_model_core::types::ScopedRole {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ScopedRole) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::ScopedRole {
+                    principal: OfNm::of_nm(x0),
+                    role: OfNm::of_nm(x1),
+                    object: OfNm::of_nm(x2),
+                    scope: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SegmentId> for strata_model_core::types::SegmentId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SegmentId {
+            match self {
+                strata_model_core::types::SegmentId(x0) => {
+                    nmkp_app::Tstrata_types_SegmentId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SegmentId> for strata_model_core::types::SegmentId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SegmentId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::SegmentId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SendRecipient> for strata_model_core::types::SendRecipient {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SendRecipient {
+            match self {
+                strata_model_core::types::SendRecipient::Principal { principal: x0 } => {
+                    nmkp_app::Tstrata_types_SendRecipient {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SendRecipient::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::SendRecipient::Address { address: x0 } => {
+                    nmkp_app::Tstrata_types_SendRecipient {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SendRecipient::C1(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::SendRecipient::Segment { segment: x0 } => {
+                    nmkp_app::Tstrata_types_SendRecipient {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SendRecipient::C2(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SendRecipient> for strata_model_core::types::SendRecipient {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SendRecipient) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_SendRecipient::C0(x0) => {
+                    strata_model_core::types::SendRecipient::Principal {
+                        principal: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_SendRecipient::C1(x0) => {
+                    strata_model_core::types::SendRecipient::Address {
+                        address: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_SendRecipient::C2(x0) => {
+                    strata_model_core::types::SendRecipient::Segment {
+                        segment: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SendReference> for strata_model_core::types::SendReference {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SendReference {
+            match self {
+                strata_model_core::types::SendReference(x0) => {
+                    nmkp_app::Tstrata_types_SendReference { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SendReference> for strata_model_core::types::SendReference {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SendReference) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::SendReference(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SeparationDef> for strata_model_core::types::SeparationDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SeparationDef {
+            match self {
+                strata_model_core::types::SeparationDef {
+                    id: x0,
+                    left: x1,
+                    left_duty: x2,
+                    right: x3,
+                    right_duty: x4,
+                } => nmkp_app::Tstrata_types_SeparationDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SeparationDef> for strata_model_core::types::SeparationDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SeparationDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                strata_model_core::types::SeparationDef {
+                    id: OfNm::of_nm(x0),
+                    left: OfNm::of_nm(x1),
+                    left_duty: OfNm::of_nm(x2),
+                    right: OfNm::of_nm(x3),
+                    right_duty: OfNm::of_nm(x4),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SeparationId> for strata_model_core::types::SeparationId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SeparationId {
+            match self {
+                strata_model_core::types::SeparationId(x0) => {
+                    nmkp_app::Tstrata_types_SeparationId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SeparationId> for strata_model_core::types::SeparationId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SeparationId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::SeparationId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SessionId> for strata_model_core::types::SessionId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SessionId {
+            match self {
+                strata_model_core::types::SessionId(x0) => {
+                    nmkp_app::Tstrata_types_SessionId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SessionId> for strata_model_core::types::SessionId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SessionId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::SessionId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SettingAllowed> for strata_model_core::types::SettingAllowed {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SettingAllowed {
+            match self {
+                strata_model_core::types::SettingAllowed::Closed { values: x0 } => {
+                    nmkp_app::Tstrata_types_SettingAllowed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SettingAllowed::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::SettingAllowed::Range { min: x0, max: x1 } => {
+                    nmkp_app::Tstrata_types_SettingAllowed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SettingAllowed::C1(
+                            x0.to_nm(),
+                            x1.to_nm(),
+                        )),
+                    }
+                }
+                strata_model_core::types::SettingAllowed::Reference { object: x0 } => {
+                    nmkp_app::Tstrata_types_SettingAllowed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SettingAllowed::C2(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SettingAllowed> for strata_model_core::types::SettingAllowed {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SettingAllowed) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_SettingAllowed::C0(x0) => {
+                    strata_model_core::types::SettingAllowed::Closed {
+                        values: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_SettingAllowed::C1(x0, x1) => {
+                    strata_model_core::types::SettingAllowed::Range {
+                        min: OfNm::of_nm(x0),
+                        max: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_SettingAllowed::C2(x0) => {
+                    strata_model_core::types::SettingAllowed::Reference {
+                        object: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SettingDef> for strata_model_core::types::SettingDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SettingDef {
+            match self {
+                strata_model_core::types::SettingDef {
+                    id: x0,
+                    label: x1,
+                    r#type: x2,
+                    default: x3,
+                    levels: x4,
+                    locked_by: x5,
+                    area: x6,
+                    description: x7,
+                    allowed: x8,
+                } => nmkp_app::Tstrata_types_SettingDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SettingDef> for strata_model_core::types::SettingDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SettingDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                strata_model_core::types::SettingDef {
+                    id: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                    r#type: OfNm::of_nm(x2),
+                    default: OfNm::of_nm(x3),
+                    levels: OfNm::of_nm(x4),
+                    locked_by: OfNm::of_nm(x5),
+                    area: OfNm::of_nm(x6),
+                    description: OfNm::of_nm(x7),
+                    allowed: OfNm::of_nm(x8),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SettingId> for strata_model_core::types::SettingId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SettingId {
+            match self {
+                strata_model_core::types::SettingId(x0) => {
+                    nmkp_app::Tstrata_types_SettingId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SettingId> for strata_model_core::types::SettingId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SettingId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::SettingId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SettingLevel> for strata_model_core::types::SettingLevel {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SettingLevel {
+            match self {
+                strata_model_core::types::SettingLevel::Platform => {
+                    nmkp_app::Tstrata_types_SettingLevel {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SettingLevel::C0),
+                    }
+                }
+                strata_model_core::types::SettingLevel::Tenant => {
+                    nmkp_app::Tstrata_types_SettingLevel {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SettingLevel::C1),
+                    }
+                }
+                strata_model_core::types::SettingLevel::Team => {
+                    nmkp_app::Tstrata_types_SettingLevel {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SettingLevel::C2),
+                    }
+                }
+                strata_model_core::types::SettingLevel::Person => {
+                    nmkp_app::Tstrata_types_SettingLevel {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_SettingLevel::C3),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SettingLevel> for strata_model_core::types::SettingLevel {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SettingLevel) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_SettingLevel::C0 => {
+                    strata_model_core::types::SettingLevel::Platform
+                }
+                nmkp_app::__nm_Tstrata_types_SettingLevel::C1 => {
+                    strata_model_core::types::SettingLevel::Tenant
+                }
+                nmkp_app::__nm_Tstrata_types_SettingLevel::C2 => {
+                    strata_model_core::types::SettingLevel::Team
+                }
+                nmkp_app::__nm_Tstrata_types_SettingLevel::C3 => {
+                    strata_model_core::types::SettingLevel::Person
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SettingOverride> for strata_model_core::types::SettingOverride {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SettingOverride {
+            match self {
+                strata_model_core::types::SettingOverride {
+                    setting: x0,
+                    level: x1,
+                    subject: x2,
+                    value: x3,
+                    revision: x4,
+                    set_by: x5,
+                    set_at: x6,
+                } => nmkp_app::Tstrata_types_SettingOverride {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SettingOverride> for strata_model_core::types::SettingOverride {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SettingOverride) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                strata_model_core::types::SettingOverride {
+                    setting: OfNm::of_nm(x0),
+                    level: OfNm::of_nm(x1),
+                    subject: OfNm::of_nm(x2),
+                    value: OfNm::of_nm(x3),
+                    revision: OfNm::of_nm(x4),
+                    set_by: OfNm::of_nm(x5),
+                    set_at: OfNm::of_nm(x6),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SettingType> for strata_model_core::types::SettingType {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SettingType {
+            match self {
+                strata_model_core::types::SettingType(x0) => {
+                    nmkp_app::Tstrata_types_SettingType { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SettingType> for strata_model_core::types::SettingType {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SettingType) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::SettingType(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SettingValues> for strata_model_core::types::SettingValues {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SettingValues {
+            match self {
+                strata_model_core::types::SettingValues {
+                    overrides: x0,
+                    revisions: x1,
+                } => nmkp_app::Tstrata_types_SettingValues {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SettingValues> for strata_model_core::types::SettingValues {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SettingValues) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::SettingValues {
+                    overrides: OfNm::of_nm(x0),
+                    revisions: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Shape> for strata_model_core::tenant_rule_language::Shape {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Shape {
+            match self {
+                strata_model_core::tenant_rule_language::Shape::Bool => {
+                    nmkp_app::Tstrata_types_Shape {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Shape::C0),
+                    }
+                }
+                strata_model_core::tenant_rule_language::Shape::Int => {
+                    nmkp_app::Tstrata_types_Shape {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Shape::C1),
+                    }
+                }
+                strata_model_core::tenant_rule_language::Shape::Str => {
+                    nmkp_app::Tstrata_types_Shape {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Shape::C2),
+                    }
+                }
+                strata_model_core::tenant_rule_language::Shape::Time => {
+                    nmkp_app::Tstrata_types_Shape {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Shape::C3),
+                    }
+                }
+                strata_model_core::tenant_rule_language::Shape::Ref => {
+                    nmkp_app::Tstrata_types_Shape {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Shape::C4),
+                    }
+                }
+                strata_model_core::tenant_rule_language::Shape::List => {
+                    nmkp_app::Tstrata_types_Shape {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Shape::C5),
+                    }
+                }
+                strata_model_core::tenant_rule_language::Shape::Any => {
+                    nmkp_app::Tstrata_types_Shape {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_Shape::C6),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Shape> for strata_model_core::tenant_rule_language::Shape {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Shape) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Shape::C0 => {
+                    strata_model_core::tenant_rule_language::Shape::Bool
+                }
+                nmkp_app::__nm_Tstrata_types_Shape::C1 => {
+                    strata_model_core::tenant_rule_language::Shape::Int
+                }
+                nmkp_app::__nm_Tstrata_types_Shape::C2 => {
+                    strata_model_core::tenant_rule_language::Shape::Str
+                }
+                nmkp_app::__nm_Tstrata_types_Shape::C3 => {
+                    strata_model_core::tenant_rule_language::Shape::Time
+                }
+                nmkp_app::__nm_Tstrata_types_Shape::C4 => {
+                    strata_model_core::tenant_rule_language::Shape::Ref
+                }
+                nmkp_app::__nm_Tstrata_types_Shape::C5 => {
+                    strata_model_core::tenant_rule_language::Shape::List
+                }
+                nmkp_app::__nm_Tstrata_types_Shape::C6 => {
+                    strata_model_core::tenant_rule_language::Shape::Any
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_State> for strata_model_core::types::State {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_State {
+            match self {
+                strata_model_core::types::State {
+                    tenant_id: x0,
+                    tenant: x1,
+                    coverage: x2,
+                } => nmkp_app::Tstrata_types_State {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_State> for strata_model_core::types::State {
+        fn of_nm(n: &nmkp_app::Tstrata_types_State) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::State {
+                    tenant_id: OfNm::of_nm(x0),
+                    tenant: OfNm::of_nm(x1),
+                    coverage: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_StateNeed> for strata_model_core::types::StateNeed {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_StateNeed {
+            match self {
+                strata_model_core::types::StateNeed::Record { object: x0, id: x1 } => {
+                    nmkp_app::Tstrata_types_StateNeed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_StateNeed::C0(
+                            x0.to_nm(),
+                            x1.to_nm(),
+                        )),
+                    }
+                }
+                strata_model_core::types::StateNeed::ByField {
+                    object: x0,
+                    field: x1,
+                    value: x2,
+                } => nmkp_app::Tstrata_types_StateNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_StateNeed::C1(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::StateNeed::AllOf(x0) => {
+                    nmkp_app::Tstrata_types_StateNeed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_StateNeed::C2(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::StateNeed::PageOf {
+                    object: x0,
+                    after: x1,
+                    limit: x2,
+                } => nmkp_app::Tstrata_types_StateNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_StateNeed::C3(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::StateNeed::ByFields {
+                    object: x0,
+                    fields: x1,
+                } => nmkp_app::Tstrata_types_StateNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_StateNeed::C4(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::StateNeed::Ledger(x0) => {
+                    nmkp_app::Tstrata_types_StateNeed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_StateNeed::C5(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::StateNeed::IndexPage {
+                    object: x0,
+                    field: x1,
+                    lower: x2,
+                    upper: x3,
+                    descending: x4,
+                    after: x5,
+                    limit: x6,
+                } => nmkp_app::Tstrata_types_StateNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_StateNeed::C6(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                        x4.to_nm(),
+                        x5.to_nm(),
+                        x6.to_nm(),
+                    )),
+                },
+                strata_model_core::types::StateNeed::PairPage {
+                    object: x0,
+                    field: x1,
+                    value: x2,
+                    order: x3,
+                    descending: x4,
+                    after: x5,
+                    limit: x6,
+                } => nmkp_app::Tstrata_types_StateNeed {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_StateNeed::C7(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                        x4.to_nm(),
+                        x5.to_nm(),
+                        x6.to_nm(),
+                    )),
+                },
+                strata_model_core::types::StateNeed::Summary(x0) => {
+                    nmkp_app::Tstrata_types_StateNeed {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_StateNeed::C8(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_StateNeed> for strata_model_core::types::StateNeed {
+        fn of_nm(n: &nmkp_app::Tstrata_types_StateNeed) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_StateNeed::C0(x0, x1) => {
+                    strata_model_core::types::StateNeed::Record {
+                        object: OfNm::of_nm(x0),
+                        id: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_StateNeed::C1(x0, x1, x2) => {
+                    strata_model_core::types::StateNeed::ByField {
+                        object: OfNm::of_nm(x0),
+                        field: OfNm::of_nm(x1),
+                        value: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_StateNeed::C2(x0) => {
+                    strata_model_core::types::StateNeed::AllOf(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_StateNeed::C3(x0, x1, x2) => {
+                    strata_model_core::types::StateNeed::PageOf {
+                        object: OfNm::of_nm(x0),
+                        after: OfNm::of_nm(x1),
+                        limit: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_StateNeed::C4(x0, x1) => {
+                    strata_model_core::types::StateNeed::ByFields {
+                        object: OfNm::of_nm(x0),
+                        fields: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_StateNeed::C5(x0) => {
+                    strata_model_core::types::StateNeed::Ledger(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_StateNeed::C6(x0, x1, x2, x3, x4, x5, x6) => {
+                    strata_model_core::types::StateNeed::IndexPage {
+                        object: OfNm::of_nm(x0),
+                        field: OfNm::of_nm(x1),
+                        lower: OfNm::of_nm(x2),
+                        upper: OfNm::of_nm(x3),
+                        descending: OfNm::of_nm(x4),
+                        after: OfNm::of_nm(x5),
+                        limit: OfNm::of_nm(x6),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_StateNeed::C7(x0, x1, x2, x3, x4, x5, x6) => {
+                    strata_model_core::types::StateNeed::PairPage {
+                        object: OfNm::of_nm(x0),
+                        field: OfNm::of_nm(x1),
+                        value: OfNm::of_nm(x2),
+                        order: OfNm::of_nm(x3),
+                        descending: OfNm::of_nm(x4),
+                        after: OfNm::of_nm(x5),
+                        limit: OfNm::of_nm(x6),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_StateNeed::C8(x0) => {
+                    strata_model_core::types::StateNeed::Summary(OfNm::of_nm(x0))
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_StateRevision> for strata_model_core::types::StateRevision {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_StateRevision {
+            match self {
+                strata_model_core::types::StateRevision(x0) => {
+                    nmkp_app::Tstrata_types_StateRevision { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_StateRevision> for strata_model_core::types::StateRevision {
+        fn of_nm(n: &nmkp_app::Tstrata_types_StateRevision) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::StateRevision(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_StepName> for strata_model_core::types::StepName {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_StepName {
+            match self {
+                strata_model_core::types::StepName(x0) => {
+                    nmkp_app::Tstrata_types_StepName { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_StepName> for strata_model_core::types::StepName {
+        fn of_nm(n: &nmkp_app::Tstrata_types_StepName) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::StepName(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_StepRetry> for strata_model_core::types::StepRetry {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_StepRetry {
+            match self {
+                strata_model_core::types::StepRetry {
+                    attempts: x0,
+                    first_delay: x1,
+                    max_delay: x2,
+                } => nmkp_app::Tstrata_types_StepRetry {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_StepRetry> for strata_model_core::types::StepRetry {
+        fn of_nm(n: &nmkp_app::Tstrata_types_StepRetry) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::StepRetry {
+                    attempts: OfNm::of_nm(x0),
+                    first_delay: OfNm::of_nm(x1),
+                    max_delay: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_StructuredBlocks> for strata_model_core::types::StructuredBlocks {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_StructuredBlocks {
+            match self {
+                strata_model_core::types::StructuredBlocks(x0) => {
+                    nmkp_app::Tstrata_types_StructuredBlocks { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_StructuredBlocks> for strata_model_core::types::StructuredBlocks {
+        fn of_nm(n: &nmkp_app::Tstrata_types_StructuredBlocks) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::StructuredBlocks(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SummaryCount> for strata_model_core::types::SummaryCount {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SummaryCount {
+            match self {
+                strata_model_core::types::SummaryCount {
+                    value: x0,
+                    count: x1,
+                } => nmkp_app::Tstrata_types_SummaryCount {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SummaryCount> for strata_model_core::types::SummaryCount {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SummaryCount) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::SummaryCount {
+                    value: OfNm::of_nm(x0),
+                    count: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SummaryDecl> for strata_model_core::types::SummaryDecl {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SummaryDecl {
+            match self {
+                strata_model_core::types::SummaryDecl {
+                    audience: x0,
+                    fan_out: x1,
+                } => nmkp_app::Tstrata_types_SummaryDecl {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SummaryDecl> for strata_model_core::types::SummaryDecl {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SummaryDecl) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::SummaryDecl {
+                    audience: OfNm::of_nm(x0),
+                    fan_out: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SummaryGroup> for strata_model_core::types::SummaryGroup {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SummaryGroup {
+            match self {
+                strata_model_core::types::SummaryGroup {
+                    key: x0,
+                    count: x1,
+                    valued: x2,
+                    sum: x3,
+                    values: x4,
+                } => nmkp_app::Tstrata_types_SummaryGroup {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SummaryGroup> for strata_model_core::types::SummaryGroup {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SummaryGroup) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                strata_model_core::types::SummaryGroup {
+                    key: OfNm::of_nm(x0),
+                    count: OfNm::of_nm(x1),
+                    valued: OfNm::of_nm(x2),
+                    sum: OfNm::of_nm(x3),
+                    values: OfNm::of_nm(x4),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_SummaryState> for strata_model_core::types::SummaryState {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_SummaryState {
+            match self {
+                strata_model_core::types::SummaryState {
+                    version: x0,
+                    ready: x1,
+                    groups: x2,
+                } => nmkp_app::Tstrata_types_SummaryState {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_SummaryState> for strata_model_core::types::SummaryState {
+        fn of_nm(n: &nmkp_app::Tstrata_types_SummaryState) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::SummaryState {
+                    version: OfNm::of_nm(x0),
+                    ready: OfNm::of_nm(x1),
+                    groups: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TeamDef> for strata_model_core::types::TeamDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TeamDef {
+            match self {
+                strata_model_core::types::TeamDef {
+                    id: x0,
+                    label: x1,
+                    members: x2,
+                    roles: x3,
+                } => nmkp_app::Tstrata_types_TeamDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TeamDef> for strata_model_core::types::TeamDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TeamDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::TeamDef {
+                    id: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                    members: OfNm::of_nm(x2),
+                    roles: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TeamId> for strata_model_core::types::TeamId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TeamId {
+            match self {
+                strata_model_core::types::TeamId(x0) => {
+                    nmkp_app::Tstrata_types_TeamId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TeamId> for strata_model_core::types::TeamId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TeamId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::TeamId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TemplateId> for strata_model_core::types::TemplateId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TemplateId {
+            match self {
+                strata_model_core::types::TemplateId(x0) => {
+                    nmkp_app::Tstrata_types_TemplateId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TemplateId> for strata_model_core::types::TemplateId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TemplateId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::TemplateId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantId> for strata_model_core::types::TenantId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantId {
+            match self {
+                strata_model_core::types::TenantId(x0) => {
+                    nmkp_app::Tstrata_types_TenantId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantId> for strata_model_core::types::TenantId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::TenantId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantOperationCondition>
+        for strata_model_core::types::TenantOperationCondition
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantOperationCondition {
+            match self {
+                strata_model_core::types::TenantOperationCondition {
+                    id: x0,
+                    expr: x1,
+                    error: x2,
+                    message: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationCondition {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantOperationCondition>
+        for strata_model_core::types::TenantOperationCondition
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantOperationCondition) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::TenantOperationCondition {
+                    id: OfNm::of_nm(x0),
+                    expr: OfNm::of_nm(x1),
+                    error: OfNm::of_nm(x2),
+                    message: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantOperationDef>
+        for strata_model_core::types::TenantOperationDef
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantOperationDef {
+            match self {
+                strata_model_core::types::TenantOperationDef {
+                    id: x0,
+                    label: x1,
+                    inputs: x2,
+                    invokers: x3,
+                    subject: x4,
+                    conditions: x5,
+                    steps: x6,
+                    agent_policy: x7,
+                } => nmkp_app::Tstrata_types_TenantOperationDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantOperationDef>
+        for strata_model_core::types::TenantOperationDef
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantOperationDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                strata_model_core::types::TenantOperationDef {
+                    id: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                    inputs: OfNm::of_nm(x2),
+                    invokers: OfNm::of_nm(x3),
+                    subject: OfNm::of_nm(x4),
+                    conditions: OfNm::of_nm(x5),
+                    steps: OfNm::of_nm(x6),
+                    agent_policy: OfNm::of_nm(x7),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantOperationId>
+        for strata_model_core::types::TenantOperationId
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantOperationId {
+            match self {
+                strata_model_core::types::TenantOperationId(x0) => {
+                    nmkp_app::Tstrata_types_TenantOperationId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantOperationId>
+        for strata_model_core::types::TenantOperationId
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantOperationId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::TenantOperationId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantOperationInput>
+        for strata_model_core::types::TenantOperationInput
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantOperationInput {
+            match self {
+                strata_model_core::types::TenantOperationInput {
+                    name: x0,
+                    ty: x1,
+                    required: x2,
+                    label: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationInput {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantOperationInput>
+        for strata_model_core::types::TenantOperationInput
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantOperationInput) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::TenantOperationInput {
+                    name: OfNm::of_nm(x0),
+                    ty: OfNm::of_nm(x1),
+                    required: OfNm::of_nm(x2),
+                    label: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantOperationInvokers>
+        for strata_model_core::types::TenantOperationInvokers
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantOperationInvokers {
+            match self {
+                strata_model_core::types::TenantOperationInvokers {
+                    signed_in: x0,
+                    roles: x1,
+                } => nmkp_app::Tstrata_types_TenantOperationInvokers {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantOperationInvokers>
+        for strata_model_core::types::TenantOperationInvokers
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantOperationInvokers) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::TenantOperationInvokers {
+                    signed_in: OfNm::of_nm(x0),
+                    roles: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantOperationLeg>
+        for strata_model_core::types::TenantOperationLeg
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantOperationLeg {
+            match self {
+                strata_model_core::types::TenantOperationLeg {
+                    owner: x0,
+                    unit: x1,
+                    scope: x2,
+                    amount: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationLeg {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantOperationLeg>
+        for strata_model_core::types::TenantOperationLeg
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantOperationLeg) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::TenantOperationLeg {
+                    owner: OfNm::of_nm(x0),
+                    unit: OfNm::of_nm(x1),
+                    scope: OfNm::of_nm(x2),
+                    amount: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantOperationPostingOwner>
+        for strata_model_core::types::TenantOperationPostingOwner
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantOperationPostingOwner {
+            match self {
+                strata_model_core::types::TenantOperationPostingOwner::Invoker => {
+                    nmkp_app::Tstrata_types_TenantOperationPostingOwner {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationPostingOwner::C0),
+                    }
+                }
+                strata_model_core::types::TenantOperationPostingOwner::Pool { pool: x0 } => {
+                    nmkp_app::Tstrata_types_TenantOperationPostingOwner {
+                        v: Arc::new(
+                            nmkp_app::__nm_Tstrata_types_TenantOperationPostingOwner::C1(
+                                x0.to_nm(),
+                            ),
+                        ),
+                    }
+                }
+                strata_model_core::types::TenantOperationPostingOwner::Principal {
+                    principal: x0,
+                } => nmkp_app::Tstrata_types_TenantOperationPostingOwner {
+                    v: Arc::new(
+                        nmkp_app::__nm_Tstrata_types_TenantOperationPostingOwner::C2(x0.to_nm()),
+                    ),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantOperationPostingOwner>
+        for strata_model_core::types::TenantOperationPostingOwner
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantOperationPostingOwner) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_TenantOperationPostingOwner::C0 => {
+                    strata_model_core::types::TenantOperationPostingOwner::Invoker
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationPostingOwner::C1(x0) => {
+                    strata_model_core::types::TenantOperationPostingOwner::Pool {
+                        pool: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationPostingOwner::C2(x0) => {
+                    strata_model_core::types::TenantOperationPostingOwner::Principal {
+                        principal: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantOperationStep>
+        for strata_model_core::types::TenantOperationStep
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantOperationStep {
+            match self {
+                strata_model_core::types::TenantOperationStep::CreateRecord {
+                    id: x0,
+                    object: x1,
+                    fields: x2,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C0(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TenantOperationStep::UpdateRecord {
+                    id: x0,
+                    object: x1,
+                    record: x2,
+                    fields: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C1(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TenantOperationStep::DeleteRecord {
+                    id: x0,
+                    object: x1,
+                    record: x2,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C2(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TenantOperationStep::PostLedger {
+                    id: x0,
+                    owner: x1,
+                    unit: x2,
+                    scope: x3,
+                    amount: x4,
+                    reason: x5,
+                    reference: x6,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C3(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                        x4.to_nm(),
+                        x5.to_nm(),
+                        x6.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TenantOperationStep::ReverseLedger {
+                    id: x0,
+                    posting: x1,
+                    reference: x2,
+                    reason: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C4(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TenantOperationStep::PostLedgerTransaction {
+                    id: x0,
+                    legs: x1,
+                    reason: x2,
+                    reference: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C5(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TenantOperationStep::ReverseLedgerTransaction {
+                    id: x0,
+                    transaction: x1,
+                    reference: x2,
+                    reason: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C6(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TenantOperationStep::FindRecord {
+                    id: x0,
+                    object: x1,
+                    predicate: x2,
+                    error: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C7(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TenantOperationStep::Branch {
+                    id: x0,
+                    test: x1,
+                    matched: x2,
+                    unmatched: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C8(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TenantOperationStep::WriteSetting {
+                    id: x0,
+                    setting: x1,
+                    level: x2,
+                    value: x3,
+                } => nmkp_app::Tstrata_types_TenantOperationStep {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TenantOperationStep::C9(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                        x2.to_nm(),
+                        x3.to_nm(),
+                    )),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantOperationStep>
+        for strata_model_core::types::TenantOperationStep
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantOperationStep) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C0(x0, x1, x2) => {
+                    strata_model_core::types::TenantOperationStep::CreateRecord {
+                        id: OfNm::of_nm(x0),
+                        object: OfNm::of_nm(x1),
+                        fields: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C1(x0, x1, x2, x3) => {
+                    strata_model_core::types::TenantOperationStep::UpdateRecord {
+                        id: OfNm::of_nm(x0),
+                        object: OfNm::of_nm(x1),
+                        record: OfNm::of_nm(x2),
+                        fields: OfNm::of_nm(x3),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C2(x0, x1, x2) => {
+                    strata_model_core::types::TenantOperationStep::DeleteRecord {
+                        id: OfNm::of_nm(x0),
+                        object: OfNm::of_nm(x1),
+                        record: OfNm::of_nm(x2),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C3(
+                    x0,
+                    x1,
+                    x2,
+                    x3,
+                    x4,
+                    x5,
+                    x6,
+                ) => strata_model_core::types::TenantOperationStep::PostLedger {
+                    id: OfNm::of_nm(x0),
+                    owner: OfNm::of_nm(x1),
+                    unit: OfNm::of_nm(x2),
+                    scope: OfNm::of_nm(x3),
+                    amount: OfNm::of_nm(x4),
+                    reason: OfNm::of_nm(x5),
+                    reference: OfNm::of_nm(x6),
+                },
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C4(x0, x1, x2, x3) => {
+                    strata_model_core::types::TenantOperationStep::ReverseLedger {
+                        id: OfNm::of_nm(x0),
+                        posting: OfNm::of_nm(x1),
+                        reference: OfNm::of_nm(x2),
+                        reason: OfNm::of_nm(x3),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C5(x0, x1, x2, x3) => {
+                    strata_model_core::types::TenantOperationStep::PostLedgerTransaction {
+                        id: OfNm::of_nm(x0),
+                        legs: OfNm::of_nm(x1),
+                        reason: OfNm::of_nm(x2),
+                        reference: OfNm::of_nm(x3),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C6(x0, x1, x2, x3) => {
+                    strata_model_core::types::TenantOperationStep::ReverseLedgerTransaction {
+                        id: OfNm::of_nm(x0),
+                        transaction: OfNm::of_nm(x1),
+                        reference: OfNm::of_nm(x2),
+                        reason: OfNm::of_nm(x3),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C7(x0, x1, x2, x3) => {
+                    strata_model_core::types::TenantOperationStep::FindRecord {
+                        id: OfNm::of_nm(x0),
+                        object: OfNm::of_nm(x1),
+                        predicate: OfNm::of_nm(x2),
+                        error: OfNm::of_nm(x3),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C8(x0, x1, x2, x3) => {
+                    strata_model_core::types::TenantOperationStep::Branch {
+                        id: OfNm::of_nm(x0),
+                        test: OfNm::of_nm(x1),
+                        matched: OfNm::of_nm(x2),
+                        unmatched: OfNm::of_nm(x3),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TenantOperationStep::C9(x0, x1, x2, x3) => {
+                    strata_model_core::types::TenantOperationStep::WriteSetting {
+                        id: OfNm::of_nm(x0),
+                        setting: OfNm::of_nm(x1),
+                        level: OfNm::of_nm(x2),
+                        value: OfNm::of_nm(x3),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantOperationSubject>
+        for strata_model_core::types::TenantOperationSubject
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantOperationSubject {
+            match self {
+                strata_model_core::types::TenantOperationSubject {
+                    object: x0,
+                    input: x1,
+                    self_action: x2,
+                } => nmkp_app::Tstrata_types_TenantOperationSubject {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantOperationSubject>
+        for strata_model_core::types::TenantOperationSubject
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantOperationSubject) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::TenantOperationSubject {
+                    object: OfNm::of_nm(x0),
+                    input: OfNm::of_nm(x1),
+                    self_action: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantSchema> for strata_model_core::types::TenantSchema {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantSchema {
+            match self {
+                strata_model_core::types::TenantSchema {
+                    version: x0,
+                    objects: x1,
+                    roles: x2,
+                    role_permissions: x3,
+                    teams: x4,
+                    invitations: x5,
+                    policies: x6,
+                    workflows: x7,
+                    queries: x8,
+                    views: x9,
+                    triggers: x10,
+                    automations: x11,
+                    operations: x12,
+                    settings: x13,
+                    capabilities: x14,
+                    ledger: x15,
+                    mail_templates: x16,
+                    notice_templates: x17,
+                    tokens: x18,
+                    products: x19,
+                    ui: x20,
+                    scoped_roles: x21,
+                    hold_rules: x22,
+                    holds: x23,
+                    separations: x24,
+                } => nmkp_app::Tstrata_types_TenantSchema {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                    f_10: x10.to_nm(),
+                    f_11: x11.to_nm(),
+                    f_12: x12.to_nm(),
+                    f_13: x13.to_nm(),
+                    f_14: x14.to_nm(),
+                    f_15: x15.to_nm(),
+                    f_16: x16.to_nm(),
+                    f_17: x17.to_nm(),
+                    f_18: x18.to_nm(),
+                    f_19: x19.to_nm(),
+                    f_20: x20.to_nm(),
+                    f_21: x21.to_nm(),
+                    f_22: x22.to_nm(),
+                    f_23: x23.to_nm(),
+                    f_24: x24.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantSchema> for strata_model_core::types::TenantSchema {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantSchema) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                let x10 = &n.f_10;
+                let x11 = &n.f_11;
+                let x12 = &n.f_12;
+                let x13 = &n.f_13;
+                let x14 = &n.f_14;
+                let x15 = &n.f_15;
+                let x16 = &n.f_16;
+                let x17 = &n.f_17;
+                let x18 = &n.f_18;
+                let x19 = &n.f_19;
+                let x20 = &n.f_20;
+                let x21 = &n.f_21;
+                let x22 = &n.f_22;
+                let x23 = &n.f_23;
+                let x24 = &n.f_24;
+                strata_model_core::types::TenantSchema {
+                    version: OfNm::of_nm(x0),
+                    objects: OfNm::of_nm(x1),
+                    roles: OfNm::of_nm(x2),
+                    role_permissions: OfNm::of_nm(x3),
+                    teams: OfNm::of_nm(x4),
+                    invitations: OfNm::of_nm(x5),
+                    policies: OfNm::of_nm(x6),
+                    workflows: OfNm::of_nm(x7),
+                    queries: OfNm::of_nm(x8),
+                    views: OfNm::of_nm(x9),
+                    triggers: OfNm::of_nm(x10),
+                    automations: OfNm::of_nm(x11),
+                    operations: OfNm::of_nm(x12),
+                    settings: OfNm::of_nm(x13),
+                    capabilities: OfNm::of_nm(x14),
+                    ledger: OfNm::of_nm(x15),
+                    mail_templates: OfNm::of_nm(x16),
+                    notice_templates: OfNm::of_nm(x17),
+                    tokens: OfNm::of_nm(x18),
+                    products: OfNm::of_nm(x19),
+                    ui: OfNm::of_nm(x20),
+                    scoped_roles: OfNm::of_nm(x21),
+                    hold_rules: OfNm::of_nm(x22),
+                    holds: OfNm::of_nm(x23),
+                    separations: OfNm::of_nm(x24),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TenantState> for strata_model_core::types::TenantState {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TenantState {
+            match self {
+                strata_model_core::types::TenantState {
+                    id: x0,
+                    name: x1,
+                    revision: x2,
+                    next_record: x3,
+                    event_seq: x4,
+                    schema: x5,
+                    members: x6,
+                    records: x7,
+                    setting_values: x8,
+                    ledger: x9,
+                    summaries: x10,
+                } => nmkp_app::Tstrata_types_TenantState {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                    f_10: x10.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TenantState> for strata_model_core::types::TenantState {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TenantState) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                let x10 = &n.f_10;
+                strata_model_core::types::TenantState {
+                    id: OfNm::of_nm(x0),
+                    name: OfNm::of_nm(x1),
+                    revision: OfNm::of_nm(x2),
+                    next_record: OfNm::of_nm(x3),
+                    event_seq: OfNm::of_nm(x4),
+                    schema: OfNm::of_nm(x5),
+                    members: OfNm::of_nm(x6),
+                    records: OfNm::of_nm(x7),
+                    setting_values: OfNm::of_nm(x8),
+                    ledger: OfNm::of_nm(x9),
+                    summaries: OfNm::of_nm(x10),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TimeBucket> for strata_model_core::types::TimeBucket {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TimeBucket {
+            match self {
+                strata_model_core::types::TimeBucket {
+                    unit: x0,
+                    offset_minutes: x1,
+                    week_start: x2,
+                } => nmkp_app::Tstrata_types_TimeBucket {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TimeBucket> for strata_model_core::types::TimeBucket {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TimeBucket) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::TimeBucket {
+                    unit: OfNm::of_nm(x0),
+                    offset_minutes: OfNm::of_nm(x1),
+                    week_start: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TimeBucketUnit> for strata_model_core::types::TimeBucketUnit {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TimeBucketUnit {
+            match self {
+                strata_model_core::types::TimeBucketUnit::Day => {
+                    nmkp_app::Tstrata_types_TimeBucketUnit {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TimeBucketUnit::C0),
+                    }
+                }
+                strata_model_core::types::TimeBucketUnit::Week => {
+                    nmkp_app::Tstrata_types_TimeBucketUnit {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TimeBucketUnit::C1),
+                    }
+                }
+                strata_model_core::types::TimeBucketUnit::Month => {
+                    nmkp_app::Tstrata_types_TimeBucketUnit {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TimeBucketUnit::C2),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TimeBucketUnit> for strata_model_core::types::TimeBucketUnit {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TimeBucketUnit) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_TimeBucketUnit::C0 => {
+                    strata_model_core::types::TimeBucketUnit::Day
+                }
+                nmkp_app::__nm_Tstrata_types_TimeBucketUnit::C1 => {
+                    strata_model_core::types::TimeBucketUnit::Week
+                }
+                nmkp_app::__nm_Tstrata_types_TimeBucketUnit::C2 => {
+                    strata_model_core::types::TimeBucketUnit::Month
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Timestamp> for strata_model_core::prelude::Timestamp {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Timestamp {
+            match self {
+                strata_model_core::prelude::Timestamp(x0) => {
+                    nmkp_app::Tstrata_types_Timestamp { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Timestamp> for strata_model_core::prelude::Timestamp {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Timestamp) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::prelude::Timestamp(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TokenDecl> for strata_model_core::types::TokenDecl {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TokenDecl {
+            match self {
+                strata_model_core::types::TokenDecl {
+                    name: x0,
+                    expression: x1,
+                    fallback: x2,
+                } => nmkp_app::Tstrata_types_TokenDecl {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TokenDecl> for strata_model_core::types::TokenDecl {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TokenDecl) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::TokenDecl {
+                    name: OfNm::of_nm(x0),
+                    expression: OfNm::of_nm(x1),
+                    fallback: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TreeDef> for strata_model_core::types::TreeDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TreeDef {
+            match self {
+                strata_model_core::types::TreeDef {
+                    via: x0,
+                    root: x1,
+                    max_depth: x2,
+                } => nmkp_app::Tstrata_types_TreeDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TreeDef> for strata_model_core::types::TreeDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TreeDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::TreeDef {
+                    via: OfNm::of_nm(x0),
+                    root: OfNm::of_nm(x1),
+                    max_depth: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TriggerDef> for strata_model_core::types::TriggerDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TriggerDef {
+            match self {
+                strata_model_core::types::TriggerDef {
+                    id: x0,
+                    on: x1,
+                    condition: x2,
+                    automation: x3,
+                    paused: x4,
+                    defined_by: x5,
+                    defined_at: x6,
+                } => nmkp_app::Tstrata_types_TriggerDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TriggerDef> for strata_model_core::types::TriggerDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TriggerDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                strata_model_core::types::TriggerDef {
+                    id: OfNm::of_nm(x0),
+                    on: OfNm::of_nm(x1),
+                    condition: OfNm::of_nm(x2),
+                    automation: OfNm::of_nm(x3),
+                    paused: OfNm::of_nm(x4),
+                    defined_by: OfNm::of_nm(x5),
+                    defined_at: OfNm::of_nm(x6),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TriggerEvent> for strata_model_core::types::TriggerEvent {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TriggerEvent {
+            match self {
+                strata_model_core::types::TriggerEvent::RecordCreated { object: x0 } => {
+                    nmkp_app::Tstrata_types_TriggerEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::TriggerEvent::RecordUpdated {
+                    object: x0,
+                    transition: x1,
+                } => nmkp_app::Tstrata_types_TriggerEvent {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C1(
+                        x0.to_nm(),
+                        x1.to_nm(),
+                    )),
+                },
+                strata_model_core::types::TriggerEvent::RecordDeleted { object: x0 } => {
+                    nmkp_app::Tstrata_types_TriggerEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C2(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::TriggerEvent::SegmentEntered { segment: x0 } => {
+                    nmkp_app::Tstrata_types_TriggerEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C3(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::TriggerEvent::SegmentExited { segment: x0 } => {
+                    nmkp_app::Tstrata_types_TriggerEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C4(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::TriggerEvent::LedgerPosted { unit: x0 } => {
+                    nmkp_app::Tstrata_types_TriggerEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C5(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::TriggerEvent::SettingChanged { setting: x0 } => {
+                    nmkp_app::Tstrata_types_TriggerEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C6(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::TriggerEvent::ScheduleDue { schedule: x0 } => {
+                    nmkp_app::Tstrata_types_TriggerEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C7(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::TriggerEvent::InboundWebhook { endpoint: x0 } => {
+                    nmkp_app::Tstrata_types_TriggerEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C8(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::TriggerEvent::DeclaredEvent { kind: x0 } => {
+                    nmkp_app::Tstrata_types_TriggerEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_TriggerEvent::C9(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TriggerEvent> for strata_model_core::types::TriggerEvent {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TriggerEvent) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C0(x0) => {
+                    strata_model_core::types::TriggerEvent::RecordCreated {
+                        object: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C1(x0, x1) => {
+                    strata_model_core::types::TriggerEvent::RecordUpdated {
+                        object: OfNm::of_nm(x0),
+                        transition: OfNm::of_nm(x1),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C2(x0) => {
+                    strata_model_core::types::TriggerEvent::RecordDeleted {
+                        object: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C3(x0) => {
+                    strata_model_core::types::TriggerEvent::SegmentEntered {
+                        segment: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C4(x0) => {
+                    strata_model_core::types::TriggerEvent::SegmentExited {
+                        segment: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C5(x0) => {
+                    strata_model_core::types::TriggerEvent::LedgerPosted {
+                        unit: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C6(x0) => {
+                    strata_model_core::types::TriggerEvent::SettingChanged {
+                        setting: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C7(x0) => {
+                    strata_model_core::types::TriggerEvent::ScheduleDue {
+                        schedule: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C8(x0) => {
+                    strata_model_core::types::TriggerEvent::InboundWebhook {
+                        endpoint: OfNm::of_nm(x0),
+                    }
+                }
+                nmkp_app::__nm_Tstrata_types_TriggerEvent::C9(x0) => {
+                    strata_model_core::types::TriggerEvent::DeclaredEvent {
+                        kind: OfNm::of_nm(x0),
+                    }
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_TriggerId> for strata_model_core::types::TriggerId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_TriggerId {
+            match self {
+                strata_model_core::types::TriggerId(x0) => {
+                    nmkp_app::Tstrata_types_TriggerId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_TriggerId> for strata_model_core::types::TriggerId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_TriggerId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::TriggerId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiAction> for strata_model_core::types::UiAction {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiAction {
+            match self {
+                strata_model_core::types::UiAction {
+                    screen: x0,
+                    label: x1,
+                    operation: x2,
+                    form: x3,
+                    row: x4,
+                    arguments: x5,
+                    confirm: x6,
+                    on_success: x7,
+                    on_error: x8,
+                    when_refused: x9,
+                } => nmkp_app::Tstrata_types_UiAction {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                    f_8: x8.to_nm(),
+                    f_9: x9.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiAction> for strata_model_core::types::UiAction {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiAction) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                let x8 = &n.f_8;
+                let x9 = &n.f_9;
+                strata_model_core::types::UiAction {
+                    screen: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                    operation: OfNm::of_nm(x2),
+                    form: OfNm::of_nm(x3),
+                    row: OfNm::of_nm(x4),
+                    arguments: OfNm::of_nm(x5),
+                    confirm: OfNm::of_nm(x6),
+                    on_success: OfNm::of_nm(x7),
+                    on_error: OfNm::of_nm(x8),
+                    when_refused: OfNm::of_nm(x9),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiAuth> for strata_model_core::types::UiAuth {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiAuth {
+            match self {
+                strata_model_core::types::UiAuth::Anyone => nmkp_app::Tstrata_types_UiAuth {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_UiAuth::C0),
+                },
+                strata_model_core::types::UiAuth::Session => nmkp_app::Tstrata_types_UiAuth {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_UiAuth::C1),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiAuth> for strata_model_core::types::UiAuth {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiAuth) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiAuth::C0 => strata_model_core::types::UiAuth::Anyone,
+                nmkp_app::__nm_Tstrata_types_UiAuth::C1 => {
+                    strata_model_core::types::UiAuth::Session
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiControl> for strata_model_core::types::UiControl {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiControl {
+            match self {
+                strata_model_core::types::UiControl::Text => nmkp_app::Tstrata_types_UiControl {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_UiControl::C0),
+                },
+                strata_model_core::types::UiControl::Textarea => {
+                    nmkp_app::Tstrata_types_UiControl {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiControl::C1),
+                    }
+                }
+                strata_model_core::types::UiControl::Password => {
+                    nmkp_app::Tstrata_types_UiControl {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiControl::C2),
+                    }
+                }
+                strata_model_core::types::UiControl::Checkbox => {
+                    nmkp_app::Tstrata_types_UiControl {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiControl::C3),
+                    }
+                }
+                strata_model_core::types::UiControl::Select => nmkp_app::Tstrata_types_UiControl {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_UiControl::C4),
+                },
+                strata_model_core::types::UiControl::Radio => nmkp_app::Tstrata_types_UiControl {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_UiControl::C5),
+                },
+                strata_model_core::types::UiControl::Date => nmkp_app::Tstrata_types_UiControl {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_UiControl::C6),
+                },
+                strata_model_core::types::UiControl::Number => nmkp_app::Tstrata_types_UiControl {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_UiControl::C7),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiControl> for strata_model_core::types::UiControl {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiControl) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiControl::C0 => {
+                    strata_model_core::types::UiControl::Text
+                }
+                nmkp_app::__nm_Tstrata_types_UiControl::C1 => {
+                    strata_model_core::types::UiControl::Textarea
+                }
+                nmkp_app::__nm_Tstrata_types_UiControl::C2 => {
+                    strata_model_core::types::UiControl::Password
+                }
+                nmkp_app::__nm_Tstrata_types_UiControl::C3 => {
+                    strata_model_core::types::UiControl::Checkbox
+                }
+                nmkp_app::__nm_Tstrata_types_UiControl::C4 => {
+                    strata_model_core::types::UiControl::Select
+                }
+                nmkp_app::__nm_Tstrata_types_UiControl::C5 => {
+                    strata_model_core::types::UiControl::Radio
+                }
+                nmkp_app::__nm_Tstrata_types_UiControl::C6 => {
+                    strata_model_core::types::UiControl::Date
+                }
+                nmkp_app::__nm_Tstrata_types_UiControl::C7 => {
+                    strata_model_core::types::UiControl::Number
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiDisplayType> for strata_model_core::types::UiDisplayType {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiDisplayType {
+            match self {
+                strata_model_core::types::UiDisplayType::Text => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C0),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::RichText => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C1),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Datetime => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C2),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Date => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C3),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Duration => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C4),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Count => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C5),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Number => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C6),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Money => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C7),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Percent => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C8),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Boolean => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C9),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Status => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C10),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Choice => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C11),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Person => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C12),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Reference => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C13),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::References => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C14),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Tags => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C15),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Language => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C16),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Media => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C17),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Url => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C18),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Email => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C19),
+                    }
+                }
+                strata_model_core::types::UiDisplayType::Code => {
+                    nmkp_app::Tstrata_types_UiDisplayType {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiDisplayType::C20),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiDisplayType> for strata_model_core::types::UiDisplayType {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiDisplayType) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C0 => {
+                    strata_model_core::types::UiDisplayType::Text
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C1 => {
+                    strata_model_core::types::UiDisplayType::RichText
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C2 => {
+                    strata_model_core::types::UiDisplayType::Datetime
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C3 => {
+                    strata_model_core::types::UiDisplayType::Date
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C4 => {
+                    strata_model_core::types::UiDisplayType::Duration
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C5 => {
+                    strata_model_core::types::UiDisplayType::Count
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C6 => {
+                    strata_model_core::types::UiDisplayType::Number
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C7 => {
+                    strata_model_core::types::UiDisplayType::Money
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C8 => {
+                    strata_model_core::types::UiDisplayType::Percent
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C9 => {
+                    strata_model_core::types::UiDisplayType::Boolean
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C10 => {
+                    strata_model_core::types::UiDisplayType::Status
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C11 => {
+                    strata_model_core::types::UiDisplayType::Choice
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C12 => {
+                    strata_model_core::types::UiDisplayType::Person
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C13 => {
+                    strata_model_core::types::UiDisplayType::Reference
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C14 => {
+                    strata_model_core::types::UiDisplayType::References
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C15 => {
+                    strata_model_core::types::UiDisplayType::Tags
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C16 => {
+                    strata_model_core::types::UiDisplayType::Language
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C17 => {
+                    strata_model_core::types::UiDisplayType::Media
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C18 => {
+                    strata_model_core::types::UiDisplayType::Url
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C19 => {
+                    strata_model_core::types::UiDisplayType::Email
+                }
+                nmkp_app::__nm_Tstrata_types_UiDisplayType::C20 => {
+                    strata_model_core::types::UiDisplayType::Code
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiElement> for strata_model_core::types::UiElement {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiElement {
+            match self {
+                strata_model_core::types::UiElement::Screen(x0) => {
+                    nmkp_app::Tstrata_types_UiElement {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiElement::C0(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::UiElement::Form(x0) => {
+                    nmkp_app::Tstrata_types_UiElement {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiElement::C1(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::UiElement::Action(x0) => {
+                    nmkp_app::Tstrata_types_UiElement {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiElement::C2(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::UiElement::LiveBinding(x0) => {
+                    nmkp_app::Tstrata_types_UiElement {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiElement::C3(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::UiElement::ErrorMessage(x0) => {
+                    nmkp_app::Tstrata_types_UiElement {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiElement::C4(x0.to_nm())),
+                    }
+                }
+                strata_model_core::types::UiElement::Presentation(x0) => {
+                    nmkp_app::Tstrata_types_UiElement {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiElement::C5(x0.to_nm())),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiElement> for strata_model_core::types::UiElement {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiElement) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiElement::C0(x0) => {
+                    strata_model_core::types::UiElement::Screen(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_UiElement::C1(x0) => {
+                    strata_model_core::types::UiElement::Form(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_UiElement::C2(x0) => {
+                    strata_model_core::types::UiElement::Action(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_UiElement::C3(x0) => {
+                    strata_model_core::types::UiElement::LiveBinding(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_UiElement::C4(x0) => {
+                    strata_model_core::types::UiElement::ErrorMessage(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_UiElement::C5(x0) => {
+                    strata_model_core::types::UiElement::Presentation(OfNm::of_nm(x0))
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiErrorDisplay> for strata_model_core::types::UiErrorDisplay {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiErrorDisplay {
+            match self {
+                strata_model_core::types::UiErrorDisplay::Inline => {
+                    nmkp_app::Tstrata_types_UiErrorDisplay {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiErrorDisplay::C0),
+                    }
+                }
+                strata_model_core::types::UiErrorDisplay::Toast => {
+                    nmkp_app::Tstrata_types_UiErrorDisplay {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiErrorDisplay::C1),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiErrorDisplay> for strata_model_core::types::UiErrorDisplay {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiErrorDisplay) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiErrorDisplay::C0 => {
+                    strata_model_core::types::UiErrorDisplay::Inline
+                }
+                nmkp_app::__nm_Tstrata_types_UiErrorDisplay::C1 => {
+                    strata_model_core::types::UiErrorDisplay::Toast
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiErrorField> for strata_model_core::types::UiErrorField {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiErrorField {
+            match self {
+                strata_model_core::types::UiErrorField::Name => {
+                    nmkp_app::Tstrata_types_UiErrorField {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiErrorField::C0),
+                    }
+                }
+                strata_model_core::types::UiErrorField::Prefix => {
+                    nmkp_app::Tstrata_types_UiErrorField {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiErrorField::C1),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiErrorField> for strata_model_core::types::UiErrorField {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiErrorField) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiErrorField::C0 => {
+                    strata_model_core::types::UiErrorField::Name
+                }
+                nmkp_app::__nm_Tstrata_types_UiErrorField::C1 => {
+                    strata_model_core::types::UiErrorField::Prefix
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiErrorMessage> for strata_model_core::types::UiErrorMessage {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiErrorMessage {
+            match self {
+                strata_model_core::types::UiErrorMessage {
+                    on: x0,
+                    kinds: x1,
+                    text: x2,
+                    fallback: x3,
+                    field: x4,
+                    applies_to: x5,
+                } => nmkp_app::Tstrata_types_UiErrorMessage {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiErrorMessage> for strata_model_core::types::UiErrorMessage {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiErrorMessage) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                strata_model_core::types::UiErrorMessage {
+                    on: OfNm::of_nm(x0),
+                    kinds: OfNm::of_nm(x1),
+                    text: OfNm::of_nm(x2),
+                    fallback: OfNm::of_nm(x3),
+                    field: OfNm::of_nm(x4),
+                    applies_to: OfNm::of_nm(x5),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiErrorOn> for strata_model_core::types::UiErrorOn {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiErrorOn {
+            match self {
+                strata_model_core::types::UiErrorOn::Check => nmkp_app::Tstrata_types_UiErrorOn {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_UiErrorOn::C0),
+                },
+                strata_model_core::types::UiErrorOn::Error => nmkp_app::Tstrata_types_UiErrorOn {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_UiErrorOn::C1),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiErrorOn> for strata_model_core::types::UiErrorOn {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiErrorOn) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiErrorOn::C0 => {
+                    strata_model_core::types::UiErrorOn::Check
+                }
+                nmkp_app::__nm_Tstrata_types_UiErrorOn::C1 => {
+                    strata_model_core::types::UiErrorOn::Error
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiField> for strata_model_core::types::UiField {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiField {
+            match self {
+                strata_model_core::types::UiField {
+                    name: x0,
+                    input: x1,
+                    label: x2,
+                    control: x3,
+                    options: x4,
+                    trim: x5,
+                } => nmkp_app::Tstrata_types_UiField {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiField> for strata_model_core::types::UiField {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiField) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                strata_model_core::types::UiField {
+                    name: OfNm::of_nm(x0),
+                    input: OfNm::of_nm(x1),
+                    label: OfNm::of_nm(x2),
+                    control: OfNm::of_nm(x3),
+                    options: OfNm::of_nm(x4),
+                    trim: OfNm::of_nm(x5),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiFieldDisplay> for strata_model_core::types::UiFieldDisplay {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiFieldDisplay {
+            match self {
+                strata_model_core::types::UiFieldDisplay {
+                    display: x0,
+                    props: x1,
+                } => nmkp_app::Tstrata_types_UiFieldDisplay {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiFieldDisplay> for strata_model_core::types::UiFieldDisplay {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiFieldDisplay) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::UiFieldDisplay {
+                    display: OfNm::of_nm(x0),
+                    props: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiForm> for strata_model_core::types::UiForm {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiForm {
+            match self {
+                strata_model_core::types::UiForm {
+                    screen: x0,
+                    operation: x1,
+                    fields: x2,
+                    submit_label: x3,
+                    on_success: x4,
+                    on_error: x5,
+                    prefill: x6,
+                } => nmkp_app::Tstrata_types_UiForm {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiForm> for strata_model_core::types::UiForm {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiForm) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                strata_model_core::types::UiForm {
+                    screen: OfNm::of_nm(x0),
+                    operation: OfNm::of_nm(x1),
+                    fields: OfNm::of_nm(x2),
+                    submit_label: OfNm::of_nm(x3),
+                    on_success: OfNm::of_nm(x4),
+                    on_error: OfNm::of_nm(x5),
+                    prefill: OfNm::of_nm(x6),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiLiveBinding> for strata_model_core::types::UiLiveBinding {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiLiveBinding {
+            match self {
+                strata_model_core::types::UiLiveBinding {
+                    screen: x0,
+                    event: x1,
+                    kinds: x2,
+                    objects: x3,
+                } => nmkp_app::Tstrata_types_UiLiveBinding {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiLiveBinding> for strata_model_core::types::UiLiveBinding {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiLiveBinding) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::UiLiveBinding {
+                    screen: OfNm::of_nm(x0),
+                    event: OfNm::of_nm(x1),
+                    kinds: OfNm::of_nm(x2),
+                    objects: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiLiveEvent> for strata_model_core::types::UiLiveEvent {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiLiveEvent {
+            match self {
+                strata_model_core::types::UiLiveEvent::Notice => {
+                    nmkp_app::Tstrata_types_UiLiveEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiLiveEvent::C0),
+                    }
+                }
+                strata_model_core::types::UiLiveEvent::SessionEnded => {
+                    nmkp_app::Tstrata_types_UiLiveEvent {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiLiveEvent::C1),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiLiveEvent> for strata_model_core::types::UiLiveEvent {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiLiveEvent) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiLiveEvent::C0 => {
+                    strata_model_core::types::UiLiveEvent::Notice
+                }
+                nmkp_app::__nm_Tstrata_types_UiLiveEvent::C1 => {
+                    strata_model_core::types::UiLiveEvent::SessionEnded
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiOption> for strata_model_core::types::UiOption {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiOption {
+            match self {
+                strata_model_core::types::UiOption {
+                    value: x0,
+                    label: x1,
+                } => nmkp_app::Tstrata_types_UiOption {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiOption> for strata_model_core::types::UiOption {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiOption) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::UiOption {
+                    value: OfNm::of_nm(x0),
+                    label: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiOutcome> for strata_model_core::types::UiOutcome {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiOutcome {
+            match self {
+                strata_model_core::types::UiOutcome {
+                    toast: x0,
+                    navigate: x1,
+                } => nmkp_app::Tstrata_types_UiOutcome {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiOutcome> for strata_model_core::types::UiOutcome {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiOutcome) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                strata_model_core::types::UiOutcome {
+                    toast: OfNm::of_nm(x0),
+                    navigate: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiPresentation> for strata_model_core::types::UiPresentation {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiPresentation {
+            match self {
+                strata_model_core::types::UiPresentation {
+                    object: x0,
+                    title: x1,
+                    fields: x2,
+                } => nmkp_app::Tstrata_types_UiPresentation {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiPresentation> for strata_model_core::types::UiPresentation {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiPresentation) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::UiPresentation {
+                    object: OfNm::of_nm(x0),
+                    title: OfNm::of_nm(x1),
+                    fields: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiScreen> for strata_model_core::types::UiScreen {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiScreen {
+            match self {
+                strata_model_core::types::UiScreen {
+                    route: x0,
+                    view: x1,
+                    title: x2,
+                    kind: x3,
+                    auth: x4,
+                    query: x5,
+                } => nmkp_app::Tstrata_types_UiScreen {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiScreen> for strata_model_core::types::UiScreen {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiScreen) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                strata_model_core::types::UiScreen {
+                    route: OfNm::of_nm(x0),
+                    view: OfNm::of_nm(x1),
+                    title: OfNm::of_nm(x2),
+                    kind: OfNm::of_nm(x3),
+                    auth: OfNm::of_nm(x4),
+                    query: OfNm::of_nm(x5),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiScreenKind> for strata_model_core::types::UiScreenKind {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiScreenKind {
+            match self {
+                strata_model_core::types::UiScreenKind::List => {
+                    nmkp_app::Tstrata_types_UiScreenKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiScreenKind::C0),
+                    }
+                }
+                strata_model_core::types::UiScreenKind::Detail => {
+                    nmkp_app::Tstrata_types_UiScreenKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiScreenKind::C1),
+                    }
+                }
+                strata_model_core::types::UiScreenKind::Editor => {
+                    nmkp_app::Tstrata_types_UiScreenKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiScreenKind::C2),
+                    }
+                }
+                strata_model_core::types::UiScreenKind::Settings => {
+                    nmkp_app::Tstrata_types_UiScreenKind {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiScreenKind::C3),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiScreenKind> for strata_model_core::types::UiScreenKind {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiScreenKind) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiScreenKind::C0 => {
+                    strata_model_core::types::UiScreenKind::List
+                }
+                nmkp_app::__nm_Tstrata_types_UiScreenKind::C1 => {
+                    strata_model_core::types::UiScreenKind::Detail
+                }
+                nmkp_app::__nm_Tstrata_types_UiScreenKind::C2 => {
+                    strata_model_core::types::UiScreenKind::Editor
+                }
+                nmkp_app::__nm_Tstrata_types_UiScreenKind::C3 => {
+                    strata_model_core::types::UiScreenKind::Settings
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UiWhenRefused> for strata_model_core::types::UiWhenRefused {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UiWhenRefused {
+            match self {
+                strata_model_core::types::UiWhenRefused::Hide => {
+                    nmkp_app::Tstrata_types_UiWhenRefused {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiWhenRefused::C0),
+                    }
+                }
+                strata_model_core::types::UiWhenRefused::Disable => {
+                    nmkp_app::Tstrata_types_UiWhenRefused {
+                        v: Arc::new(nmkp_app::__nm_Tstrata_types_UiWhenRefused::C1),
+                    }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UiWhenRefused> for strata_model_core::types::UiWhenRefused {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UiWhenRefused) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_UiWhenRefused::C0 => {
+                    strata_model_core::types::UiWhenRefused::Hide
+                }
+                nmkp_app::__nm_Tstrata_types_UiWhenRefused::C1 => {
+                    strata_model_core::types::UiWhenRefused::Disable
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_UniqueDef> for strata_model_core::types::UniqueDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_UniqueDef {
+            match self {
+                strata_model_core::types::UniqueDef {
+                    id: x0,
+                    fields: x1,
+                    message: x2,
+                } => nmkp_app::Tstrata_types_UniqueDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_UniqueDef> for strata_model_core::types::UniqueDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_UniqueDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                strata_model_core::types::UniqueDef {
+                    id: OfNm::of_nm(x0),
+                    fields: OfNm::of_nm(x1),
+                    message: OfNm::of_nm(x2),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Uuid> for uuid::Uuid {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Uuid {
+            nmkp_app::Tstrata_types_Uuid {
+                f_0: Arc::from(self.hyphenated().to_string()),
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Uuid> for uuid::Uuid {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Uuid) -> Self {
+            uuid::Uuid::parse_str(&n.f_0).expect("a Noema Uuid holds a uuid's text")
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_Value> for strata_model_core::types::Value {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_Value {
+            match self {
+                strata_model_core::types::Value::Null => nmkp_app::Tstrata_types_Value {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Value::C0),
+                },
+                strata_model_core::types::Value::Bool(x0) => nmkp_app::Tstrata_types_Value {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Value::C1(x0.to_nm())),
+                },
+                strata_model_core::types::Value::Int(x0) => nmkp_app::Tstrata_types_Value {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Value::C2(x0.to_nm())),
+                },
+                strata_model_core::types::Value::Str(x0) => nmkp_app::Tstrata_types_Value {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Value::C3(x0.to_nm())),
+                },
+                strata_model_core::types::Value::Time(x0) => nmkp_app::Tstrata_types_Value {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Value::C4(x0.to_nm())),
+                },
+                strata_model_core::types::Value::Ref(x0) => nmkp_app::Tstrata_types_Value {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Value::C5(x0.to_nm())),
+                },
+                strata_model_core::types::Value::List(x0) => nmkp_app::Tstrata_types_Value {
+                    v: Arc::new(nmkp_app::__nm_Tstrata_types_Value::C6(x0.to_nm())),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_Value> for strata_model_core::types::Value {
+        fn of_nm(n: &nmkp_app::Tstrata_types_Value) -> Self {
+            match &*n.v {
+                nmkp_app::__nm_Tstrata_types_Value::C0 => strata_model_core::types::Value::Null,
+                nmkp_app::__nm_Tstrata_types_Value::C1(x0) => {
+                    strata_model_core::types::Value::Bool(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Value::C2(x0) => {
+                    strata_model_core::types::Value::Int(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Value::C3(x0) => {
+                    strata_model_core::types::Value::Str(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Value::C4(x0) => {
+                    strata_model_core::types::Value::Time(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Value::C5(x0) => {
+                    strata_model_core::types::Value::Ref(OfNm::of_nm(x0))
+                }
+                nmkp_app::__nm_Tstrata_types_Value::C6(x0) => {
+                    strata_model_core::types::Value::List(OfNm::of_nm(x0))
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ValueMap> for strata_model_core::types::ValueMap {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ValueMap {
+            match self {
+                strata_model_core::types::ValueMap(x0) => {
+                    nmkp_app::Tstrata_types_ValueMap { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ValueMap> for strata_model_core::types::ValueMap {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ValueMap) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::ValueMap(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ViewDef> for strata_model_core::types::ViewDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ViewDef {
+            match self {
+                strata_model_core::types::ViewDef {
+                    id: x0,
+                    route: x1,
+                    title: x2,
+                    sections: x3,
+                } => nmkp_app::Tstrata_types_ViewDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ViewDef> for strata_model_core::types::ViewDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ViewDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                strata_model_core::types::ViewDef {
+                    id: OfNm::of_nm(x0),
+                    route: OfNm::of_nm(x1),
+                    title: OfNm::of_nm(x2),
+                    sections: OfNm::of_nm(x3),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ViewId> for strata_model_core::types::ViewId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ViewId {
+            match self {
+                strata_model_core::types::ViewId(x0) => {
+                    nmkp_app::Tstrata_types_ViewId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ViewId> for strata_model_core::types::ViewId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ViewId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::ViewId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_ViewSection> for strata_model_core::types::ViewSection {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_ViewSection {
+            match self {
+                strata_model_core::types::ViewSection {
+                    query: x0,
+                    args: x1,
+                    include: x2,
+                    markdown: x3,
+                    single: x4,
+                    aggregate: x5,
+                    marks: x6,
+                    joins: x7,
+                } => nmkp_app::Tstrata_types_ViewSection {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                    f_5: x5.to_nm(),
+                    f_6: x6.to_nm(),
+                    f_7: x7.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_ViewSection> for strata_model_core::types::ViewSection {
+        fn of_nm(n: &nmkp_app::Tstrata_types_ViewSection) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                let x5 = &n.f_5;
+                let x6 = &n.f_6;
+                let x7 = &n.f_7;
+                strata_model_core::types::ViewSection {
+                    query: OfNm::of_nm(x0),
+                    args: OfNm::of_nm(x1),
+                    include: OfNm::of_nm(x2),
+                    markdown: OfNm::of_nm(x3),
+                    single: OfNm::of_nm(x4),
+                    aggregate: OfNm::of_nm(x5),
+                    marks: OfNm::of_nm(x6),
+                    joins: OfNm::of_nm(x7),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_WorkflowDef> for strata_model_core::types::WorkflowDef {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_WorkflowDef {
+            match self {
+                strata_model_core::types::WorkflowDef {
+                    id: x0,
+                    object: x1,
+                    field: x2,
+                    initial: x3,
+                    transitions: x4,
+                } => nmkp_app::Tstrata_types_WorkflowDef {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_WorkflowDef> for strata_model_core::types::WorkflowDef {
+        fn of_nm(n: &nmkp_app::Tstrata_types_WorkflowDef) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                strata_model_core::types::WorkflowDef {
+                    id: OfNm::of_nm(x0),
+                    object: OfNm::of_nm(x1),
+                    field: OfNm::of_nm(x2),
+                    initial: OfNm::of_nm(x3),
+                    transitions: OfNm::of_nm(x4),
+                }
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_WorkflowId> for strata_model_core::types::WorkflowId {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_WorkflowId {
+            match self {
+                strata_model_core::types::WorkflowId(x0) => {
+                    nmkp_app::Tstrata_types_WorkflowId { f_0: x0.to_nm() }
+                }
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_WorkflowId> for strata_model_core::types::WorkflowId {
+        fn of_nm(n: &nmkp_app::Tstrata_types_WorkflowId) -> Self {
+            {
+                let x0 = &n.f_0;
+                strata_model_core::types::WorkflowId(OfNm::of_nm(x0))
+            }
+        }
+    }
+
+    impl ToNm<nmkp_app::Tstrata_types_WorkflowTransition>
+        for strata_model_core::types::WorkflowTransition
+    {
+        fn to_nm(&self) -> nmkp_app::Tstrata_types_WorkflowTransition {
+            match self {
+                strata_model_core::types::WorkflowTransition {
+                    name: x0,
+                    from: x1,
+                    to: x2,
+                    guard: x3,
+                    set: x4,
+                } => nmkp_app::Tstrata_types_WorkflowTransition {
+                    f_0: x0.to_nm(),
+                    f_1: x1.to_nm(),
+                    f_2: x2.to_nm(),
+                    f_3: x3.to_nm(),
+                    f_4: x4.to_nm(),
+                },
+            }
+        }
+    }
+    impl OfNm<nmkp_app::Tstrata_types_WorkflowTransition>
+        for strata_model_core::types::WorkflowTransition
+    {
+        fn of_nm(n: &nmkp_app::Tstrata_types_WorkflowTransition) -> Self {
+            {
+                let x0 = &n.f_0;
+                let x1 = &n.f_1;
+                let x2 = &n.f_2;
+                let x3 = &n.f_3;
+                let x4 = &n.f_4;
+                strata_model_core::types::WorkflowTransition {
+                    name: OfNm::of_nm(x0),
+                    from: OfNm::of_nm(x1),
+                    to: OfNm::of_nm(x2),
+                    guard: OfNm::of_nm(x3),
+                    set: OfNm::of_nm(x4),
+                }
             }
         }
     }

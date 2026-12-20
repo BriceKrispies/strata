@@ -4,11 +4,8 @@ use std::sync::Arc;
 use nmk_rt::*;
 use nmk_std::*;
 use nmk_std_array::*;
-use nmk_std_char::*;
+use nmk_std_char_cyc_1::*;
 use nmk_std_set::*;
-use nmk_std_str_cyc_1::*;
-use nmk_std_str_cyc_3::*;
-use nmk_std_str_cyc_4::*;
 use nmk_std_utf8::*;
 
 pub fn k_strata_kernel_blocks_is_name_8ec86330(mut a0: Arc<str>) -> u8 {

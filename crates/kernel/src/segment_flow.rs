@@ -16,25 +16,16 @@
 //!   `segment` and `reason` (D-6523). No record scope is bound: a condition names `param.person`
 //!   and does not read the person's record.
 
-use crate::automation::automation_principal;
-use crate::canon;
-use crate::expr::{self, Env};
 use crate::intent::{Context, DomainError, Effect};
-use crate::read::visible_in;
-use crate::rules::{insufficient, roles_of, Lookup};
+use crate::rules::Lookup;
 use crate::segments::{
     locate, Locate, Segment, SegmentDirection, SegmentEvent, SegmentMembershipEvent, SegmentWrite,
     Target,
 };
-use crate::state::{Principal, Record, StateNeed};
-use crate::triggers::HOP_LIMIT;
+use crate::state::{Record, StateNeed};
 use crate::types::{PrincipalId, TriggerDef, TriggerEvent, Value};
 use std::collections::BTreeMap;
 use std::sync::Arc;
-use strata_model_core::types::{AutomationDecline, AutomationExceptionReason, AutomationStart};
-
-/// The longest detail a declined exception carries (rec-automation-exception.detail).
-const MAX_DETAIL: usize = 256;
 
 /// Whether a trigger's event matches an entry or exit event of a segment (SEG-014): the direction
 /// and the segment.
@@ -50,35 +41,20 @@ pub fn matches(on: &TriggerEvent, event: &SegmentMembershipEvent) -> bool {
 
 /// The hop count of a logged event as the trigger decision counts it.
 pub fn hop_of(event: &SegmentMembershipEvent) -> u32 {
-    u32::try_from(event.hop).unwrap_or(u32::MAX)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segment_flow__hop_of(crate::nm_bridge::to(event))
+    }))
 }
 
 /// The parameters an event binds for a trigger (D-6523): `seq`, `at`, `hop`, and for a segment
 /// event `person`, `segment` and `reason`. `position` is the position of the event in the log.
 pub fn event_params(position: u64, logged: &SegmentEvent) -> BTreeMap<String, Value> {
-    BTreeMap::from([
-        (
-            "seq".to_string(),
-            Value::Int(i64::try_from(position).unwrap_or(i64::MAX)),
-        ),
-        ("at".to_string(), Value::Time(logged.at.0)),
-        (
-            "hop".to_string(),
-            Value::Int(i64::from(hop_of(&logged.event))),
-        ),
-        (
-            "person".to_string(),
-            Value::Str(logged.event.person.as_str().to_string()),
-        ),
-        (
-            "segment".to_string(),
-            Value::Str(logged.event.segment.to_string()),
-        ),
-        (
-            "reason".to_string(),
-            Value::Str(logged.event.reason.as_str().to_string()),
-        ),
-    ])
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segment_flow__event_params(
+            crate::nm_bridge::to(&position),
+            crate::nm_bridge::to(logged),
+        )
+    }))
 }
 
 /// What a decision needs loaded to read the subject record of the person of an event.
@@ -110,15 +86,6 @@ pub fn subject_of<'a>(
     )
 }
 
-/// A detail of at most [`MAX_DETAIL`] characters.
-fn detail(text: String) -> String {
-    if text.chars().count() <= MAX_DETAIL {
-        text
-    } else {
-        text.chars().take(MAX_DETAIL).collect()
-    }
-}
-
 /// Decide one trigger whose event matches the logged event at `position`, in the state `lookup`
 /// holds (D-7200): the effect it appends, or `None`. `subject` is the subject record of the
 /// person of the event ([`subject_of`]). The order is that of the decision for a record event
@@ -133,118 +100,16 @@ pub fn decide(
     subject: Option<&Record>,
     trigger: &TriggerDef,
 ) -> Result<Option<Effect>, DomainError> {
-    if trigger.paused == Some(true) {
-        return Ok(None);
-    }
-    let schema = &lookup.tenant.schema;
-    let hop = hop_of(&logged.event);
-    let decline = |reason: AutomationExceptionReason, text: String| {
-        Some(Effect::DeclineAutomation(AutomationDecline {
-            trigger: trigger.id.clone(),
-            automation: trigger.automation.clone(),
-            event_seq: position,
-            hop,
-            reason,
-            detail: detail(text),
-        }))
-    };
-    let Some(automation) = schema
-        .automations
-        .as_ref()
-        .and_then(|all| all.get(&trigger.automation))
-    else {
-        return Ok(decline(
-            AutomationExceptionReason::AutomationRemoved,
-            format!("automation {} does not exist", trigger.automation),
-        ));
-    };
-    if let Some(role) = &automation.suspended_for {
-        return Ok(decline(
-            AutomationExceptionReason::RunAsSuspended,
-            format!(
-                "automation {} is suspended: its definer may not confer role {role}",
-                automation.id
-            ),
-        ));
-    }
-    let principal = Principal::User(automation_principal(&automation.id));
-    let roles = roles_of(lookup.tenant, &principal);
-    let Some(subject) = subject else {
-        return Ok(None);
-    };
-    if !visible_in(lookup, &principal, subject, ctx.now)? {
-        return Ok(None);
-    }
-    let params = event_params(position, logged);
-    let env = Env {
-        record: None,
-        old: None,
-        new: None,
-        params: &params,
-        now: ctx.now,
-        principal: &principal,
-        roles: &roles,
-        lookup: Some(lookup),
-    };
-    if let Some(condition) = &trigger.condition {
-        match expr::holds(condition, &env) {
-            Ok(true) => {}
-            Ok(false) => return Ok(None),
-            Err(_) => {
-                if let Some(need) = expr::missing(condition, &env) {
-                    return Err(insufficient(need));
-                }
-                return Ok(decline(
-                    AutomationExceptionReason::ConditionFailed,
-                    format!(
-                        "the condition of trigger {} cannot be evaluated",
-                        trigger.id
-                    ),
-                ));
-            }
-        }
-    }
-    if hop > HOP_LIMIT {
-        return Ok(decline(
-            AutomationExceptionReason::HopLimit,
-            format!("hop {hop} is past the hop limit of {HOP_LIMIT}"),
-        ));
-    }
-    let run_key = match &automation.run_key {
-        None => None,
-        Some(key) => match expr::eval(key, &env) {
-            Ok(Value::Null) => {
-                return Ok(decline(
-                    AutomationExceptionReason::ConditionFailed,
-                    format!("the run key of automation {} is null", automation.id),
-                ))
-            }
-            Ok(value) => Some(canon::hash_of(&value)),
-            Err(_) => {
-                if let Some(need) = expr::missing(key, &env) {
-                    return Err(insufficient(need));
-                }
-                return Ok(decline(
-                    AutomationExceptionReason::ConditionFailed,
-                    format!(
-                        "the run key of automation {} cannot be evaluated",
-                        automation.id
-                    ),
-                ));
-            }
-        },
-    };
-    Ok(Some(Effect::StartAutomation(AutomationStart {
-        trigger: trigger.id.clone(),
-        automation: automation.id.clone(),
-        event_seq: position,
-        hop,
-        caused_by: automation_principal(&automation.id),
-        on_behalf_of: automation.defined_by.clone(),
-        definition_version: schema.version,
-        run_key,
-        params,
-    })))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segment_flow__decide(
+            crate::nm_bridge::to(&lookup),
+            crate::nm_bridge::to(ctx),
+            crate::nm_bridge::to(&position),
+            crate::nm_bridge::to(logged),
+            crate::nm_bridge::to(&subject),
+            crate::nm_bridge::to(trigger),
+        )
+    }))
 }
 
 /// The segment write that follows the restore of a snapshot (WG-5167): the membership and wake

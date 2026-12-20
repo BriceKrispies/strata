@@ -4,28 +4,49 @@ use std::sync::Arc;
 use nmk_rt::*;
 use nmk_std::*;
 use nmk_std_array::*;
-use nmk_std_char::*;
+use nmk_std_char_cyc_1::*;
+use nmk_std_char_cyc_2::*;
+use nmk_std_char_cyc_3::*;
+use nmk_std_char_cyc_4::*;
 use nmk_std_cmp::*;
+use nmk_std_crypto::*;
 use nmk_std_eq::*;
 use nmk_std_int::*;
 use nmk_std_set::*;
-use nmk_std_str_cyc_1::*;
-use nmk_std_str_cyc_2::*;
-use nmk_std_str_cyc_3::*;
-use nmk_std_str_cyc_4::*;
 use nmk_std_utf8::*;
+use nmk_strata_kernel_aggregates_cyc_1::*;
 use nmk_strata_kernel_automation::*;
-use nmk_strata_kernel_debug_cyc::*;
+use nmk_strata_kernel_blocks::*;
+use nmk_strata_kernel_capabilities::*;
+use nmk_strata_kernel_computed_cyc::*;
+use nmk_strata_kernel_debug_cyc_1::*;
+use nmk_strata_kernel_declared_types::*;
+use nmk_strata_kernel_definitions::*;
 use nmk_strata_kernel_dependencies::*;
-use nmk_strata_kernel_expr_cyc::*;
+use nmk_strata_kernel_duties::*;
+use nmk_strata_kernel_erasure::*;
+use nmk_strata_kernel_holds::*;
 use nmk_strata_kernel_intent::*;
-use nmk_strata_kernel_limits::*;
+use nmk_strata_kernel_ledger_chain::*;
+use nmk_strata_kernel_ledger_cyc::*;
+use nmk_strata_kernel_ledger_policy::*;
+use nmk_strata_kernel_ledger_transaction::*;
 use nmk_strata_kernel_model::*;
+use nmk_strata_kernel_object_meta::*;
+use nmk_strata_kernel_products::*;
+use nmk_strata_kernel_retention::*;
+use nmk_strata_kernel_rewrite::*;
 use nmk_strata_kernel_schema::*;
 use nmk_strata_kernel_scoped::*;
+use nmk_strata_kernel_search::*;
+use nmk_strata_kernel_settings::*;
 use nmk_strata_kernel_state::*;
+use nmk_strata_kernel_templates::*;
 use nmk_strata_kernel_types::*;
+use nmk_strata_kernel_ui::*;
 use nmk_strata_types_1::*;
+use nmk_strata_types_2::*;
+use nmk_strata_types_3::*;
 
 #[derive(Clone)]
 pub struct Tstd_Map_f6f6da5f {
@@ -334,6 +355,164 @@ t_2 = k_std_map_insert_e3fee5f9_u(t_0, t_1, a1, a2);
 return Tstrata_kernel_evolution_PinBook { f_1: t_2, ..a0 };
 }
 
+pub fn k_strata_kernel_evolution_PinBook_pin_f7786a8c(mut a0: Tstrata_kernel_evolution_PinBook) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_types_TenantSchema) -> Tstrata_kernel_evolution_PinBook>> {
+return { let __c0 = a0; (Arc::new(move |_a0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_types_TenantSchema) -> Tstrata_kernel_evolution_PinBook> { k_strata_kernel_evolution_PinBook_pin_f7786a8c_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_types_TenantSchema) -> Tstrata_kernel_evolution_PinBook>>) };
+}
+
+pub fn k_strata_kernel_evolution_PinBook_pin_f7786a8c_l_0(mut cp_30: Tstrata_kernel_evolution_PinBook, mut a0: Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_types_TenantSchema) -> Tstrata_kernel_evolution_PinBook> {
+return { let __c0 = cp_30; let __c1 = a0; (Arc::new(move |_a0: Tstrata_types_TenantSchema| -> Tstrata_kernel_evolution_PinBook { k_strata_kernel_evolution_PinBook_pin_f7786a8c_l_1(__c0.clone(), __c1.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_TenantSchema) -> Tstrata_kernel_evolution_PinBook>) };
+}
+
+pub fn k_strata_kernel_evolution_PinBook_pin_f7786a8c_l_1(mut cp_2: Tstrata_kernel_evolution_PinBook, mut cp_6: Tstrata_kernel_dependencies_DependentId, mut a0: Tstrata_types_TenantSchema) -> Tstrata_kernel_evolution_PinBook {
+let mut x_3: Tstrata_kernel_dependencies_DependencyGraph = Tstrata_kernel_dependencies_DependencyGraph::__nm_zero();
+let mut t_4: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>);
+let mut t_5: Tstd_Map_b4bd2290 = Tstd_Map_b4bd2290::__nm_zero();
+let mut t_7: Tstd_Option_4c40ffcd = Tstd_Option_4c40ffcd::__nm_zero();
+let mut v_8: Tstrata_kernel_dependencies_Reads = Tstrata_kernel_dependencies_Reads::__nm_zero();
+let mut t_9: Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>);
+let mut t_10: Arc<dyn Fn(Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>>> = (Arc::new(|_p0: Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>| -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>> { __nm_trap() }) as Arc<dyn Fn(Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>>>);
+let mut t_11: Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_FieldId| -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>);
+let mut t_12: Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstd_Tuple2_8f02d251| -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>>);
+let mut t_13: Tstd_Set_bdc8c710 = Tstd_Set_bdc8c710::__nm_zero();
+let mut t_14: Arc<Vec<Tstd_Tuple2_8f02d251>> = Arc::new(Vec::new());
+let mut t_18: Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Tuple2_8c5ecf16> = (Arc::new(|_p0: Tstd_Tuple2_8f02d251| -> Tstd_Tuple2_8c5ecf16 { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Tuple2_8c5ecf16>);
+let mut t_19: Arc<Vec<Tstd_Tuple2_8c5ecf16>> = Arc::new(Vec::new());
+let mut t_20: u64 = 0u64;
+let mut t_21: u64 = 0u64;
+let mut r_23: Tstd_Map_59c400e5 = Tstd_Map_59c400e5::__nm_zero();
+let mut x_24: Tstd_Map_59c400e5 = Tstd_Map_59c400e5::__nm_zero();
+let mut t_25: Tstd_Map_59c400e5 = Tstd_Map_59c400e5::__nm_zero();
+let mut t_26: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>);
+let mut t_27: Tstd_Map_3fb0a56e = Tstd_Map_3fb0a56e::__nm_zero();
+let mut t_28: Tstd_Map_3fb0a56e = Tstd_Map_3fb0a56e::__nm_zero();
+let mut t_29: Tstd_Map_f6f6da5f = Tstd_Map_f6f6da5f::__nm_zero();
+x_3 = k_strata_kernel_dependencies_DependencyGra_2f45dfad(a0);
+t_4 = { (Arc::new(move |_a0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { k_strata_kernel_dependencies_DependentId_c_aa439cae(_a0) }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>) };
+t_5 = x_3.f_0.clone();
+t_7 = k_std_map_get_38f59e90_u(t_4, t_5, cp_6.clone());
+{ let __nm_s = t_7;
+match &*__nm_s.v {
+__nm_Tstd_Option_4c40ffcd::C0 => {
+r_23 = k_std_map_empty_8547e1e9();
+}
+__nm_Tstd_Option_4c40ffcd::C1(__f0) => {
+v_8 = __f0.clone();
+t_9 = { (Arc::new(move |_a0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { k_strata_types_ObjectTypeId_cmp_311ec8bc(_a0) }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>) };
+t_10 = k_std_Tuple2_cmp_04ec56b6(t_9);
+t_11 = { (Arc::new(move |_a0: Tstrata_types_FieldId| -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering> { k_strata_types_FieldId_cmp_4d61d8d6(_a0) }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>) };
+t_12 = (&*(t_10))(t_11);
+t_13 = v_8.f_1.clone();
+t_14 = k_std_set_elements_e635f88a(t_13);
+t_18 = { let __c0 = cp_2.clone(); (Arc::new(move |_a0: Tstd_Tuple2_8f02d251| -> Tstd_Tuple2_8c5ecf16 { k_strata_kernel_evolution_PinBook_pin_f7786a8c_l_15(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Tuple2_8c5ecf16>) };
+t_19 = Arc::new(Vec::<Tstd_Tuple2_8c5ecf16>::new());
+t_20 = 0u64;
+t_21 = (t_14.len() as u64);
+'l_L_22: loop {
+__nm_tick("strata.kernel.evolution.PinBook.pin");
+if ((((t_20) >= (t_21)) as u8)) != 0 {
+break 'l_L_22;
+} else {
+}
+{ let __v = (&*(t_18.clone()))(t_14[__nm_ix(t_20)].clone()); __nm_push("strata.kernel.evolution.PinBook.pin", &mut t_19, __v); }
+t_20 = (t_20).wrapping_add(1u64);
+}
+r_23 = k_std_map_of_entries_65a26e5d_u(t_12, t_19);
+}
+_ => {
+__nm_trap();
+}
+}
+}
+x_24 = r_23;
+t_25 = cp_2.f_0.clone();
+t_26 = { (Arc::new(move |_a0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { k_strata_kernel_dependencies_DependentId_c_aa439cae(_a0) }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>) };
+t_27 = cp_2.f_1.clone();
+t_28 = k_std_map_insert_e3fee5f9_u(t_26, t_27, cp_6, x_24);
+t_29 = cp_2.f_2.clone();
+return Tstrata_kernel_evolution_PinBook { f_0: t_25, f_1: t_28, f_2: t_29 };
+}
+
+pub fn k_strata_kernel_evolution_PinBook_pin_f7786a8c_l_15(mut cp_16: Tstrata_kernel_evolution_PinBook, mut a0: Tstd_Tuple2_8f02d251) -> Tstd_Tuple2_8c5ecf16 {
+let mut t_17: u64 = 0u64;
+t_17 = k_strata_kernel_evolution_PinBook_version_df4e9c58_u(cp_16, a0.clone());
+return Tstd_Tuple2_8c5ecf16 { f_0: a0, f_1: t_17 };
+}
+
+pub fn k_strata_kernel_evolution_PinBook_pin_f7786a8c_u(mut a0: Tstrata_kernel_evolution_PinBook, mut a1: Tstrata_kernel_dependencies_DependentId, mut a2: Tstrata_types_TenantSchema) -> Tstrata_kernel_evolution_PinBook {
+let mut x_0: Tstrata_kernel_dependencies_DependencyGraph = Tstrata_kernel_dependencies_DependencyGraph::__nm_zero();
+let mut t_1: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>);
+let mut t_2: Tstd_Map_b4bd2290 = Tstd_Map_b4bd2290::__nm_zero();
+let mut t_3: Tstd_Option_4c40ffcd = Tstd_Option_4c40ffcd::__nm_zero();
+let mut v_4: Tstrata_kernel_dependencies_Reads = Tstrata_kernel_dependencies_Reads::__nm_zero();
+let mut t_5: Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>);
+let mut t_6: Arc<dyn Fn(Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>>> = (Arc::new(|_p0: Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>| -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>> { __nm_trap() }) as Arc<dyn Fn(Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>>>);
+let mut t_7: Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_FieldId| -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>);
+let mut t_8: Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstd_Tuple2_8f02d251| -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>>);
+let mut t_9: Tstd_Set_bdc8c710 = Tstd_Set_bdc8c710::__nm_zero();
+let mut t_10: Arc<Vec<Tstd_Tuple2_8f02d251>> = Arc::new(Vec::new());
+let mut t_14: Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Tuple2_8c5ecf16> = (Arc::new(|_p0: Tstd_Tuple2_8f02d251| -> Tstd_Tuple2_8c5ecf16 { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Tuple2_8c5ecf16>);
+let mut t_15: Arc<Vec<Tstd_Tuple2_8c5ecf16>> = Arc::new(Vec::new());
+let mut t_16: u64 = 0u64;
+let mut t_17: u64 = 0u64;
+let mut r_19: Tstd_Map_59c400e5 = Tstd_Map_59c400e5::__nm_zero();
+let mut x_20: Tstd_Map_59c400e5 = Tstd_Map_59c400e5::__nm_zero();
+let mut t_21: Tstd_Map_59c400e5 = Tstd_Map_59c400e5::__nm_zero();
+let mut t_22: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>);
+let mut t_23: Tstd_Map_3fb0a56e = Tstd_Map_3fb0a56e::__nm_zero();
+let mut t_24: Tstd_Map_3fb0a56e = Tstd_Map_3fb0a56e::__nm_zero();
+let mut t_25: Tstd_Map_f6f6da5f = Tstd_Map_f6f6da5f::__nm_zero();
+x_0 = k_strata_kernel_dependencies_DependencyGra_2f45dfad(a2);
+t_1 = { (Arc::new(move |_a0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { k_strata_kernel_dependencies_DependentId_c_aa439cae(_a0) }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>) };
+t_2 = x_0.f_0.clone();
+t_3 = k_std_map_get_38f59e90_u(t_1, t_2, a1.clone());
+{ let __nm_s = t_3;
+match &*__nm_s.v {
+__nm_Tstd_Option_4c40ffcd::C0 => {
+r_19 = k_std_map_empty_8547e1e9();
+}
+__nm_Tstd_Option_4c40ffcd::C1(__f0) => {
+v_4 = __f0.clone();
+t_5 = { (Arc::new(move |_a0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { k_strata_types_ObjectTypeId_cmp_311ec8bc(_a0) }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>) };
+t_6 = k_std_Tuple2_cmp_04ec56b6(t_5);
+t_7 = { (Arc::new(move |_a0: Tstrata_types_FieldId| -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering> { k_strata_types_FieldId_cmp_4d61d8d6(_a0) }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>) };
+t_8 = (&*(t_6))(t_7);
+t_9 = v_4.f_1.clone();
+t_10 = k_std_set_elements_e635f88a(t_9);
+t_14 = { let __c0 = a0.clone(); (Arc::new(move |_a0: Tstd_Tuple2_8f02d251| -> Tstd_Tuple2_8c5ecf16 { k_strata_kernel_evolution_PinBook_pin_f7786a8c_u_l_11(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Tuple2_8c5ecf16>) };
+t_15 = Arc::new(Vec::<Tstd_Tuple2_8c5ecf16>::new());
+t_16 = 0u64;
+t_17 = (t_10.len() as u64);
+'l_L_18: loop {
+__nm_tick("strata.kernel.evolution.PinBook.pin");
+if ((((t_16) >= (t_17)) as u8)) != 0 {
+break 'l_L_18;
+} else {
+}
+{ let __v = (&*(t_14.clone()))(t_10[__nm_ix(t_16)].clone()); __nm_push("strata.kernel.evolution.PinBook.pin", &mut t_15, __v); }
+t_16 = (t_16).wrapping_add(1u64);
+}
+r_19 = k_std_map_of_entries_65a26e5d_u(t_8, t_15);
+}
+_ => {
+__nm_trap();
+}
+}
+}
+x_20 = r_19;
+t_21 = a0.f_0.clone();
+t_22 = { (Arc::new(move |_a0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { k_strata_kernel_dependencies_DependentId_c_aa439cae(_a0) }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>) };
+t_23 = a0.f_1.clone();
+t_24 = k_std_map_insert_e3fee5f9_u(t_22, t_23, a1, x_20);
+t_25 = a0.f_2.clone();
+return Tstrata_kernel_evolution_PinBook { f_0: t_21, f_1: t_24, f_2: t_25 };
+}
+
+pub fn k_strata_kernel_evolution_PinBook_pin_f7786a8c_u_l_11(mut cp_12: Tstrata_kernel_evolution_PinBook, mut a0: Tstd_Tuple2_8f02d251) -> Tstd_Tuple2_8c5ecf16 {
+let mut t_13: u64 = 0u64;
+t_13 = k_strata_kernel_evolution_PinBook_version_df4e9c58_u(cp_12, a0.clone());
+return Tstd_Tuple2_8c5ecf16 { f_0: a0, f_1: t_13 };
+}
+
 pub fn k_strata_kernel_evolution_PinBook_version_df4e9c58_u(mut a0: Tstrata_kernel_evolution_PinBook, mut a1: Tstd_Tuple2_8f02d251) -> u64 {
 let mut t_0: Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>);
 let mut t_1: Arc<dyn Fn(Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>>> = (Arc::new(|_p0: Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>| -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>> { __nm_trap() }) as Arc<dyn Fn(Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Arc<dyn Fn(Tstd_Tuple2_8f02d251) -> Tstd_Ordering>>>);
@@ -354,6 +533,144 @@ __nm_fail("strata.kernel.evolution.PinBook.version", &*(Arc::<str>::from("u64 ou
 }
 t_6 = ((__nm_btos(t_5)) as u64);
 return k_std_map_get_or_71a43b17_u(t_3, t_4, a1, t_6);
+}
+
+pub fn k_strata_kernel_evolution_footprints_6ec2ac2e(mut a0: Tstrata_types_TenantSchema) -> Arc<dyn Fn(Arc<Vec<Tstrata_types_SchemaChange>>) -> Arc<Vec<Tstrata_kernel_dependencies_Footprint>>> {
+return { let __c0 = a0; (Arc::new(move |_a0: Arc<Vec<Tstrata_types_SchemaChange>>| -> Arc<Vec<Tstrata_kernel_dependencies_Footprint>> { k_strata_kernel_evolution_footprints_6ec2ac2e_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Arc<Vec<Tstrata_types_SchemaChange>>) -> Arc<Vec<Tstrata_kernel_dependencies_Footprint>>>) };
+}
+
+pub fn k_strata_kernel_evolution_footprints_6ec2ac2e_l_0(mut cp_1: Tstrata_types_TenantSchema, mut a0: Arc<Vec<Tstrata_types_SchemaChange>>) -> Arc<Vec<Tstrata_kernel_dependencies_Footprint>> {
+let mut t_2: Arc<Vec<Tstrata_kernel_dependencies_Footprint>> = Arc::new(Vec::new());
+let mut t_3: Tstd_Tuple3_dba5dd4e = Tstd_Tuple3_dba5dd4e::__nm_zero();
+let mut t_4: Tstd_Tuple3_dba5dd4e = Tstd_Tuple3_dba5dd4e::__nm_zero();
+let mut t_5: Tstrata_types_SchemaChange = Tstrata_types_SchemaChange::__nm_zero();
+let mut t_6: u64 = 0u64;
+let mut t_7: u64 = 0u64;
+let mut t_9: u8 = 0u8;
+let mut t_10: Tstrata_types_TenantSchema = Tstrata_types_TenantSchema::__nm_zero();
+let mut x_11: Tstrata_kernel_dependencies_Footprint = Tstrata_kernel_dependencies_Footprint::__nm_zero();
+let mut t_12: Tstrata_types_TenantSchema = Tstrata_types_TenantSchema::__nm_zero();
+let mut x_13: Tstd_Tuple2_19b4253f = Tstd_Tuple2_19b4253f::__nm_zero();
+let mut t_14: Tstrata_types_TenantSchema = Tstrata_types_TenantSchema::__nm_zero();
+let mut t_15: Arc<Vec<Tstrata_kernel_dependencies_Footprint>> = Arc::new(Vec::new());
+let mut t_16: Arc<Vec<Tstrata_kernel_dependencies_Footprint>> = Arc::new(Vec::new());
+let mut t_17: Tstrata_types_Result_bf59562b = Tstrata_types_Result_bf59562b::__nm_zero();
+let mut v_18: Arc<str> = Arc::<str>::from("");
+let mut v_19: Arc<str> = Arc::<str>::from("");
+let mut r_20: u8 = 0u8;
+let mut r_21: Tstd_Tuple3_dba5dd4e = Tstd_Tuple3_dba5dd4e::__nm_zero();
+t_2 = Arc::new(Vec::<Tstrata_kernel_dependencies_Footprint>::new());
+t_3 = Tstd_Tuple3_dba5dd4e { f_0: cp_1, f_1: t_2, f_2: 0u8 };
+t_4 = t_3;
+t_6 = 0u64;
+t_7 = (a0.len() as u64);
+'l_L_8: loop {
+__nm_tick("strata.kernel.evolution.footprints");
+if ((((t_6) >= (t_7)) as u8)) != 0 {
+break 'l_L_8;
+} else {
+}
+t_5 = a0[__nm_ix(t_6)].clone();
+t_9 = t_4.f_2.clone();
+if (t_9) != 0 {
+r_21 = t_4;
+} else {
+t_10 = t_4.f_0.clone();
+x_11 = k_strata_kernel_dependencies_footprint_f71459f1_u(t_5.clone(), t_10);
+t_12 = t_4.f_0.clone();
+x_13 = k_strata_kernel_transition_apply_change_fec3a354_u(t_12, t_5);
+t_14 = x_13.f_1.clone();
+t_15 = t_4.f_1.clone();
+t_16 = { let mut __t = t_15; let __v = x_11; __nm_push("strata.kernel.evolution.footprints", &mut __t, __v); __t };
+t_17 = x_13.f_0.clone();
+{ let __nm_s = t_17;
+match &*__nm_s.v {
+__nm_Tstrata_types_Result_bf59562b::C0(__f0) => {
+v_18 = __f0.clone();
+r_20 = 0u8;
+}
+__nm_Tstrata_types_Result_bf59562b::C1(__f0) => {
+v_19 = __f0.clone();
+r_20 = 1u8;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_21 = Tstd_Tuple3_dba5dd4e { f_0: t_14, f_1: t_16, f_2: r_20 };
+}
+t_4 = r_21;
+t_6 = (t_6).wrapping_add(1u64);
+}
+return t_4.f_1.clone();
+}
+
+pub fn k_strata_kernel_evolution_footprints_6ec2ac2e_u(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<Vec<Tstrata_types_SchemaChange>>) -> Arc<Vec<Tstrata_kernel_dependencies_Footprint>> {
+let mut t_0: Arc<Vec<Tstrata_kernel_dependencies_Footprint>> = Arc::new(Vec::new());
+let mut t_1: Tstd_Tuple3_dba5dd4e = Tstd_Tuple3_dba5dd4e::__nm_zero();
+let mut t_2: Tstd_Tuple3_dba5dd4e = Tstd_Tuple3_dba5dd4e::__nm_zero();
+let mut t_3: Tstrata_types_SchemaChange = Tstrata_types_SchemaChange::__nm_zero();
+let mut t_4: u64 = 0u64;
+let mut t_5: u64 = 0u64;
+let mut t_7: u8 = 0u8;
+let mut t_8: Tstrata_types_TenantSchema = Tstrata_types_TenantSchema::__nm_zero();
+let mut x_9: Tstrata_kernel_dependencies_Footprint = Tstrata_kernel_dependencies_Footprint::__nm_zero();
+let mut t_10: Tstrata_types_TenantSchema = Tstrata_types_TenantSchema::__nm_zero();
+let mut x_11: Tstd_Tuple2_19b4253f = Tstd_Tuple2_19b4253f::__nm_zero();
+let mut t_12: Tstrata_types_TenantSchema = Tstrata_types_TenantSchema::__nm_zero();
+let mut t_13: Arc<Vec<Tstrata_kernel_dependencies_Footprint>> = Arc::new(Vec::new());
+let mut t_14: Arc<Vec<Tstrata_kernel_dependencies_Footprint>> = Arc::new(Vec::new());
+let mut t_15: Tstrata_types_Result_bf59562b = Tstrata_types_Result_bf59562b::__nm_zero();
+let mut v_16: Arc<str> = Arc::<str>::from("");
+let mut v_17: Arc<str> = Arc::<str>::from("");
+let mut r_18: u8 = 0u8;
+let mut r_19: Tstd_Tuple3_dba5dd4e = Tstd_Tuple3_dba5dd4e::__nm_zero();
+t_0 = Arc::new(Vec::<Tstrata_kernel_dependencies_Footprint>::new());
+t_1 = Tstd_Tuple3_dba5dd4e { f_0: a0, f_1: t_0, f_2: 0u8 };
+t_2 = t_1;
+t_4 = 0u64;
+t_5 = (a1.len() as u64);
+'l_L_6: loop {
+__nm_tick("strata.kernel.evolution.footprints");
+if ((((t_4) >= (t_5)) as u8)) != 0 {
+break 'l_L_6;
+} else {
+}
+t_3 = a1[__nm_ix(t_4)].clone();
+t_7 = t_2.f_2.clone();
+if (t_7) != 0 {
+r_19 = t_2;
+} else {
+t_8 = t_2.f_0.clone();
+x_9 = k_strata_kernel_dependencies_footprint_f71459f1_u(t_3.clone(), t_8);
+t_10 = t_2.f_0.clone();
+x_11 = k_strata_kernel_transition_apply_change_fec3a354_u(t_10, t_3);
+t_12 = x_11.f_1.clone();
+t_13 = t_2.f_1.clone();
+t_14 = { let mut __t = t_13; let __v = x_9; __nm_push("strata.kernel.evolution.footprints", &mut __t, __v); __t };
+t_15 = x_11.f_0.clone();
+{ let __nm_s = t_15;
+match &*__nm_s.v {
+__nm_Tstrata_types_Result_bf59562b::C0(__f0) => {
+v_16 = __f0.clone();
+r_18 = 0u8;
+}
+__nm_Tstrata_types_Result_bf59562b::C1(__f0) => {
+v_17 = __f0.clone();
+r_18 = 1u8;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_19 = Tstd_Tuple3_dba5dd4e { f_0: t_12, f_1: t_14, f_2: r_18 };
+}
+t_2 = r_19;
+t_4 = (t_4).wrapping_add(1u64);
+}
+return t_2.f_1.clone();
 }
 
 pub fn k_strata_kernel_evolution_has_left_inverse_06eba880(mut a0: Tstrata_types_SchemaChange) -> u8 {

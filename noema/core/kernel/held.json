@@ -1,0 +1,11 @@
+{
+  "stopgap": "STOPGAP (docs/design/noema-swap-in.md, 'Held in Rust'): public functions that could swap but are held in Rust, because their emitted code, built unoptimised, overflows a 2 MiB test thread (deep non-tail recursion: loop-as-recursion over the index reader) or runs 50 to 200 times slower than the Rust in kernel_it. Each entry names the flaw. Remove an entry once Noema's lowering fixes it; the skeleton refuses an entry that would not swap anyway.",
+  "held": {
+    "query_plan::read_missing": "the index read (Reader.index, a loop lowered as non-tail recursion, one frame per candidate) overflows a 2 MiB thread at opt-level 0 (query_plan tests), and takes 195 s with a 256 MiB stack where the Rust takes 3.4 s",
+    "query_plan::read_missing_with_stats": "as query_plan::read_missing: the index read overflows a 2 MiB thread at opt-level 0",
+    "query_plan::read_named_planned": "as query_plan::read_missing: the index read overflows a 2 MiB thread at opt-level 0",
+    "world::World::read": "reaches the index read (Reader.index), which overflows a 2 MiB thread at opt-level 0",
+    "world::World::search": "reaches the index read (Reader.index), which overflows a 2 MiB thread at opt-level 0",
+    "segments::evaluate_all": "the unoptimised emission is about 80 times slower than the Rust: segments::incremental_membership_equals_a_fresh_evaluation_after_random_changes takes 83 s instead of 1 s"
+  }
+}

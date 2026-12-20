@@ -18,3 +18,5 @@ nmk_std_set = { path = "../nmk_std_set" }
 nmk_strata_kernel_state = { path = "../nmk_strata_kernel_state" }
 nmk_strata_kernel_types = { path = "../nmk_strata_kernel_types" }
 nmk_strata_types_1 = { path = "../nmk_strata_types_1" }
+nmk_strata_types_2 = { path = "../nmk_strata_types_2" }
+nmk_strata_types_3 = { path = "../nmk_strata_types_3" }

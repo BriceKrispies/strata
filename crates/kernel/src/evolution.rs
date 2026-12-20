@@ -32,9 +32,7 @@
 //! A projection is applied to the record a dependent is evaluated on. A read that follows a
 //! reference into another record reads that record as it is stored.
 
-use crate::dependencies::{
-    self, Assessment, Cell, ChangeClass, DependencyGraph, DependentId, Footprint,
-};
+use crate::dependencies::{Assessment, Cell, ChangeClass, DependencyGraph, DependentId, Footprint};
 use crate::expr::{self, Env, Expr};
 use crate::schema::TenantSchemaExt;
 use crate::state::{Principal, Record};
@@ -81,19 +79,14 @@ impl PinBook {
     /// Pin a dependent to the versions in force of the cells it reads in `schema`. Pinning a
     /// dependent the schema does not hold pins it to nothing.
     pub fn pin(&mut self, dependent: &DependentId, schema: &TenantSchema) {
-        let graph = DependencyGraph::of(schema);
-        let versions = graph
-            .reads
-            .get(dependent)
-            .map(|reads| {
-                reads
-                    .cells
-                    .iter()
-                    .map(|c| (c.clone(), self.version(c)))
-                    .collect()
-            })
-            .unwrap_or_default();
-        self.pins.insert(dependent.clone(), versions);
+        let r = crate::nm_bridge::call(|| {
+            nmk_app::nm_export_evolution__PinBook__pin(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(dependent),
+                crate::nm_bridge::to(schema),
+            )
+        });
+        *self = crate::nm_bridge::of(&r);
     }
 
     /// Pin a dependent to given versions of given cells.
@@ -527,13 +520,10 @@ pub fn rebase(
 /// The footprint of every change of a list as it is applied to `schema`, for a caller that wants
 /// the footprints without the impact.
 pub fn footprints(schema: &TenantSchema, changes: &[SchemaChange]) -> Vec<Footprint> {
-    let mut working = schema.clone();
-    let mut out = Vec::new();
-    for change in changes {
-        out.push(dependencies::footprint(change, &working));
-        if crate::transition::apply_change(&mut working, change).is_err() {
-            break;
-        }
-    }
-    out
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_evolution__footprints(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(changes),
+        )
+    }))
 }

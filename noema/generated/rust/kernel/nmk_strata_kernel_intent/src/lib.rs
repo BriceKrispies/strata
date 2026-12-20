@@ -8,6 +8,7 @@ use nmk_std_cmp::*;
 use nmk_std_eq::*;
 use nmk_std_set::*;
 use nmk_strata_types_1::*;
+use nmk_strata_types_2::*;
 
 pub fn k_strata_kernel_intent_Check_fail_a37ca752_u(mut a0: Arc<str>, mut a1: Arc<str>) -> Tstrata_types_Check {
 return Tstrata_types_Check { f_0: a0, f_1: 0u8, f_2: a1 };
