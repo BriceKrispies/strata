@@ -137,6 +137,33 @@ def subst(t, env):
     return t
 
 
+def missing_eq(t, types, out):
+    """The types a comparison by `eq(t)` needs and that have no derived equality.
+
+    A Rust type without `PartialEq` has no `derive .. :: [eq]` in its translation (rule
+    std-trait-as-functions), so the case module derives one for itself: the comparison is structural,
+    as a comparison of the recorded Debug text is, and the crate's own definitions are untouched."""
+    k = t[0]
+    if k == "adt":
+        tid = t[1]
+        if not tid.startswith("std.") and tid not in types.eqs and tid not in out and tid in types.types:
+            out.append(tid)
+            for _, fields in types.types[tid][1]:
+                for _, ft in fields:
+                    missing_eq(ft, types, out)
+        for a in t[2]:
+            missing_eq(a, types, out)
+    elif k == "tuple":
+        for a in t[1]:
+            missing_eq(a, types, out)
+    elif k == "map":
+        missing_eq(t[1], types, out)
+        missing_eq(t[2], types, out)
+    elif k in ("array", "option", "set"):
+        missing_eq(t[1], types, out)
+    return out
+
+
 def closed(t):
     k = t[0]
     if k == "var":
@@ -163,11 +190,16 @@ class Types:
     def __init__(self, files):
         self.types = {}  # id -> (params, [(ctor, [(field|None, ty)])])
         self.defs = {}  # id -> (tvars, ty)
+        self.eqs = set()  # types with a derived equality (`derive T :: [eq, ..]`)
         for f in files:
             module = None
             for line in pathlib.Path(f).read_text(encoding="utf-8").splitlines():
                 if line.startswith("module "):
                     module = line[len("module "):].rstrip(". ")
+                    continue
+                dm = re.match(r"^derive (\$?[\w.]+) :: \[([^\]]*)\]\.", line)
+                if dm and "eq" in [k.strip() for k in dm.group(2).split(",")]:
+                    self.eqs.add(self._id(dm.group(1), module))
                     continue
                 m = self.TYPE_RE.match(line)
                 if m:
@@ -689,6 +721,7 @@ def main(argv=None):
         ap.error("name --def ID or --module M (or --stats)")
 
     lines = [f"module strata.{args.crate}.agree."]
+    derives = []  # types the cases compare that have no derived equality (missing_eq)
     roots = {}
     report = {}
     shown = {}
@@ -719,6 +752,9 @@ def main(argv=None):
             for a in arg_terms:
                 call = f"app({call}, {a})"
             cid = f"c{len(roots)}"
+            for tid in missing_eq(res, types, []):
+                if tid not in derives:
+                    derives.append(tid)
             lines.append(f"def ${cid} :: arrow(unit, [], bool).")
             lines.append(f"${cid}(U) := app(app(eq({show_ty(res)}), {call}), {expected}).")
             roots[f"strata.{args.crate}.agree.{cid}"] = did
@@ -736,6 +772,7 @@ def main(argv=None):
         with tempfile.TemporaryDirectory() as td:
             td = pathlib.Path(td)
             combined = td / "agree.nl"
+            lines[1:1] = [f"derive {tid} :: [eq]." for tid in derives]
             combined.write_text("\n".join(f.read_text(encoding="utf-8") for f in files) + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
             if args.keep:
                 pathlib.Path(args.keep).write_text("\n".join(lines) + "\n", encoding="utf-8")

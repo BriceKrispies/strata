@@ -55,7 +55,7 @@ $blind_value(Hash) := con(strata.types.Value, [], 'Str', [prim(strAppend, [app(r
 note $blind_value :: doc("rust crates/storage-api/src/sealed.rs:140-142 sealed::blind_value -- The value a lookup of a blind hash names.").
 
 def $decode_plain(TT) :: arrow(arrow(adt(strata.types.Json, []), [], adt(strata.types.Result, [TT, str])), [], arrow(str, [], option(TT))).
-$decode_plain(DeT, Plain) := hole(option(TT), "crates/storage-api/src/sealed.rs:307").
+$decode_plain(DeT, Plain) := case(app(ref(strata.kernel.json.from_str), Plain), [[J] => case(app(DeT, J), [[V] => con(std.Option, [TT], 'Some', [V]), [_] => con(std.Option, [TT], 'None', [])]), [_] => con(std.Option, [TT], 'None', [])]).
 note $decode_plain :: doc("rust crates/storage-api/src/sealed.rs:307-309 sealed::decode_plain [rules: bound-as-dictionary]").
 
 def $format_token :: arrow(str, [], arrow(str, [], arrow(str, [], str))).

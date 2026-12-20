@@ -55,3 +55,25 @@ class JsonDebug(unittest.TestCase):
 
     def test_an_empty_array(self):
         self.assertEqual(agree.DebugParser("Array []").parse(), ("named", "Array", [("list", [])]))
+
+
+class MissingEquality(unittest.TestCase):
+    """A compared type whose Rust declaration has no PartialEq gets its equality derived in the case
+    module, with every field type that lacks one (a `derive` may come before the types it needs); std
+    and derived types are left out."""
+
+    def test_derives_what_lacks_eq(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            f = pathlib.Path(td) / "m.nl"
+            f.write_text(
+                "module strata.x.m.\n"
+                "type $Inner :: Inner(a: str).\n"
+                "type $Kept :: Kept(b: int).\n"
+                "derive $Kept :: [eq].\n"
+                "type $Outer :: Outer(i: option(adt(strata.x.m.Inner, [])), k: adt(strata.x.m.Kept, [])).\n",
+                encoding="utf-8",
+            )
+            types = agree.Types([f])
+            res = agree.parse_ty("adt(strata.types.Result, [adt(strata.x.m.Outer, []), str])")
+            self.assertEqual(agree.missing_eq(res, types, []), ["strata.x.m.Outer", "strata.x.m.Inner"])

@@ -21,7 +21,7 @@ $TypeKind.as_str(Scalar()) := lit(str("scalar")).
 note $TypeKind.as_str :: doc("rust crates/kernel/src/declared_types.rs:35-41 declared_types::TypeKind::as_str").
 
 def $decodes(TT) :: arrow(arrow(adt(strata.types.Json, []), [], adt(strata.types.Result, [TT, str])), [], arrow(str, [], bool)).
-$decodes(DeT, Text) := hole(bool, "crates/kernel/src/declared_types.rs:60").
+$decodes(DeT, Text) := case(app(DeT, con(strata.types.Json, [], 'JStr', [Text])), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
 note $decodes :: doc("rust crates/kernel/src/declared_types.rs:60-62 declared_types::decodes [rules: bound-as-dictionary] -- Whether the text decodes as the generated type `T`, with the checks its decoding makes.").
 
 def $lookup :: arrow(str, [], option(adt(strata.kernel.declared_types.DeclaredType, []))).

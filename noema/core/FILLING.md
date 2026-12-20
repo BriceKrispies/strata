@@ -316,3 +316,21 @@ exactly, checked against serde on every crate's types (`check_de.py`):
   `TypeConstraintViolation { type_id: "..", constraint: ".." }` (no printer is generated for it:
   model-core's own type); its Display is `a value of type {type_id} breaks its {constraint}
   constraint`.
+
+## Facts fillers looked up (wave 11)
+
+- **Generic definitions.** A definition with type parameters (`def $f(TK, TV) :: ..`) uses them by name in
+  type positions and in `ref(std.map.get, [TK, TV])`; a call of a generic definition gives its type
+  arguments: `ref($run_planned, [TE, TExecuteSt])`.
+- **Dictionaries.** A dictionary parameter stands for a Rust trait bound: `CmpK : K -> K -> ordering` is
+  passed wherever `std.map.*` or `std.set.*` wants `cmp(K)`; `DeT : Json -> Result(T, str)` decodes. A
+  map key decoder over `str` is `fn(.., K, str, .., app(DeK, JStr(K)))`.
+- **Closures with `&mut` arguments and `FnMut` state.** A closure parameter `Fn(&mut A, B) -> R` is
+  `A -> B -> tuple(R, A)` (just `A` when `R` is unit). An `impl FnMut` or `&mut dyn FnMut` parameter
+  comes with a state argument: call it as `app(Execute, S, Ctx, Intent)` and thread the state it returns.
+- **`?` inside a loop:** an `arrFold` whose accumulator is `Result(state, failure)` and whose `Err` arm
+  passes the accumulator through.
+- **Tuples of four:** `con(std.Tuple4, [A, B, C, D], 'Mk', [..])`, type `tuple(A, B, C, D)`.
+- **Agreement (`agree.py --def`):** a generic definition is not recorded per instantiation, so it has no
+  agreement result of its own; its recorded callers exercise it. A compared type with no `PartialEq` in
+  Rust (so no `derive .. :: [eq]`) is compared structurally: the case module derives its equality.

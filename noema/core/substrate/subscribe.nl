@@ -49,6 +49,6 @@ $segment_notice(State, Principal, Selector, Segment, Position, Logged) := case(S
 note $segment_notice :: doc("rust crates/substrate/src/subscribe.rs:309-347 subscribe::segment_notice -- Decide what, if anything, a subscriber learns from an entry or exit event of a segment (D-7280). `state` holds the tenant with the subject record of the person of the event, and `segment` is the segment the event is of. The subscriber must have named the segment, hold the right to read its members (`segments-read`, and every object its predicate reaches in full, [`seg::may_read_members`]), and be able to read the subject record of the person ([`seg::member_visible`]): a person the subscriber could not be shown in a list of members is not announced either. An event about an erased person, whose record is gone, tells nobody.").
 
 def $tidy(TT) :: arrow(arrow(TT, [], arrow(TT, [], ordering)), [], arrow(array(TT), [], array(TT))).
-$tidy(CmpT, Values) := hole(array(TT), "crates/substrate/src/subscribe.rs:108").
+$tidy(CmpT, Values) := app(ref(std.set.elements, [TT]), app(app(ref(std.set.of_array, [TT]), CmpT), Values)).
 note $tidy :: doc("rust crates/substrate/src/subscribe.rs:108-112 subscribe::tidy [rules: bound-as-dictionary] -- A member's values, in order and without repeats, so that equal requests give equal selectors.").
 
