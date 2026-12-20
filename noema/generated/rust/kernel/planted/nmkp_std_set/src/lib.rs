@@ -3,11 +3,11 @@
 use std::sync::Arc;
 use nmkp_rt::*;
 
-pub fn k_std_set_has_d3ea80de_u_l_1(mut a0: Arc<str>) -> Arc<str> {
+pub fn k_std_set_has_d3ea80de_u_l_1(mut a0: Arc<String>) -> Arc<String> {
 return a0;
 }
 
-pub fn k_std_set_insert_9d1a40e7_u_l_0(mut a0: Arc<str>) -> Arc<str> {
+pub fn k_std_set_insert_9d1a40e7_u_l_0(mut a0: Arc<String>) -> Arc<String> {
 return a0;
 }
 

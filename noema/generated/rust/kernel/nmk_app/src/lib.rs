@@ -4,14 +4,7 @@ use std::sync::Arc;
 use nmk_rt::*;
 pub use nmk_std::*;
 pub use nmk_std_array::*;
-pub use nmk_std_char_cyc_1::*;
-pub use nmk_std_char_cyc_2::*;
-pub use nmk_std_char_cyc_3::*;
-pub use nmk_std_char_cyc_4::*;
-pub use nmk_std_char_cyc_5::*;
-pub use nmk_std_char_cyc_6::*;
-pub use nmk_std_char_cyc_7::*;
-pub use nmk_std_char_cyc_8::*;
+pub use nmk_std_char_cyc::*;
 pub use nmk_std_cmp::*;
 pub use nmk_std_crypto::*;
 pub use nmk_std_eq::*;
@@ -25,7 +18,6 @@ pub use nmk_strata_kernel_activation::*;
 pub use nmk_strata_kernel_agents_cyc_1::*;
 pub use nmk_strata_kernel_agents_cyc_10::*;
 pub use nmk_strata_kernel_agents_cyc_11::*;
-pub use nmk_strata_kernel_agents_cyc_12::*;
 pub use nmk_strata_kernel_agents_cyc_2::*;
 pub use nmk_strata_kernel_agents_cyc_3::*;
 pub use nmk_strata_kernel_agents_cyc_4::*;
@@ -37,22 +29,38 @@ pub use nmk_strata_kernel_agents_cyc_9::*;
 pub use nmk_strata_kernel_append_only::*;
 pub use nmk_strata_kernel_audience::*;
 pub use nmk_strata_kernel_automation::*;
+pub use nmk_strata_kernel_blocks::*;
 pub use nmk_strata_kernel_bulk::*;
+pub use nmk_strata_kernel_canon::*;
+pub use nmk_strata_kernel_capabilities::*;
 pub use nmk_strata_kernel_composite::*;
 pub use nmk_strata_kernel_debug_cyc_1::*;
 pub use nmk_strata_kernel_debug_cyc_2::*;
+pub use nmk_strata_kernel_declared_types::*;
 pub use nmk_strata_kernel_editor_rules::*;
 pub use nmk_strata_kernel_intent::*;
+pub use nmk_strata_kernel_json::*;
+pub use nmk_strata_kernel_json_de::*;
+pub use nmk_strata_kernel_json_decodes::*;
+pub use nmk_strata_kernel_json_str::*;
+pub use nmk_strata_kernel_json_types_1::*;
+pub use nmk_strata_kernel_json_types_2::*;
+pub use nmk_strata_kernel_json_world_cyc::*;
+pub use nmk_strata_kernel_ledger_chain::*;
+pub use nmk_strata_kernel_limits::*;
 pub use nmk_strata_kernel_model::*;
 pub use nmk_strata_kernel_normalise::*;
 pub use nmk_strata_kernel_products::*;
+pub use nmk_strata_kernel_query_plan::*;
 pub use nmk_strata_kernel_rule_reads::*;
+pub use nmk_strata_kernel_search::*;
 pub use nmk_strata_kernel_segment_flow::*;
 pub use nmk_strata_kernel_segments_Referencing::*;
 pub use nmk_strata_kernel_segments_SegmentTables::*;
 pub use nmk_strata_kernel_segments_SegmentWrite::*;
 pub use nmk_strata_kernel_state::*;
 pub use nmk_strata_kernel_subject_export::*;
+pub use nmk_strata_kernel_templates::*;
 pub use nmk_strata_kernel_types::*;
 pub use nmk_strata_kernel_ui::*;
 pub use nmk_strata_types_1::*;
@@ -87,7 +95,7 @@ pub fn nm_export_append_only__restore_refusal(mut a0: Arc<Vec<Tstrata_types_Reco
 return k_strata_kernel_append_only_restore_refusa_b154b650_u(a0, a1);
 }
 
-pub fn nm_export_approvals__Refusal__describe(mut a0: Tstrata_kernel_approvals_Refusal) -> Arc<str> {
+pub fn nm_export_approvals__Refusal__describe(mut a0: Tstrata_kernel_approvals_Refusal) -> Arc<String> {
 return k_strata_kernel_approvals_Refusal_describe_8cfa3d41(a0);
 }
 
@@ -123,11 +131,11 @@ pub fn nm_export_automation__reserved_prefix(mut a0: Tstrata_types_PrincipalId) 
 return k_strata_kernel_automation_reserved_prefix_555061cb(a0);
 }
 
-pub fn nm_export_blocks__ValueType__as_str(mut a0: Tstrata_kernel_blocks_ValueType) -> Arc<str> {
+pub fn nm_export_blocks__ValueType__as_str(mut a0: Tstrata_kernel_blocks_ValueType) -> Arc<String> {
 return k_strata_kernel_blocks_ValueType_as_str_72618c32(a0);
 }
 
-pub fn nm_export_bulk__BulkKind__name(mut a0: Tstrata_kernel_bulk_BulkKind) -> Arc<str> {
+pub fn nm_export_bulk__BulkKind__name(mut a0: Tstrata_kernel_bulk_BulkKind) -> Arc<String> {
 return k_strata_kernel_bulk_BulkKind_name_e60d307d(a0);
 }
 
@@ -147,7 +155,7 @@ pub fn nm_export_composite__check_fields(mut a0: Arc<Vec<Tstrata_types_FieldId>>
 return k_strata_kernel_composite_check_fields_3cb6f09c(a0);
 }
 
-pub fn nm_export_composite__fold(mut a0: Arc<str>) -> Arc<str> {
+pub fn nm_export_composite__fold(mut a0: Arc<String>) -> Arc<String> {
 return k_strata_kernel_composite_fold_35332b8d(a0);
 }
 
@@ -159,15 +167,15 @@ pub fn nm_export_composite__prefix_end(mut a0: Arc<Vec<u8>>) -> Tstd_Option_d710
 return k_strata_kernel_composite_prefix_end_8c47e146(a0);
 }
 
-pub fn nm_export_composite__string_prefix(mut a0: Arc<Vec<Tstrata_types_Value>>, mut a1: Arc<str>) -> Tstd_Option_d710a7be {
+pub fn nm_export_composite__string_prefix(mut a0: Arc<Vec<Tstrata_types_Value>>, mut a1: Arc<String>) -> Tstd_Option_d710a7be {
 return k_strata_kernel_composite_string_prefix_cc39bc6b_u(a0, a1);
 }
 
-pub fn nm_export_declared_types__TypeKind__as_str(mut a0: Tstrata_kernel_declared_types_TypeKind) -> Arc<str> {
+pub fn nm_export_declared_types__TypeKind__as_str(mut a0: Tstrata_kernel_declared_types_TypeKind) -> Arc<String> {
 return k_strata_kernel_declared_types_TypeKind_as_8b1f5239(a0);
 }
 
-pub fn nm_export_dependencies__ChangeClass__name(mut a0: Tstrata_kernel_dependencies_ChangeClass) -> Arc<str> {
+pub fn nm_export_dependencies__ChangeClass__name(mut a0: Tstrata_kernel_dependencies_ChangeClass) -> Arc<String> {
 return k_strata_kernel_dependencies_ChangeClass_n_6e857d2e(a0);
 }
 
@@ -231,7 +239,7 @@ pub fn nm_export_holds__pending_for(mut a0: Tstrata_types_TenantState, mut a1: T
 return k_strata_kernel_holds_pending_for_0743032f_u(a0, a1, a2);
 }
 
-pub fn nm_export_intent__DomainError__describe(mut a0: Tstrata_types_DomainError) -> Arc<str> {
+pub fn nm_export_intent__DomainError__describe(mut a0: Tstrata_types_DomainError) -> Arc<String> {
 return k_strata_kernel_intent_DomainError_describ_6f64c79e(a0);
 }
 
@@ -251,7 +259,7 @@ pub fn nm_export_ledger__anonymise(mut a0: Tstrata_types_LedgerState, mut a1: Ts
 return k_strata_kernel_ledger_anonymise_f4715a41_u(a0, a1);
 }
 
-pub fn nm_export_ledger__balance_needs(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_LedgerOwner, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<str>) -> Arc<Vec<Tstrata_types_StateNeed>> {
+pub fn nm_export_ledger__balance_needs(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_LedgerOwner, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<String>) -> Arc<Vec<Tstrata_types_StateNeed>> {
 return k_strata_kernel_ledger_balance_needs_54d19970_u(a0, a1, a2, a3);
 }
 
@@ -259,7 +267,7 @@ pub fn nm_export_ledger__declarations(mut a0: Tstrata_types_TenantSchema) -> Tst
 return k_strata_kernel_ledger_declarations_91c22ab5(a0);
 }
 
-pub fn nm_export_ledger__entries_needs(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_LedgerOwner, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<str>, mut a4: Tstd_Option_dc91a3d8, mut a5: Tstd_Option_e029f5cd) -> Tstrata_types_Result_2444e8aa {
+pub fn nm_export_ledger__entries_needs(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_LedgerOwner, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<String>, mut a4: Tstd_Option_dc91a3d8, mut a5: Tstd_Option_e029f5cd) -> Tstrata_types_Result_2444e8aa {
 return k_strata_kernel_ledger_entries_needs_f369df3b_u(a0, a1, a2, a3, a4, a5);
 }
 
@@ -275,7 +283,7 @@ pub fn nm_export_ledger__intent_needs(mut a0: Tstrata_types_TenantId, mut a1: Ar
 return k_strata_kernel_ledger_intent_needs_b95cc166_u(a0, a1);
 }
 
-pub fn nm_export_ledger__may_hear(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_Timestamp, mut a3: Tstrata_types_LedgerOwner, mut a4: Tstrata_types_LedgerUnit, mut a5: Arc<str>) -> u8 {
+pub fn nm_export_ledger__may_hear(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_Timestamp, mut a3: Tstrata_types_LedgerOwner, mut a4: Tstrata_types_LedgerUnit, mut a5: Arc<String>) -> u8 {
 return k_strata_kernel_ledger_may_hear_33bcf88c_u(a0, a1, a2, a3, a4, a5);
 }
 
@@ -303,11 +311,11 @@ pub fn nm_export_ledger__posting_needs(mut a0: Tstrata_types_TenantId, mut a1: T
 return k_strata_kernel_ledger_posting_needs_ea575041_u(a0, a1);
 }
 
-pub fn nm_export_ledger__ranked_needs(mut a0: Tstrata_types_LedgerUnit, mut a1: Arc<str>, mut a2: Tstrata_types_LedgerOrder, mut a3: u32, mut a4: Tstd_Option_e029f5cd) -> Tstrata_types_Result_2444e8aa {
+pub fn nm_export_ledger__ranked_needs(mut a0: Tstrata_types_LedgerUnit, mut a1: Arc<String>, mut a2: Tstrata_types_LedgerOrder, mut a3: u32, mut a4: Tstd_Option_e029f5cd) -> Tstrata_types_Result_2444e8aa {
 return k_strata_kernel_ledger_ranked_needs_6097b1c5_u(a0, a1, a2, a3, a4);
 }
 
-pub fn nm_export_ledger__read_balance(mut a0: Tstrata_types_State, mut a1: Tstrata_types_LedgerOwner, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<str>, mut a4: u8, mut a5: Tstrata_types_Context) -> Tstrata_types_Result_18778fd6 {
+pub fn nm_export_ledger__read_balance(mut a0: Tstrata_types_State, mut a1: Tstrata_types_LedgerOwner, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<String>, mut a4: u8, mut a5: Tstrata_types_Context) -> Tstrata_types_Result_18778fd6 {
 return k_strata_kernel_ledger_read_balance_ba483680_u(a0, a1, a2, a3, a4, a5);
 }
 
@@ -315,15 +323,15 @@ pub fn nm_export_ledger__read_definitions(mut a0: Tstrata_types_State, mut a1: T
 return k_strata_kernel_ledger_read_definitions_5894fe42_u(a0, a1);
 }
 
-pub fn nm_export_ledger__read_entries(mut a0: Tstrata_types_State, mut a1: Tstrata_types_LedgerOwner, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<str>, mut a4: Tstd_Option_dc91a3d8, mut a5: Tstd_Option_e029f5cd, mut a6: u8, mut a7: Tstrata_types_Context) -> Tstrata_types_Result_306a0492 {
+pub fn nm_export_ledger__read_entries(mut a0: Tstrata_types_State, mut a1: Tstrata_types_LedgerOwner, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<String>, mut a4: Tstd_Option_dc91a3d8, mut a5: Tstd_Option_e029f5cd, mut a6: u8, mut a7: Tstrata_types_Context) -> Tstrata_types_Result_306a0492 {
 return k_strata_kernel_ledger_read_entries_5ca58da7_u(a0, a1, a2, a3, a4, a5, a6, a7);
 }
 
-pub fn nm_export_ledger__read_ranked(mut a0: Tstrata_types_State, mut a1: Tstrata_types_LedgerUnit, mut a2: Arc<str>, mut a3: Tstrata_types_LedgerOrder, mut a4: u32, mut a5: Tstd_Option_e029f5cd, mut a6: Tstrata_types_Context) -> Tstrata_types_Result_d6a6af9b {
+pub fn nm_export_ledger__read_ranked(mut a0: Tstrata_types_State, mut a1: Tstrata_types_LedgerUnit, mut a2: Arc<String>, mut a3: Tstrata_types_LedgerOrder, mut a4: u32, mut a5: Tstd_Option_e029f5cd, mut a6: Tstrata_types_Context) -> Tstrata_types_Result_d6a6af9b {
 return k_strata_kernel_ledger_read_ranked_ee486932_u(a0, a1, a2, a3, a4, a5, a6);
 }
 
-pub fn nm_export_ledger__read_tree_balance(mut a0: Tstrata_types_State, mut a1: Tstrata_types_LedgerPoolName, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<str>, mut a4: Tstrata_types_Context) -> Tstrata_types_Result_18778fd6 {
+pub fn nm_export_ledger__read_tree_balance(mut a0: Tstrata_types_State, mut a1: Tstrata_types_LedgerPoolName, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<String>, mut a4: Tstrata_types_Context) -> Tstrata_types_Result_18778fd6 {
 return k_strata_kernel_ledger_read_tree_balance_5274675e_u(a0, a1, a2, a3, a4);
 }
 
@@ -339,7 +347,7 @@ pub fn nm_export_ledger__tidy_state(mut a0: Tstd_Option_7f437f1b) -> Tstd_Option
 return k_strata_kernel_ledger_tidy_state_f7aadfe2(a0);
 }
 
-pub fn nm_export_ledger__tree_needs(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_LedgerPoolName, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<str>) -> Arc<Vec<Tstrata_types_StateNeed>> {
+pub fn nm_export_ledger__tree_needs(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_LedgerPoolName, mut a2: Tstrata_types_LedgerUnit, mut a3: Arc<String>) -> Arc<Vec<Tstrata_types_StateNeed>> {
 return k_strata_kernel_ledger_tree_needs_288dc18c_u(a0, a1, a2, a3);
 }
 
@@ -359,7 +367,7 @@ pub fn nm_export_ledger_expiry__needs(mut a0: Tstrata_types_LedgerUnit, mut a1: 
 return k_strata_kernel_ledger_expiry_needs_eeb9dc85_u(a0, a1);
 }
 
-pub fn nm_export_ledger_policy__account_permitted(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_Timestamp, mut a3: Tstd_Option_fa0a2375, mut a4: Tstrata_types_LedgerUnit, mut a5: Arc<str>) -> u8 {
+pub fn nm_export_ledger_policy__account_permitted(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_Timestamp, mut a3: Tstd_Option_fa0a2375, mut a4: Tstrata_types_LedgerUnit, mut a5: Arc<String>) -> u8 {
 return k_strata_kernel_ledger_policy_account_perm_667cf088_u(a0, a1, a2, a3, a4, a5);
 }
 
@@ -371,7 +379,7 @@ pub fn nm_export_ledger_policy__entry_permitted(mut a0: Tstrata_types_TenantStat
 return k_strata_kernel_ledger_policy_entry_permit_dfd4e427_u(a0, a1, a2, a3, a4);
 }
 
-pub fn nm_export_ledger_policy__entry_permitted_for(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_Timestamp, mut a3: Tstrata_types_LedgerOwner, mut a4: Tstrata_types_LedgerUnit, mut a5: Arc<str>, mut a6: Tstrata_types_LedgerEntry) -> u8 {
+pub fn nm_export_ledger_policy__entry_permitted_for(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_Timestamp, mut a3: Tstrata_types_LedgerOwner, mut a4: Tstrata_types_LedgerUnit, mut a5: Arc<String>, mut a6: Tstrata_types_LedgerEntry) -> u8 {
 return k_strata_kernel_ledger_policy_entry_permit_90159879_u(a0, a1, a2, a3, a4, a5, a6);
 }
 
@@ -423,7 +431,7 @@ pub fn nm_export_query_plan__index_pairs(mut a0: Tstrata_types_TenantSchema) -> 
 return k_strata_kernel_query_plan_index_pairs_48406927(a0);
 }
 
-pub fn nm_export_query_plan__plan_name(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_QueryDef, mut a2: Tstd_Option_bb81b09c) -> Arc<str> {
+pub fn nm_export_query_plan__plan_name(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_QueryDef, mut a2: Tstd_Option_bb81b09c) -> Arc<String> {
 return k_strata_kernel_query_plan_plan_name_dc20b6cf_u(a0, a1, a2);
 }
 
@@ -471,19 +479,19 @@ pub fn nm_export_rewrite__new_cells(mut a0: Tstrata_types_SchemaChange, mut a1: 
 return k_strata_kernel_rewrite_new_cells_04ff42d5_u(a0, a1);
 }
 
-pub fn nm_export_rule_reads__balance(mut a0: Tstrata_kernel_rules_Lookup, mut a1: Tstrata_types_Principal, mut a2: Arc<str>, mut a3: Arc<str>) -> Tstrata_types_Result_bfc7cff4 {
+pub fn nm_export_rule_reads__balance(mut a0: Tstrata_kernel_rules_Lookup, mut a1: Tstrata_types_Principal, mut a2: Arc<String>, mut a3: Arc<String>) -> Tstrata_types_Result_bfc7cff4 {
 return k_strata_kernel_rule_reads_balance_1bf90f2c_u(a0, a1, a2, a3);
 }
 
-pub fn nm_export_rule_reads__balance_account(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_Principal, mut a2: Arc<str>, mut a3: Arc<str>) -> Tstd_Option_bf4275f8 {
+pub fn nm_export_rule_reads__balance_account(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_Principal, mut a2: Arc<String>, mut a3: Arc<String>) -> Tstd_Option_bf4275f8 {
 return k_strata_kernel_rule_reads_balance_account_3000616e_u(a0, a1, a2, a3);
 }
 
-pub fn nm_export_rule_reads__balance_need(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_Principal, mut a2: Arc<str>, mut a3: Arc<str>) -> Tstd_Option_d7d56b19 {
+pub fn nm_export_rule_reads__balance_need(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_Principal, mut a2: Arc<String>, mut a3: Arc<String>) -> Tstd_Option_d7d56b19 {
 return k_strata_kernel_rule_reads_balance_need_861697d4_u(a0, a1, a2, a3);
 }
 
-pub fn nm_export_rule_reads__setting(mut a0: Tstrata_kernel_rules_Lookup, mut a1: Tstrata_types_Principal, mut a2: Arc<str>) -> Tstrata_types_Result_bfc7cff4 {
+pub fn nm_export_rule_reads__setting(mut a0: Tstrata_kernel_rules_Lookup, mut a1: Tstrata_types_Principal, mut a2: Arc<String>) -> Tstrata_types_Result_bfc7cff4 {
 return k_strata_kernel_rule_reads_setting_a002ea08_u(a0, a1, a2);
 }
 
@@ -495,11 +503,11 @@ pub fn nm_export_rules__owners_of(mut a0: Tstrata_types_TenantState) -> Tstd_Set
 return k_strata_kernel_rules_owners_of_6c59172a(a0);
 }
 
-pub fn nm_export_search__SearchCursor__decode(mut a0: Arc<str>) -> Tstd_Option_b2fc6127 {
+pub fn nm_export_search__SearchCursor__decode(mut a0: Arc<String>) -> Tstd_Option_b2fc6127 {
 return k_strata_kernel_search_SearchCursor_decode_2dea1a6f(a0);
 }
 
-pub fn nm_export_search__SearchCursor__encode(mut a0: Tstrata_kernel_search_SearchCursor) -> Arc<str> {
+pub fn nm_export_search__SearchCursor__encode(mut a0: Tstrata_kernel_search_SearchCursor) -> Arc<String> {
 return k_strata_kernel_search_SearchCursor_encode_8657b833(a0);
 }
 
@@ -539,11 +547,11 @@ pub fn nm_export_segment_flow__subject_of(mut a0: Tstrata_kernel_rules_Lookup, m
 return k_strata_kernel_segment_flow_subject_of_8ce58c8c_u(a0, a1, a2);
 }
 
-pub fn nm_export_segments__BatchScope__key(mut a0: Tstrata_kernel_segments_BatchScope) -> Arc<str> {
+pub fn nm_export_segments__BatchScope__key(mut a0: Tstrata_kernel_segments_BatchScope) -> Arc<String> {
 return k_strata_kernel_segments_BatchScope_key_9f4db964(a0);
 }
 
-pub fn nm_export_segments__Reads__field_names(mut a0: Tstrata_kernel_segments_Reads, mut a1: Tstrata_types_ObjectTypeId) -> Arc<Vec<Arc<str>>> {
+pub fn nm_export_segments__Reads__field_names(mut a0: Tstrata_kernel_segments_Reads, mut a1: Tstrata_types_ObjectTypeId) -> Arc<Vec<Arc<String>>> {
 return k_strata_kernel_segments_Reads_field_names_aed2ab3f_u(a0, a1);
 }
 
@@ -635,7 +643,7 @@ pub fn nm_export_segments__define(mut a0: Tstrata_types_TenantState, mut a1: Arc
 return k_strata_kernel_segments_define_33ed1fd6_u(a0, a1, a2, a3);
 }
 
-pub fn nm_export_segments__definer_problems(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_ObjectTypeId, mut a3: Tstrata_types_FieldId, mut a4: Tstrata_kernel_segments_Reads) -> Arc<Vec<Arc<str>>> {
+pub fn nm_export_segments__definer_problems(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_ObjectTypeId, mut a3: Tstrata_types_FieldId, mut a4: Tstrata_kernel_segments_Reads) -> Arc<Vec<Arc<String>>> {
 return k_strata_kernel_segments_definer_problems_777608ef_u(a0, a1, a2, a3, a4);
 }
 
@@ -655,7 +663,7 @@ pub fn nm_export_segments__from_decl(mut a0: Tstrata_types_TenantId, mut a1: Tst
 return k_strata_kernel_segments_from_decl_aa20516d_u(a0, a1, a2, a3, a4);
 }
 
-pub fn nm_export_segments__holds_capability(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Arc<str>) -> u8 {
+pub fn nm_export_segments__holds_capability(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Arc<String>) -> u8 {
 return k_strata_kernel_segments_holds_capability_2de2fb15_u(a0, a1, a2);
 }
 
@@ -699,7 +707,7 @@ pub fn nm_export_segments__preview(mut a0: Tstrata_types_State, mut a1: Tstrata_
 return k_strata_kernel_segments_preview_d431df6f_u(a0, a1, a2, a3, a4, a5);
 }
 
-pub fn nm_export_segments__principal_field_problems(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_ObjectTypeId, mut a2: Tstrata_types_FieldId) -> Arc<Vec<Arc<str>>> {
+pub fn nm_export_segments__principal_field_problems(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_ObjectTypeId, mut a2: Tstrata_types_FieldId) -> Arc<Vec<Arc<String>>> {
 return k_strata_kernel_segments_principal_field_p_ce588556_u(a0, a1, a2);
 }
 
@@ -711,7 +719,7 @@ pub fn nm_export_segments__remove(mut a0: Tstrata_types_TenantState, mut a1: Arc
 return k_strata_kernel_segments_remove_68458c0f_u(a0, a1, a2, a3);
 }
 
-pub fn nm_export_segments__schema_change_problems(mut a0: Arc<Vec<Tstrata_kernel_segments_Segment>>, mut a1: Tstrata_types_TenantSchema, mut a2: Tstrata_types_TenantSchema) -> Arc<Vec<Arc<str>>> {
+pub fn nm_export_segments__schema_change_problems(mut a0: Arc<Vec<Tstrata_kernel_segments_Segment>>, mut a1: Tstrata_types_TenantSchema, mut a2: Tstrata_types_TenantSchema) -> Arc<Vec<Arc<String>>> {
 return k_strata_kernel_segments_schema_change_pro_41fe6d64_u(a0, a1, a2);
 }
 
@@ -743,7 +751,7 @@ pub fn nm_export_segments__test_predicate(mut a0: Tstrata_types_State, mut a1: T
 return k_strata_kernel_segments_test_predicate_29f63135_u(a0, a1, a2, a3, a4, a5);
 }
 
-pub fn nm_export_settings__CopyDependency__key_part(mut a0: Tstrata_kernel_settings_CopyDependency) -> Arc<str> {
+pub fn nm_export_settings__CopyDependency__key_part(mut a0: Tstrata_kernel_settings_CopyDependency) -> Arc<String> {
 return k_strata_kernel_settings_CopyDependency_ke_1c039856(a0);
 }
 
@@ -819,7 +827,7 @@ pub fn nm_export_summary__answer(mut a0: Tstrata_types_State, mut a1: Tstrata_ty
 return k_strata_kernel_summary_answer_94a35133_u(a0, a1, a2);
 }
 
-pub fn nm_export_summary__differences(mut a0: Tstrata_types_SummaryState, mut a1: Tstrata_types_SummaryState) -> Arc<Vec<Arc<str>>> {
+pub fn nm_export_summary__differences(mut a0: Tstrata_types_SummaryState, mut a1: Tstrata_types_SummaryState) -> Arc<Vec<Arc<String>>> {
 return k_strata_kernel_summary_differences_fdc31a59_u(a0, a1);
 }
 
@@ -827,7 +835,7 @@ pub fn nm_export_summary__in_audience(mut a0: Tstrata_types_TenantState, mut a1:
 return k_strata_kernel_summary_in_audience_17598c2d_u(a0, a1, a2);
 }
 
-pub fn nm_export_summary__may_see(mut a0: Tstrata_types_TenantState, mut a1: Arc<str>, mut a2: Tstrata_types_Principal) -> Tstrata_types_Result_6525f067 {
+pub fn nm_export_summary__may_see(mut a0: Tstrata_types_TenantState, mut a1: Arc<String>, mut a2: Tstrata_types_Principal) -> Tstrata_types_Result_6525f067 {
 return k_strata_kernel_summary_may_see_f194e755_u(a0, a1, a2);
 }
 
@@ -835,7 +843,7 @@ pub fn nm_export_summary__merge_group(mut a0: Tstd_Option_bf1896d2, mut a1: Tstr
 return k_strata_kernel_summary_merge_group_93fb00f1_u(a0, a1);
 }
 
-pub fn nm_export_summary__plan(mut a0: Tstrata_types_State, mut a1: Tstrata_types_AggregateRequest, mut a2: Tstrata_types_Context) -> Arc<Vec<Arc<str>>> {
+pub fn nm_export_summary__plan(mut a0: Tstrata_types_State, mut a1: Tstrata_types_AggregateRequest, mut a2: Tstrata_types_Context) -> Arc<Vec<Arc<String>>> {
 return k_strata_kernel_summary_plan_bceb590f_u(a0, a1, a2);
 }
 
@@ -883,11 +891,11 @@ pub fn nm_export_world__World__aggregate(mut a0: Tstrata_kernel_world_World, mut
 return k_strata_kernel_world_World_aggregate_6bc9652f_u(a0, a1, a2);
 }
 
-pub fn nm_export_world__World__hash(mut a0: Tstrata_kernel_world_World) -> Arc<str> {
+pub fn nm_export_world__World__hash(mut a0: Tstrata_kernel_world_World) -> Arc<String> {
 return k_strata_kernel_world_World_hash_94f163f7(a0);
 }
 
-pub fn nm_export_world__World__tenant_hash(mut a0: Tstrata_kernel_world_World, mut a1: Tstrata_types_TenantId) -> Arc<str> {
+pub fn nm_export_world__World__tenant_hash(mut a0: Tstrata_kernel_world_World, mut a1: Tstrata_types_TenantId) -> Arc<String> {
 return k_strata_kernel_world_World_tenant_hash_a419df17_u(a0, a1);
 }
 

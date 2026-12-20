@@ -151,28 +151,7 @@ debug = false
 [profile.dev.package.nmk_std_array]
 opt-level = 0
 debug = false
-[profile.dev.package.nmk_std_char_cyc_1]
-opt-level = 0
-debug = false
-[profile.dev.package.nmk_std_char_cyc_2]
-opt-level = 0
-debug = false
-[profile.dev.package.nmk_std_char_cyc_3]
-opt-level = 0
-debug = false
-[profile.dev.package.nmk_std_char_cyc_4]
-opt-level = 0
-debug = false
-[profile.dev.package.nmk_std_char_cyc_5]
-opt-level = 0
-debug = false
-[profile.dev.package.nmk_std_char_cyc_6]
-opt-level = 0
-debug = false
-[profile.dev.package.nmk_std_char_cyc_7]
-opt-level = 0
-debug = false
-[profile.dev.package.nmk_std_char_cyc_8]
+[profile.dev.package.nmk_std_char_cyc]
 opt-level = 0
 debug = false
 [profile.dev.package.nmk_std_cmp]
@@ -214,9 +193,6 @@ debug = false
 [profile.dev.package.nmk_strata_kernel_agents_cyc_11]
 opt-level = 0
 debug = false
-[profile.dev.package.nmk_strata_kernel_agents_cyc_12]
-opt-level = 0
-debug = false
 [profile.dev.package.nmk_strata_kernel_agents_cyc_2]
 opt-level = 0
 debug = false
@@ -250,7 +226,16 @@ debug = false
 [profile.dev.package.nmk_strata_kernel_automation]
 opt-level = 0
 debug = false
+[profile.dev.package.nmk_strata_kernel_blocks]
+opt-level = 0
+debug = false
 [profile.dev.package.nmk_strata_kernel_bulk]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_canon]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_capabilities]
 opt-level = 0
 debug = false
 [profile.dev.package.nmk_strata_kernel_composite]
@@ -262,10 +247,40 @@ debug = false
 [profile.dev.package.nmk_strata_kernel_debug_cyc_2]
 opt-level = 0
 debug = false
+[profile.dev.package.nmk_strata_kernel_declared_types]
+opt-level = 0
+debug = false
 [profile.dev.package.nmk_strata_kernel_editor_rules]
 opt-level = 0
 debug = false
 [profile.dev.package.nmk_strata_kernel_intent]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_json]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_json_de]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_json_decodes]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_json_str]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_json_types_1]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_json_types_2]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_json_world_cyc]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_ledger_chain]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_limits]
 opt-level = 0
 debug = false
 [profile.dev.package.nmk_strata_kernel_model]
@@ -277,7 +292,13 @@ debug = false
 [profile.dev.package.nmk_strata_kernel_products]
 opt-level = 0
 debug = false
+[profile.dev.package.nmk_strata_kernel_query_plan]
+opt-level = 0
+debug = false
 [profile.dev.package.nmk_strata_kernel_rule_reads]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_search]
 opt-level = 0
 debug = false
 [profile.dev.package.nmk_strata_kernel_segment_flow]
@@ -296,6 +317,9 @@ debug = false
 opt-level = 0
 debug = false
 [profile.dev.package.nmk_strata_kernel_subject_export]
+opt-level = 0
+debug = false
+[profile.dev.package.nmk_strata_kernel_templates]
 opt-level = 0
 debug = false
 [profile.dev.package.nmk_strata_kernel_types]
@@ -325,28 +349,7 @@ debug = false
 [profile.dev.package.nmkp_std_array]
 opt-level = 0
 debug = false
-[profile.dev.package.nmkp_std_char_cyc_1]
-opt-level = 0
-debug = false
-[profile.dev.package.nmkp_std_char_cyc_2]
-opt-level = 0
-debug = false
-[profile.dev.package.nmkp_std_char_cyc_3]
-opt-level = 0
-debug = false
-[profile.dev.package.nmkp_std_char_cyc_4]
-opt-level = 0
-debug = false
-[profile.dev.package.nmkp_std_char_cyc_5]
-opt-level = 0
-debug = false
-[profile.dev.package.nmkp_std_char_cyc_6]
-opt-level = 0
-debug = false
-[profile.dev.package.nmkp_std_char_cyc_7]
-opt-level = 0
-debug = false
-[profile.dev.package.nmkp_std_char_cyc_8]
+[profile.dev.package.nmkp_std_char_cyc]
 opt-level = 0
 debug = false
 [profile.dev.package.nmkp_std_cmp]
@@ -398,6 +401,9 @@ debug = false
 opt-level = 0
 debug = false
 [profile.dev.package.nmkp_strata_kernel_agents_cyc_7]
+opt-level = 0
+debug = false
+[profile.dev.package.nmkp_strata_kernel_agents_cyc_8]
 opt-level = 0
 debug = false
 [profile.dev.package.nmkp_strata_kernel_append_only]

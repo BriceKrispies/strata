@@ -39,7 +39,7 @@ return r_3;
 
 pub fn k_std_int_div_euclid_e279a2e8_u(mut a0: Big, mut a1: Big) -> Big {
 if (__nm_beq(a1.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.div_euclid", &*(Arc::<str>::from("division by zero")));
+__nm_fail("std.int.div_euclid", &*{Arc::new(String::from("division by zero"))});
 } else {
 }
 return __nm_bediv(a0, a1);
@@ -68,7 +68,7 @@ t_1 = __nm_beq(a1.clone(), t_0);
 if (t_1) != 0 {
 t_2 = Big::S(1i64);
 if (__nm_beq(a1.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.div_trunc", &*(Arc::<str>::from("division by zero")));
+__nm_fail("std.int.div_trunc", &*{Arc::new(String::from("division by zero"))});
 } else {
 }
 r_16 = __nm_bediv(t_2, a1);
@@ -88,7 +88,7 @@ r_8 = __nm_bneg(a1.clone());
 r_8 = a1.clone();
 }
 if (__nm_beq(r_8.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.div_trunc", &*(Arc::<str>::from("division by zero")));
+__nm_fail("std.int.div_trunc", &*{Arc::new(String::from("division by zero"))});
 } else {
 }
 x_9 = __nm_bediv(r_5, r_8);
@@ -189,13 +189,13 @@ r_10 = a1;
 } else {
 t_2 = Big::S(2i64);
 if (__nm_beq(t_2.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.pow_go", &*(Arc::<str>::from("division by zero")));
+__nm_fail("std.int.pow_go", &*{Arc::new(String::from("division by zero"))});
 } else {
 }
 t_3 = __nm_bediv(a0.clone(), t_2);
 t_4 = Big::S(2i64);
 if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.pow_go", &*(Arc::<str>::from("division by zero")));
+__nm_fail("std.int.pow_go", &*{Arc::new(String::from("division by zero"))});
 } else {
 }
 t_5 = __nm_bemod(a0, t_4);
@@ -221,7 +221,7 @@ return r_10;
 
 pub fn k_std_int_rem_euclid_cb15806e_u(mut a0: Big, mut a1: Big) -> Big {
 if (__nm_beq(a1.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.rem_euclid", &*(Arc::<str>::from("division by zero")));
+__nm_fail("std.int.rem_euclid", &*{Arc::new(String::from("division by zero"))});
 } else {
 }
 return __nm_bemod(a0, a1);

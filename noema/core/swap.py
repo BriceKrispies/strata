@@ -73,8 +73,10 @@ def planted_files(crate):
 
 def skeleton_bin():
     manifest = STRATA / "noema" / "skeleton" / "Cargo.toml"
-    run(["cargo", "build", "--release", "--quiet", "--manifest-path", manifest])
-    return STRATA / "noema" / "skeleton" / "target" / "release" / "strata-nl-skeleton"
+    # The target directory is named: with $CARGO_TARGET_DIR set, the binary would be built elsewhere.
+    target = STRATA / "noema" / "skeleton" / "target"
+    run(["cargo", "build", "--release", "--quiet", "--manifest-path", manifest, "--target-dir", target])
+    return target / "release" / "strata-nl-skeleton"
 
 
 def skeleton_args(crate, crate_dir, prefix, scratch):
