@@ -29,7 +29,8 @@
 and fails if any output differs from what is committed (the swap is idempotent on its own output).
 
 noema-lang and noema-emit-app come from --noema-lang/--emit, $NOEMA_LANG/$NOEMA_EMIT, or
-../noema/.lake/build/bin beside the Strata checkout. Standard library only.
+../noema/.lake/build/bin beside the Strata checkout, and must be builds of the Noema revision pinned in
+noema/core/noema-rev: another is refused with the reason (check.noema_tool), never passed over. Standard library only.
 """
 import argparse
 import filecmp
@@ -70,10 +71,7 @@ CRATES_BY_PACKAGE = {package(c): CRATES[c][0] for c in CRATES}
 
 
 def tool(explicit, env, name):
-    for cand in (explicit, os.environ.get(env), str(STRATA.parent / "noema" / ".lake" / "build" / "bin" / name)):
-        if cand and pathlib.Path(cand).is_file():
-            return pathlib.Path(cand).resolve()
-    sys.exit(f"swap: {name} not found; pass it or set ${env}")
+    return check.noema_tool(explicit, env, name, "swap")
 
 
 def run(cmd, **kw):

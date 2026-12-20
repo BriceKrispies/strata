@@ -1,0 +1,5 @@
+# The Noema revision Strata's translations are checked, agreed and emitted with (check.py, agree.py,
+# swap.py): its master after PR #27 (emit in place). The committed emissions under
+# noema/generated/rust/ are this revision's output. A script refuses noema-lang or noema-emit-app built
+# from any other revision (check.noema_tool). Move the pin and re-run every swap together.
+72c2f69ad5266aa9e68a593dc911c173d2bfe95a

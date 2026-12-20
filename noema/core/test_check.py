@@ -63,3 +63,55 @@ class Dependencies(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoemaRevision(unittest.TestCase):
+    """check.noema_build_problem: a Noema binary is used only when it is a build of the pinned revision."""
+
+    def setUp(self):
+        import os
+        import subprocess
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name) / "noema"
+        (self.root / ".lake" / "build" / "bin").mkdir(parents=True)
+        (self.root / "Main.lean").write_text("def main := 1\n")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+                   GIT_COMMITTER_EMAIL="t@t")
+        git = lambda *a: subprocess.run(["git", "-C", str(self.root), *a], check=True, capture_output=True,
+                                        text=True, env=env).stdout.strip()
+        git("init", "-q")
+        git("add", "Main.lean")
+        git("commit", "-q", "-m", "one")
+        self.rev = git("rev-parse", "HEAD")
+        self.binary = self.root / ".lake" / "build" / "bin" / "noema-lang"
+        self.binary.write_text("")
+        os.utime(self.root / "Main.lean", (1, 1))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_build_of_the_pinned_revision_passes(self):
+        self.assertIsNone(check.noema_build_problem(self.binary, self.rev))
+
+    def test_another_revision_is_refused(self):
+        problem = check.noema_build_problem(self.binary, "0" * 40)
+        self.assertIn("not the pinned 000000000000", problem)
+
+    def test_a_changed_source_is_refused(self):
+        (self.root / "Main.lean").write_text("def main := 2\n")
+        self.assertIn("changed Noema sources", check.noema_build_problem(self.binary, self.rev))
+
+    def test_a_binary_older_than_a_source_is_refused(self):
+        import os
+        os.utime(self.binary, (0, 0))
+        self.assertIn("older than 1 of its checkout's sources", check.noema_build_problem(self.binary, self.rev))
+
+    def test_a_binary_outside_a_checkout_is_refused(self):
+        other = pathlib.Path(self.tmp.name) / "noema-lang"
+        other.write_text("")
+        self.assertIn("cannot be read", check.noema_build_problem(other, self.rev))
+
+    def test_the_pin_is_one_full_commit_id(self):
+        import re
+        self.assertRegex(check.pinned_noema_rev(), re.compile(r"^[0-9a-f]{40}$"))

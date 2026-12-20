@@ -11,7 +11,8 @@
    module; with --holes, all holes.
 
 noema-lang comes from --noema-lang, $NOEMA_LANG, or ../noema/.lake/build/bin/noema-lang beside the
-Strata checkout. On Linux it needs a large stack; the script raises the soft limit itself.
+Strata checkout, and must be a build of the Noema revision pinned in noema/core/noema-rev (refused
+otherwise). On Linux it needs a large stack; the script raises the soft limit itself.
 Standard library only.
 """
 import argparse
@@ -32,12 +33,74 @@ SPEC = STRATA / "noema" / "spec"
 CACHE = pathlib.Path(os.environ["NOEMA_CORE_CACHE"]) if os.environ.get("NOEMA_CORE_CACHE") else HERE / ".cache"
 
 
-def noema_lang(explicit):
-    for cand in (explicit, os.environ.get("NOEMA_LANG"),
-                 str(STRATA.parent / "noema" / ".lake" / "build" / "bin" / "noema-lang")):
+# The Noema revision whose binaries every script here must use (noema/core/noema-rev). A binary of
+# another revision type-checks and emits differently, and one silently taken from a stale checkout
+# failed with dangling references that named nothing about the build (docs/design/noema-swap-in.md,
+# "The pinned Noema revision").
+NOEMA_REV_FILE = HERE / "noema-rev"
+# What a Noema binary is built from: its checkout's tracked files of these kinds.
+NOEMA_SOURCES = ("*.lean", "lakefile.lean", "lakefile.toml", "lake-manifest.json", "lean-toolchain")
+
+
+def pinned_noema_rev():
+    lines = [l.strip() for l in NOEMA_REV_FILE.read_text(encoding="utf-8").splitlines()]
+    revs = [l for l in lines if l and not l.startswith("#")]
+    if len(revs) != 1 or not re.fullmatch(r"[0-9a-f]{40}", revs[0]):
+        sys.exit(f"noema: {NOEMA_REV_FILE.relative_to(STRATA)} must hold one full commit id")
+    return revs[0]
+
+
+def git(root, *args):
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+
+
+def noema_build_problem(binary, pinned):
+    """Why `binary` is not a build of Noema at `pinned`, or None when it is.
+
+    A Noema binary carries no revision, so it is read from where Lake puts it: `<checkout>/.lake/
+    build/bin/<name>`. It is a build of `pinned` when the checkout's HEAD is `pinned`, no tracked
+    source differs from HEAD, and the binary is newer than every tracked source (a checkout moved
+    after the build leaves the binary older than the sources it changed)."""
+    bin_dir = binary.parent
+    if not (bin_dir.name == "bin" and bin_dir.parent.name == "build" and bin_dir.parent.parent.name == ".lake"):
+        return f"{binary} is not in a Noema checkout's .lake/build/bin, so its revision cannot be read"
+    root = bin_dir.parent.parent.parent
+    head = git(root, "rev-parse", "HEAD")
+    if head.returncode != 0:
+        return f"{root} (holding {binary.name}) is not a git checkout, so its revision cannot be read"
+    head = head.stdout.strip()
+    if head != pinned:
+        return (f"{binary} is built from Noema {head[:12]}, not the pinned {pinned[:12]} "
+                f"({NOEMA_REV_FILE.relative_to(STRATA)})")
+    changed = git(root, "status", "--porcelain", "--untracked-files=no", "--", *NOEMA_SOURCES)
+    if changed.returncode != 0 or changed.stdout.strip():
+        first = changed.stdout.strip().splitlines()[:3] if changed.returncode == 0 else [changed.stderr.strip()]
+        return f"{root} has changed Noema sources ({'; '.join(first)}), so {binary.name} is not a build of {pinned[:12]}"
+    tracked = git(root, "ls-files", "-z", "--", *NOEMA_SOURCES)
+    built = binary.stat().st_mtime
+    newer = [f for f in tracked.stdout.split("\0") if f and (root / f).is_file() and (root / f).stat().st_mtime > built]
+    if newer:
+        return (f"{binary} is older than {len(newer)} of its checkout's sources ({newer[0]}, ..): it was built "
+                f"before the checkout moved to {pinned[:12]}; rebuild it (lake build)")
+    return None
+
+
+def noema_tool(explicit, env, name, who):
+    """The Noema binary `name`: from the explicit path, $env, or ../noema/.lake/build/bin beside the
+    Strata checkout, the first that exists. It must be a build of the pinned revision: any other is
+    refused with the reason, never passed over for the next candidate."""
+    for cand in (explicit, os.environ.get(env), str(STRATA.parent / "noema" / ".lake" / "build" / "bin" / name)):
         if cand and pathlib.Path(cand).is_file():
-            return pathlib.Path(cand).resolve()
-    sys.exit("check: noema-lang not found; pass --noema-lang or set NOEMA_LANG")
+            binary = pathlib.Path(cand).resolve()
+            problem = noema_build_problem(binary, pinned_noema_rev())
+            if problem:
+                sys.exit(f"{who}: refusing {name}: {problem}. Point ${env} at a build of the pinned revision.")
+            return binary
+    sys.exit(f"{who}: {name} not found; pass it or set ${env}")
+
+
+def noema_lang(explicit):
+    return noema_tool(explicit, "NOEMA_LANG", "noema-lang", "check")
 
 
 def raise_stack():
