@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use nmv_rt::*;
 
-pub fn k_std_utf8_width_51d15399_u(mut a0: Arc<str>, mut a1: Big) -> Big {
+pub fn k_std_utf8_width_51d15399_u(mut a0: Arc<String>, mut a1: Big) -> Big {
 let mut t_0: Big = Big::default();
 let mut t_1: u8 = 0u8;
 let mut x_2: Big = Big::default();
@@ -16,12 +16,12 @@ let mut t_8: u8 = 0u8;
 let mut r_9: Big = Big::default();
 let mut r_10: Big = Big::default();
 let mut r_11: Big = Big::default();
-t_0 = __nm_bofu(((__nm_sblen(&*(a0.clone()))) as u128));
+t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_0, a1.clone())))) != 0 {
-__nm_fail("std.utf8.width", &*(Arc::<str>::from("str.byteAt: index out of range")));
+__nm_fail("std.utf8.width", &*{Arc::new(String::from("str.byteAt: index out of range"))});
 } else {
 }
-t_1 = __nm_sbat(&*(a0), ((__nm_btos(a1)) as u64));
+t_1 = __nm_sbat(&*{a0}, ((__nm_btos(a1)) as u64));
 x_2 = __nm_bofu(((t_1) as u128));
 t_3 = Big::S(128i64);
 t_4 = __nm_blt(x_2.clone(), t_3);

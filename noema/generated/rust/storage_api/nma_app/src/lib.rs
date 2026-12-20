@@ -3,18 +3,6 @@
 use std::sync::Arc;
 use nma_rt::*;
 pub use nma_std::*;
-pub use nma_std_array::*;
-pub use nma_std_char::*;
-pub use nma_std_cmp::*;
-pub use nma_std_crypto::*;
-pub use nma_std_eq::*;
-pub use nma_std_int::*;
-pub use nma_std_set::*;
-pub use nma_std_str_cyc_1::*;
-pub use nma_std_str_cyc_2::*;
-pub use nma_std_str_cyc_3::*;
-pub use nma_std_str_cyc_4::*;
-pub use nma_std_utf8::*;
 pub use nma_strata_kernel_automation::*;
 pub use nma_strata_kernel_canon::*;
 pub use nma_strata_kernel_debug::*;
@@ -44,35 +32,35 @@ pub fn nm_export_covering__read_asking(mut a0: Tstrata_types_State, mut a1: Tstr
 return k_strata_storage_api_covering_read_asking_b5dea699_u(a0, a1, a2, a3);
 }
 
-pub fn nm_export_generation__Generation__nonce_hex(mut a0: Tstrata_storage_api_generation_Generation) -> Arc<str> {
+pub fn nm_export_generation__Generation__nonce_hex(mut a0: Tstrata_storage_api_generation_Generation) -> Arc<String> {
 return k_strata_storage_api_generation_Generation_cf74b15c(a0);
 }
 
-pub fn nm_export_jobs__ExceptionKind__as_str(mut a0: Tstrata_storage_api_jobs_ExceptionKind) -> Arc<str> {
+pub fn nm_export_jobs__ExceptionKind__as_str(mut a0: Tstrata_storage_api_jobs_ExceptionKind) -> Arc<String> {
 return k_strata_storage_api_jobs_ExceptionKind_as_8ce582e1(a0);
 }
 
-pub fn nm_export_jobs__ExceptionKind__parse(mut a0: Arc<str>) -> Tstd_Option_1758e262 {
+pub fn nm_export_jobs__ExceptionKind__parse(mut a0: Arc<String>) -> Tstd_Option_1758e262 {
 return k_strata_storage_api_jobs_ExceptionKind_pa_ffb13f19(a0);
 }
 
-pub fn nm_export_jobs__JobState__as_str(mut a0: Tstrata_storage_api_jobs_JobState) -> Arc<str> {
+pub fn nm_export_jobs__JobState__as_str(mut a0: Tstrata_storage_api_jobs_JobState) -> Arc<String> {
 return k_strata_storage_api_jobs_JobState_as_str_9bd116a9(a0);
 }
 
-pub fn nm_export_jobs__JobState__parse(mut a0: Arc<str>) -> Tstd_Option_05a0cbd6 {
+pub fn nm_export_jobs__JobState__parse(mut a0: Arc<String>) -> Tstd_Option_05a0cbd6 {
 return k_strata_storage_api_jobs_JobState_parse_d45ed91f(a0);
 }
 
-pub fn nm_export_jobs__RunState__as_str(mut a0: Tstrata_storage_api_jobs_RunState) -> Arc<str> {
+pub fn nm_export_jobs__RunState__as_str(mut a0: Tstrata_storage_api_jobs_RunState) -> Arc<String> {
 return k_strata_storage_api_jobs_RunState_as_str_44d1b433(a0);
 }
 
-pub fn nm_export_jobs__RunState__parse(mut a0: Arc<str>) -> Tstd_Option_ae842b6e {
+pub fn nm_export_jobs__RunState__parse(mut a0: Arc<String>) -> Tstd_Option_ae842b6e {
 return k_strata_storage_api_jobs_RunState_parse_2d902f1a(a0);
 }
 
-pub fn nm_export_ledger_audit__verification_line(mut a0: Tstrata_types_Context, mut a1: Arc<str>, mut a2: u64, mut a3: u64, mut a4: Tstd_Option_b9ebf055) -> Tstrata_storage_api_AuditEntry {
+pub fn nm_export_ledger_audit__verification_line(mut a0: Tstrata_types_Context, mut a1: Arc<String>, mut a2: u64, mut a3: u64, mut a4: Tstd_Option_b9ebf055) -> Tstrata_storage_api_AuditEntry {
 return k_strata_storage_api_ledger_audit_verifica_1169a75f_u(a0, a1, a2, a3, a4);
 }
 

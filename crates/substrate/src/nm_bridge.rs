@@ -72,34 +72,34 @@ impl OfNm<u32> for char {
         char::from_u32(*n).expect("a Noema char is a Unicode scalar value")
     }
 }
-impl ToNm<Arc<str>> for str {
-    fn to_nm(&self) -> Arc<str> {
-        Arc::from(self)
+impl ToNm<Arc<String>> for str {
+    fn to_nm(&self) -> Arc<String> {
+        Arc::new(self.to_owned())
     }
 }
-impl ToNm<Arc<str>> for String {
-    fn to_nm(&self) -> Arc<str> {
-        Arc::from(self.as_str())
+impl ToNm<Arc<String>> for String {
+    fn to_nm(&self) -> Arc<String> {
+        Arc::new(self.clone())
     }
 }
-impl ToNm<Arc<str>> for std::borrow::Cow<'_, str> {
-    fn to_nm(&self) -> Arc<str> {
-        Arc::from(&**self)
+impl ToNm<Arc<String>> for std::borrow::Cow<'_, str> {
+    fn to_nm(&self) -> Arc<String> {
+        Arc::new(self.to_string())
     }
 }
-impl OfNm<Arc<str>> for String {
-    fn of_nm(n: &Arc<str>) -> Self {
-        n.to_string()
+impl OfNm<Arc<String>> for String {
+    fn of_nm(n: &Arc<String>) -> Self {
+        n.as_str().to_owned()
     }
 }
-impl OfNm<Arc<str>> for Arc<str> {
-    fn of_nm(n: &Arc<str>) -> Self {
-        n.clone()
+impl OfNm<Arc<String>> for Arc<str> {
+    fn of_nm(n: &Arc<String>) -> Self {
+        Arc::from(n.as_str())
     }
 }
-impl OfNm<Arc<str>> for Box<str> {
-    fn of_nm(n: &Arc<str>) -> Self {
-        Box::from(&**n)
+impl OfNm<Arc<String>> for Box<str> {
+    fn of_nm(n: &Arc<String>) -> Self {
+        Box::from(n.as_str())
     }
 }
 impl<T: ToNm<N> + ?Sized, N> ToNm<N> for &T {
@@ -230,8 +230,8 @@ impl OfNm<Big> for isize {
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_UiElement>> ToNm<nms_app::Tstd_Map_074347ad>
-    for BTreeMap<K, V>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_UiElement>>
+    ToNm<nms_app::Tstd_Map_074347ad> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_074347ad {
         nms_app::Tstd_Map_074347ad {
@@ -247,7 +247,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_UiElement>> ToNm<nms_app:
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_UiElement>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_UiElement>>
     OfNm<nms_app::Tstd_Map_074347ad> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_074347ad) -> Self {
@@ -258,7 +258,7 @@ impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_UiElement>>
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstd_Option_f8e46209>> ToNm<nms_app::Tstd_Map_0a5a8fca>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstd_Option_f8e46209>> ToNm<nms_app::Tstd_Map_0a5a8fca>
     for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_0a5a8fca {
@@ -275,7 +275,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstd_Option_f8e46209>> ToNm<nms_app::Ts
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstd_Option_f8e46209>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstd_Option_f8e46209>>
     OfNm<nms_app::Tstd_Map_0a5a8fca> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_0a5a8fca) -> Self {
@@ -316,7 +316,7 @@ impl<
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstd_json_Value>> ToNm<nms_app::Tstd_Map_17adf611>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstd_json_Value>> ToNm<nms_app::Tstd_Map_17adf611>
     for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_17adf611 {
@@ -333,7 +333,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstd_json_Value>> ToNm<nms_app::Tstd_Ma
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstd_json_Value>> OfNm<nms_app::Tstd_Map_17adf611>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstd_json_Value>> OfNm<nms_app::Tstd_Map_17adf611>
     for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_17adf611) -> Self {
@@ -404,8 +404,8 @@ impl<
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_TokenDecl>> ToNm<nms_app::Tstd_Map_19a9c94d>
-    for BTreeMap<K, V>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_TokenDecl>>
+    ToNm<nms_app::Tstd_Map_19a9c94d> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_19a9c94d {
         nms_app::Tstd_Map_19a9c94d {
@@ -421,7 +421,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_TokenDecl>> ToNm<nms_app:
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_TokenDecl>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_TokenDecl>>
     OfNm<nms_app::Tstd_Map_19a9c94d> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_19a9c94d) -> Self {
@@ -642,7 +642,7 @@ impl<K: OfNm<nms_app::Tstrata_types_FieldId> + Ord, V: OfNm<nms_app::Tstrata_typ
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_SummaryGroup>>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_SummaryGroup>>
     ToNm<nms_app::Tstd_Map_37b1562c> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_37b1562c {
@@ -659,7 +659,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_SummaryGroup>>
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_SummaryGroup>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_SummaryGroup>>
     OfNm<nms_app::Tstd_Map_37b1562c> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_37b1562c) -> Self {
@@ -670,7 +670,7 @@ impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_SummaryGroup>>
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstd_Set_284063f7>> ToNm<nms_app::Tstd_Map_3c33daee>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstd_Set_284063f7>> ToNm<nms_app::Tstd_Map_3c33daee>
     for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_3c33daee {
@@ -687,8 +687,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstd_Set_284063f7>> ToNm<nms_app::Tstd_
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstd_Set_284063f7>> OfNm<nms_app::Tstd_Map_3c33daee>
-    for BTreeMap<K, V>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstd_Set_284063f7>>
+    OfNm<nms_app::Tstd_Map_3c33daee> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_3c33daee) -> Self {
         n.f_0
@@ -698,7 +698,7 @@ impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstd_Set_284063f7>> OfNm<nms_app:
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_Json>> ToNm<nms_app::Tstd_Map_3e2222ea>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_Json>> ToNm<nms_app::Tstd_Map_3e2222ea>
     for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_3e2222ea {
@@ -715,8 +715,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_Json>> ToNm<nms_app::Tstd
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_Json>> OfNm<nms_app::Tstd_Map_3e2222ea>
-    for BTreeMap<K, V>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_Json>>
+    OfNm<nms_app::Tstd_Map_3e2222ea> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_3e2222ea) -> Self {
         n.f_0
@@ -897,7 +897,7 @@ impl<K: OfNm<nms_app::Tstrata_types_FieldId> + Ord, V: OfNm<nms_app::Tstrata_typ
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_RowJoin>> ToNm<nms_app::Tstd_Map_55f0dfeb>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_RowJoin>> ToNm<nms_app::Tstd_Map_55f0dfeb>
     for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_55f0dfeb {
@@ -914,7 +914,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_RowJoin>> ToNm<nms_app::T
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_RowJoin>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_RowJoin>>
     OfNm<nms_app::Tstd_Map_55f0dfeb> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_55f0dfeb) -> Self {
@@ -989,7 +989,7 @@ impl<
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_LedgerAccount>>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_LedgerAccount>>
     ToNm<nms_app::Tstd_Map_6a04d885> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_6a04d885 {
@@ -1006,7 +1006,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_LedgerAccount>>
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_LedgerAccount>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_LedgerAccount>>
     OfNm<nms_app::Tstd_Map_6a04d885> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_6a04d885) -> Self {
@@ -1017,7 +1017,7 @@ impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_LedgerAccount>>
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_Value>> ToNm<nms_app::Tstd_Map_7ba94ddd>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_Value>> ToNm<nms_app::Tstd_Map_7ba94ddd>
     for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_7ba94ddd {
@@ -1034,7 +1034,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_Value>> ToNm<nms_app::Tst
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_Value>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_Value>>
     OfNm<nms_app::Tstd_Map_7ba94ddd> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_7ba94ddd) -> Self {
@@ -1201,8 +1201,8 @@ impl<
     }
 }
 
-impl<K: ToNm<nms_app::Tstrata_types_WorkflowId>, V: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Map_8ccc5199>
-    for BTreeMap<K, V>
+impl<K: ToNm<nms_app::Tstrata_types_WorkflowId>, V: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstd_Map_8ccc5199> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_8ccc5199 {
         nms_app::Tstd_Map_8ccc5199 {
@@ -1218,7 +1218,7 @@ impl<K: ToNm<nms_app::Tstrata_types_WorkflowId>, V: ToNm<Arc<str>>> ToNm<nms_app
     }
 }
 
-impl<K: OfNm<nms_app::Tstrata_types_WorkflowId> + Ord, V: OfNm<Arc<str>>>
+impl<K: OfNm<nms_app::Tstrata_types_WorkflowId> + Ord, V: OfNm<Arc<String>>>
     OfNm<nms_app::Tstd_Map_8ccc5199> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_8ccc5199) -> Self {
@@ -1261,7 +1261,7 @@ impl<
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
+impl<K: ToNm<Arc<String>>, V: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
     ToNm<nms_app::Tstd_Map_928d38c4> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_928d38c4 {
@@ -1278,7 +1278,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
     OfNm<nms_app::Tstd_Map_928d38c4> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_928d38c4) -> Self {
@@ -1495,8 +1495,8 @@ impl<
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_ArgSource>> ToNm<nms_app::Tstd_Map_be31dcb4>
-    for BTreeMap<K, V>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_ArgSource>>
+    ToNm<nms_app::Tstd_Map_be31dcb4> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_be31dcb4 {
         nms_app::Tstd_Map_be31dcb4 {
@@ -1512,7 +1512,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_ArgSource>> ToNm<nms_app:
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_ArgSource>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_ArgSource>>
     OfNm<nms_app::Tstd_Map_be31dcb4> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_be31dcb4) -> Self {
@@ -1611,7 +1611,7 @@ impl<
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_RowMark>> ToNm<nms_app::Tstd_Map_cca7c101>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_RowMark>> ToNm<nms_app::Tstd_Map_cca7c101>
     for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_cca7c101 {
@@ -1628,7 +1628,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_RowMark>> ToNm<nms_app::T
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_RowMark>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_RowMark>>
     OfNm<nms_app::Tstd_Map_cca7c101> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_cca7c101) -> Self {
@@ -1639,7 +1639,7 @@ impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_RowMark>>
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_Expr>> ToNm<nms_app::Tstd_Map_ce0fae1e>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_Expr>> ToNm<nms_app::Tstd_Map_ce0fae1e>
     for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_ce0fae1e {
@@ -1656,8 +1656,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_Expr>> ToNm<nms_app::Tstd
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_Expr>> OfNm<nms_app::Tstd_Map_ce0fae1e>
-    for BTreeMap<K, V>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_Expr>>
+    OfNm<nms_app::Tstd_Map_ce0fae1e> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_ce0fae1e) -> Self {
         n.f_0
@@ -1727,7 +1727,7 @@ impl<K: OfNm<nms_app::Tstrata_types_RoleId> + Ord, V: OfNm<nms_app::Tstrata_type
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_SettingOverride>>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_SettingOverride>>
     ToNm<nms_app::Tstd_Map_dc9deafb> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_dc9deafb {
@@ -1744,7 +1744,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_SettingOverride>>
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_SettingOverride>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_SettingOverride>>
     OfNm<nms_app::Tstd_Map_dc9deafb> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_dc9deafb) -> Self {
@@ -1755,7 +1755,7 @@ impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_SettingOverride>>
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_SummaryState>>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_SummaryState>>
     ToNm<nms_app::Tstd_Map_e0bd5aa4> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_e0bd5aa4 {
@@ -1772,7 +1772,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_SummaryState>>
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_SummaryState>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_SummaryState>>
     OfNm<nms_app::Tstd_Map_e0bd5aa4> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_e0bd5aa4) -> Self {
@@ -1843,7 +1843,9 @@ impl<
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Map_f7883c28> for BTreeMap<K, V> {
+impl<K: ToNm<Arc<String>>, V: ToNm<Arc<String>>> ToNm<nms_app::Tstd_Map_f7883c28>
+    for BTreeMap<K, V>
+{
     fn to_nm(&self) -> nms_app::Tstd_Map_f7883c28 {
         nms_app::Tstd_Map_f7883c28 {
             f_0: Arc::new(
@@ -1858,7 +1860,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Map_f7883c28> for 
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<Arc<str>>> OfNm<nms_app::Tstd_Map_f7883c28>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<Arc<String>>> OfNm<nms_app::Tstd_Map_f7883c28>
     for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_f7883c28) -> Self {
@@ -1869,7 +1871,7 @@ impl<K: OfNm<Arc<str>> + Ord, V: OfNm<Arc<str>>> OfNm<nms_app::Tstd_Map_f7883c28
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_ViewSection>>
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_ViewSection>>
     ToNm<nms_app::Tstd_Map_fbadeb07> for BTreeMap<K, V>
 {
     fn to_nm(&self) -> nms_app::Tstd_Map_fbadeb07 {
@@ -1886,7 +1888,7 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nms_app::Tstrata_types_ViewSection>>
     }
 }
 
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nms_app::Tstrata_types_ViewSection>>
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_ViewSection>>
     OfNm<nms_app::Tstd_Map_fbadeb07> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_fbadeb07) -> Self {
@@ -3570,7 +3572,7 @@ impl<R: OfNm<nms_app::Tstd_Map_f76c967d>> OfNm<nms_app::Tstd_Option_a89b1db4> fo
     }
 }
 
-impl<R: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Option_ac72a09a> for Option<R> {
+impl<R: ToNm<Arc<String>>> ToNm<nms_app::Tstd_Option_ac72a09a> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_ac72a09a {
         nms_app::Tstd_Option_ac72a09a {
             v: Arc::new(match self {
@@ -3580,7 +3582,7 @@ impl<R: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Option_ac72a09a> for Option<R> {
         }
     }
 }
-impl<R: OfNm<Arc<str>>> OfNm<nms_app::Tstd_Option_ac72a09a> for Option<R> {
+impl<R: OfNm<Arc<String>>> OfNm<nms_app::Tstd_Option_ac72a09a> for Option<R> {
     fn of_nm(n: &nms_app::Tstd_Option_ac72a09a) -> Self {
         match &*n.v {
             nms_app::__nm_Tstd_Option_ac72a09a::C0 => None,
@@ -4787,7 +4789,7 @@ impl<R: OfNm<nms_app::Tstrata_types_LedgerOwner>> OfNm<nms_app::Tstd_Option_fa0a
     }
 }
 
-impl<R: ToNm<Arc<Vec<Arc<str>>>>> ToNm<nms_app::Tstd_Option_fc93d43d> for Option<R> {
+impl<R: ToNm<Arc<Vec<Arc<String>>>>> ToNm<nms_app::Tstd_Option_fc93d43d> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_fc93d43d {
         nms_app::Tstd_Option_fc93d43d {
             v: Arc::new(match self {
@@ -4797,7 +4799,7 @@ impl<R: ToNm<Arc<Vec<Arc<str>>>>> ToNm<nms_app::Tstd_Option_fc93d43d> for Option
         }
     }
 }
-impl<R: OfNm<Arc<Vec<Arc<str>>>>> OfNm<nms_app::Tstd_Option_fc93d43d> for Option<R> {
+impl<R: OfNm<Arc<Vec<Arc<String>>>>> OfNm<nms_app::Tstd_Option_fc93d43d> for Option<R> {
     fn of_nm(n: &nms_app::Tstd_Option_fc93d43d) -> Self {
         match &*n.v {
             nms_app::__nm_Tstd_Option_fc93d43d::C0 => None,
@@ -5053,7 +5055,7 @@ impl<T: OfNm<nms_app::Tstrata_types_Grant> + Ord> OfNm<nms_app::Tstd_Set_1aa56df
     }
 }
 
-impl<T: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Set_284063f7> for BTreeSet<T> {
+impl<T: ToNm<Arc<String>>> ToNm<nms_app::Tstd_Set_284063f7> for BTreeSet<T> {
     fn to_nm(&self) -> nms_app::Tstd_Set_284063f7 {
         nms_app::Tstd_Set_284063f7 {
             f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
@@ -5061,7 +5063,7 @@ impl<T: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Set_284063f7> for BTreeSet<T> {
     }
 }
 
-impl<T: OfNm<Arc<str>> + Ord> OfNm<nms_app::Tstd_Set_284063f7> for BTreeSet<T> {
+impl<T: OfNm<Arc<String>> + Ord> OfNm<nms_app::Tstd_Set_284063f7> for BTreeSet<T> {
     fn of_nm(n: &nms_app::Tstd_Set_284063f7) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
     }
@@ -5249,7 +5251,7 @@ impl<T: OfNm<nms_app::Tstrata_types_ObjectTypeId> + Ord> OfNm<nms_app::Tstd_Set_
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_RowJoin>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_RowJoin>>
     ToNm<nms_app::Tstd_Tuple2_00fe6f7c> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_00fe6f7c {
@@ -5259,7 +5261,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_RowJoin>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_RowJoin>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_RowJoin>>
     OfNm<nms_app::Tstd_Tuple2_00fe6f7c> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_00fe6f7c) -> Self {
@@ -5383,7 +5385,7 @@ impl<R0: OfNm<nms_app::Tstrata_types_FieldId>, R1: OfNm<nms_app::Tstd_Tuple2_b29
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstd_Option_f8e46209>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstd_Option_f8e46209>>
     ToNm<nms_app::Tstd_Tuple2_0d310233> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_0d310233 {
@@ -5393,7 +5395,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstd_Option_f8e46209>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstd_Option_f8e46209>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstd_Option_f8e46209>>
     OfNm<nms_app::Tstd_Tuple2_0d310233> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_0d310233) -> Self {
@@ -5401,7 +5403,7 @@ impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstd_Option_f8e46209>>
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_SummaryState>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_SummaryState>>
     ToNm<nms_app::Tstd_Tuple2_10cbc939> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_10cbc939 {
@@ -5411,7 +5413,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_SummaryState>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_SummaryState>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_SummaryState>>
     OfNm<nms_app::Tstd_Tuple2_10cbc939> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_10cbc939) -> Self {
@@ -5419,8 +5421,8 @@ impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_SummaryState>>
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_Json>> ToNm<nms_app::Tstd_Tuple2_10f8778a>
-    for (R0, R1)
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_Json>>
+    ToNm<nms_app::Tstd_Tuple2_10f8778a> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_10f8778a {
         nms_app::Tstd_Tuple2_10f8778a {
@@ -5429,15 +5431,15 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_Json>> ToNm<nms_app::Ts
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_Json>> OfNm<nms_app::Tstd_Tuple2_10f8778a>
-    for (R0, R1)
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_Json>>
+    OfNm<nms_app::Tstd_Tuple2_10f8778a> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_10f8778a) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_ViewSection>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_ViewSection>>
     ToNm<nms_app::Tstd_Tuple2_12d38a66> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_12d38a66 {
@@ -5447,7 +5449,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_ViewSection>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_ViewSection>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_ViewSection>>
     OfNm<nms_app::Tstd_Tuple2_12d38a66> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_12d38a66) -> Self {
@@ -5505,7 +5507,7 @@ impl<R0: OfNm<nms_app::Tstd_Ordering>, R1: OfNm<Big>> OfNm<nms_app::Tstd_Tuple2_
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstd_json_Value>> ToNm<nms_app::Tstd_Tuple2_1fa7a4d5>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstd_json_Value>> ToNm<nms_app::Tstd_Tuple2_1fa7a4d5>
     for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_1fa7a4d5 {
@@ -5515,7 +5517,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstd_json_Value>> ToNm<nms_app::Tstd_
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstd_json_Value>> OfNm<nms_app::Tstd_Tuple2_1fa7a4d5>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstd_json_Value>> OfNm<nms_app::Tstd_Tuple2_1fa7a4d5>
     for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_1fa7a4d5) -> Self {
@@ -5545,8 +5547,8 @@ impl<
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_Value>> ToNm<nms_app::Tstd_Tuple2_21f6e423>
-    for (R0, R1)
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_Value>>
+    ToNm<nms_app::Tstd_Tuple2_21f6e423> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_21f6e423 {
         nms_app::Tstd_Tuple2_21f6e423 {
@@ -5555,8 +5557,8 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_Value>> ToNm<nms_app::T
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_Value>> OfNm<nms_app::Tstd_Tuple2_21f6e423>
-    for (R0, R1)
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_Value>>
+    OfNm<nms_app::Tstd_Tuple2_21f6e423> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_21f6e423) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
@@ -5599,7 +5601,7 @@ impl<R0: OfNm<nms_app::Tstrata_types_RoleId>, R1: OfNm<nms_app::Tstrata_types_Ro
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_SchemaChange>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_SchemaChange>>
     ToNm<nms_app::Tstd_Tuple2_2c085439> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_2c085439 {
@@ -5609,7 +5611,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_SchemaChange>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_SchemaChange>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_SchemaChange>>
     OfNm<nms_app::Tstd_Tuple2_2c085439> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_2c085439) -> Self {
@@ -5635,7 +5637,7 @@ impl<R0: OfNm<u8>, R1: OfNm<Arc<Vec<nms_app::Tstrata_types_Check>>>>
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_SummaryGroup>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_SummaryGroup>>
     ToNm<nms_app::Tstd_Tuple2_2dbfe524> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_2dbfe524 {
@@ -5645,7 +5647,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_SummaryGroup>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_SummaryGroup>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_SummaryGroup>>
     OfNm<nms_app::Tstd_Tuple2_2dbfe524> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_2dbfe524) -> Self {
@@ -5671,7 +5673,7 @@ impl<R0: OfNm<nms_app::Tstrata_types_PrincipalId>, R1: OfNm<nms_app::Tstd_Set_a4
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_SettingOverride>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_SettingOverride>>
     ToNm<nms_app::Tstd_Tuple2_34a61b54> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_34a61b54 {
@@ -5681,7 +5683,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_SettingOverride>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_SettingOverride>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_SettingOverride>>
     OfNm<nms_app::Tstd_Tuple2_34a61b54> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_34a61b54) -> Self {
@@ -5773,7 +5775,7 @@ impl<
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<Big>> ToNm<nms_app::Tstd_Tuple2_4b9ecb9a> for (R0, R1) {
+impl<R0: ToNm<Arc<String>>, R1: ToNm<Big>> ToNm<nms_app::Tstd_Tuple2_4b9ecb9a> for (R0, R1) {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_4b9ecb9a {
         nms_app::Tstd_Tuple2_4b9ecb9a {
             f_0: self.0.to_nm(),
@@ -5781,7 +5783,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<Big>> ToNm<nms_app::Tstd_Tuple2_4b9ecb9a> for 
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<Big>> OfNm<nms_app::Tstd_Tuple2_4b9ecb9a> for (R0, R1) {
+impl<R0: OfNm<Arc<String>>, R1: OfNm<Big>> OfNm<nms_app::Tstd_Tuple2_4b9ecb9a> for (R0, R1) {
     fn of_nm(n: &nms_app::Tstd_Tuple2_4b9ecb9a) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
@@ -5867,7 +5869,7 @@ impl<R0: OfNm<nms_app::Tstrata_types_TriggerId>, R1: OfNm<nms_app::Tstrata_types
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_RowMark>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_RowMark>>
     ToNm<nms_app::Tstd_Tuple2_5e3756a3> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_5e3756a3 {
@@ -5877,7 +5879,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_RowMark>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_RowMark>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_RowMark>>
     OfNm<nms_app::Tstd_Tuple2_5e3756a3> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_5e3756a3) -> Self {
@@ -5975,7 +5977,7 @@ impl<R0: OfNm<nms_app::Tstrata_types_RecordId>, R1: OfNm<nms_app::Tstrata_types_
     }
 }
 
-impl<R0: ToNm<nms_app::Tstd_Map_2a33b0c7>, R1: ToNm<Arc<Vec<Arc<str>>>>>
+impl<R0: ToNm<nms_app::Tstd_Map_2a33b0c7>, R1: ToNm<Arc<Vec<Arc<String>>>>>
     ToNm<nms_app::Tstd_Tuple2_7237f1b6> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_7237f1b6 {
@@ -5985,7 +5987,7 @@ impl<R0: ToNm<nms_app::Tstd_Map_2a33b0c7>, R1: ToNm<Arc<Vec<Arc<str>>>>>
         }
     }
 }
-impl<R0: OfNm<nms_app::Tstd_Map_2a33b0c7>, R1: OfNm<Arc<Vec<Arc<str>>>>>
+impl<R0: OfNm<nms_app::Tstd_Map_2a33b0c7>, R1: OfNm<Arc<Vec<Arc<String>>>>>
     OfNm<nms_app::Tstd_Tuple2_7237f1b6> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_7237f1b6) -> Self {
@@ -5993,7 +5995,7 @@ impl<R0: OfNm<nms_app::Tstd_Map_2a33b0c7>, R1: OfNm<Arc<Vec<Arc<str>>>>>
     }
 }
 
-impl<R0: ToNm<nms_app::Tstrata_types_ErrorKind>, R1: ToNm<Arc<str>>>
+impl<R0: ToNm<nms_app::Tstrata_types_ErrorKind>, R1: ToNm<Arc<String>>>
     ToNm<nms_app::Tstd_Tuple2_72ac6b2c> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_72ac6b2c {
@@ -6003,7 +6005,7 @@ impl<R0: ToNm<nms_app::Tstrata_types_ErrorKind>, R1: ToNm<Arc<str>>>
         }
     }
 }
-impl<R0: OfNm<nms_app::Tstrata_types_ErrorKind>, R1: OfNm<Arc<str>>>
+impl<R0: OfNm<nms_app::Tstrata_types_ErrorKind>, R1: OfNm<Arc<String>>>
     OfNm<nms_app::Tstd_Tuple2_72ac6b2c> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_72ac6b2c) -> Self {
@@ -6029,7 +6031,9 @@ impl<R0: OfNm<nms_app::Tstd_json_Value>, R1: OfNm<Big>> OfNm<nms_app::Tstd_Tuple
     }
 }
 
-impl<R0: ToNm<Arc<Vec<Arc<str>>>>, R1: ToNm<Big>> ToNm<nms_app::Tstd_Tuple2_809a89e4> for (R0, R1) {
+impl<R0: ToNm<Arc<Vec<Arc<String>>>>, R1: ToNm<Big>> ToNm<nms_app::Tstd_Tuple2_809a89e4>
+    for (R0, R1)
+{
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_809a89e4 {
         nms_app::Tstd_Tuple2_809a89e4 {
             f_0: self.0.to_nm(),
@@ -6037,7 +6041,9 @@ impl<R0: ToNm<Arc<Vec<Arc<str>>>>, R1: ToNm<Big>> ToNm<nms_app::Tstd_Tuple2_809a
         }
     }
 }
-impl<R0: OfNm<Arc<Vec<Arc<str>>>>, R1: OfNm<Big>> OfNm<nms_app::Tstd_Tuple2_809a89e4> for (R0, R1) {
+impl<R0: OfNm<Arc<Vec<Arc<String>>>>, R1: OfNm<Big>> OfNm<nms_app::Tstd_Tuple2_809a89e4>
+    for (R0, R1)
+{
     fn of_nm(n: &nms_app::Tstd_Tuple2_809a89e4) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
@@ -6149,7 +6155,7 @@ impl<
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_UiElement>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_UiElement>>
     ToNm<nms_app::Tstd_Tuple2_8c469107> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_8c469107 {
@@ -6159,7 +6165,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_UiElement>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_UiElement>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_UiElement>>
     OfNm<nms_app::Tstd_Tuple2_8c469107> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_8c469107) -> Self {
@@ -6265,7 +6271,7 @@ impl<R0: OfNm<Arc<Vec<nms_app::Tstrata_types_Check>>>, R1: OfNm<nms_app::Tstd_Op
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
     ToNm<nms_app::Tstd_Tuple2_9239d91d> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_9239d91d {
@@ -6275,7 +6281,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
     OfNm<nms_app::Tstd_Tuple2_9239d91d> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_9239d91d) -> Self {
@@ -6283,7 +6289,7 @@ impl<R0: OfNm<Arc<str>>, R1: OfNm<Arc<Vec<nms_app::Tstrata_types_LedgerEntry>>>>
     }
 }
 
-impl<R0: ToNm<nms_app::Tstrata_kernel_segments_Raw>, R1: ToNm<Arc<Vec<Arc<str>>>>>
+impl<R0: ToNm<nms_app::Tstrata_kernel_segments_Raw>, R1: ToNm<Arc<Vec<Arc<String>>>>>
     ToNm<nms_app::Tstd_Tuple2_929602ba> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_929602ba {
@@ -6293,7 +6299,7 @@ impl<R0: ToNm<nms_app::Tstrata_kernel_segments_Raw>, R1: ToNm<Arc<Vec<Arc<str>>>
         }
     }
 }
-impl<R0: OfNm<nms_app::Tstrata_kernel_segments_Raw>, R1: OfNm<Arc<Vec<Arc<str>>>>>
+impl<R0: OfNm<nms_app::Tstrata_kernel_segments_Raw>, R1: OfNm<Arc<Vec<Arc<String>>>>>
     OfNm<nms_app::Tstd_Tuple2_929602ba> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_929602ba) -> Self {
@@ -6301,7 +6307,7 @@ impl<R0: OfNm<nms_app::Tstrata_kernel_segments_Raw>, R1: OfNm<Arc<Vec<Arc<str>>>
     }
 }
 
-impl<R0: ToNm<Big>, R1: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Tuple2_95bd9b77> for (R0, R1) {
+impl<R0: ToNm<Big>, R1: ToNm<Arc<String>>> ToNm<nms_app::Tstd_Tuple2_95bd9b77> for (R0, R1) {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_95bd9b77 {
         nms_app::Tstd_Tuple2_95bd9b77 {
             f_0: self.0.to_nm(),
@@ -6309,7 +6315,7 @@ impl<R0: ToNm<Big>, R1: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Tuple2_95bd9b77> for 
         }
     }
 }
-impl<R0: OfNm<Big>, R1: OfNm<Arc<str>>> OfNm<nms_app::Tstd_Tuple2_95bd9b77> for (R0, R1) {
+impl<R0: OfNm<Big>, R1: OfNm<Arc<String>>> OfNm<nms_app::Tstd_Tuple2_95bd9b77> for (R0, R1) {
     fn of_nm(n: &nms_app::Tstd_Tuple2_95bd9b77) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
@@ -6395,7 +6401,7 @@ impl<R0: OfNm<nms_app::Tstrata_types_FieldId>, R1: OfNm<nms_app::Tstrata_types_E
     }
 }
 
-impl<R0: ToNm<nms_app::Tstrata_types_WorkflowId>, R1: ToNm<Arc<str>>>
+impl<R0: ToNm<nms_app::Tstrata_types_WorkflowId>, R1: ToNm<Arc<String>>>
     ToNm<nms_app::Tstd_Tuple2_a5ce7670> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_a5ce7670 {
@@ -6405,7 +6411,7 @@ impl<R0: ToNm<nms_app::Tstrata_types_WorkflowId>, R1: ToNm<Arc<str>>>
         }
     }
 }
-impl<R0: OfNm<nms_app::Tstrata_types_WorkflowId>, R1: OfNm<Arc<str>>>
+impl<R0: OfNm<nms_app::Tstrata_types_WorkflowId>, R1: OfNm<Arc<String>>>
     OfNm<nms_app::Tstd_Tuple2_a5ce7670> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_a5ce7670) -> Self {
@@ -6583,7 +6589,7 @@ impl<
     }
 }
 
-impl<R0: ToNm<nms_app::Tstd_Set_9f8c6afd>, R1: ToNm<Arc<Vec<Arc<str>>>>>
+impl<R0: ToNm<nms_app::Tstd_Set_9f8c6afd>, R1: ToNm<Arc<Vec<Arc<String>>>>>
     ToNm<nms_app::Tstd_Tuple2_bf336508> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_bf336508 {
@@ -6593,7 +6599,7 @@ impl<R0: ToNm<nms_app::Tstd_Set_9f8c6afd>, R1: ToNm<Arc<Vec<Arc<str>>>>>
         }
     }
 }
-impl<R0: OfNm<nms_app::Tstd_Set_9f8c6afd>, R1: OfNm<Arc<Vec<Arc<str>>>>>
+impl<R0: OfNm<nms_app::Tstd_Set_9f8c6afd>, R1: OfNm<Arc<Vec<Arc<String>>>>>
     OfNm<nms_app::Tstd_Tuple2_bf336508> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_bf336508) -> Self {
@@ -6615,7 +6621,9 @@ impl<R0: OfNm<u8>, R1: OfNm<Big>> OfNm<nms_app::Tstd_Tuple2_c8ff83f8> for (R0, R
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Tuple2_c93ae201> for (R0, R1) {
+impl<R0: ToNm<Arc<String>>, R1: ToNm<Arc<String>>> ToNm<nms_app::Tstd_Tuple2_c93ae201>
+    for (R0, R1)
+{
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_c93ae201 {
         nms_app::Tstd_Tuple2_c93ae201 {
             f_0: self.0.to_nm(),
@@ -6623,13 +6631,15 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Tuple2_c93ae201>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<Arc<str>>> OfNm<nms_app::Tstd_Tuple2_c93ae201> for (R0, R1) {
+impl<R0: OfNm<Arc<String>>, R1: OfNm<Arc<String>>> OfNm<nms_app::Tstd_Tuple2_c93ae201>
+    for (R0, R1)
+{
     fn of_nm(n: &nms_app::Tstd_Tuple2_c93ae201) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_LedgerAccount>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_LedgerAccount>>
     ToNm<nms_app::Tstd_Tuple2_ca22d448> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_ca22d448 {
@@ -6639,7 +6649,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_LedgerAccount>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_LedgerAccount>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_LedgerAccount>>
     OfNm<nms_app::Tstd_Tuple2_ca22d448> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_ca22d448) -> Self {
@@ -6709,8 +6719,8 @@ impl<
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstd_Set_284063f7>> ToNm<nms_app::Tstd_Tuple2_d023be05>
-    for (R0, R1)
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstd_Set_284063f7>>
+    ToNm<nms_app::Tstd_Tuple2_d023be05> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_d023be05 {
         nms_app::Tstd_Tuple2_d023be05 {
@@ -6719,8 +6729,8 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstd_Set_284063f7>> ToNm<nms_app::Tst
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstd_Set_284063f7>> OfNm<nms_app::Tstd_Tuple2_d023be05>
-    for (R0, R1)
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstd_Set_284063f7>>
+    OfNm<nms_app::Tstd_Tuple2_d023be05> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_d023be05) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
@@ -6785,7 +6795,7 @@ impl<R0: OfNm<nms_app::Tstrata_types_FieldId>, R1: OfNm<nms_app::Tstrata_types_V
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<u8>> ToNm<nms_app::Tstd_Tuple2_df812b3d> for (R0, R1) {
+impl<R0: ToNm<Arc<String>>, R1: ToNm<u8>> ToNm<nms_app::Tstd_Tuple2_df812b3d> for (R0, R1) {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_df812b3d {
         nms_app::Tstd_Tuple2_df812b3d {
             f_0: self.0.to_nm(),
@@ -6793,7 +6803,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<u8>> ToNm<nms_app::Tstd_Tuple2_df812b3d> for (
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<u8>> OfNm<nms_app::Tstd_Tuple2_df812b3d> for (R0, R1) {
+impl<R0: OfNm<Arc<String>>, R1: OfNm<u8>> OfNm<nms_app::Tstd_Tuple2_df812b3d> for (R0, R1) {
     fn of_nm(n: &nms_app::Tstd_Tuple2_df812b3d) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
@@ -6887,7 +6897,7 @@ impl<
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_ArgSource>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_ArgSource>>
     ToNm<nms_app::Tstd_Tuple2_ee79482c> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_ee79482c {
@@ -6897,7 +6907,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_ArgSource>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_ArgSource>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_ArgSource>>
     OfNm<nms_app::Tstd_Tuple2_ee79482c> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_ee79482c) -> Self {
@@ -6905,7 +6915,7 @@ impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_ArgSource>>
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_TokenDecl>>
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_TokenDecl>>
     ToNm<nms_app::Tstd_Tuple2_f132b38e> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_f132b38e {
@@ -6915,7 +6925,7 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_TokenDecl>>
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_TokenDecl>>
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_TokenDecl>>
     OfNm<nms_app::Tstd_Tuple2_f132b38e> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_f132b38e) -> Self {
@@ -6963,8 +6973,8 @@ impl<
     }
 }
 
-impl<R0: ToNm<nms_app::Tstrata_types_Json>, R1: ToNm<Arc<str>>> ToNm<nms_app::Tstd_Tuple2_f5a56ca7>
-    for (R0, R1)
+impl<R0: ToNm<nms_app::Tstrata_types_Json>, R1: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstd_Tuple2_f5a56ca7> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_f5a56ca7 {
         nms_app::Tstd_Tuple2_f5a56ca7 {
@@ -6973,16 +6983,16 @@ impl<R0: ToNm<nms_app::Tstrata_types_Json>, R1: ToNm<Arc<str>>> ToNm<nms_app::Ts
         }
     }
 }
-impl<R0: OfNm<nms_app::Tstrata_types_Json>, R1: OfNm<Arc<str>>> OfNm<nms_app::Tstd_Tuple2_f5a56ca7>
-    for (R0, R1)
+impl<R0: OfNm<nms_app::Tstrata_types_Json>, R1: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstd_Tuple2_f5a56ca7> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_f5a56ca7) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
 
-impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_Expr>> ToNm<nms_app::Tstd_Tuple2_f8850f8a>
-    for (R0, R1)
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_Expr>>
+    ToNm<nms_app::Tstd_Tuple2_f8850f8a> for (R0, R1)
 {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_f8850f8a {
         nms_app::Tstd_Tuple2_f8850f8a {
@@ -6991,8 +7001,8 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<nms_app::Tstrata_types_Expr>> ToNm<nms_app::Ts
         }
     }
 }
-impl<R0: OfNm<Arc<str>>, R1: OfNm<nms_app::Tstrata_types_Expr>> OfNm<nms_app::Tstd_Tuple2_f8850f8a>
-    for (R0, R1)
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_Expr>>
+    OfNm<nms_app::Tstd_Tuple2_f8850f8a> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_f8850f8a) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
@@ -13065,7 +13075,7 @@ impl<
     }
 }
 
-impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_Value>>>, E: ToNm<Arc<str>>>
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_Value>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_0b843d97> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_0b843d97 {
@@ -13077,7 +13087,7 @@ impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_Value>>>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_Value>>>, E: OfNm<Arc<str>>>
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_Value>>>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_0b843d97> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_0b843d97) -> Self {
@@ -13138,7 +13148,7 @@ impl<A: OfNm<nms_app::Tstd_Option_f8e46209>, E: OfNm<nms_app::Tstrata_types_Doma
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_LedgerUnit>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_LedgerUnit>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_142d2a70> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_142d2a70 {
@@ -13150,7 +13160,7 @@ impl<A: ToNm<nms_app::Tstrata_types_LedgerUnit>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_LedgerUnit>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_LedgerUnit>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_142d2a70> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_142d2a70) -> Self {
@@ -13188,7 +13198,7 @@ impl<
     }
 }
 
-impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_ObjectTypeId>>>, E: ToNm<Arc<str>>>
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_ObjectTypeId>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_1842ade8> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_1842ade8 {
@@ -13200,7 +13210,7 @@ impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_ObjectTypeId>>>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_ObjectTypeId>>>, E: OfNm<Arc<str>>>
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_ObjectTypeId>>>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_1842ade8> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_1842ade8) -> Self {
@@ -13265,7 +13275,7 @@ impl<
     }
 }
 
-impl<A: ToNm<nms_app::Tstd_Tuple2_95bd9b77>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstd_Tuple2_95bd9b77>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_30827ff8> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_30827ff8 {
@@ -13277,7 +13287,7 @@ impl<A: ToNm<nms_app::Tstd_Tuple2_95bd9b77>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstd_Tuple2_95bd9b77>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstd_Tuple2_95bd9b77>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_30827ff8> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_30827ff8) -> Self {
@@ -13288,7 +13298,7 @@ impl<A: OfNm<nms_app::Tstd_Tuple2_95bd9b77>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstd_Option_349df6dc>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstd_Option_349df6dc>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_31c6ac90> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_31c6ac90 {
@@ -13300,7 +13310,7 @@ impl<A: ToNm<nms_app::Tstd_Option_349df6dc>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstd_Option_349df6dc>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstd_Option_349df6dc>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_31c6ac90> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_31c6ac90) -> Self {
@@ -13311,7 +13321,7 @@ impl<A: OfNm<nms_app::Tstd_Option_349df6dc>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_EventKind>>>, E: ToNm<Arc<str>>>
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_EventKind>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_35d47933> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_35d47933 {
@@ -13323,7 +13333,7 @@ impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_EventKind>>>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_EventKind>>>, E: OfNm<Arc<str>>>
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_EventKind>>>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_35d47933> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_35d47933) -> Self {
@@ -13334,7 +13344,7 @@ impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_EventKind>>>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstd_Option_e11fcfff>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstd_Option_e11fcfff>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_35f0b83f> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_35f0b83f {
@@ -13346,7 +13356,7 @@ impl<A: ToNm<nms_app::Tstd_Option_e11fcfff>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstd_Option_e11fcfff>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstd_Option_e11fcfff>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_35f0b83f> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_35f0b83f) -> Self {
@@ -13407,7 +13417,7 @@ impl<
     }
 }
 
-impl<A: ToNm<i64>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_4dad7280>
+impl<A: ToNm<i64>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_4dad7280>
     for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_4dad7280 {
@@ -13419,7 +13429,7 @@ impl<A: ToNm<i64>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_4dad728
         }
     }
 }
-impl<A: OfNm<i64>, E: OfNm<Arc<str>>> OfNm<nms_app::Tstrata_types_Result_4dad7280>
+impl<A: OfNm<i64>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_4dad7280>
     for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_4dad7280) -> Self {
@@ -13430,7 +13440,7 @@ impl<A: OfNm<i64>, E: OfNm<Arc<str>>> OfNm<nms_app::Tstrata_types_Result_4dad728
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_Expr>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_Expr>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_51e0da99> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_51e0da99 {
@@ -13442,7 +13452,7 @@ impl<A: ToNm<nms_app::Tstrata_types_Expr>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_Expr>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_Expr>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_51e0da99> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_51e0da99) -> Self {
@@ -13453,7 +13463,7 @@ impl<A: OfNm<nms_app::Tstrata_types_Expr>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_Shape>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_Shape>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_5281cd8e> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_5281cd8e {
@@ -13465,7 +13475,7 @@ impl<A: ToNm<nms_app::Tstrata_types_Shape>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_Shape>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_Shape>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_5281cd8e> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_5281cd8e) -> Self {
@@ -13503,7 +13513,9 @@ impl<
     }
 }
 
-impl<A: ToNm<u8>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_6525f067> for Result<A, E> {
+impl<A: ToNm<u8>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_6525f067>
+    for Result<A, E>
+{
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_6525f067 {
         nms_app::Tstrata_types_Result_6525f067 {
             v: Arc::new(match self {
@@ -13513,7 +13525,9 @@ impl<A: ToNm<u8>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_6525f067
         }
     }
 }
-impl<A: OfNm<u8>, E: OfNm<Arc<str>>> OfNm<nms_app::Tstrata_types_Result_6525f067> for Result<A, E> {
+impl<A: OfNm<u8>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_6525f067>
+    for Result<A, E>
+{
     fn of_nm(n: &nms_app::Tstrata_types_Result_6525f067) -> Self {
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_6525f067::C0(x) => Ok(A::of_nm(x)),
@@ -13657,7 +13671,7 @@ impl<
     }
 }
 
-impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_SegmentId>>>, E: ToNm<Arc<str>>>
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_SegmentId>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_78445723> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_78445723 {
@@ -13669,7 +13683,7 @@ impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_SegmentId>>>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_SegmentId>>>, E: OfNm<Arc<str>>>
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_SegmentId>>>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_78445723> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_78445723) -> Self {
@@ -13680,7 +13694,7 @@ impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_SegmentId>>>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_RecordId>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_RecordId>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_79d3f3e4> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_79d3f3e4 {
@@ -13692,7 +13706,7 @@ impl<A: ToNm<nms_app::Tstrata_types_RecordId>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_RecordId>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_RecordId>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_79d3f3e4> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_79d3f3e4) -> Self {
@@ -13753,7 +13767,7 @@ impl<A: OfNm<nms_app::Tstd_Option_59b01493>, E: OfNm<nms_app::Tstrata_types_Eval
     }
 }
 
-impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_EntityRef>>>, E: ToNm<Arc<str>>>
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_EntityRef>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_815ecb07> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_815ecb07 {
@@ -13765,7 +13779,7 @@ impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_EntityRef>>>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_EntityRef>>>, E: OfNm<Arc<str>>>
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_EntityRef>>>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_815ecb07> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_815ecb07) -> Self {
@@ -13826,7 +13840,7 @@ impl<
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_kernel_segments_Analysis>, E: ToNm<Arc<Vec<Arc<str>>>>>
+impl<A: ToNm<nms_app::Tstrata_kernel_segments_Analysis>, E: ToNm<Arc<Vec<Arc<String>>>>>
     ToNm<nms_app::Tstrata_types_Result_971ee488> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_971ee488 {
@@ -13838,7 +13852,7 @@ impl<A: ToNm<nms_app::Tstrata_kernel_segments_Analysis>, E: ToNm<Arc<Vec<Arc<str
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_kernel_segments_Analysis>, E: OfNm<Arc<Vec<Arc<str>>>>>
+impl<A: OfNm<nms_app::Tstrata_kernel_segments_Analysis>, E: OfNm<Arc<Vec<Arc<String>>>>>
     OfNm<nms_app::Tstrata_types_Result_971ee488> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_971ee488) -> Self {
@@ -13849,7 +13863,7 @@ impl<A: OfNm<nms_app::Tstrata_kernel_segments_Analysis>, E: OfNm<Arc<Vec<Arc<str
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_Json>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_Json>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_9fb7268b> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_9fb7268b {
@@ -13861,7 +13875,7 @@ impl<A: ToNm<nms_app::Tstrata_types_Json>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_Json>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_Json>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_9fb7268b> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_9fb7268b) -> Self {
@@ -13953,7 +13967,7 @@ impl<
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_ObjectTypeId>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_ObjectTypeId>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_b458f903> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_b458f903 {
@@ -13965,7 +13979,7 @@ impl<A: ToNm<nms_app::Tstrata_types_ObjectTypeId>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_ObjectTypeId>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_ObjectTypeId>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_b458f903> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_b458f903) -> Self {
@@ -13976,7 +13990,7 @@ impl<A: OfNm<nms_app::Tstrata_types_ObjectTypeId>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstd_Option_d074abfb>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstd_Option_d074abfb>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_b7cb754b> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_b7cb754b {
@@ -13988,7 +14002,7 @@ impl<A: ToNm<nms_app::Tstd_Option_d074abfb>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstd_Option_d074abfb>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstd_Option_d074abfb>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_b7cb754b> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_b7cb754b) -> Self {
@@ -14049,7 +14063,7 @@ impl<A: OfNm<i64>, E: OfNm<nms_app::Tstrata_types_EvalError>>
     }
 }
 
-impl<A: ToNm<Arc<str>>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_bf59562b>
+impl<A: ToNm<Arc<String>>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_bf59562b>
     for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_bf59562b {
@@ -14061,7 +14075,7 @@ impl<A: ToNm<Arc<str>>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_bf
         }
     }
 }
-impl<A: OfNm<Arc<str>>, E: OfNm<Arc<str>>> OfNm<nms_app::Tstrata_types_Result_bf59562b>
+impl<A: OfNm<Arc<String>>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_bf59562b>
     for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_bf59562b) -> Self {
@@ -14095,7 +14109,7 @@ impl<A: OfNm<u8>, E: OfNm<nms_app::Tstrata_types_DomainError>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstd_Option_c8025b52>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstd_Option_c8025b52>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_c0ed982e> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_c0ed982e {
@@ -14107,7 +14121,7 @@ impl<A: ToNm<nms_app::Tstd_Option_c8025b52>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstd_Option_c8025b52>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstd_Option_c8025b52>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_c0ed982e> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_c0ed982e) -> Self {
@@ -14141,7 +14155,7 @@ impl<A: OfNm<u8>, E: OfNm<nms_app::Tstrata_types_DomainError>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_kernel_segments_Definition>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_kernel_segments_Definition>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_c4b92de2> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_c4b92de2 {
@@ -14153,7 +14167,7 @@ impl<A: ToNm<nms_app::Tstrata_kernel_segments_Definition>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_kernel_segments_Definition>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_kernel_segments_Definition>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_c4b92de2> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_c4b92de2) -> Self {
@@ -14191,7 +14205,7 @@ impl<
     }
 }
 
-impl<A: ToNm<Big>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_c9d0406d>
+impl<A: ToNm<Big>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_c9d0406d>
     for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_c9d0406d {
@@ -14203,7 +14217,7 @@ impl<A: ToNm<Big>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_c9d0406
         }
     }
 }
-impl<A: OfNm<Big>, E: OfNm<Arc<str>>> OfNm<nms_app::Tstrata_types_Result_c9d0406d>
+impl<A: OfNm<Big>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_c9d0406d>
     for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_c9d0406d) -> Self {
@@ -14214,7 +14228,7 @@ impl<A: OfNm<Big>, E: OfNm<Arc<str>>> OfNm<nms_app::Tstrata_types_Result_c9d0406
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_SegmentId>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_SegmentId>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_d3421c51> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_d3421c51 {
@@ -14226,7 +14240,7 @@ impl<A: ToNm<nms_app::Tstrata_types_SegmentId>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_SegmentId>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_SegmentId>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_d3421c51> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_d3421c51) -> Self {
@@ -14237,7 +14251,7 @@ impl<A: OfNm<nms_app::Tstrata_types_SegmentId>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_IndexPosition>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_IndexPosition>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_d45d6f07> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_d45d6f07 {
@@ -14249,7 +14263,7 @@ impl<A: ToNm<nms_app::Tstrata_types_IndexPosition>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_IndexPosition>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_IndexPosition>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_d45d6f07> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_d45d6f07) -> Self {
@@ -14260,7 +14274,7 @@ impl<A: OfNm<nms_app::Tstrata_types_IndexPosition>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_InstalledProduct>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_InstalledProduct>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_d7f4570e> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_d7f4570e {
@@ -14272,7 +14286,7 @@ impl<A: ToNm<nms_app::Tstrata_types_InstalledProduct>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_InstalledProduct>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_InstalledProduct>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_d7f4570e> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_d7f4570e) -> Self {
@@ -14283,7 +14297,7 @@ impl<A: OfNm<nms_app::Tstrata_types_InstalledProduct>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_Selector>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_Selector>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_d86f8395> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_d86f8395 {
@@ -14295,7 +14309,7 @@ impl<A: ToNm<nms_app::Tstrata_types_Selector>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_Selector>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_Selector>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_d86f8395> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_d86f8395) -> Self {
@@ -14306,8 +14320,8 @@ impl<A: OfNm<nms_app::Tstrata_types_Selector>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<Arc<Vec<Arc<str>>>>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_e190b6db>
-    for Result<A, E>
+impl<A: ToNm<Arc<Vec<Arc<String>>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_e190b6db> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_e190b6db {
         nms_app::Tstrata_types_Result_e190b6db {
@@ -14318,8 +14332,8 @@ impl<A: ToNm<Arc<Vec<Arc<str>>>>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types
         }
     }
 }
-impl<A: OfNm<Arc<Vec<Arc<str>>>>, E: OfNm<Arc<str>>> OfNm<nms_app::Tstrata_types_Result_e190b6db>
-    for Result<A, E>
+impl<A: OfNm<Arc<Vec<Arc<String>>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_e190b6db> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_e190b6db) -> Self {
         match &*n.v {
@@ -14352,7 +14366,7 @@ impl<A: OfNm<nms_app::Tstd_Tuple3_77dd2460>, E: OfNm<nms_app::Tstd_Tuple2_921eda
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_EventKind>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_EventKind>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_e510a056> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_e510a056 {
@@ -14364,7 +14378,7 @@ impl<A: ToNm<nms_app::Tstrata_types_EventKind>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_EventKind>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_EventKind>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_e510a056> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_e510a056) -> Self {
@@ -14375,7 +14389,7 @@ impl<A: OfNm<nms_app::Tstrata_types_EventKind>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_ObjectTypeDef>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_ObjectTypeDef>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_e536e12a> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_e536e12a {
@@ -14387,7 +14401,7 @@ impl<A: ToNm<nms_app::Tstrata_types_ObjectTypeDef>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_ObjectTypeDef>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_ObjectTypeDef>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_e536e12a> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_e536e12a) -> Self {
@@ -14398,7 +14412,7 @@ impl<A: OfNm<nms_app::Tstrata_types_ObjectTypeDef>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<u64>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_e6c1e447>
+impl<A: ToNm<u64>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_e6c1e447>
     for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_e6c1e447 {
@@ -14410,7 +14424,7 @@ impl<A: ToNm<u64>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_e6c1e44
         }
     }
 }
-impl<A: OfNm<u64>, E: OfNm<Arc<str>>> OfNm<nms_app::Tstrata_types_Result_e6c1e447>
+impl<A: OfNm<u64>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_e6c1e447>
     for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_e6c1e447) -> Self {
@@ -14475,7 +14489,7 @@ impl<
     }
 }
 
-impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerUnit>>>, E: ToNm<Arc<str>>>
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerUnit>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_eb948ebf> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_eb948ebf {
@@ -14487,7 +14501,7 @@ impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerUnit>>>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_LedgerUnit>>>, E: OfNm<Arc<str>>>
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_LedgerUnit>>>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_eb948ebf> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_eb948ebf) -> Self {
@@ -14498,7 +14512,7 @@ impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_LedgerUnit>>>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstd_Option_fc93d43d>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstd_Option_fc93d43d>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_ec18d034> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_ec18d034 {
@@ -14510,7 +14524,7 @@ impl<A: ToNm<nms_app::Tstd_Option_fc93d43d>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstd_Option_fc93d43d>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstd_Option_fc93d43d>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_ec18d034> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_ec18d034) -> Self {
@@ -14521,7 +14535,9 @@ impl<A: OfNm<nms_app::Tstd_Option_fc93d43d>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<u8>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_f41683d1> for Result<A, E> {
+impl<A: ToNm<u8>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_f41683d1>
+    for Result<A, E>
+{
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_f41683d1 {
         nms_app::Tstrata_types_Result_f41683d1 {
             v: Arc::new(match self {
@@ -14531,7 +14547,9 @@ impl<A: ToNm<u8>, E: ToNm<Arc<str>>> ToNm<nms_app::Tstrata_types_Result_f41683d1
         }
     }
 }
-impl<A: OfNm<u8>, E: OfNm<Arc<str>>> OfNm<nms_app::Tstrata_types_Result_f41683d1> for Result<A, E> {
+impl<A: OfNm<u8>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_f41683d1>
+    for Result<A, E>
+{
     fn of_nm(n: &nms_app::Tstrata_types_Result_f41683d1) -> Self {
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_f41683d1::C0(x) => Ok(A::of_nm(x)),
@@ -14617,7 +14635,7 @@ impl<
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_Value>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_Value>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_fb6d630f> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_fb6d630f {
@@ -14629,7 +14647,7 @@ impl<A: ToNm<nms_app::Tstrata_types_Value>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_Value>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_Value>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_fb6d630f> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_fb6d630f) -> Self {
@@ -14640,7 +14658,7 @@ impl<A: OfNm<nms_app::Tstrata_types_Value>, E: OfNm<Arc<str>>>
     }
 }
 
-impl<A: ToNm<nms_app::Tstrata_types_EntityRef>, E: ToNm<Arc<str>>>
+impl<A: ToNm<nms_app::Tstrata_types_EntityRef>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_fbb5621c> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_fbb5621c {
@@ -14652,7 +14670,7 @@ impl<A: ToNm<nms_app::Tstrata_types_EntityRef>, E: ToNm<Arc<str>>>
         }
     }
 }
-impl<A: OfNm<nms_app::Tstrata_types_EntityRef>, E: OfNm<Arc<str>>>
+impl<A: OfNm<nms_app::Tstrata_types_EntityRef>, E: OfNm<Arc<String>>>
     OfNm<nms_app::Tstrata_types_Result_fbb5621c> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_fbb5621c) -> Self {
@@ -14665,7 +14683,7 @@ impl<A: OfNm<nms_app::Tstrata_types_EntityRef>, E: OfNm<Arc<str>>>
 
 impl<
         A: ToNm<Arc<Vec<nms_app::Tstrata_kernel_model_core_tenant_rule_language_Token>>>,
-        E: ToNm<Arc<str>>,
+        E: ToNm<Arc<String>>,
     > ToNm<nms_app::Tstrata_types_Result_fe8fc072> for Result<A, E>
 {
     fn to_nm(&self) -> nms_app::Tstrata_types_Result_fe8fc072 {
@@ -14679,7 +14697,7 @@ impl<
 }
 impl<
         A: OfNm<Arc<Vec<nms_app::Tstrata_kernel_model_core_tenant_rule_language_Token>>>,
-        E: OfNm<Arc<str>>,
+        E: OfNm<Arc<String>>,
     > OfNm<nms_app::Tstrata_types_Result_fe8fc072> for Result<A, E>
 {
     fn of_nm(n: &nms_app::Tstrata_types_Result_fe8fc072) -> Self {

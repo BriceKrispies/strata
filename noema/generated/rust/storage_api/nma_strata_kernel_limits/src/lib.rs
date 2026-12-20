@@ -3,12 +3,6 @@
 use std::sync::Arc;
 use nma_rt::*;
 use nma_std::*;
-use nma_std_array::*;
-use nma_std_cmp::*;
-use nma_std_eq::*;
-use nma_std_set::*;
-use nma_std_str_cyc_1::*;
-use nma_std_utf8::*;
 use nma_strata_kernel_json::*;
 use nma_strata_types::*;
 
@@ -41,8 +35,8 @@ return Big::S(10000i64);
 }
 
 pub fn k_strata_kernel_limits_encoded_len_e589fe17(mut a0: Tstrata_types_Value) -> Big {
-let mut t_0: Arc<str> = Arc::<str>::from("");
+let mut t_0: Arc<String> = Arc::new(String::new());
 t_0 = k_strata_kernel_json_str_types_Value_7f808bc4(a0);
-return __nm_bofu(((__nm_sblen(&*(t_0))) as u128));
+return __nm_bofu(((__nm_sblen(&*{t_0})) as u128));
 }
 

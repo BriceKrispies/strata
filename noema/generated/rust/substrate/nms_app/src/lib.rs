@@ -3,20 +3,6 @@
 use std::sync::Arc;
 use nms_rt::*;
 pub use nms_std::*;
-pub use nms_std_array::*;
-pub use nms_std_char_cyc_1::*;
-pub use nms_std_char_cyc_2::*;
-pub use nms_std_char_cyc_3::*;
-pub use nms_std_char_cyc_4::*;
-pub use nms_std_char_cyc_5::*;
-pub use nms_std_cmp::*;
-pub use nms_std_crypto::*;
-pub use nms_std_eq::*;
-pub use nms_std_f64::*;
-pub use nms_std_int::*;
-pub use nms_std_json::*;
-pub use nms_std_set::*;
-pub use nms_std_utf8::*;
 pub use nms_strata_kernel_agents::*;
 pub use nms_strata_kernel_aggregates::*;
 pub use nms_strata_kernel_approvals::*;
@@ -84,11 +70,11 @@ pub fn nm_export_project__argument_values(mut a0: Tstd_Map_be31dcb4, mut a1: Tst
 return k_strata_substrate_project_argument_values_d08af4eb_u(a0, a1, a2, a3, a4, a5);
 }
 
-pub fn nm_export_project__decode_cursor(mut a0: Arc<str>) -> Tstd_Option_05b8896e {
+pub fn nm_export_project__decode_cursor(mut a0: Arc<String>) -> Tstd_Option_05b8896e {
 return k_strata_substrate_project_decode_cursor_4ef8bafe(a0);
 }
 
-pub fn nm_export_project__encode_cursor(mut a0: Tstrata_types_PageCursor) -> Arc<str> {
+pub fn nm_export_project__encode_cursor(mut a0: Tstrata_types_PageCursor) -> Arc<String> {
 return k_strata_substrate_project_encode_cursor_a3366b75(a0);
 }
 
@@ -96,11 +82,11 @@ pub fn nm_export_project__groups_by_row(mut a0: Arc<Vec<Tstd_Tuple2_f948a5d9>>) 
 return k_strata_substrate_project_groups_by_row_35ceed2b(a0);
 }
 
-pub fn nm_export_project__match_route(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<str>) -> Tstd_Option_c7b2ba11 {
+pub fn nm_export_project__match_route(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<String>) -> Tstd_Option_c7b2ba11 {
 return k_strata_substrate_project_match_route_b0e7ff1f_u(a0, a1);
 }
 
-pub fn nm_export_project__name_for_reader(mut a0: Arc<str>, mut a1: u8, mut a2: u8, mut a3: Tstd_Option_ac72a09a) -> Tstd_Option_ac72a09a {
+pub fn nm_export_project__name_for_reader(mut a0: Arc<String>, mut a1: u8, mut a2: u8, mut a3: Tstd_Option_ac72a09a) -> Tstd_Option_ac72a09a {
 return k_strata_substrate_project_name_for_reader_b941e297_u(a0, a1, a2, a3);
 }
 
@@ -132,7 +118,7 @@ pub fn nm_export_project__title_of(mut a0: Tstrata_types_ObjectTypeDef, mut a1: 
 return k_strata_substrate_project_title_of_3634e7d3_u(a0, a1, a2);
 }
 
-pub fn nm_export_project__view_capability(mut a0: Arc<str>) -> Tstd_Option_ac72a09a {
+pub fn nm_export_project__view_capability(mut a0: Arc<String>) -> Tstd_Option_ac72a09a {
 return k_strata_substrate_project_view_capability_fc85f38a(a0);
 }
 
@@ -184,7 +170,7 @@ pub fn nm_export_subscribe__admit(mut a0: Tstrata_types_TenantState, mut a1: Tst
 return k_strata_substrate_subscribe_admit_51644478_u(a0, a1, a2);
 }
 
-pub fn nm_export_subscribe__emitted_kinds(mut a0: u8) -> Arc<Vec<Arc<str>>> {
+pub fn nm_export_subscribe__emitted_kinds(mut a0: u8) -> Arc<Vec<Arc<String>>> {
 return k_strata_substrate_subscribe_emitted_kinds_35f865e0(a0);
 }
 
@@ -200,7 +186,7 @@ pub fn nm_export_subscribe__segment_notice(mut a0: Tstrata_types_State, mut a1: 
 return k_strata_substrate_subscribe_segment_notic_80936d0c_u(a0, a1, a2, a3, a4, a5);
 }
 
-pub fn nm_export_theme__known_theme(mut a0: Arc<str>) -> Tstd_Option_ac72a09a {
+pub fn nm_export_theme__known_theme(mut a0: Arc<String>) -> Tstd_Option_ac72a09a {
 return k_strata_substrate_theme_known_theme_ab1e5e49(a0);
 }
 
@@ -212,7 +198,7 @@ pub fn nm_export_theme__tenant_theme(mut a0: Tstrata_types_TenantState) -> Tstd_
 return k_strata_substrate_theme_tenant_theme_c267fe1b(a0);
 }
 
-pub fn nm_export_ui__Manifest__screen_of_view(mut a0: Tstrata_substrate_ui_Manifest, mut a1: Arc<str>) -> Tstd_Option_db508fe3 {
+pub fn nm_export_ui__Manifest__screen_of_view(mut a0: Tstrata_substrate_ui_Manifest, mut a1: Arc<String>) -> Tstd_Option_db508fe3 {
 return k_strata_substrate_ui_Manifest_screen_of_v_8b05cbf0_u(a0, a1);
 }
 
@@ -236,7 +222,7 @@ pub fn nm_export_ui__screen_view_access(mut a0: Tstrata_substrate_ui_Viewer, mut
 return k_strata_substrate_ui_screen_view_access_087086f8_u(a0, a1);
 }
 
-pub fn nm_export_ui__title_text(mut a0: Arc<str>, mut a1: Tstrata_types_Json) -> Arc<str> {
+pub fn nm_export_ui__title_text(mut a0: Arc<String>, mut a1: Tstrata_types_Json) -> Arc<String> {
 return k_strata_substrate_ui_title_text_7650227e_u(a0, a1);
 }
 

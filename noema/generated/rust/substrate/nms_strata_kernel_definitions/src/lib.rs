@@ -3,23 +3,26 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
-use nms_std_cmp::*;
-use nms_std_eq::*;
-use nms_std_set::*;
 use nms_strata_types_1::*;
 
-pub fn k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601(mut a0: u8) -> Arc<str> {
-return Arc::<str>::from("automations-define");
+pub fn k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601(mut a0: u8) -> Arc<String> {
+return k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a();
 }
+
+fn k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a__nm_init() -> Arc<String> {
+return Arc::new(String::from("automations-define"));
+}
+
+pub fn k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a() -> Arc<String> { __nm_konst(16981122184715316551u64, "k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a", k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a__nm_init) }
 
 pub fn k_strata_kernel_definitions_expr_nodes_9ca76adc(mut a0: Tstrata_types_Expr) -> Big {
 let mut v_0: Tstrata_types_Value = Tstrata_types_Value::__nm_zero();
 let mut v_1: Tstrata_types_Scope = Tstrata_types_Scope::__nm_zero();
-let mut v_2: Arc<str> = Arc::<str>::from("");
+let mut v_2: Arc<String> = Arc::new(String::new());
 let mut v_3: Tstrata_types_Scope = Tstrata_types_Scope::__nm_zero();
-let mut v_4: Arc<str> = Arc::<str>::from("");
-let mut v_5: Arc<str> = Arc::<str>::from("");
-let mut v_6: Arc<str> = Arc::<str>::from("");
+let mut v_4: Arc<String> = Arc::new(String::new());
+let mut v_5: Arc<String> = Arc::new(String::new());
+let mut v_6: Arc<String> = Arc::new(String::new());
 let mut v_7: Tstrata_types_RoleId = Tstrata_types_RoleId::__nm_zero();
 let mut v_8: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
 let mut t_9: Big = Big::default();
@@ -132,24 +135,24 @@ let mut t_117: Big = Big::default();
 let mut t_118: Big = Big::default();
 let mut r_119: Big = Big::default();
 { let __nm_s = a0;
-match &*__nm_s.v {
+match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Expr::C0(__f0) => {
-v_0 = __f0.clone();
+v_0 = __f0;
 r_119 = Big::S(1i64);
 }
 __nm_Tstrata_types_Expr::C1(__f0, __f1) => {
-v_1 = __f0.clone();
-v_2 = __f1.clone();
+v_1 = __f0;
+v_2 = __f1;
 r_119 = Big::S(1i64);
 }
 __nm_Tstrata_types_Expr::C2(__f0, __f1, __f2) => {
-v_3 = __f0.clone();
-v_4 = __f1.clone();
-v_5 = __f2.clone();
+v_3 = __f0;
+v_4 = __f1;
+v_5 = __f2;
 r_119 = Big::S(1i64);
 }
 __nm_Tstrata_types_Expr::C3(__f0) => {
-v_6 = __f0.clone();
+v_6 = __f0;
 r_119 = Big::S(1i64);
 }
 __nm_Tstrata_types_Expr::C4 => {
@@ -159,17 +162,17 @@ __nm_Tstrata_types_Expr::C5 => {
 r_119 = Big::S(1i64);
 }
 __nm_Tstrata_types_Expr::C6(__f0) => {
-v_7 = __f0.clone();
+v_7 = __f0;
 r_119 = Big::S(1i64);
 }
 __nm_Tstrata_types_Expr::C7(__f0) => {
-v_8 = __f0.clone();
+v_8 = __f0;
 t_9 = Big::S(1i64);
 t_10 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_8);
 r_119 = __nm_badd(t_9, t_10);
 }
 __nm_Tstrata_types_Expr::C8(__f0) => {
-v_11 = __f0.clone();
+v_11 = __f0;
 t_12 = Big::S(1i64);
 t_13 = Big::S(0i64);
 t_14 = t_13;
@@ -189,7 +192,7 @@ t_16 = (t_16).wrapping_add(1u64);
 r_119 = __nm_badd(t_12, t_14);
 }
 __nm_Tstrata_types_Expr::C9(__f0) => {
-v_20 = __f0.clone();
+v_20 = __f0;
 t_21 = Big::S(1i64);
 t_22 = Big::S(0i64);
 t_23 = t_22;
@@ -209,9 +212,9 @@ t_25 = (t_25).wrapping_add(1u64);
 r_119 = __nm_badd(t_21, t_23);
 }
 __nm_Tstrata_types_Expr::C10(__f0, __f1, __f2) => {
-v_29 = __f0.clone();
-v_30 = __f1.clone();
-v_31 = __f2.clone();
+v_29 = __f0;
+v_30 = __f1;
+v_31 = __f2;
 t_32 = Big::S(1i64);
 t_33 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_30);
 t_34 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_31);
@@ -219,8 +222,8 @@ t_35 = __nm_badd(t_33, t_34);
 r_119 = __nm_badd(t_32, t_35);
 }
 __nm_Tstrata_types_Expr::C11(__f0, __f1) => {
-v_36 = __f0.clone();
-v_37 = __f1.clone();
+v_36 = __f0;
+v_37 = __f1;
 t_38 = Big::S(1i64);
 t_39 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_36);
 t_40 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_37);
@@ -228,26 +231,26 @@ t_41 = __nm_badd(t_39, t_40);
 r_119 = __nm_badd(t_38, t_41);
 }
 __nm_Tstrata_types_Expr::C12(__f0) => {
-v_42 = __f0.clone();
+v_42 = __f0;
 t_43 = Big::S(1i64);
 t_44 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_42);
 r_119 = __nm_badd(t_43, t_44);
 }
 __nm_Tstrata_types_Expr::C13(__f0) => {
-v_45 = __f0.clone();
+v_45 = __f0;
 t_46 = Big::S(1i64);
 t_47 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_45);
 r_119 = __nm_badd(t_46, t_47);
 }
 __nm_Tstrata_types_Expr::C14(__f0) => {
-v_48 = __f0.clone();
+v_48 = __f0;
 t_49 = Big::S(1i64);
 t_50 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_48);
 r_119 = __nm_badd(t_49, t_50);
 }
 __nm_Tstrata_types_Expr::C15(__f0, __f1) => {
-v_51 = __f0.clone();
-v_52 = __f1.clone();
+v_51 = __f0;
+v_52 = __f1;
 t_53 = Big::S(1i64);
 t_54 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_51);
 t_55 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_52);
@@ -255,8 +258,8 @@ t_56 = __nm_badd(t_54, t_55);
 r_119 = __nm_badd(t_53, t_56);
 }
 __nm_Tstrata_types_Expr::C16(__f0, __f1) => {
-v_57 = __f0.clone();
-v_58 = __f1.clone();
+v_57 = __f0;
+v_58 = __f1;
 t_59 = Big::S(1i64);
 t_60 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_57);
 t_61 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_58);
@@ -264,28 +267,28 @@ t_62 = __nm_badd(t_60, t_61);
 r_119 = __nm_badd(t_59, t_62);
 }
 __nm_Tstrata_types_Expr::C17(__f0) => {
-v_63 = __f0.clone();
+v_63 = __f0;
 t_64 = Big::S(1i64);
 t_65 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_63);
 r_119 = __nm_badd(t_64, t_65);
 }
 __nm_Tstrata_types_Expr::C18(__f0) => {
-v_66 = __f0.clone();
+v_66 = __f0;
 t_67 = Big::S(1i64);
 t_68 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_66);
 r_119 = __nm_badd(t_67, t_68);
 }
 __nm_Tstrata_types_Expr::C19(__f0) => {
-v_69 = __f0.clone();
+v_69 = __f0;
 t_70 = Big::S(1i64);
 t_71 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_69);
 r_119 = __nm_badd(t_70, t_71);
 }
 __nm_Tstrata_types_Expr::C20(__f0, __f1, __f2, __f3) => {
-v_72 = __f0.clone();
-v_73 = __f1.clone();
-v_74 = __f2.clone();
-v_75 = __f3.clone();
+v_72 = __f0;
+v_73 = __f1;
+v_74 = __f2;
+v_75 = __f3;
 t_76 = Big::S(1i64);
 t_77 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_72);
 t_78 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_73);
@@ -297,9 +300,9 @@ t_83 = __nm_badd(t_81, t_82);
 r_119 = __nm_badd(t_76, t_83);
 }
 __nm_Tstrata_types_Expr::C21(__f0, __f1, __f2) => {
-v_84 = __f0.clone();
-v_85 = __f1.clone();
-v_86 = __f2.clone();
+v_84 = __f0;
+v_85 = __f1;
+v_86 = __f2;
 t_87 = Big::S(1i64);
 t_88 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_84);
 t_89 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_85);
@@ -309,9 +312,9 @@ t_92 = __nm_badd(t_90, t_91);
 r_119 = __nm_badd(t_87, t_92);
 }
 __nm_Tstrata_types_Expr::C22(__f0, __f1, __f2) => {
-v_93 = __f0.clone();
-v_94 = __f1.clone();
-v_95 = __f2.clone();
+v_93 = __f0;
+v_94 = __f1;
+v_95 = __f2;
 t_96 = Big::S(1i64);
 t_97 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_94);
 t_98 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_95);
@@ -319,8 +322,8 @@ t_99 = __nm_badd(t_97, t_98);
 r_119 = __nm_badd(t_96, t_99);
 }
 __nm_Tstrata_types_Expr::C23(__f0, __f1) => {
-v_100 = __f0.clone();
-v_101 = __f1.clone();
+v_100 = __f0;
+v_101 = __f1;
 t_102 = Big::S(1i64);
 t_103 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_100);
 t_104 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_101);
@@ -328,15 +331,15 @@ t_105 = __nm_badd(t_103, t_104);
 r_119 = __nm_badd(t_102, t_105);
 }
 __nm_Tstrata_types_Expr::C24(__f0, __f1) => {
-v_106 = __f0.clone();
-v_107 = __f1.clone();
+v_106 = __f0;
+v_107 = __f1;
 t_108 = Big::S(1i64);
 t_109 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_107);
 r_119 = __nm_badd(t_108, t_109);
 }
 __nm_Tstrata_types_Expr::C25(__f0, __f1) => {
-v_110 = __f0.clone();
-v_111 = __f1.clone();
+v_110 = __f0;
+v_111 = __f1;
 t_112 = Big::S(1i64);
 t_113 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_110);
 t_114 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_111);
@@ -344,7 +347,7 @@ t_115 = __nm_badd(t_113, t_114);
 r_119 = __nm_badd(t_112, t_115);
 }
 __nm_Tstrata_types_Expr::C26(__f0) => {
-v_116 = __f0.clone();
+v_116 = __f0;
 t_117 = Big::S(1i64);
 t_118 = k_strata_kernel_definitions_expr_nodes_9ca76adc(v_116);
 r_119 = __nm_badd(t_117, t_118);

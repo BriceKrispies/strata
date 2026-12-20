@@ -3,7 +3,13 @@
 use std::sync::Arc;
 use nms_rt::*;
 
-pub fn k_strata_kernel_holds_HOLDS_DEFINE_1028fd36(mut a0: u8) -> Arc<str> {
-return Arc::<str>::from("holds-define");
+pub fn k_strata_kernel_holds_HOLDS_DEFINE_1028fd36(mut a0: u8) -> Arc<String> {
+return k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da();
 }
+
+fn k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da__nm_init() -> Arc<String> {
+return Arc::new(String::from("holds-define"));
+}
+
+pub fn k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da() -> Arc<String> { __nm_konst(16367758162981540371u64, "k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da", k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da__nm_init) }
 

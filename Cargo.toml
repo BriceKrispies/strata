@@ -148,42 +148,6 @@ debug = false
 [profile.dev.package.nma_std]
 opt-level = 0
 debug = false
-[profile.dev.package.nma_std_array]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_char]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_cmp]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_crypto]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_eq]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_int]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_set]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_str_cyc_1]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_str_cyc_2]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_str_cyc_3]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_str_cyc_4]
-opt-level = 0
-debug = false
-[profile.dev.package.nma_std_utf8]
-opt-level = 0
-debug = false
 [profile.dev.package.nma_strata_kernel_automation]
 opt-level = 0
 debug = false
@@ -619,48 +583,6 @@ debug = false
 [profile.dev.package.nms_std]
 opt-level = 0
 debug = false
-[profile.dev.package.nms_std_array]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_char_cyc_1]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_char_cyc_2]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_char_cyc_3]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_char_cyc_4]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_char_cyc_5]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_cmp]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_crypto]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_eq]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_f64]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_int]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_json]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_set]
-opt-level = 0
-debug = false
-[profile.dev.package.nms_std_utf8]
-opt-level = 0
-debug = false
 [profile.dev.package.nms_strata_kernel_agents]
 opt-level = 0
 debug = false
@@ -775,31 +697,7 @@ debug = false
 [profile.dev.package.nmv_std_array]
 opt-level = 0
 debug = false
-[profile.dev.package.nmv_std_char_cyc_1]
-opt-level = 0
-debug = false
-[profile.dev.package.nmv_std_char_cyc_2]
-opt-level = 0
-debug = false
-[profile.dev.package.nmv_std_char_cyc_3]
-opt-level = 0
-debug = false
-[profile.dev.package.nmv_std_char_cyc_4]
-opt-level = 0
-debug = false
-[profile.dev.package.nmv_std_char_cyc_5]
-opt-level = 0
-debug = false
-[profile.dev.package.nmv_std_char_cyc_6]
-opt-level = 0
-debug = false
-[profile.dev.package.nmv_std_char_cyc_7]
-opt-level = 0
-debug = false
-[profile.dev.package.nmv_std_char_cyc_8]
-opt-level = 0
-debug = false
-[profile.dev.package.nmv_std_char_cyc_9]
+[profile.dev.package.nmv_std_char_cyc]
 opt-level = 0
 debug = false
 [profile.dev.package.nmv_std_cmp]
@@ -853,6 +751,9 @@ debug = false
 [profile.dev.package.nmv_strata_kernel_agents_cyc_7]
 opt-level = 0
 debug = false
+[profile.dev.package.nmv_strata_kernel_agents_cyc_8]
+opt-level = 0
+debug = false
 [profile.dev.package.nmv_strata_kernel_aggregates]
 opt-level = 0
 debug = false
@@ -878,6 +779,9 @@ debug = false
 opt-level = 0
 debug = false
 [profile.dev.package.nmv_strata_kernel_debug_cyc_2]
+opt-level = 0
+debug = false
+[profile.dev.package.nmv_strata_kernel_debug_cyc_3]
 opt-level = 0
 debug = false
 [profile.dev.package.nmv_strata_kernel_declared_types]

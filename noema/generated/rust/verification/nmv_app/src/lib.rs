@@ -4,15 +4,7 @@ use std::sync::Arc;
 use nmv_rt::*;
 pub use nmv_std::*;
 pub use nmv_std_array::*;
-pub use nmv_std_char_cyc_1::*;
-pub use nmv_std_char_cyc_2::*;
-pub use nmv_std_char_cyc_3::*;
-pub use nmv_std_char_cyc_4::*;
-pub use nmv_std_char_cyc_5::*;
-pub use nmv_std_char_cyc_6::*;
-pub use nmv_std_char_cyc_7::*;
-pub use nmv_std_char_cyc_8::*;
-pub use nmv_std_char_cyc_9::*;
+pub use nmv_std_char_cyc::*;
 pub use nmv_std_cmp::*;
 pub use nmv_std_crypto::*;
 pub use nmv_std_eq::*;
@@ -30,6 +22,7 @@ pub use nmv_strata_kernel_agents_cyc_4::*;
 pub use nmv_strata_kernel_agents_cyc_5::*;
 pub use nmv_strata_kernel_agents_cyc_6::*;
 pub use nmv_strata_kernel_agents_cyc_7::*;
+pub use nmv_strata_kernel_agents_cyc_8::*;
 pub use nmv_strata_kernel_aggregates::*;
 pub use nmv_strata_kernel_append_only::*;
 pub use nmv_strata_kernel_approvals::*;
@@ -39,6 +32,7 @@ pub use nmv_strata_kernel_canon::*;
 pub use nmv_strata_kernel_capabilities::*;
 pub use nmv_strata_kernel_debug_cyc_1::*;
 pub use nmv_strata_kernel_debug_cyc_2::*;
+pub use nmv_strata_kernel_debug_cyc_3::*;
 pub use nmv_strata_kernel_declared_types::*;
 pub use nmv_strata_kernel_intent::*;
 pub use nmv_strata_kernel_json::*;
@@ -66,11 +60,11 @@ pub use nmv_strata_verification_lean_diff_Op::*;
 pub use nmv_strata_verification_lean_diff_cyc_1::*;
 pub use nmv_strata_verification_lean_diff_cyc_2::*;
 
-pub fn nm_export_evidence__Class__label(mut a0: Tstrata_verification_evidence_Class) -> Arc<str> {
+pub fn nm_export_evidence__Class__label(mut a0: Tstrata_verification_evidence_Class) -> Arc<String> {
 return k_strata_verification_evidence_Class_label_60a24960(a0);
 }
 
-pub fn nm_export_evidence__Class__meaning(mut a0: Tstrata_verification_evidence_Class) -> Arc<str> {
+pub fn nm_export_evidence__Class__meaning(mut a0: Tstrata_verification_evidence_Class) -> Arc<String> {
 return k_strata_verification_evidence_Class_meani_b5900982(a0);
 }
 
@@ -82,7 +76,7 @@ pub fn nm_export_invariants__check_world(mut a0: Tstrata_kernel_world_World) -> 
 return k_strata_verification_invariants_check_wor_2be0ea66(a0);
 }
 
-pub fn nm_export_lean__hand_written(mut a0: Arc<str>) -> Arc<str> {
+pub fn nm_export_lean__hand_written(mut a0: Arc<String>) -> Arc<String> {
 return k_strata_verification_lean_hand_written_ddfe6153(a0);
 }
 
@@ -90,7 +84,7 @@ pub fn nm_export_lean__record_fixture(mut a0: u8) -> Arc<Vec<Tstd_Tuple2_8ea368e
 return k_strata_verification_lean_record_fixture_05bda5bb(a0);
 }
 
-pub fn nm_export_lean__scenarios(mut a0: u64, mut a1: Big) -> Arc<str> {
+pub fn nm_export_lean__scenarios(mut a0: u64, mut a1: Big) -> Arc<String> {
 return k_strata_verification_lean_scenarios_64e98561_u(a0, a1);
 }
 
@@ -98,7 +92,7 @@ pub fn nm_export_lean_diff__generate_store_reads(mut a0: u64) -> Arc<Vec<Tstrata
 return k_strata_verification_lean_diff_generate_s_366b9318(a0);
 }
 
-pub fn nm_export_lean_diff__lean_intents(mut a0: Arc<str>) -> Tstrata_types_Result_e190b6db {
+pub fn nm_export_lean_diff__lean_intents(mut a0: Arc<String>) -> Tstrata_types_Result_e190b6db {
 return k_strata_verification_lean_diff_lean_inten_63c335e4(a0);
 }
 

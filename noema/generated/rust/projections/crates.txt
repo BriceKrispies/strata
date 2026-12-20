@@ -1,5 +1,5 @@
 # crate graph (WG-6776): bound 1000000 bytes, 4 crates
 nmj_rt (prelude)
-nmj_std decls=36 bytes=76409 deps= namespaces=std,std.array,std.char,std.cmp,std.crypto,std.eq,std.int,std.str,std.unicode,std.utf8
-nmj_strata decls=132 bytes=149289 deps=nmj_std namespaces=std,std.array,std.map,strata.kernel.canon,strata.kernel.json,strata.kernel.json.str,strata.kernel.json.str.types,strata.kernel.json.types,strata.kernel.model,strata.kernel.model.FieldId,strata.kernel.model.PrincipalId,strata.projections.feed,strata.projections.feed.Consumer,strata.projections.feed.FeedRow,strata.projections.json.str.typed,strata.projections.projection,strata.projections.projection.BuildStatus,strata.projections.report,strata.projections.typed,strata.projections.typed.Shape,strata.types
-nmj_app decls=5 bytes=875 deps= namespaces=
+nmj_std decls=58 bytes=84146 deps= namespaces=std,std.array,std.char,std.cmp,std.crypto,std.eq,std.int,std.str,std.unicode,std.utf8
+nmj_strata decls=204 bytes=177544 deps=nmj_std namespaces=std,std.array,std.map,strata.kernel.canon,strata.kernel.json,strata.kernel.json.str,strata.kernel.json.str.types,strata.kernel.json.types,strata.kernel.model,strata.kernel.model.FieldId,strata.kernel.model.PrincipalId,strata.projections.feed,strata.projections.feed.Consumer,strata.projections.feed.FeedRow,strata.projections.json.str.typed,strata.projections.projection,strata.projections.projection.BuildStatus,strata.projections.report,strata.projections.typed,strata.projections.typed.Shape,strata.types
+nmj_app decls=5 bytes=884 deps= namespaces=

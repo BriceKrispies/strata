@@ -72,34 +72,34 @@ impl OfNm<u32> for char {
         char::from_u32(*n).expect("a Noema char is a Unicode scalar value")
     }
 }
-impl ToNm<Arc<str>> for str {
-    fn to_nm(&self) -> Arc<str> {
-        Arc::from(self)
+impl ToNm<Arc<String>> for str {
+    fn to_nm(&self) -> Arc<String> {
+        Arc::new(self.to_owned())
     }
 }
-impl ToNm<Arc<str>> for String {
-    fn to_nm(&self) -> Arc<str> {
-        Arc::from(self.as_str())
+impl ToNm<Arc<String>> for String {
+    fn to_nm(&self) -> Arc<String> {
+        Arc::new(self.clone())
     }
 }
-impl ToNm<Arc<str>> for std::borrow::Cow<'_, str> {
-    fn to_nm(&self) -> Arc<str> {
-        Arc::from(&**self)
+impl ToNm<Arc<String>> for std::borrow::Cow<'_, str> {
+    fn to_nm(&self) -> Arc<String> {
+        Arc::new(self.to_string())
     }
 }
-impl OfNm<Arc<str>> for String {
-    fn of_nm(n: &Arc<str>) -> Self {
-        n.to_string()
+impl OfNm<Arc<String>> for String {
+    fn of_nm(n: &Arc<String>) -> Self {
+        n.as_str().to_owned()
     }
 }
-impl OfNm<Arc<str>> for Arc<str> {
-    fn of_nm(n: &Arc<str>) -> Self {
-        n.clone()
+impl OfNm<Arc<String>> for Arc<str> {
+    fn of_nm(n: &Arc<String>) -> Self {
+        Arc::from(n.as_str())
     }
 }
-impl OfNm<Arc<str>> for Box<str> {
-    fn of_nm(n: &Arc<str>) -> Self {
-        Box::from(&**n)
+impl OfNm<Arc<String>> for Box<str> {
+    fn of_nm(n: &Arc<String>) -> Self {
+        Box::from(n.as_str())
     }
 }
 impl<T: ToNm<N> + ?Sized, N> ToNm<N> for &T {

@@ -9,11 +9,11 @@ pub fn nm_export_api__ErrorCode__status(mut a0: Tstrata_protocol_api_ErrorCode) 
 return k_strata_protocol_api_ErrorCode_status_27390d7d(a0);
 }
 
-pub fn nm_export_api__valid_correlation(mut a0: Arc<str>) -> u8 {
+pub fn nm_export_api__valid_correlation(mut a0: Arc<String>) -> u8 {
 return k_strata_protocol_api_valid_correlation_8bab81c7(a0);
 }
 
-pub fn nm_export_api__valid_idempotency_key(mut a0: Arc<str>) -> u8 {
+pub fn nm_export_api__valid_idempotency_key(mut a0: Arc<String>) -> u8 {
 return k_strata_protocol_api_valid_idempotency_ke_a6db8e5e(a0);
 }
 

@@ -9,11 +9,11 @@ pub fn nm_export_feed__Consumer__typed_rows(mut a0: Tstrata_projections_feed_Con
 return k_strata_projections_feed_Consumer_typed_r_b9807f86_u(a0, a1);
 }
 
-pub fn nm_export_feed__digest(mut a0: Tstd_Map_1be38b83) -> Arc<str> {
+pub fn nm_export_feed__digest(mut a0: Tstd_Map_1be38b83) -> Arc<String> {
 return k_strata_projections_feed_digest_eb3f03ad(a0);
 }
 
-pub fn nm_export_projection__BuildStatus__as_str(mut a0: Tstrata_projections_projection_BuildStatus) -> Arc<str> {
+pub fn nm_export_projection__BuildStatus__as_str(mut a0: Tstrata_projections_projection_BuildStatus) -> Arc<String> {
 return k_strata_projections_projection_BuildStatu_33bcf6a9(a0);
 }
 
@@ -21,7 +21,7 @@ pub fn nm_export_report__is_ready(mut a0: Tstrata_projections_projection_BuildSt
 return k_strata_projections_report_is_ready_0557affe(a0);
 }
 
-pub fn nm_export_typed__Shape__hash(mut a0: Tstrata_projections_typed_Shape) -> Arc<str> {
+pub fn nm_export_typed__Shape__hash(mut a0: Tstrata_projections_typed_Shape) -> Arc<String> {
 return k_strata_projections_typed_Shape_hash_e2413512(a0);
 }
 

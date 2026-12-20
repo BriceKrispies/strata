@@ -26,7 +26,7 @@ pub fn __nm_zero() -> Self { Tstrata_protocol_api_ErrorCode { v: Arc::new(__nm_T
 pub fn k_strata_protocol_api_ErrorCode_status_27390d7d(mut a0: Tstrata_protocol_api_ErrorCode) -> u16 {
 let mut r_0: u16 = 0u16;
 { let __nm_s = a0;
-match &*__nm_s.v {
+match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_protocol_api_ErrorCode::C0 => {
 r_0 = 401u16;
 }
@@ -59,7 +59,7 @@ __nm_trap();
 return r_0;
 }
 
-pub fn k_strata_protocol_api_valid_correlation_8bab81c7(mut a0: Arc<str>) -> u8 {
+pub fn k_strata_protocol_api_valid_correlation_8bab81c7(mut a0: Arc<String>) -> u8 {
 let mut t_0: Big = Big::default();
 let mut t_1: Big = Big::default();
 let mut t_2: u8 = 0u8;
@@ -69,13 +69,13 @@ let mut t_5: u8 = 0u8;
 let mut t_25: Arc<dyn Fn(u32) -> u8> = (Arc::new(|_p0: u32| -> u8 { __nm_trap() }) as Arc<dyn Fn(u32) -> u8>);
 let mut r_26: u8 = 0u8;
 let mut r_27: u8 = 0u8;
-t_0 = __nm_bofu(((__nm_sblen(&*(a0.clone()))) as u128));
+t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = Big::S(0i64);
 t_2 = __nm_beq(t_0, t_1);
 if (t_2) != 0 {
 r_27 = 0u8;
 } else {
-t_3 = __nm_bofu(((__nm_sblen(&*(a0.clone()))) as u128));
+t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_4 = Big::S(64i64);
 t_5 = __nm_ble(t_3, t_4);
 if (t_5) != 0 {
@@ -149,7 +149,7 @@ r_24 = r_23;
 return r_24;
 }
 
-pub fn k_strata_protocol_api_valid_idempotency_ke_a6db8e5e(mut a0: Arc<str>) -> u8 {
+pub fn k_strata_protocol_api_valid_idempotency_ke_a6db8e5e(mut a0: Arc<String>) -> u8 {
 let mut t_0: Big = Big::default();
 let mut t_1: Big = Big::default();
 let mut t_2: u8 = 0u8;
@@ -160,13 +160,13 @@ let mut t_9: Arc<dyn Fn(u8) -> u8> = (Arc::new(|_p0: u8| -> u8 { __nm_trap() }) 
 let mut t_10: Arc<Vec<u8>> = Arc::new(Vec::new());
 let mut r_11: u8 = 0u8;
 let mut r_12: u8 = 0u8;
-t_0 = __nm_bofu(((__nm_sblen(&*(a0.clone()))) as u128));
+t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = Big::S(0i64);
 t_2 = __nm_beq(t_0, t_1);
 if (t_2) != 0 {
 r_12 = 0u8;
 } else {
-t_3 = __nm_bofu(((__nm_sblen(&*(a0.clone()))) as u128));
+t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_4 = Big::S(128i64);
 t_5 = __nm_ble(t_3, t_4);
 if (t_5) != 0 {

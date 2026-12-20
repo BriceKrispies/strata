@@ -11,7 +11,3 @@ path = "src/lib.rs"
 [dependencies]
 nma_rt = { path = "../nma_rt" }
 nma_std = { path = "../nma_std" }
-nma_std_array = { path = "../nma_std_array" }
-nma_std_cmp = { path = "../nma_std_cmp" }
-nma_std_eq = { path = "../nma_std_eq" }
-nma_std_set = { path = "../nma_std_set" }

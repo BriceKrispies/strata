@@ -3,7 +3,13 @@
 use std::sync::Arc;
 use nms_rt::*;
 
-pub fn k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363(mut a0: u8) -> Arc<str> {
-return Arc::<str>::from("workflow-approve");
+pub fn k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363(mut a0: u8) -> Arc<String> {
+return k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e();
 }
+
+fn k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e__nm_init() -> Arc<String> {
+return Arc::new(String::from("workflow-approve"));
+}
+
+pub fn k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e() -> Arc<String> { __nm_konst(4400243611731072721u64, "k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e", k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e__nm_init) }
 
