@@ -89,6 +89,33 @@ ALLOWED = {
 }
 
 
+# Patterns of a note reader in the skeleton generator's Rust (noema/skeleton/src), which reads the
+# specification to write the crates' Noema: it wrote no validator once its constraint reader still
+# read the notes this migration reduced to pointers. Writing a note (`note ${local} :: doc(`) is fine.
+SKELETON = HERE.parent.parent / "skeleton" / "src"
+RUST_READERS = [
+    (re.compile(r'strip_prefix\("note '), "takes a `note` clause apart"),
+    (re.compile(r'(?:split_once|find|split|contains|starts_with)\("doc\('), "looks for a `doc(` note"),
+]
+
+
+class NoSkeletonNoteReaders(unittest.TestCase):
+    def test_skeleton_sources(self):
+        found = {}
+        for path in sorted(SKELETON.glob("*.rs")):
+            text = path.read_text(encoding="utf-8")
+            for pattern, what in RUST_READERS:
+                n = len(pattern.findall(text))
+                if n:
+                    found[(path.name, what)] = n
+        self.assertEqual(found, {}, "skeleton sources that read doc-note text (WG-7255; "
+                         "read the typed data instead, see noema/spec/AUTHORITY.md)")
+
+    def test_skeleton_scan_sees_a_note_reader(self):
+        seeded = 'let Some(rest) = line.strip_prefix("note $") else { continue };\nlet d = rest.split_once("doc(\\"");\n'
+        self.assertTrue(all(p.search(seeded) for p, _ in RUST_READERS))
+
+
 class NoNoteReaders(unittest.TestCase):
     def test_sources(self):
         found = {}
