@@ -289,18 +289,18 @@ class Spec:
     # -- records (02) ---------------------------------------------------------
     def _load_records(self):
         out = {}
+        records = {"".join(w[:1].upper() + w[1:] for w in r["id"].split("-")): r
+                   for r in spec_facts.section(self.dir, "SpecRecord")}
         _mod, raw = FE.parse_types_file(self.texts["02-records.nl"])
         for d in raw:
             short = d["name"]
-            # <Record>Key companion decls carry no record note and are
-            # skipped by the note regex below (a record whose own name
-            # ends in "Key", e.g. RecSubjectKey, is not skipped).
-            note = self.notes.get(short) or ""
-            m = re.search(r"record (\S+) \(", note)
-            if not m:
+            # <Record>Key companion decls are no record of the section and
+            # are skipped (a record whose own name ends in "Key", e.g.
+            # RecSubjectKey, is a record).
+            rec = records.get(short)
+            if rec is None:
                 continue
-            km = re.search(r"key \[([^\]]*)\]", note)
-            keys = [k.strip() for k in km.group(1).split(",")] if km else []
+            keys = list(rec.get("key") or [])
             te_variants = self.te_decls.get(short, [])
             te_fields = te_variants[0]["fields"] if te_variants else []
             fields = []
@@ -312,7 +312,7 @@ class Spec:
                     "te_ty": te_fields[i]["type"] if i < len(te_fields) else None,
                     "spec_name": "-".join(TE.words(fn_)),
                 })
-            out[short] = {"short": short, "id": m.group(1), "keys": keys,
+            out[short] = {"short": short, "id": rec["id"], "keys": keys,
                           "fields": fields}
         return out
 
