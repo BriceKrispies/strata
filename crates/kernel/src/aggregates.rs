@@ -424,10 +424,17 @@ pub fn section_aggregate<'a>(
     query: &crate::types::QueryId,
     aggregate: &AggregateId,
 ) -> Option<&'a AggregateDef> {
-    schema
-        .queries
-        .get(query)
-        .and_then(|def| aggregates_of(def).iter().find(|a| a.id == *aggregate))
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_aggregates__section_aggregate(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(query),
+            crate::nm_bridge::to(aggregate),
+        )
+    });
+    let mut places =
+        crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<AggregateDef>()], false);
+    places.add(schema);
+    crate::nm_bridge::resolve::<Option<AggregateDef>, _, _>(&mut places, &r)
 }
 
 /// What is wrong with a row mark or a row join of a view section (WG-5599), added to `problems`.

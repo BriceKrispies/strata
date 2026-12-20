@@ -283,3 +283,70 @@ test.
 - **After the swap the `.nl` is the source.** The skeleton generator refuses, by name, a crate that
   holds `src/nm_bridge.rs` unless `--pre-swap-rev REV` names the source before the swap
   (`noema/core/<crate>/pre-swap-rev`); see `noema/skeleton/README.md` and `noema/core/FILLING.md`.
+
+## Borrowed results and generic parameters (WG-7259, built)
+
+The plan used to keep every function whose result borrows (52) or that is generic (17) in Rust.
+Both are now general capabilities of the bridge generator (`noema/skeleton/src/crossing.rs`; the
+plan writes each export's `cross` into `swap-plan.json`, the generator applies it). Signatures do
+not change.
+
+### Borrowed results: resolution by value against the borrowed arguments
+
+- **Design.** The Noema definition already computes the *value* of the part the Rust returned
+  (`option(UiElement)` for `Option<&'a UiElement>`). The bridge reads that value back owned (the
+  *shadow*: each `&T` as `T`, `&str` as `String`, an owned part as `Own<T>`, an
+  `impl Iterator<Item = X>` as a `Vec`) and resolves each borrowed leaf against the *places* of
+  the arguments the result's lifetime names: every field, element, map key and value, through
+  `Box`/`Arc`/`Rc`, enumerated by a generated `NmPlaces` impl per declared type (structural impls
+  for the containers). A `&T` leaf is the first place of type `T` equal (`PartialEq`) to the Noema
+  value; a `&str` leaf the first occurrence of the text in a text of the arguments. The search
+  starts where the previous leaf was found, so a result whose parts come in the arguments' order
+  (a list, an iterator over a map) is resolved in one pass.
+- **Which arguments.** Rust's lifetimes decide: a named lifetime names the parameters whose type
+  holds it (`&'a X`, `Option<&'a X>`, a struct holding it, such as `Lookup<'a>`, whose reference
+  fields are the roots, and an iterator parameter's collected items); an elided one the receiver,
+  or the one borrowed parameter. A `'static` result is resolved against the text constants the Rust
+  body names (call-graph edges) and its string literals; the rewritten body names exactly those, so
+  the swap reads its own output back unchanged (`--check`).
+- **Checked by construction.** The bridge can return only a reference into an argument (or a
+  constant the body named), and only one whose value equals the Noema value; a value found nowhere
+  panics with the type's name (never a wrong reference). Every call is that check, so the kernel's
+  tests, which call the swapped functions with the recorded inputs and more, are the evidence. Equal
+  places are interchangeable: a caller sees the same value; only pointer identity can differ, and
+  the workspace compares no pointers (`ptr::eq` appears nowhere).
+- **Why not a path computed by Noema** (the first design considered: derive from each definition
+  a companion returning an index, a field selector or a byte range). It needs a program
+  transformation of every definition the result flows through (a `map.get` inside a fold inside
+  a `case`), which neither the generator nor the emitter has; the value search needs nothing of
+  Noema, and its cost, linear in the borrowed arguments, is the cost the crossing already pays
+  converting them.
+- **Refused by name** (class `borrowed-result`, reason `borrowed: ..`): a slice result (a slice is
+  no place of a value: `definitions::step_outputs`), a struct or map holding borrows
+  (`summary::declared`, `templates::list`, `Recount::new`, `Verify::new`), a `&mut` result, a
+  leaf type without a derived `PartialEq`, a borrowed result beside a written-back `&mut`
+  argument, a `'static` result whose body names no text constant or literal.
+
+### Generic and `impl Trait` parameters: cross where the crossing does not depend on the type
+
+- `impl Into<String>` / `impl AsRef<str>` / `impl ToString`: through the conversion
+  (`Check::pass`, `DomainError::new`).
+- `impl Iterator<Item = X>` / `impl IntoIterator<Item = X>` (rule iterator-as-array): collected
+  into a `Vec` once; its items are also the places of a borrowed result
+  (`ledger_expiry::due_accounts`, `query_plan::index_page`).
+- `T: Serialize` (rule serialize-as-json): `serde_json::to_value`, the JSON tree the Noema
+  definition takes (`canon::hash_of`).
+- **Parametricity instead of one export per instantiation.** A type parameter with marker bounds
+  only, which the Noema definition holds abstract (a type variable never named in its equations,
+  so no operation is instantiated at it, and absent from its result), cannot change the result:
+  every instantiation answers the same. The plan generates one companion definition
+  (`strata.kernel.nm_inst.<export>`, the definition at `unit`; `swap.py` commits it before the
+  emission, since `noema-emit-app` exports no polymorphic definition) and the Rust passes `()`
+  (`definitions::segment_reference`, `schedule_reference`).
+- **Per-instantiation dispatch (`NmInst`) is not built**: dispatching a generic Rust signature to
+  one export per concrete type needs a bound on the type parameter (a trait the instantiations
+  implement) or `T: 'static` for `Any`; an unchanged signature has neither. The one function that
+  would need it stays Rust: `search::run<S: Source>` (rule single-impl-bound: its Noema
+  definition is specialised to `SnapshotSource`, and `strata-storage-api` implements `Source` for
+  `StoreSource`). A dictionary-bounded parameter (`T: Ord`, which the skeleton passes as `cmp_t`)
+  is refused the same way.

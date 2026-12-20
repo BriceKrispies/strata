@@ -18,9 +18,7 @@
 
 use crate::intent::{Context, DomainError, Effect};
 use crate::rules::Lookup;
-use crate::segments::{
-    locate, Locate, Segment, SegmentEvent, SegmentMembershipEvent, SegmentWrite, Target,
-};
+use crate::segments::{Segment, SegmentEvent, SegmentMembershipEvent, SegmentWrite};
 use crate::state::{Record, StateNeed};
 use crate::types::{PrincipalId, TriggerDef, TriggerEvent, Value};
 use std::collections::BTreeMap;
@@ -73,14 +71,20 @@ pub fn subject_of<'a>(
     segment: &Segment,
     person: &PrincipalId,
 ) -> Result<Option<&'a Arc<Record>>, DomainError> {
-    locate(
-        segment,
-        lookup,
-        &Target {
-            segment: segment.id,
-            person: person.clone(),
-            locate: Locate::Principal,
-        },
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segment_flow__subject_of(
+            crate::nm_bridge::to(lookup),
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(person),
+        )
+    });
+    let mut places =
+        crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<Arc<Record>>()], false);
+    places.add(lookup.coverage);
+    places.add(lookup.tenant);
+    crate::nm_bridge::resolve::<Result<Option<Arc<Record>>, crate::nm_bridge::Own<DomainError>>, _, _>(
+        &mut places,
+        &r,
     )
 }
 

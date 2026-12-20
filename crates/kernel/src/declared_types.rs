@@ -33,11 +33,14 @@ pub enum TypeKind {
 
 impl TypeKind {
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Enum => "enum",
-            Self::Id => "id",
-            Self::Scalar => "scalar",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nmk_app::nm_export_declared_types__TypeKind__as_str(crate::nm_bridge::to(&self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("enum");
+        places.add("id");
+        places.add("scalar");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
 }
 

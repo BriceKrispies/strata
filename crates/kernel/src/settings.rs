@@ -388,12 +388,14 @@ pub fn resolve_all_with(
 /// The capability that writes at a level. The platform level has none: the control plane writes
 /// it (SET-030).
 pub fn write_capability(level: SettingLevel) -> Option<&'static str> {
-    match level {
-        SettingLevel::Platform => None,
-        SettingLevel::Tenant => Some(SETTING_WRITE_TENANT),
-        SettingLevel::Team => Some(SETTING_WRITE_TEAM),
-        SettingLevel::Person => Some(SETTING_WRITE_PERSON),
-    }
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__write_capability(crate::nm_bridge::to(&level))
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![], true);
+    places.add(&crate::settings::SETTING_WRITE_PERSON);
+    places.add(&crate::settings::SETTING_WRITE_TEAM);
+    places.add(&crate::settings::SETTING_WRITE_TENANT);
+    crate::nm_bridge::resolve::<Option<String>, _, _>(&mut places, &r)
 }
 
 /// Whether the principal may read settings at all (SET-010, WG-5600): the capability `setting-read`.

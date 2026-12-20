@@ -586,6 +586,15 @@ impl Pairing<'_> {
 
 /// A Rust struct (one variant, named after it) or enum's variants: (name, fields (name or none, type)),
 /// and whether a variant is written with braces, parentheses or nothing.
+/// The name of a struct or enum.
+pub fn item_name(item: &syn::Item) -> Option<String> {
+    match item {
+        syn::Item::Struct(s) => Some(s.ident.to_string()),
+        syn::Item::Enum(e) => Some(e.ident.to_string()),
+        _ => None,
+    }
+}
+
 pub fn rust_variants(item: &syn::Item) -> Vec<(String, Vec<(Option<String>, syn::Type)>)> {
     let fields = |f: &syn::Fields| f.iter().map(|f| (f.ident.as_ref().map(|i| i.to_string()), f.ty.clone())).collect::<Vec<_>>();
     match item {
@@ -677,6 +686,10 @@ pub struct Export {
     /// function (`crate::summary::key_bug_planted`) that turns the planted emission on.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub planted: Option<String>,
+    /// How its values cross where the plain conversions cannot (module `crossing`: borrowed
+    /// results, generic and `impl Trait` parameters).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cross: Option<crate::crossing::Cross>,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -778,17 +791,23 @@ fn export_name(id: &str, prefix: &str) -> String {
 }
 
 /// Why a function's Rust signature cannot cross the boundary, if it cannot.
-fn sig_problem(p: &Pairing, d: &Def) -> Result<(), (String, String)> {
+pub(crate) fn sig_problem(p: &Pairing, d: &Def, cx: &crate::crossing::Ctx, export: &str) -> Result<crate::crossing::Cross, (String, String)> {
     let sig = d.sig.as_ref().ok_or(("no-signature".to_string(), "a generated definition".to_string()))?;
     let cls = |c: &str, r: String| (c.to_string(), r);
+    let mut cross = crate::crossing::Cross::default();
+    // Type parameters cross where the crossing does not depend on the type (module `crossing`).
+    let mut generic = BTreeMap::new();
     if !d.tvars.is_empty() || sig.generics.params.iter().any(|g| !matches!(g, syn::GenericParam::Lifetime(_))) {
-        return Err(cls("generic", "a generic function: Noema exports monomorphic instances".into()));
+        let (g, inst) = crate::crossing::generics(d, sig, cx, export)?;
+        generic = g;
+        cross.instance = inst;
     }
     if sig.constness.is_some() {
         return Err(cls("const-fn", "a const fn (its body must stay const-evaluable)".into()));
     }
     for r in ["fnmut-as-state", "dyn-trait-as-record", "formatter-as-str", "mut-return-as-lens", "single-impl-bound", "serialize-as-json"] {
-        if d.rules.contains(r) {
+        // serialize-as-json crosses as the value's JSON tree (`crossing::Arg::Json`).
+        if d.rules.contains(r) && !(r == "serialize-as-json" && generic.values().any(|a| *a == crate::crossing::Arg::Json)) {
             return Err(cls("rule", format!("rule {r} has no bridge")));
         }
     }
@@ -822,6 +841,10 @@ fn sig_problem(p: &Pairing, d: &Def) -> Result<(), (String, String)> {
                     syn::Pat::Ident(pi) if pi.subpat.is_none() && pi.by_ref.is_none() => {}
                     _ => return Err(cls("pattern-parameter", "a parameter is a pattern".into())),
                 }
+                if let Some(a) = crate::crossing::param(p, &pt.ty, &n, &generic)? {
+                    cross.args.insert(k, a);
+                    continue;
+                }
                 match &*pt.ty {
                     syn::Type::Reference(r) if r.mutability.is_some() => (subst(&r.elem), Dir::Both),
                     syn::Type::Reference(r) => (subst(&r.elem), Dir::To),
@@ -841,8 +864,9 @@ fn sig_problem(p: &Pairing, d: &Def) -> Result<(), (String, String)> {
         syn::ReturnType::Default => {}
         syn::ReturnType::Type(_, t) => {
             let text = t.to_token_stream().to_string();
-            if text.contains('&') || text.contains('\'') || text.contains("impl ") {
-                return Err(cls("borrowed-result", "the result borrows or is `impl Trait`".into()));
+            let borrowed = text.contains('&') || text.contains('\'') || text.contains("impl ");
+            if borrowed && !threaded.is_empty() {
+                return Err(cls("borrowed-result", "borrowed: a borrowed result beside a `&mut` argument written back".into()));
             }
             let base = if threaded.is_empty() {
                 ret.clone()
@@ -852,10 +876,16 @@ fn sig_problem(p: &Pairing, d: &Def) -> Result<(), (String, String)> {
                     _ => return Err(cls("signature", "a threaded result of unexpected shape".into())),
                 }
             };
-            p.pair(&subst(t), &base, Dir::Of).map_err(|e| cls("type", format!("result: {e}")))?;
+            if borrowed {
+                // Resolved against the borrowed arguments (module `crossing`).
+                let collected = cross.args.iter().filter(|(_, a)| **a == crate::crossing::Arg::Collect).map(|(k, _)| *k).collect();
+                cross.result = Some(crate::crossing::borrowed(p, d, sig, &subst(t), &base, cx, &collected)?);
+            } else {
+                p.pair(&subst(t), &base, Dir::Of).map_err(|e| cls("type", format!("result: {e}")))?;
+            }
         }
     }
-    Ok(())
+    Ok(cross)
 }
 
 pub struct PlanInput<'a> {
@@ -935,6 +965,7 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
     let mut held_used: BTreeSet<String> = BTreeSet::new();
     let mut kept: BTreeMap<usize, (String, String)> = BTreeMap::new();
     let mut swap: BTreeSet<usize> = BTreeSet::new();
+    let mut crosses: BTreeMap<usize, crate::crossing::Cross> = BTreeMap::new();
     let mut used_types: BTreeSet<String> = BTreeSet::new();
     for (i, d) in defs.iter().enumerate() {
         if !(d.kind == "fn" || d.kind == "method") || !own(d) || !d.public {
@@ -956,7 +987,11 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
                 let which: Vec<&String> = holes.iter().collect();
                 return Err(("reaches-hole".into(), format!("its Noema definition reaches a hole or refusal (of {})", which.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))));
             }
-            sig_problem(&pairing, d)?;
+            let cx = crate::crossing::Ctx { texts: inp.nl_texts, prefix: inp.prefix, statics: crate::crossing::statics_of(i, defs, inp.edges) };
+            let cross = sig_problem(&pairing, d, &cx, &export_name(&d.id, inp.prefix))?;
+            if !cross.is_empty() {
+                crosses.insert(i, cross);
+            }
             if let Some(&site) = planted.get(&i) {
                 return Err((
                     "planted".into(),
@@ -1050,7 +1085,7 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
         .map(|&i| {
             let d = &defs[i];
             let planted = nm_planted.get(&d.id).and_then(|sw| sw.iter().next().cloned());
-            Export { id: d.id.clone(), name: export_name(&d.id, inp.prefix), rust: d.rust.clone(), file: d.file.clone(), planted }
+            Export { id: d.id.clone(), name: export_name(&d.id, inp.prefix), rust: d.rust.clone(), file: d.file.clone(), planted, cross: crosses.get(&i).cloned() }
         })
         .collect();
     let kept = kept.into_iter().map(|(i, (class, reason))| Kept { id: defs[i].id.clone(), rust: defs[i].rust.clone(), class, reason }).collect();
@@ -1468,6 +1503,7 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
     out += "\n";
     out += &per_set(inp.main.app, inp.main.rt);
     out += &instances(inp, &conv, &inp.main)?;
+    out += &crossing_part(inp, &conv);
     if let Some(p) = &inp.planted {
         out += "\n/// The conversions to the planted emission (`noema/core/<crate>/planted`): the same translation\n";
         out += "/// with the planted defects in place. A swapped function that reaches one calls it while its\n";
@@ -1479,6 +1515,29 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
         out += "}\n";
     }
     Ok(out)
+}
+
+/// The part of the bridge for borrowed results and generic parameters (module `crossing`): the
+/// resolution, and `NmPlaces` for every declared type the main emission converts into Noema (each
+/// Rust type once: the trait has no emission parameter).
+fn crossing_part(inp: &GenInput, conv: &Convertible) -> String {
+    let mut out = crate::crossing::prelude();
+    let mut done: BTreeSet<String> = BTreeSet::new();
+    for line in inp.main.interface.lines() {
+        let Some((_, pt)) = line.strip_prefix("type ").and_then(|r| r.split_once(" = ")) else { continue };
+        let pt = parse_pt(pt);
+        if !pt.args.is_empty() || !conv.to.contains(&pt.head) {
+            continue;
+        }
+        let Some(rd) = inp.rust.get(&pt.head) else { continue };
+        if done.insert(rd.path.clone()) {
+            if let Some(i) = crate::crossing::places_impl(rd) {
+                out += "\n";
+                out += &i;
+            }
+        }
+    }
+    out
 }
 
 /// The conversions of one emission's type instances.
@@ -1663,11 +1722,12 @@ fn declared(app: &str, c: &str, decl: &NlDecl, rd: &RustDecl, shape: &Shape, to:
 
 /// The new body of a swapped function: convert the arguments, call the export, write the threaded
 /// values back, convert the result.
-pub fn body(d: &Def, name: &str, planted: Option<&str>) -> String {
+pub fn body(d: &Def, name: &str, planted: Option<&str>, cross: Option<&crate::crossing::Cross>) -> String {
     let sig = d.sig.as_ref().unwrap();
     let mut args = vec![];
     let mut back = vec![];
-    for input in &sig.inputs {
+    let mut pre = String::new();
+    for (k, input) in sig.inputs.iter().enumerate() {
         match input {
             syn::FnArg::Receiver(r) => {
                 if r.reference.is_some() {
@@ -1682,6 +1742,11 @@ pub fn body(d: &Def, name: &str, planted: Option<&str>) -> String {
             syn::FnArg::Typed(pt) => {
                 let syn::Pat::Ident(pi) = &*pt.pat else { unreachable!() };
                 let n = pi.ident.to_string();
+                if let Some(a) = cross.and_then(|c| c.args.get(&k)) {
+                    pre += &crate::crossing::arg_pre(a, &n);
+                    args.push(crate::crossing::arg_expr(a, &n));
+                    continue;
+                }
                 match &*pt.ty {
                     syn::Type::Reference(r) => {
                         args.push(format!("crate::nm_bridge::to({n})"));
@@ -1704,7 +1769,16 @@ pub fn body(d: &Def, name: &str, planted: Option<&str>) -> String {
     let calls = |module: &str, app: &str, ret: bool| -> String {
         let call = format!("{module}::call(|| {app}::nm_export_{name}({}))", args.join(", "));
         let mut s = String::new();
-        if back.is_empty() {
+        if let Some(b) = cross.and_then(|c| c.result.as_ref()) {
+            // A borrowed result, resolved against the arguments (module `crossing`).
+            s += &format!("let r = {call};\n");
+            let tail = crate::crossing::resolve_tail(b, "&r");
+            if ret {
+                s += &format!("return {{\n{tail}}};\n");
+            } else {
+                s += &tail;
+            }
+        } else if back.is_empty() {
             if has_ret && ret {
                 s += &format!("return crate::nm_bridge::of(&{call});\n");
             } else if has_ret {
@@ -1732,6 +1806,7 @@ pub fn body(d: &Def, name: &str, planted: Option<&str>) -> String {
         s
     };
     let mut s = String::from("{\n");
+    s += &pre;
     if let Some(switch) = planted {
         // A planted defect this function reaches (noema/core/<crate>/planted): while its switch is on,
         // the planted emission answers, as the Rust it replaces did.
@@ -1761,14 +1836,14 @@ fn offset(text: &str, lc: proc_macro2::LineColumn) -> usize {
 }
 
 /// Rewrites the bodies of the exported functions of one file: `(ident line, name)` per export.
-pub fn rewrite_file(text: &str, defs_by_line: &BTreeMap<usize, (&Def, String, Option<String>)>) -> Result<String, String> {
+pub fn rewrite_file(text: &str, defs_by_line: &BTreeMap<usize, (&Def, String, Option<String>, Option<crate::crossing::Cross>)>) -> Result<String, String> {
     let parsed = syn::parse_file(text).map_err(|e| e.to_string())?;
     let mut spans: Vec<(usize, usize, String)> = vec![];
     let mut visit = |sig: &syn::Signature, block: &syn::Block| {
-        if let Some((d, name, planted)) = defs_by_line.get(&sig.ident.span().start().line) {
+        if let Some((d, name, planted, cross)) = defs_by_line.get(&sig.ident.span().start().line) {
             let a = offset(text, block.brace_token.span.open().start());
             let b = offset(text, block.brace_token.span.close().end());
-            spans.push((a, b, body(d, name, planted.as_deref())));
+            spans.push((a, b, body(d, name, planted.as_deref(), cross.as_ref())));
         }
     };
     for item in &parsed.items {
@@ -1928,7 +2003,7 @@ mod tests {
     #[test]
     fn a_function_of_no_arguments_passes_unit() {
         let d = def_of("pub fn names() -> String { String::new() }", &["unit"], "str");
-        assert!(body(&d, "names", None).contains("nm_export_names(crate::nm_bridge::to(&()))"));
+        assert!(body(&d, "names", None, None).contains("nm_export_names(crate::nm_bridge::to(&()))"));
     }
 
     #[test]
@@ -1937,8 +2012,8 @@ mod tests {
         let a = def_of("pub fn a(x: &X) -> u8 { 1 }", &["adt(strata.types.X, [])"], "u8");
         let b = def_of("pub fn b(x: &X) -> u8 { 2 }", &["adt(strata.types.X, [])"], "u8");
         let mut by_line = BTreeMap::new();
-        by_line.insert(2, (&a, "a".to_string(), None));
-        by_line.insert(7, (&b, "b".to_string(), None));
+        by_line.insert(2, (&a, "a".to_string(), None, None));
+        by_line.insert(7, (&b, "b".to_string(), None, None));
         let out = rewrite_file(text, &by_line).unwrap();
         assert!(out.contains("nm_export_a(") && out.contains("nm_export_b("), "{out}");
         assert!(out.contains("pub trait Ext") && out.contains("impl Ext for X"));
@@ -1947,25 +2022,28 @@ mod tests {
     #[test]
     fn a_swapped_body_converts_calls_and_writes_the_threaded_values_back() {
         let d = def_of("pub fn f(a: &A, n: usize, m: &mut B) -> bool { true }", &["adt(strata.types.A, [])", "int", "adt(strata.types.B, [])"], "tuple(bool, adt(strata.types.B, []))");
-        let b = body(&d, "m__f", None);
+        let b = body(&d, "m__f", None, None);
         assert!(b.contains("nmk_app::nm_export_m__f(crate::nm_bridge::to(a), crate::nm_bridge::to(&n), crate::nm_bridge::to(m))"), "{b}");
         assert!(b.contains("*m = crate::nm_bridge::of(&r.f_1);") && b.contains("crate::nm_bridge::of(&r.f_0)"), "{b}");
         let d = def_of("pub fn f(m: &mut B) { }", &["adt(strata.types.B, [])"], "adt(strata.types.B, [])");
-        assert!(body(&d, "m__f", None).contains("*m = crate::nm_bridge::of(&r);"));
+        assert!(body(&d, "m__f", None, None).contains("*m = crate::nm_bridge::of(&r);"));
     }
 
     #[test]
-    fn a_signature_that_borrows_its_result_or_is_generic_stays_rust() {
+    fn a_borrowed_result_is_resolved_and_a_generic_without_its_rust_parameter_stays_rust() {
         let (nl, rs) = decls("module strata.types.\ntype $A :: A(b: str).\n", &["pub struct A { pub b: String }"]);
         let c = convertible(&nl, &rs, &BTreeMap::new());
         let p = Pairing { nl: &nl, rust: &rs, aliases: &BTreeMap::new(), assume_to: c.to, assume_of: c.of };
+        let cx = crate::crossing::Ctx { texts: &[], prefix: "strata.kernel", statics: vec![] };
         let ok = def_of("pub fn f(a: &A, xs: &[Option<A>]) -> Vec<A> { vec![] }", &["adt(strata.types.A, [])", "array(option(adt(strata.types.A, [])))"], "array(adt(strata.types.A, []))");
-        assert!(sig_problem(&p, &ok).is_ok(), "{:?}", sig_problem(&p, &ok));
+        assert!(sig_problem(&p, &ok, &cx, "m__f").is_ok_and(|c| c.is_empty()));
+        // A text borrowed from the argument: resolved in its texts (module crossing).
         let borrowed = def_of("pub fn f(a: &A) -> &str { &a.b }", &["adt(strata.types.A, [])"], "str");
-        assert_eq!(sig_problem(&p, &borrowed).unwrap_err().0, "borrowed-result");
+        let r = sig_problem(&p, &borrowed, &cx, "m__f").unwrap().result.unwrap();
+        assert!(r.text && r.roots == vec![crate::crossing::Root::Ref("a".into())], "{r:?}");
         let mut generic = def_of("pub fn f(a: &A) -> bool { true }", &["adt(strata.types.A, [])"], "bool");
         generic.tvars = vec!["T".into()];
-        assert_eq!(sig_problem(&p, &generic).unwrap_err().0, "generic");
+        assert_eq!(sig_problem(&p, &generic, &cx, "m__f").unwrap_err().0, "generic");
     }
 
     #[test]
@@ -2000,16 +2078,16 @@ mod tests {
     #[test]
     fn a_function_reaching_a_planted_definition_answers_from_the_planted_emission_while_its_switch_is_on() {
         let d = def_of("pub fn f(a: &A, m: &mut B) -> bool { true }", &["adt(strata.types.A, [])", "adt(strata.types.B, [])"], "tuple(bool, adt(strata.types.B, []))");
-        let b = body(&d, "m__f", Some("crate::m::on"));
+        let b = body(&d, "m__f", Some("crate::m::on"), None);
         let planted = b.find("#[cfg(feature = \"planted-bugs\")]\nif crate::m::on() {").expect(&b);
         let main = b.find("crate::nm_bridge::call(|| nmk_app::nm_export_m__f(").expect(&b);
         assert!(planted < main, "{b}");
         assert!(b.contains("crate::nm_bridge::planted::call(|| nmkp_app::nm_export_m__f(crate::nm_bridge::to(a), crate::nm_bridge::to(m)))"), "{b}");
         assert!(b.contains("*m = crate::nm_bridge::of(&r.f_1);\nreturn crate::nm_bridge::of(&r.f_0);\n}"), "{b}");
         let d = def_of("pub fn f(a: &A) { }", &["adt(strata.types.A, [])"], "unit");
-        let b = body(&d, "m__f", Some("crate::m::on"));
+        let b = body(&d, "m__f", Some("crate::m::on"), None);
         assert!(b.contains("nmkp_app::nm_export_m__f(crate::nm_bridge::to(a)));\nreturn;\n}"), "{b}");
-        assert!(!body(&d, "m__f", None).contains("planted"));
+        assert!(!body(&d, "m__f", None, None).contains("planted"));
     }
 
     #[test]

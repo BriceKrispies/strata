@@ -176,21 +176,6 @@ pub fn __nm_zero() -> Self { Tstrata_kernel_blocks_Analysis { f_0: Arc::new(Vec:
 }
 
 #[derive(Clone)]
-pub enum __nm_Tstrata_kernel_blocks_ValueType {
-C0,
-C1,
-C2,
-C3,
-}
-#[derive(Clone)]
-pub struct Tstrata_kernel_blocks_ValueType { pub v: Arc<__nm_Tstrata_kernel_blocks_ValueType> }
-
-impl Tstrata_kernel_blocks_ValueType {
-#[inline(never)]
-pub fn __nm_zero() -> Self { Tstrata_kernel_blocks_ValueType { v: Arc::new(__nm_Tstrata_kernel_blocks_ValueType::C0) } }
-}
-
-#[derive(Clone)]
 pub struct Tstrata_kernel_blocks_Walk {
 pub f_0: Tstrata_kernel_blocks_Analysis,
 pub f_1: Big,
@@ -2183,30 +2168,6 @@ return Big::S(20i64);
 
 pub fn k_strata_kernel_blocks_MAX_QUOTE_DEPTH_10f00a7f(mut a0: u8) -> Big {
 return Big::S(8i64);
-}
-
-pub fn k_strata_kernel_blocks_ValueType_as_str_72618c32(mut a0: Tstrata_kernel_blocks_ValueType) -> Arc<str> {
-let mut r_0: Arc<str> = Arc::<str>::from("");
-{ let __nm_s = a0;
-match &*__nm_s.v {
-__nm_Tstrata_kernel_blocks_ValueType::C0 => {
-r_0 = Arc::<str>::from("str");
-}
-__nm_Tstrata_kernel_blocks_ValueType::C1 => {
-r_0 = Arc::<str>::from("int");
-}
-__nm_Tstrata_kernel_blocks_ValueType::C2 => {
-r_0 = Arc::<str>::from("bool");
-}
-__nm_Tstrata_kernel_blocks_ValueType::C3 => {
-r_0 = Arc::<str>::from("time");
-}
-_ => {
-__nm_trap();
-}
-}
-}
-return r_0;
 }
 
 pub fn k_strata_kernel_blocks_ValueType_eq_96df0bed_u(mut a0: Tstrata_kernel_blocks_ValueType, mut a1: Tstrata_kernel_blocks_ValueType) -> u8 {

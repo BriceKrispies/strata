@@ -31,6 +31,7 @@ mod de;
 mod text;
 mod debug;
 mod bridge;
+mod crossing;
 mod json;
 
 // ------------------------------------------------------------------------------------------------
@@ -3718,6 +3719,7 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
                 rust: e["rust"].as_str().unwrap().into(),
                 file: e["file"].as_str().unwrap().into(),
                 planted: e["planted"].as_str().map(String::from),
+                cross: e.get("cross").map(|c| serde_json::from_value(c.clone()).unwrap_or_else(|err| die(&format!("the plan's cross of {}: {err}", e["id"])))),
             })
             .collect();
         let dir = args.emitted.clone().unwrap_or_else(|| die("--emitted is required with --bridge-generate"));
@@ -3739,10 +3741,10 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
         fs::write(args.bridge_rs.clone().unwrap_or_else(|| die("--bridge-rs is required")), text).unwrap();
         let into = args.rewrite_into.clone().unwrap_or_else(|| die("--rewrite-into is required"));
         let by_id: BTreeMap<&str, &Def> = defs.iter().map(|d| (d.id.as_str(), d)).collect();
-        let mut by_file: BTreeMap<String, BTreeMap<usize, (&Def, String, Option<String>)>> = BTreeMap::new();
+        let mut by_file: BTreeMap<String, BTreeMap<usize, (&Def, String, Option<String>, Option<crate::crossing::Cross>)>> = BTreeMap::new();
         for e in &exports {
             let d = by_id.get(e.id.as_str()).copied().unwrap_or_else(|| die(&format!("the plan names {}, which the crate no longer has", e.id)));
-            by_file.entry(d.file.clone()).or_default().insert(d.line, (d, e.name.clone(), e.planted.clone()));
+            by_file.entry(d.file.clone()).or_default().insert(d.line, (d, e.name.clone(), e.planted.clone(), e.cross.clone()));
         }
         for (file, fns) in by_file {
             let text = fs::read_to_string(args.crate_dir.join(&file)).unwrap();

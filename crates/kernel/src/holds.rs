@@ -967,21 +967,15 @@ pub fn pending_for<'a>(
     principal: &PrincipalId,
     now: Timestamp,
 ) -> Vec<&'a HeldOperation> {
-    let who = Principal::User(principal.clone());
-    tenant
-        .schema
-        .holds
-        .iter()
-        .flatten()
-        .map(|(_, hold)| hold)
-        .filter(|hold| hold.state == HoldState::Pending && now <= hold.expires_at)
-        .filter(|hold| {
-            holds_any(
-                tenant,
-                &who,
-                &BTreeSet::from([Grant::Capability(hold.approver.to_string())]),
-            ) && hold.requester != *principal
-                && hold.on_behalf_of.as_ref() != Some(principal)
-        })
-        .collect()
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_holds__pending_for(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(&now),
+        )
+    });
+    let mut places =
+        crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<HeldOperation>()], false);
+    places.add(tenant);
+    crate::nm_bridge::resolve::<Vec<HeldOperation>, _, _>(&mut places, &r)
 }

@@ -25,9 +25,12 @@ pub const RESERVED_PREFIXES: [&str; 2] = ["team:", AUTOMATION_PREFIX];
 
 /// The reserved prefix a principal id starts with, if any.
 pub fn reserved_prefix(id: &PrincipalId) -> Option<&'static str> {
-    RESERVED_PREFIXES
-        .into_iter()
-        .find(|prefix| id.as_str().starts_with(prefix))
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_automation__reserved_prefix(crate::nm_bridge::to(id))
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![], true);
+    places.add(&crate::automation::RESERVED_PREFIXES);
+    crate::nm_bridge::resolve::<Option<String>, _, _>(&mut places, &r)
 }
 
 /// The principal an automation acts as: `automation:<workflow-id>`.

@@ -26,10 +26,42 @@
       "planted": "crate::summary::key_bug_planted"
     },
     {
+      "id": "strata.kernel.aggregates.section_aggregate",
+      "name": "aggregates__section_aggregate",
+      "rust": "aggregates::section_aggregate",
+      "file": "src/aggregates.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<AggregateDef>",
+          "places": [
+            "AggregateDef"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "schema"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.kernel.append_only.is_append_only",
       "name": "append_only__is_append_only",
       "rust": "append_only::is_append_only",
       "file": "src/append_only.rs"
+    },
+    {
+      "id": "strata.kernel.append_only.restore_refusal",
+      "name": "append_only__restore_refusal",
+      "rust": "append_only::restore_refusal",
+      "file": "src/append_only.rs",
+      "cross": {
+        "args": {
+          "0": "collect"
+        }
+      }
     },
     {
       "id": "strata.kernel.approvals.Refusal.describe",
@@ -80,6 +112,78 @@
       "file": "src/audience.rs"
     },
     {
+      "id": "strata.kernel.automation.reserved_prefix",
+      "name": "automation__reserved_prefix",
+      "rust": "automation::reserved_prefix",
+      "file": "src/automation.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "ref": "&crate::automation::RESERVED_PREFIXES"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.kernel.blocks.ValueType.as_str",
+      "name": "blocks__ValueType__as_str",
+      "rust": "blocks::ValueType::as_str",
+      "file": "src/blocks.rs",
+      "cross": {
+        "result": {
+          "shadow": "String",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "bool"
+            },
+            {
+              "lit": "int"
+            },
+            {
+              "lit": "str"
+            },
+            {
+              "lit": "time"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.kernel.bulk.BulkKind.name",
+      "name": "bulk__BulkKind__name",
+      "rust": "bulk::BulkKind::name",
+      "file": "src/bulk.rs",
+      "cross": {
+        "result": {
+          "shadow": "String",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "delete"
+            },
+            {
+              "lit": "load"
+            },
+            {
+              "lit": "update"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.kernel.bulk.batch_needs",
       "name": "bulk__batch_needs",
       "rust": "bulk::batch_needs",
@@ -127,6 +231,56 @@
       "name": "composite__string_prefix",
       "rust": "composite::string_prefix",
       "file": "src/composite.rs"
+    },
+    {
+      "id": "strata.kernel.declared_types.TypeKind.as_str",
+      "name": "declared_types__TypeKind__as_str",
+      "rust": "declared_types::TypeKind::as_str",
+      "file": "src/declared_types.rs",
+      "cross": {
+        "result": {
+          "shadow": "String",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "enum"
+            },
+            {
+              "lit": "id"
+            },
+            {
+              "lit": "scalar"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.kernel.dependencies.ChangeClass.name",
+      "name": "dependencies__ChangeClass__name",
+      "rust": "dependencies::ChangeClass::name",
+      "file": "src/dependencies.rs",
+      "cross": {
+        "result": {
+          "shadow": "String",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "adaptable"
+            },
+            {
+              "lit": "breaking"
+            },
+            {
+              "lit": "compatible"
+            }
+          ],
+          "iter": false
+        }
+      }
     },
     {
       "id": "strata.kernel.dependencies.DependencyGraph.readers_of",
@@ -201,10 +355,42 @@
       "file": "src/evolution.rs"
     },
     {
+      "id": "strata.kernel.evolution.switch_back",
+      "name": "evolution__switch_back",
+      "rust": "evolution::switch_back",
+      "file": "src/evolution.rs",
+      "cross": {
+        "args": {
+          "4": "collect"
+        }
+      }
+    },
+    {
       "id": "strata.kernel.holds.needs_of",
       "name": "holds__needs_of",
       "rust": "holds::needs_of",
       "file": "src/holds.rs"
+    },
+    {
+      "id": "strata.kernel.holds.pending_for",
+      "name": "holds__pending_for",
+      "rust": "holds::pending_for",
+      "file": "src/holds.rs",
+      "cross": {
+        "result": {
+          "shadow": "Vec<HeldOperation>",
+          "places": [
+            "HeldOperation"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "tenant"
+            }
+          ],
+          "iter": false
+        }
+      }
     },
     {
       "id": "strata.kernel.intent.DomainError.describe",
@@ -477,6 +663,23 @@
       "file": "src/query_plan.rs"
     },
     {
+      "id": "strata.kernel.query_plan.field_stats",
+      "name": "query_plan__field_stats",
+      "rust": "query_plan::field_stats",
+      "file": "src/query_plan.rs",
+      "cross": {
+        "args": {
+          "0": "collect"
+        }
+      }
+    },
+    {
+      "id": "strata.kernel.query_plan.field_stats_of",
+      "name": "query_plan__field_stats_of",
+      "rust": "query_plan::field_stats_of",
+      "file": "src/query_plan.rs"
+    },
+    {
       "id": "strata.kernel.query_plan.index_pairs",
       "name": "query_plan__index_pairs",
       "rust": "query_plan::index_pairs",
@@ -493,6 +696,44 @@
       "name": "query_plan__query_stats",
       "rust": "query_plan::query_stats",
       "file": "src/query_plan.rs"
+    },
+    {
+      "id": "strata.kernel.query_plan.stat_key",
+      "name": "query_plan__stat_key",
+      "rust": "query_plan::stat_key",
+      "file": "src/query_plan.rs"
+    },
+    {
+      "id": "strata.kernel.query_plan.stat_values",
+      "name": "query_plan__stat_values",
+      "rust": "query_plan::stat_values",
+      "file": "src/query_plan.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<Vec<Value>>",
+          "places": [
+            "Value"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "opt": "value"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.kernel.query_plan.type_stats",
+      "name": "query_plan__type_stats",
+      "rust": "query_plan::type_stats",
+      "file": "src/query_plan.rs",
+      "cross": {
+        "args": {
+          "0": "collect"
+        }
+      }
     },
     {
       "id": "strata.kernel.read.audience_needs",
@@ -631,6 +872,30 @@
       "name": "segment_flow__subject_need",
       "rust": "segment_flow::subject_need",
       "file": "src/segment_flow.rs"
+    },
+    {
+      "id": "strata.kernel.segment_flow.subject_of",
+      "name": "segment_flow__subject_of",
+      "rust": "segment_flow::subject_of",
+      "file": "src/segment_flow.rs",
+      "cross": {
+        "result": {
+          "shadow": "Result<Option<Arc < Record >>, crate::nm_bridge::Own<DomainError>>",
+          "places": [
+            "Arc < Record >"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "lookup.coverage"
+            },
+            {
+              "ref": "lookup.tenant"
+            }
+          ],
+          "iter": false
+        }
+      }
     },
     {
       "id": "strata.kernel.segments.BatchScope.key",
@@ -811,6 +1076,30 @@
       "name": "segments__holds_capability",
       "rust": "segments::holds_capability",
       "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.locate",
+      "name": "segments__locate",
+      "rust": "segments::locate",
+      "file": "src/segments.rs",
+      "cross": {
+        "result": {
+          "shadow": "Result<Option<Arc < Record >>, crate::nm_bridge::Own<DomainError>>",
+          "places": [
+            "Arc < Record >"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "lookup.coverage"
+            },
+            {
+              "ref": "lookup.tenant"
+            }
+          ],
+          "iter": false
+        }
+      }
     },
     {
       "id": "strata.kernel.segments.may_read_members",
@@ -1005,6 +1294,31 @@
       "file": "src/settings.rs"
     },
     {
+      "id": "strata.kernel.settings.write_capability",
+      "name": "settings__write_capability",
+      "rust": "settings::write_capability",
+      "file": "src/settings.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "ref": "&crate::settings::SETTING_WRITE_PERSON"
+            },
+            {
+              "ref": "&crate::settings::SETTING_WRITE_TEAM"
+            },
+            {
+              "ref": "&crate::settings::SETTING_WRITE_TENANT"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.kernel.state.TenantState.record_count",
       "name": "state__TenantState__record_count",
       "rust": "state::TenantState::record_count",
@@ -1095,6 +1409,27 @@
       "file": "src/templates.rs"
     },
     {
+      "id": "strata.kernel.templates.tokens",
+      "name": "templates__tokens",
+      "rust": "templates::tokens",
+      "file": "src/templates.rs",
+      "cross": {
+        "result": {
+          "shadow": "Vec<TokenDecl>",
+          "places": [
+            "TokenDecl"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "schema"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.kernel.transition.needs",
       "name": "transition__needs",
       "rust": "transition::needs",
@@ -1117,6 +1452,27 @@
       "name": "ui__person_fields",
       "rust": "ui::person_fields",
       "file": "src/ui.rs"
+    },
+    {
+      "id": "strata.kernel.ui.presentation_of",
+      "name": "ui__presentation_of",
+      "rust": "ui::presentation_of",
+      "file": "src/ui.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<UiPresentation>",
+          "places": [
+            "UiPresentation"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "schema"
+            }
+          ],
+          "iter": false
+        }
+      }
     },
     {
       "id": "strata.kernel.world.World.aggregate",
@@ -1166,8 +1522,8 @@
     {
       "id": "strata.kernel.agents.agent_named",
       "rust": "agents::agent_named",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.agents.ceiling_problem",
@@ -1218,12 +1574,6 @@
       "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.aggregates.section_aggregate",
-      "rust": "aggregates::section_aggregate",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.kernel.append_only.declared",
       "rust": "append_only::declared",
       "class": "called-by-rust",
@@ -1236,16 +1586,10 @@
       "reason": "transition::decide_intent stays Rust and calls it (used through transition::transition_pinned)"
     },
     {
-      "id": "strata.kernel.append_only.restore_refusal",
-      "rust": "append_only::restore_refusal",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
-    },
-    {
       "id": "strata.kernel.automation.automation_named",
       "rust": "automation::automation_named",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "holds::decide stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.automation.automation_principal",
@@ -1260,12 +1604,6 @@
       "reason": "rules::roles_of stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.automation.reserved_prefix",
-      "rust": "automation::reserved_prefix",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.kernel.automation.reserved_problem",
       "rust": "automation::reserved_problem",
       "class": "called-by-rust",
@@ -1276,12 +1614,6 @@
       "rust": "blocks::RenderError::fmt",
       "class": "foreign-trait",
       "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
-    },
-    {
-      "id": "strata.kernel.blocks.ValueType.as_str",
-      "rust": "blocks::ValueType::as_str",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.blocks.ValueType.parse",
@@ -1314,16 +1646,10 @@
       "reason": "expected a type at 11"
     },
     {
-      "id": "strata.kernel.bulk.BulkKind.name",
-      "rust": "bulk::BulkKind::name",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.kernel.canon.canonical_json",
       "rust": "canon::canonical_json",
-      "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "class": "called-by-rust",
+      "reason": "summary::group_id stays Rust and calls it"
     },
     {
       "id": "strata.kernel.canon.hash_bytes",
@@ -1334,8 +1660,8 @@
     {
       "id": "strata.kernel.canon.hash_of",
       "rust": "canon::hash_of",
-      "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "class": "called-by-rust",
+      "reason": "holds::input_hash stays Rust and calls it (used through holds::decide <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.capabilities.apply_define",
@@ -1376,8 +1702,8 @@
     {
       "id": "strata.kernel.capabilities.namespace_of",
       "rust": "capabilities::namespace_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "capabilities::grant_problem stays Rust and calls it"
     },
     {
       "id": "strata.kernel.composite.fold_char",
@@ -1446,16 +1772,10 @@
       "reason": "parameter 1: the type strata.kernel.declared_types.DeclaredType is not convertible"
     },
     {
-      "id": "strata.kernel.declared_types.TypeKind.as_str",
-      "rust": "declared_types::TypeKind::as_str",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.kernel.declared_types.lookup",
       "rust": "declared_types::lookup",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "type",
+      "reason": "result (owned form `Option<DeclaredType>`): the type strata.kernel.declared_types.DeclaredType is not read back"
     },
     {
       "id": "strata.kernel.declared_types.names",
@@ -1472,8 +1792,8 @@
     {
       "id": "strata.kernel.definitions.all_steps",
       "rust": "definitions::all_steps",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "operations::Run::reverse_transaction stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.definitions.any_event_params",
@@ -1538,20 +1858,20 @@
     {
       "id": "strata.kernel.definitions.reachable",
       "rust": "definitions::reachable",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "definitions::automation_problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.definitions.schedule_reference",
       "rust": "definitions::schedule_reference",
-      "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "class": "called-by-rust",
+      "reason": "definitions::event_reference_problems stays Rust and calls it (used through definitions::trigger_problems)"
     },
     {
       "id": "strata.kernel.definitions.segment_reference",
       "rust": "definitions::segment_reference",
-      "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "class": "called-by-rust",
+      "reason": "definitions::event_reference_problems stays Rust and calls it (used through definitions::trigger_problems)"
     },
     {
       "id": "strata.kernel.definitions.setting_reference_problem",
@@ -1562,20 +1882,20 @@
     {
       "id": "strata.kernel.definitions.step_id",
       "rust": "definitions::step_id",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "operations::step_id stays Rust and calls it (used through operations::invoke)"
     },
     {
       "id": "strata.kernel.definitions.step_outputs",
       "rust": "definitions::step_outputs",
       "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "reason": "borrowed: a slice result (`& 'static [& 'static str]`): a slice is no place of a value"
     },
     {
       "id": "strata.kernel.definitions.successors",
       "rust": "definitions::successors",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "definitions::automation_problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.definitions.template_reference",
@@ -1598,14 +1918,8 @@
     {
       "id": "strata.kernel.definitions.uniques",
       "rust": "definitions::uniques",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
-      "id": "strata.kernel.dependencies.ChangeClass.name",
-      "rust": "dependencies::ChangeClass::name",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "rules::validate_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.dependencies.DependencyGraph.of",
@@ -1695,7 +2009,7 @@
       "id": "strata.kernel.evolution.PinBook.version",
       "rust": "evolution::PinBook::version",
       "class": "called-by-rust",
-      "reason": "evolution::switch_back stays Rust and calls it"
+      "reason": "evolution::decide_breaking stays Rust and calls it"
     },
     {
       "id": "strata.kernel.evolution.advance",
@@ -1706,8 +2020,8 @@
     {
       "id": "strata.kernel.evolution.check_left_inverse",
       "rust": "evolution::check_left_inverse",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.evolution.decide_breaking",
@@ -1725,13 +2039,7 @@
       "id": "strata.kernel.evolution.recode",
       "rust": "evolution::recode",
       "class": "called-by-rust",
-      "reason": "evolution::switch_back stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.evolution.switch_back",
-      "rust": "evolution::switch_back",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "reason": "rewrite::carry_fields stays Rust and calls it"
     },
     {
       "id": "strata.kernel.expr.Row.field",
@@ -1860,12 +2168,6 @@
       "reason": "transition::require_definition_authority stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
-      "id": "strata.kernel.holds.pending_for",
-      "rust": "holds::pending_for",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.kernel.holds.problems",
       "rust": "holds::problems",
       "class": "called-by-rust",
@@ -1874,26 +2176,26 @@
     {
       "id": "strata.kernel.holds.rule_holding",
       "rust": "holds::rule_holding",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.intent.Check.fail",
       "rust": "intent::Check::fail",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.intent.Check.pass",
       "rust": "intent::Check::pass",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.intent.DomainError.new",
       "rust": "intent::DomainError::new",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "transition::refuse stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.intent.Intent.name",
@@ -2054,8 +2356,8 @@
     {
       "id": "strata.kernel.ledger_expiry.due_accounts",
       "rust": "ledger_expiry::due_accounts",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::decide stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_expiry.expiry_key",
@@ -2066,8 +2368,8 @@
     {
       "id": "strata.kernel.ledger_expiry.expiry_of",
       "rust": "ledger_expiry::expiry_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::decide stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_expiry.header_buckets",
@@ -2204,8 +2506,8 @@
     {
       "id": "strata.kernel.object_meta.removals",
       "rust": "object_meta::removals",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "object_meta::deleted_records stays Rust and calls it"
     },
     {
       "id": "strata.kernel.operations.PreflightBudget.new",
@@ -2228,8 +2530,8 @@
     {
       "id": "strata.kernel.operations.operation_of",
       "rust": "operations::operation_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "operations::preflight stays Rust and calls it"
     },
     {
       "id": "strata.kernel.operations.posting_key",
@@ -2282,8 +2584,8 @@
     {
       "id": "strata.kernel.products.get",
       "rust": "products::get",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "products::foreign_change stays Rust and calls it"
     },
     {
       "id": "strata.kernel.products.is_product_change",
@@ -2312,14 +2614,14 @@
     {
       "id": "strata.kernel.products.list",
       "rust": "products::list",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "products::owner_of stays Rust and calls it"
     },
     {
       "id": "strata.kernel.products.owner_of",
       "rust": "products::owner_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "products::foreign_change stays Rust and calls it"
     },
     {
       "id": "strata.kernel.products.problems",
@@ -2358,18 +2660,6 @@
       "reason": "query_plan::plan_with_stats stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.query_plan.field_stats",
-      "rust": "query_plan::field_stats",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
-    },
-    {
-      "id": "strata.kernel.query_plan.field_stats_of",
-      "rust": "query_plan::field_stats_of",
-      "class": "called-by-rust",
-      "reason": "query_plan::field_stats stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.query_plan.for_query",
       "rust": "query_plan::for_query",
       "class": "called-by-rust",
@@ -2379,31 +2669,31 @@
       "id": "strata.kernel.query_plan.index_cmp",
       "rust": "query_plan::index_cmp",
       "class": "called-by-rust",
-      "reason": "query_plan::pair_page stays Rust and calls it"
+      "reason": "query_plan::Reader::index stays Rust and calls it (used through query_plan::read_named_with <- query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.query_plan.index_page",
       "rust": "query_plan::index_page",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "query_plan::fetch stays Rust and calls it (used through query_plan::Reader::index <- query_plan::read_named_with <- query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.query_plan.is_after",
       "rust": "query_plan::is_after",
       "class": "called-by-rust",
-      "reason": "query_plan::pair_page stays Rust and calls it"
+      "reason": "query_plan::Reader::scan_from stays Rust and calls it (used through query_plan::Reader::index <- query_plan::read_named_with <- query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.query_plan.order_value",
       "rust": "query_plan::order_value",
       "class": "called-by-rust",
-      "reason": "query_plan::pair_page stays Rust and calls it"
+      "reason": "query_plan::plan_value stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.pair_page",
       "rust": "query_plan::pair_page",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "query_plan::fetch stays Rust and calls it (used through query_plan::Reader::index <- query_plan::read_named_with <- query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.query_plan.plan_hint",
@@ -2458,24 +2748,6 @@
       "rust": "query_plan::sound_plans",
       "class": "called-by-rust",
       "reason": "query_plan::plan_with_stats stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.query_plan.stat_key",
-      "rust": "query_plan::stat_key",
-      "class": "called-by-rust",
-      "reason": "query_plan::field_stats stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.query_plan.stat_values",
-      "rust": "query_plan::stat_values",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
-      "id": "strata.kernel.query_plan.type_stats",
-      "rust": "query_plan::type_stats",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
     },
     {
       "id": "strata.kernel.query_plan.within",
@@ -2576,32 +2848,32 @@
     {
       "id": "strata.kernel.rules.Lookup.all_of",
       "rust": "rules::Lookup::all_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.Lookup.by_field",
       "rust": "rules::Lookup::by_field",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::delete_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.Lookup.by_fields",
       "rust": "rules::Lookup::by_fields",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "rules::validate_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.Lookup.page_of",
       "rust": "rules::Lookup::page_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "query_plan::Reader::window stays Rust and calls it (used through query_plan::read_named_with <- query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.rules.Lookup.record",
       "rust": "rules::Lookup::record",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::stored stays Rust and calls it (used through transition::delete_record <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.Subject.stored",
@@ -2720,14 +2992,14 @@
     {
       "id": "strata.kernel.schema.TenantSchema.all_invitations",
       "rust": "schema::TenantSchema::all_invitations",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.all_teams",
       "rust": "schema::TenantSchema::all_teams",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::effective_owners stays Rust and calls it (used through transition::require_an_owner_remains <- transition::change_member <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.genesis",
@@ -2744,8 +3016,8 @@
     {
       "id": "strata.kernel.schema.TenantSchema.invitation",
       "rust": "schema::TenantSchema::invitation",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::revoke_invitation stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.invitation_mut",
@@ -2774,8 +3046,8 @@
     {
       "id": "strata.kernel.schema.TenantSchema.referrers",
       "rust": "schema::TenantSchema::referrers",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::delete_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.set_role_permissions",
@@ -2786,14 +3058,14 @@
     {
       "id": "strata.kernel.schema.TenantSchema.team",
       "rust": "schema::TenantSchema::team",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::team_of stays Rust and calls it (used through transition::team_member <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.workflows_of",
       "rust": "schema::TenantSchema::workflows_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.WorkflowDef.states",
@@ -2810,8 +3082,8 @@
     {
       "id": "strata.kernel.scoped.of",
       "rust": "scoped::of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "rules::authorize_needing stays Rust and calls it (used through transition::Draft::require <- transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.scoped.predicate_problem",
@@ -2846,8 +3118,8 @@
     {
       "id": "strata.kernel.search.candidates_in",
       "rust": "search::candidates_in",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "world::SnapshotSource::candidates stays Rust and calls it"
     },
     {
       "id": "strata.kernel.search.decide",
@@ -2871,7 +3143,7 @@
       "id": "strata.kernel.search.matching_fields",
       "rust": "search::matching_fields",
       "class": "called-by-rust",
-      "reason": "search::candidates_in stays Rust and calls it"
+      "reason": "search::decide stays Rust and calls it"
     },
     {
       "id": "strata.kernel.search.plan",
@@ -2889,7 +3161,7 @@
       "id": "strata.kernel.search.run",
       "rust": "search::run",
       "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "reason": "`S: Source` (rule single-impl-bound): its Noema definition is specialised to the crate's one impl, but other crates may implement the trait and an unchanged signature offers no bound to dispatch on, so no export can answer for every `S`"
     },
     {
       "id": "strata.kernel.search.text_like",
@@ -2902,12 +3174,6 @@
       "rust": "search::tokens_of",
       "class": "called-by-rust",
       "reason": "search::plan stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segment_flow.subject_of",
-      "rust": "segment_flow::subject_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.segments.analyze",
@@ -2934,12 +3200,6 @@
       "reason": "segments::analyze stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.segments.locate",
-      "rust": "segments::locate",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.kernel.segments.next_wake",
       "rust": "segments::next_wake",
       "class": "called-by-rust",
@@ -2949,7 +3209,7 @@
       "id": "strata.kernel.segments.person_of",
       "rust": "segments::person_of",
       "class": "called-by-rust",
-      "reason": "segments::locate stays Rust and calls it"
+      "reason": "segments::evaluate_all stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.reads_of",
@@ -2960,8 +3220,8 @@
     {
       "id": "strata.kernel.settings.allowed_problem",
       "rust": "settings::allowed_problem",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "settings::write_setting stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.apply_define",
@@ -3021,19 +3281,19 @@
       "id": "strata.kernel.settings.override_key",
       "rust": "settings::override_key",
       "class": "called-by-rust",
-      "reason": "settings::override_of stays Rust and calls it"
+      "reason": "settings::apply_op stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.override_of",
       "rust": "settings::override_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "settings::write_setting stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.overrides_of",
       "rust": "settings::overrides_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "settings::schema_change_effects stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.platform_definitions",
@@ -3084,12 +3344,6 @@
       "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.settings.write_capability",
-      "rust": "settings::write_capability",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.kernel.settings.write_setting",
       "rust": "settings::write_setting",
       "class": "called-by-rust",
@@ -3122,8 +3376,8 @@
     {
       "id": "strata.kernel.state.TenantState.record",
       "rust": "state::TenantState::record",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "query_plan::read_missing_with_stats stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.Declared.key",
@@ -3147,7 +3401,7 @@
       "id": "strata.kernel.summary.Recount.new",
       "rust": "summary::Recount::new",
       "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "reason": "borrowed: a struct holding borrows (`Recount < 'a >`)"
     },
     {
       "id": "strata.kernel.summary.Recount.object",
@@ -3171,7 +3425,7 @@
       "id": "strata.kernel.summary.declared",
       "rust": "summary::declared",
       "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "reason": "borrowed: a `BTreeMap` holding borrows (`BTreeMap < String , Declared < '_ > >`)"
     },
     {
       "id": "strata.kernel.summary.eligibility",
@@ -3243,7 +3497,7 @@
       "id": "strata.kernel.summary_check.Verify.new",
       "rust": "summary_check::Verify::new",
       "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "reason": "borrowed: a struct holding borrows (`Verify < 'a >`)"
     },
     {
       "id": "strata.kernel.templates.apply",
@@ -3255,19 +3509,13 @@
       "id": "strata.kernel.templates.list",
       "rust": "templates::list",
       "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "reason": "borrowed: a struct holding borrows (`TemplateEntry < '_ >`)"
     },
     {
       "id": "strata.kernel.templates.problems",
       "rust": "templates::problems",
       "class": "called-by-rust",
       "reason": "schema::TenantSchema::problems stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.templates.tokens",
-      "rust": "templates::tokens",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.transition.apply_delta",
@@ -3398,26 +3646,20 @@
     {
       "id": "strata.kernel.ui.element",
       "rust": "ui::element",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "ui::message_problems stays Rust and calls it (used through ui::problems)"
     },
     {
       "id": "strata.kernel.ui.elements",
       "rust": "ui::elements",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "ui::screens stays Rust and calls it (used through ui::problems)"
     },
     {
       "id": "strata.kernel.ui.is_name",
       "rust": "ui::is_name",
       "class": "called-by-rust",
       "reason": "ui::screen_problems stays Rust and calls it (used through ui::problems)"
-    },
-    {
-      "id": "strata.kernel.ui.presentation_of",
-      "rust": "ui::presentation_of",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.ui.problems",

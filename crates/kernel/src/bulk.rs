@@ -32,11 +32,14 @@ pub enum BulkKind {
 
 impl BulkKind {
     pub fn name(self) -> &'static str {
-        match self {
-            BulkKind::Load => "load",
-            BulkKind::Update => "update",
-            BulkKind::Delete => "delete",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nmk_app::nm_export_bulk__BulkKind__name(crate::nm_bridge::to(&self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("delete");
+        places.add("load");
+        places.add("update");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
 }
 

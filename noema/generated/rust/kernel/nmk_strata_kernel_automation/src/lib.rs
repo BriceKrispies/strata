@@ -15,6 +15,16 @@ pub fn k_strata_kernel_automation_AUTOMATION_PREF_5af374f8(mut a0: u8) -> Arc<st
 return Arc::<str>::from("automation:");
 }
 
+pub fn k_strata_kernel_automation_RESERVED_PREFIX_c4b71ff2(mut a0: u8) -> Arc<Vec<Arc<str>>> {
+let mut t_0: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+let mut t_1: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+let mut t_2: Arc<str> = Arc::<str>::from("");
+t_0 = Arc::new(Vec::<Arc<str>>::new());
+t_1 = { let mut __t = t_0; let __v = Arc::<str>::from("team:"); __nm_push("strata.kernel.automation.RESERVED_PREFIXES", &mut __t, __v); __t };
+t_2 = k_strata_kernel_automation_AUTOMATION_PREF_5af374f8(0u8);
+return { let mut __t = t_1; let __v = t_2; __nm_push("strata.kernel.automation.RESERVED_PREFIXES", &mut __t, __v); __t };
+}
+
 pub fn k_strata_kernel_automation_automation_name_41922c09(mut a0: Tstrata_types_PrincipalId) -> Tstd_Option_ac72a09a {
 let mut x_0: Arc<str> = Arc::<str>::from("");
 let mut t_1: Arc<str> = Arc::<str>::from("");
@@ -147,6 +157,57 @@ __nm_trap();
 }
 }
 return r_14;
+}
+
+pub fn k_strata_kernel_automation_reserved_prefix_555061cb(mut a0: Tstrata_types_PrincipalId) -> Tstd_Option_ac72a09a {
+let mut x_0: Arc<str> = Arc::<str>::from("");
+let mut t_1: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+let mut t_2: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut t_3: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut t_4: Arc<str> = Arc::<str>::from("");
+let mut t_5: u64 = 0u64;
+let mut t_6: u64 = 0u64;
+let mut t_8: u8 = 0u8;
+let mut r_9: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut v_10: Arc<str> = Arc::<str>::from("");
+let mut r_11: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+x_0 = a0.f_0.clone();
+t_1 = k_strata_kernel_automation_RESERVED_PREFIX_c4b71ff2(0u8);
+t_2 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+t_3 = t_2;
+t_5 = 0u64;
+t_6 = (t_1.len() as u64);
+'l_L_7: loop {
+__nm_tick("strata.kernel.automation.reserved_prefix");
+if ((((t_5) >= (t_6)) as u8)) != 0 {
+break 'l_L_7;
+} else {
+}
+t_4 = t_1[__nm_ix(t_5)].clone();
+{ let __nm_s = t_3.clone();
+match &*__nm_s.v {
+__nm_Tstd_Option_ac72a09a::C0 => {
+t_8 = k_std_str_starts_with_27c40306_u(x_0.clone(), t_4.clone());
+if (t_8) != 0 {
+r_9 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_4)) };
+} else {
+r_9 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+r_11 = r_9;
+}
+__nm_Tstd_Option_ac72a09a::C1(__f0) => {
+v_10 = __f0.clone();
+r_11 = t_3;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+t_3 = r_11;
+t_5 = (t_5).wrapping_add(1u64);
+}
+return t_3;
 }
 
 pub fn k_strata_kernel_automation_reserved_proble_c2a92e75_u(mut a0: Tstd_Option_1e1b3699, mut a1: Tstrata_types_Principal, mut a2: u8) -> Tstd_Option_ac72a09a {

@@ -723,3 +723,325 @@ t_4 = Tstd_Option_d7d56b19 { v: Arc::new(__nm_Tstd_Option_d7d56b19::C0) };
 return Tstrata_types_DomainError { f_0: t_0, f_1: a1, f_2: t_3, f_3: t_4 };
 }
 
+pub fn k_strata_kernel_append_only_restore_refusa_b154b650(mut a0: Arc<Vec<Tstrata_types_Record>>) -> Arc<dyn Fn(Tstrata_types_TenantState) -> Tstd_Option_ac72a09a> {
+return { let __c0 = a0; (Arc::new(move |_a0: Tstrata_types_TenantState| -> Tstd_Option_ac72a09a { k_strata_kernel_append_only_restore_refusa_b154b650_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_TenantState) -> Tstd_Option_ac72a09a>) };
+}
+
+pub fn k_strata_kernel_append_only_restore_refusa_b154b650_l_0(mut cp_1: Arc<Vec<Tstrata_types_Record>>, mut a0: Tstrata_types_TenantState) -> Tstd_Option_ac72a09a {
+let mut t_2: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut t_3: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut t_4: Tstrata_types_Record = Tstrata_types_Record::__nm_zero();
+let mut t_5: u64 = 0u64;
+let mut t_6: u64 = 0u64;
+let mut t_8: Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>);
+let mut t_9: Tstd_Map_4bb70482 = Tstd_Map_4bb70482::__nm_zero();
+let mut t_10: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
+let mut t_11: Tstd_Option_91f6afcc = Tstd_Option_91f6afcc::__nm_zero();
+let mut v_12: Tstd_Map_b6bfd7da = Tstd_Map_b6bfd7da::__nm_zero();
+let mut t_13: Arc<dyn Fn(Tstrata_types_RecordId) -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_RecordId| -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_RecordId) -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering>>);
+let mut t_14: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut r_15: Tstd_Option_f8e46209 = Tstd_Option_f8e46209::__nm_zero();
+let mut x_16: Tstd_Option_f8e46209 = Tstd_Option_f8e46209::__nm_zero();
+let mut t_17: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut t_18: u64 = 0u64;
+let mut t_19: Big = Big::default();
+let mut t_20: Arc<str> = Arc::<str>::from("");
+let mut t_21: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
+let mut t_22: Arc<str> = Arc::<str>::from("");
+let mut t_23: Arc<str> = Arc::<str>::from("");
+let mut t_24: Arc<str> = Arc::<str>::from("");
+let mut t_25: Arc<str> = Arc::<str>::from("");
+let mut t_26: Arc<str> = Arc::<str>::from("");
+let mut v_27: Tstrata_types_Record = Tstrata_types_Record::__nm_zero();
+let mut t_28: u64 = 0u64;
+let mut t_29: u64 = 0u64;
+let mut t_30: u8 = 0u8;
+let mut t_31: u8 = 0u8;
+let mut t_32: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut t_33: u64 = 0u64;
+let mut t_34: Big = Big::default();
+let mut t_35: Arc<str> = Arc::<str>::from("");
+let mut t_36: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
+let mut t_37: Arc<str> = Arc::<str>::from("");
+let mut t_38: u64 = 0u64;
+let mut t_39: Big = Big::default();
+let mut t_40: Arc<str> = Arc::<str>::from("");
+let mut t_41: u64 = 0u64;
+let mut t_42: Big = Big::default();
+let mut t_43: Arc<str> = Arc::<str>::from("");
+let mut t_44: Arc<str> = Arc::<str>::from("");
+let mut t_45: Arc<str> = Arc::<str>::from("");
+let mut t_46: Arc<str> = Arc::<str>::from("");
+let mut t_47: Arc<str> = Arc::<str>::from("");
+let mut t_48: Arc<str> = Arc::<str>::from("");
+let mut t_49: Arc<str> = Arc::<str>::from("");
+let mut t_50: Arc<str> = Arc::<str>::from("");
+let mut t_51: Arc<str> = Arc::<str>::from("");
+let mut r_52: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut r_53: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut v_54: Arc<str> = Arc::<str>::from("");
+let mut r_55: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+t_2 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+t_3 = t_2;
+t_5 = 0u64;
+t_6 = (cp_1.len() as u64);
+'l_L_7: loop {
+__nm_tick("strata.kernel.append_only.restore_refusal");
+if ((((t_5) >= (t_6)) as u8)) != 0 {
+break 'l_L_7;
+} else {
+}
+t_4 = cp_1[__nm_ix(t_5)].clone();
+{ let __nm_s = t_3.clone();
+match &*__nm_s.v {
+__nm_Tstd_Option_ac72a09a::C0 => {
+t_8 = { (Arc::new(move |_a0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { k_strata_types_ObjectTypeId_cmp_311ec8bc(_a0) }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>) };
+t_9 = a0.f_7.clone();
+t_10 = t_4.f_1.clone();
+t_11 = k_std_map_get_c0f25c9a_u(t_8, t_9, t_10);
+{ let __nm_s = t_11;
+match &*__nm_s.v {
+__nm_Tstd_Option_91f6afcc::C0 => {
+r_15 = Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) };
+}
+__nm_Tstd_Option_91f6afcc::C1(__f0) => {
+v_12 = __f0.clone();
+t_13 = { (Arc::new(move |_a0: Tstrata_types_RecordId| -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering> { k_strata_types_RecordId_cmp_56318dd7(_a0) }) as Arc<dyn Fn(Tstrata_types_RecordId) -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering>>) };
+t_14 = t_4.f_0.clone();
+r_15 = k_std_map_get_2f66a4fd_u(t_13, v_12, t_14);
+}
+_ => {
+__nm_trap();
+}
+}
+}
+x_16 = r_15;
+{ let __nm_s = x_16;
+match &*__nm_s.v {
+__nm_Tstd_Option_f8e46209::C0 => {
+t_17 = t_4.f_0.clone();
+t_18 = t_17.f_0.clone();
+t_19 = __nm_bofu(((t_18) as u128));
+t_20 = __nm_bdec(t_19);
+t_21 = t_4.f_1.clone();
+t_22 = t_21.f_0.clone();
+t_23 = __nm_cat(&*(t_22), &*(Arc::<str>::from(", which is append-only and is never removed")));
+t_24 = __nm_cat(&*(Arc::<str>::from(" of ")), &*(t_23));
+t_25 = __nm_cat(&*(t_20), &*(t_24));
+t_26 = __nm_cat(&*(Arc::<str>::from("AppendOnly: the snapshot lacks record ")), &*(t_25));
+r_53 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_26)) };
+}
+__nm_Tstd_Option_f8e46209::C1(__f0) => {
+v_27 = __f0.clone();
+t_28 = v_27.f_2.clone();
+t_29 = t_4.f_2.clone();
+t_30 = (((t_28) == (t_29)) as u8);
+t_31 = ((t_30) ^ (1u8));
+if (t_31) != 0 {
+t_32 = t_4.f_0.clone();
+t_33 = t_32.f_0.clone();
+t_34 = __nm_bofu(((t_33) as u128));
+t_35 = __nm_bdec(t_34);
+t_36 = t_4.f_1.clone();
+t_37 = t_36.f_0.clone();
+t_38 = v_27.f_2.clone();
+t_39 = __nm_bofu(((t_38) as u128));
+t_40 = __nm_bdec(t_39);
+t_41 = t_4.f_2.clone();
+t_42 = __nm_bofu(((t_41) as u128));
+t_43 = __nm_bdec(t_42);
+t_44 = __nm_cat(&*(t_43), &*(Arc::<str>::from(", and an append-only record is never rewritten")));
+t_45 = __nm_cat(&*(Arc::<str>::from(", not ")), &*(t_44));
+t_46 = __nm_cat(&*(t_40), &*(t_45));
+t_47 = __nm_cat(&*(Arc::<str>::from(" at version ")), &*(t_46));
+t_48 = __nm_cat(&*(t_37), &*(t_47));
+t_49 = __nm_cat(&*(Arc::<str>::from(" of ")), &*(t_48));
+t_50 = __nm_cat(&*(t_35), &*(t_49));
+t_51 = __nm_cat(&*(Arc::<str>::from("AppendOnly: the snapshot holds record ")), &*(t_50));
+r_52 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_51)) };
+} else {
+r_52 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+r_53 = r_52;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_55 = r_53;
+}
+__nm_Tstd_Option_ac72a09a::C1(__f0) => {
+v_54 = __f0.clone();
+r_55 = t_3;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+t_3 = r_55;
+t_5 = (t_5).wrapping_add(1u64);
+}
+return t_3;
+}
+
+pub fn k_strata_kernel_append_only_restore_refusa_b154b650_u(mut a0: Arc<Vec<Tstrata_types_Record>>, mut a1: Tstrata_types_TenantState) -> Tstd_Option_ac72a09a {
+let mut t_0: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut t_1: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut t_2: Tstrata_types_Record = Tstrata_types_Record::__nm_zero();
+let mut t_3: u64 = 0u64;
+let mut t_4: u64 = 0u64;
+let mut t_6: Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>);
+let mut t_7: Tstd_Map_4bb70482 = Tstd_Map_4bb70482::__nm_zero();
+let mut t_8: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
+let mut t_9: Tstd_Option_91f6afcc = Tstd_Option_91f6afcc::__nm_zero();
+let mut v_10: Tstd_Map_b6bfd7da = Tstd_Map_b6bfd7da::__nm_zero();
+let mut t_11: Arc<dyn Fn(Tstrata_types_RecordId) -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_RecordId| -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_RecordId) -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering>>);
+let mut t_12: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut r_13: Tstd_Option_f8e46209 = Tstd_Option_f8e46209::__nm_zero();
+let mut x_14: Tstd_Option_f8e46209 = Tstd_Option_f8e46209::__nm_zero();
+let mut t_15: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut t_16: u64 = 0u64;
+let mut t_17: Big = Big::default();
+let mut t_18: Arc<str> = Arc::<str>::from("");
+let mut t_19: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
+let mut t_20: Arc<str> = Arc::<str>::from("");
+let mut t_21: Arc<str> = Arc::<str>::from("");
+let mut t_22: Arc<str> = Arc::<str>::from("");
+let mut t_23: Arc<str> = Arc::<str>::from("");
+let mut t_24: Arc<str> = Arc::<str>::from("");
+let mut v_25: Tstrata_types_Record = Tstrata_types_Record::__nm_zero();
+let mut t_26: u64 = 0u64;
+let mut t_27: u64 = 0u64;
+let mut t_28: u8 = 0u8;
+let mut t_29: u8 = 0u8;
+let mut t_30: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut t_31: u64 = 0u64;
+let mut t_32: Big = Big::default();
+let mut t_33: Arc<str> = Arc::<str>::from("");
+let mut t_34: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
+let mut t_35: Arc<str> = Arc::<str>::from("");
+let mut t_36: u64 = 0u64;
+let mut t_37: Big = Big::default();
+let mut t_38: Arc<str> = Arc::<str>::from("");
+let mut t_39: u64 = 0u64;
+let mut t_40: Big = Big::default();
+let mut t_41: Arc<str> = Arc::<str>::from("");
+let mut t_42: Arc<str> = Arc::<str>::from("");
+let mut t_43: Arc<str> = Arc::<str>::from("");
+let mut t_44: Arc<str> = Arc::<str>::from("");
+let mut t_45: Arc<str> = Arc::<str>::from("");
+let mut t_46: Arc<str> = Arc::<str>::from("");
+let mut t_47: Arc<str> = Arc::<str>::from("");
+let mut t_48: Arc<str> = Arc::<str>::from("");
+let mut t_49: Arc<str> = Arc::<str>::from("");
+let mut r_50: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut r_51: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut v_52: Arc<str> = Arc::<str>::from("");
+let mut r_53: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+t_0 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+t_1 = t_0;
+t_3 = 0u64;
+t_4 = (a0.len() as u64);
+'l_L_5: loop {
+__nm_tick("strata.kernel.append_only.restore_refusal");
+if ((((t_3) >= (t_4)) as u8)) != 0 {
+break 'l_L_5;
+} else {
+}
+t_2 = a0[__nm_ix(t_3)].clone();
+{ let __nm_s = t_1.clone();
+match &*__nm_s.v {
+__nm_Tstd_Option_ac72a09a::C0 => {
+t_6 = { (Arc::new(move |_a0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { k_strata_types_ObjectTypeId_cmp_311ec8bc(_a0) }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>) };
+t_7 = a1.f_7.clone();
+t_8 = t_2.f_1.clone();
+t_9 = k_std_map_get_c0f25c9a_u(t_6, t_7, t_8);
+{ let __nm_s = t_9;
+match &*__nm_s.v {
+__nm_Tstd_Option_91f6afcc::C0 => {
+r_13 = Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) };
+}
+__nm_Tstd_Option_91f6afcc::C1(__f0) => {
+v_10 = __f0.clone();
+t_11 = { (Arc::new(move |_a0: Tstrata_types_RecordId| -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering> { k_strata_types_RecordId_cmp_56318dd7(_a0) }) as Arc<dyn Fn(Tstrata_types_RecordId) -> Arc<dyn Fn(Tstrata_types_RecordId) -> Tstd_Ordering>>) };
+t_12 = t_2.f_0.clone();
+r_13 = k_std_map_get_2f66a4fd_u(t_11, v_10, t_12);
+}
+_ => {
+__nm_trap();
+}
+}
+}
+x_14 = r_13;
+{ let __nm_s = x_14;
+match &*__nm_s.v {
+__nm_Tstd_Option_f8e46209::C0 => {
+t_15 = t_2.f_0.clone();
+t_16 = t_15.f_0.clone();
+t_17 = __nm_bofu(((t_16) as u128));
+t_18 = __nm_bdec(t_17);
+t_19 = t_2.f_1.clone();
+t_20 = t_19.f_0.clone();
+t_21 = __nm_cat(&*(t_20), &*(Arc::<str>::from(", which is append-only and is never removed")));
+t_22 = __nm_cat(&*(Arc::<str>::from(" of ")), &*(t_21));
+t_23 = __nm_cat(&*(t_18), &*(t_22));
+t_24 = __nm_cat(&*(Arc::<str>::from("AppendOnly: the snapshot lacks record ")), &*(t_23));
+r_51 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_24)) };
+}
+__nm_Tstd_Option_f8e46209::C1(__f0) => {
+v_25 = __f0.clone();
+t_26 = v_25.f_2.clone();
+t_27 = t_2.f_2.clone();
+t_28 = (((t_26) == (t_27)) as u8);
+t_29 = ((t_28) ^ (1u8));
+if (t_29) != 0 {
+t_30 = t_2.f_0.clone();
+t_31 = t_30.f_0.clone();
+t_32 = __nm_bofu(((t_31) as u128));
+t_33 = __nm_bdec(t_32);
+t_34 = t_2.f_1.clone();
+t_35 = t_34.f_0.clone();
+t_36 = v_25.f_2.clone();
+t_37 = __nm_bofu(((t_36) as u128));
+t_38 = __nm_bdec(t_37);
+t_39 = t_2.f_2.clone();
+t_40 = __nm_bofu(((t_39) as u128));
+t_41 = __nm_bdec(t_40);
+t_42 = __nm_cat(&*(t_41), &*(Arc::<str>::from(", and an append-only record is never rewritten")));
+t_43 = __nm_cat(&*(Arc::<str>::from(", not ")), &*(t_42));
+t_44 = __nm_cat(&*(t_38), &*(t_43));
+t_45 = __nm_cat(&*(Arc::<str>::from(" at version ")), &*(t_44));
+t_46 = __nm_cat(&*(t_35), &*(t_45));
+t_47 = __nm_cat(&*(Arc::<str>::from(" of ")), &*(t_46));
+t_48 = __nm_cat(&*(t_33), &*(t_47));
+t_49 = __nm_cat(&*(Arc::<str>::from("AppendOnly: the snapshot holds record ")), &*(t_48));
+r_50 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_49)) };
+} else {
+r_50 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+r_51 = r_50;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_53 = r_51;
+}
+__nm_Tstd_Option_ac72a09a::C1(__f0) => {
+v_52 = __f0.clone();
+r_53 = t_1;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+t_1 = r_53;
+t_3 = (t_3).wrapping_add(1u64);
+}
+return t_1;
+}
+

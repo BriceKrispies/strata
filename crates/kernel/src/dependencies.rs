@@ -414,11 +414,14 @@ pub enum ChangeClass {
 impl ChangeClass {
     /// The word the evidence and the preview use.
     pub fn name(self) -> &'static str {
-        match self {
-            ChangeClass::Compatible => "compatible",
-            ChangeClass::Adaptable => "adaptable",
-            ChangeClass::Breaking => "breaking",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nmk_app::nm_export_dependencies__ChangeClass__name(crate::nm_bridge::to(&self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("adaptable");
+        places.add("breaking");
+        places.add("compatible");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
 }
 

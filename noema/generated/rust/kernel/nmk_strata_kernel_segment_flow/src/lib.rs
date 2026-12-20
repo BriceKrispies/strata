@@ -2039,3 +2039,31 @@ t_3 = Tstrata_types_Value { v: Arc::new(__nm_Tstrata_types_Value::C3(t_2)) };
 return Tstrata_types_StateNeed { v: Arc::new(__nm_Tstrata_types_StateNeed::C1(t_0, t_1, t_3)) };
 }
 
+pub fn k_strata_kernel_segment_flow_subject_of_8ce58c8c(mut a0: Tstrata_kernel_rules_Lookup) -> Arc<dyn Fn(Tstrata_kernel_segments_Segment) -> Arc<dyn Fn(Tstrata_types_PrincipalId) -> Tstrata_types_Result_0fb4ac60>> {
+return { let __c0 = a0; (Arc::new(move |_a0: Tstrata_kernel_segments_Segment| -> Arc<dyn Fn(Tstrata_types_PrincipalId) -> Tstrata_types_Result_0fb4ac60> { k_strata_kernel_segment_flow_subject_of_8ce58c8c_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstrata_kernel_segments_Segment) -> Arc<dyn Fn(Tstrata_types_PrincipalId) -> Tstrata_types_Result_0fb4ac60>>) };
+}
+
+pub fn k_strata_kernel_segment_flow_subject_of_8ce58c8c_l_0(mut cp_7: Tstrata_kernel_rules_Lookup, mut a0: Tstrata_kernel_segments_Segment) -> Arc<dyn Fn(Tstrata_types_PrincipalId) -> Tstrata_types_Result_0fb4ac60> {
+return { let __c0 = a0; let __c1 = cp_7; (Arc::new(move |_a0: Tstrata_types_PrincipalId| -> Tstrata_types_Result_0fb4ac60 { k_strata_kernel_segment_flow_subject_of_8ce58c8c_l_1(__c0.clone(), __c1.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_PrincipalId) -> Tstrata_types_Result_0fb4ac60>) };
+}
+
+pub fn k_strata_kernel_segment_flow_subject_of_8ce58c8c_l_1(mut cp_2: Tstrata_kernel_segments_Segment, mut cp_3: Tstrata_kernel_rules_Lookup, mut a0: Tstrata_types_PrincipalId) -> Tstrata_types_Result_0fb4ac60 {
+let mut t_4: Tstrata_types_SegmentId = Tstrata_types_SegmentId::__nm_zero();
+let mut t_5: Tstrata_kernel_segments_Locate = Tstrata_kernel_segments_Locate::__nm_zero();
+let mut t_6: Tstrata_kernel_segments_Target = Tstrata_kernel_segments_Target::__nm_zero();
+t_4 = cp_2.f_0.clone();
+t_5 = Tstrata_kernel_segments_Locate { v: Arc::new(__nm_Tstrata_kernel_segments_Locate::C1) };
+t_6 = Tstrata_kernel_segments_Target { f_0: t_4, f_1: a0, f_2: t_5 };
+return k_strata_kernel_segments_locate_b6f1ef24_u(cp_2, cp_3, t_6);
+}
+
+pub fn k_strata_kernel_segment_flow_subject_of_8ce58c8c_u(mut a0: Tstrata_kernel_rules_Lookup, mut a1: Tstrata_kernel_segments_Segment, mut a2: Tstrata_types_PrincipalId) -> Tstrata_types_Result_0fb4ac60 {
+let mut t_0: Tstrata_types_SegmentId = Tstrata_types_SegmentId::__nm_zero();
+let mut t_1: Tstrata_kernel_segments_Locate = Tstrata_kernel_segments_Locate::__nm_zero();
+let mut t_2: Tstrata_kernel_segments_Target = Tstrata_kernel_segments_Target::__nm_zero();
+t_0 = a1.f_0.clone();
+t_1 = Tstrata_kernel_segments_Locate { v: Arc::new(__nm_Tstrata_kernel_segments_Locate::C1) };
+t_2 = Tstrata_kernel_segments_Target { f_0: t_0, f_1: a2, f_2: t_1 };
+return k_strata_kernel_segments_locate_b6f1ef24_u(a1, a0, t_2);
+}
+

@@ -238,47 +238,19 @@ pub fn switch_back<'v>(
     stored: impl IntoIterator<Item = &'v Value> + Clone,
     now: Timestamp,
 ) -> Result<(), String> {
-    let current = book.version(cell);
-    if to_version >= current {
-        return Err(format!(
-            "{}.{} is at version {current}; nothing to switch back to",
-            cell.0, cell.1
-        ));
-    }
-    for value in stored {
-        if value.is_null() {
-            continue;
-        }
-        let mut back = value.clone();
-        for version in (to_version..current).rev() {
-            let projection = book
-                .projections
-                .get(&(cell.clone(), version))
-                .ok_or_else(|| {
-                    format!(
-                        "no projection of {}.{} to version {version}",
-                        cell.0, cell.1
-                    )
-                })?;
-            back = recode(&projection.decode, &back, now)?;
-        }
-        let mut forward = back.clone();
-        for version in to_version..current {
-            let projection = &book.projections[&(cell.clone(), version)];
-            forward = recode(&projection.encode, &forward, now)?;
-        }
-        if &forward != value {
-            return Err(format!(
-                "{dependent}: {value:?} reads as {back:?} in version {to_version} of {}.{}, which is not it; the switch back would lose data (MIG-607)",
-                cell.0, cell.1
-            ));
-        }
-    }
-    book.pins
-        .entry(dependent.clone())
-        .or_default()
-        .insert(cell.clone(), to_version);
-    Ok(())
+    let stored: Vec<_> = stored.into_iter().collect();
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_evolution__switch_back(
+            crate::nm_bridge::to(book),
+            crate::nm_bridge::to(dependent),
+            crate::nm_bridge::to(cell),
+            crate::nm_bridge::to(&to_version),
+            crate::nm_bridge::to(&stored),
+            crate::nm_bridge::to(&now),
+        )
+    });
+    *book = crate::nm_bridge::of(&r.f_1);
+    crate::nm_bridge::of(&r.f_0)
 }
 
 /// The verdict on a breaking change that reaches dependents.
