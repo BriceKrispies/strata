@@ -39,6 +39,11 @@ SEEDS = [
      'lit(str("rec-tenant")), lit(str("Tenant")), lit(str("control-plane"))',
      'lit(str("rec-tenant")), lit(str("Tenant account")), lit(str("control-plane"))',
      "crates/model/records/src/records.rs"),
+    # a function's body-language source (24-function-source.nl, the input of the function renderer)
+    ("24-function-source.nl",
+     'lit(str("fold(r in sortBy(r in items, r), acc = [], if any(a in acc, a == r) then acc else concat(acc, [r]))"))',
+     'lit(str("fold(r in sortBy(r in items, r), acc = [], if any(a in acc, a != r) then acc else concat(acc, [r]))"))',
+     "crates/model-core/src/functions.rs"),
 ]
 
 

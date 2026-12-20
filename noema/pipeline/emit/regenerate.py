@@ -84,15 +84,13 @@ def _types_text(spec_dir, spec_hash):
     return emitter.emit(order)
 
 
-def _functions_text(spec_dir, types_text, spec_hash):
+def _functions_text(spec_dir, types_text, spec_hash, model=None):
+    """functions.rs: the port of specc's function renderer (`fns/port.py`), reading the body-language
+    source from the native spec (24-function-source.nl). The output is unformatted; rustfmt runs later."""
     from .fns import functions_emitter as fns_mod
-    spec_dir = pathlib.Path(spec_dir)
-    prog = fns_mod.Programme(
-        (spec_dir / "15-functions.nl").read_text(encoding="utf-8"),
-        (spec_dir / "01-types.nl").read_text(encoding="utf-8"),
-        types_text)
-    text, refusals, _emitted = fns_mod.emit_functions(prog, spec_hash=spec_hash)
-    text = text.replace("__SUPPORT_BRIDGES__", fns_mod.SUPPORT_BRIDGES_TEXT.strip("\n"))
+    from .fns import port, spec_model
+    spec = spec_model.Spec(spec_dir, model)
+    text, refusals = port.emit(spec, fns_mod.contract_header(spec_hash))
     return text, refusals
 
 
@@ -145,7 +143,7 @@ def cmd_generate(args):
     types_text = _types_text(spec_dir, args.spec_hash)
     files["crates/model-core/src/types.rs"] = types_text
 
-    functions_text, f_refusals = _functions_text(spec_dir, types_text, args.spec_hash)
+    functions_text, f_refusals = _functions_text(spec_dir, types_text, args.spec_hash, model)
     files["crates/model-core/src/functions.rs"] = functions_text
     refusals += [("functions", name, reason) for name, reason in sorted(f_refusals.items())]
 

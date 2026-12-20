@@ -30,10 +30,6 @@ DRIVER = HERE / "regenerate.py"
 EXPECTED_FILES = 29  # crates/model-core/src/*.rs and crates/model/**/src/*.rs
 
 KNOWN_DIVERGENT = {
-    "crates/model-core/src/functions.rs":
-        "the native emitter lowers the translated 15-functions.nl bodies with a "
-        "clone-on-use rendering; specc renders the body-language source with its "
-        "own Form tracking (spec-compiler function/rust.rs)",
     "crates/model-core/src/tenant_rule_language.rs":
         "specc writes it from templates of the language entity and its primitive "
         "catalogue (spec-compiler language.rs); the native emitter lowers lang_* helpers",
