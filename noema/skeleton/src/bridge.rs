@@ -258,6 +258,20 @@ pub fn nl_defs(texts: &[String]) -> (BTreeMap<String, BTreeSet<String>>, BTreeSe
     (refs, holes)
 }
 
+/// The holes (and refusals) a definition reaches, itself included.
+pub fn holes_reached(refs: &BTreeMap<String, BTreeSet<String>>, holes: &BTreeSet<String>, id: &str) -> BTreeSet<String> {
+    let mut seen: BTreeSet<&str> = BTreeSet::from([id]);
+    let mut stack = vec![id];
+    while let Some(x) = stack.pop() {
+        for y in refs.get(x).into_iter().flatten() {
+            if seen.insert(y.as_str()) {
+                stack.push(y.as_str());
+            }
+        }
+    }
+    seen.into_iter().filter(|x| holes.contains(*x)).map(String::from).collect()
+}
+
 /// The definitions that reach a hole (themselves included).
 pub fn reaching_holes(refs: &BTreeMap<String, BTreeSet<String>>, holes: &BTreeSet<String>) -> BTreeSet<String> {
     let mut rev: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
@@ -964,8 +978,8 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
                 return Err(("no-definition".into(), "no Noema definition".into()));
             }
             if holed.contains(&d.id) {
-                let which: Vec<&String> = holes.iter().collect();
-                return Err(("reaches-hole".into(), format!("its Noema definition reaches a hole or refusal (of {})", which.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))));
+                let which = holes_reached(&refs, &holes, &d.id);
+                return Err(("reaches-hole".into(), format!("its Noema definition reaches a hole or refusal ({})", which.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))));
             }
             sig_problem(&pairing, d)?;
             if let Some(&site) = planted.get(&i) {

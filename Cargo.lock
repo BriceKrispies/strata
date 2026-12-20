@@ -5241,6 +5241,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "nmp_app"
+version = "0.1.0"
+dependencies = [
+ "nmp_rt",
+ "nmp_std",
+ "nmp_strata",
+]
+
+[[package]]
+name = "nmp_rt"
+version = "0.1.0"
+
+[[package]]
+name = "nmp_std"
+version = "0.1.0"
+dependencies = [
+ "nmp_rt",
+]
+
+[[package]]
+name = "nmp_strata"
+version = "0.1.0"
+dependencies = [
+ "nmp_rt",
+ "nmp_std",
+]
+
+[[package]]
 name = "nom"
 version = "7.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7002,10 +7030,14 @@ dependencies = [
 name = "strata-protocol"
 version = "0.1.0"
 dependencies = [
+ "nmp_app",
+ "nmp_rt",
  "serde",
  "serde_json",
  "strata-kernel",
+ "strata-model-core",
  "strata-substrate",
+ "uuid",
 ]
 
 [[package]]
