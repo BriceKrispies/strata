@@ -305,7 +305,10 @@ const EMITTED_RUNTIME_STATE: &[&str] = &["thread_local", "RefCell", "Cell<", "Ha
 
 /// Relative to `crates/`, as `root()` is: the kernel's emission, and its planted emission (the same
 /// translation with the planted defects in place, `noema/core/kernel/planted`, feature planted-bugs).
-const EMITTED_KERNEL: &[&str] = &["../noema/generated/rust/kernel", "../noema/generated/rust/kernel/planted"];
+const EMITTED_KERNEL: &[&str] = &[
+    "../noema/generated/rust/kernel",
+    "../noema/generated/rust/kernel/planted",
+];
 
 fn emitted_violations() -> Vec<String> {
     let mut files = Vec::new();
@@ -317,7 +320,10 @@ fn emitted_violations() -> Vec<String> {
                 sources(&dir, &mut files);
             }
         }
-        assert!(files.len() > before, "no emitted kernel crate under {emission}");
+        assert!(
+            files.len() > before,
+            "no emitted kernel crate under {emission}"
+        );
     }
     let mut found = Vec::new();
     for file in files {
@@ -336,11 +342,11 @@ fn emitted_violations() -> Vec<String> {
         } else {
             text
         };
-        found.extend(
-            violations_in(&name, &text)
-                .into_iter()
-                .filter(|v| !EMITTED_RUNTIME_STATE.iter().any(|t| v.contains(&format!("`{t}`")))),
-        );
+        found.extend(violations_in(&name, &text).into_iter().filter(|v| {
+            !EMITTED_RUNTIME_STATE
+                .iter()
+                .any(|t| v.contains(&format!("`{t}`")))
+        }));
     }
     found
 }
@@ -365,10 +371,17 @@ fn the_emitted_exception_admits_only_the_runtime_state() {
     let planted = "thread_local! { static X: RefCell<u8> = RefCell::new(0); }\nfn f() { let _ = std::time::Instant::now(); }\n";
     let found: Vec<String> = violations_in("planted.rs", planted)
         .into_iter()
-        .filter(|v| !EMITTED_RUNTIME_STATE.iter().any(|t| v.contains(&format!("`{t}`"))))
+        .filter(|v| {
+            !EMITTED_RUNTIME_STATE
+                .iter()
+                .any(|t| v.contains(&format!("`{t}`")))
+        })
         .collect();
     assert!(found.iter().any(|v| v.contains("std::time")), "{found:?}");
-    assert!(!found.iter().any(|v| v.contains("thread_local")), "{found:?}");
+    assert!(
+        !found.iter().any(|v| v.contains("thread_local")),
+        "{found:?}"
+    );
 }
 
 /// Build, dev and target-specific dependency tables are scanned as well: a build script or a
