@@ -123,6 +123,22 @@ impl P<'_> {
                 }
                 return Ok(Nl::Adt(id, args));
             }
+            // `arrow(A, [effects], B)`: a function type, never converted; its effect list is not a type.
+            "arrow" => {
+                let mut depth = 1;
+                while self.i < self.s.len() && depth > 0 {
+                    match self.s[self.i] {
+                        b'(' => depth += 1,
+                        b')' => depth -= 1,
+                        _ => {}
+                    }
+                    self.i += 1;
+                }
+                if depth != 0 {
+                    return Err("arrow not closed".into());
+                }
+                return Ok(Nl::Arrow);
+            }
             _ => {
                 let mut args = self.list(b')')?;
                 match (w.as_str(), args.len()) {
@@ -134,7 +150,6 @@ impl P<'_> {
                         Nl::Map(Box::new(args.remove(0)), Box::new(v))
                     }
                     ("tuple", _) => Nl::Tuple(args),
-                    ("arrow", _) => Nl::Arrow,
                     _ => return Err(format!("the type form {w}")),
                 }
             }
@@ -1031,6 +1046,11 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
         let mut parent: BTreeMap<usize, usize> = BTreeMap::new();
         let mut queue: std::collections::VecDeque<usize> = live.iter().copied().collect();
         while let Some(x) = queue.pop_front() {
+            // A dependency crate's function never calls this crate's (the dependency does not depend
+            // on it): an edge out of it is a method name the graph matched, not a call.
+            if !own(&defs[x]) {
+                continue;
+            }
             for &y in &inp.edges[x] {
                 if !swap.contains(&y) && live.insert(y) {
                     parent.insert(y, x);
@@ -1038,7 +1058,7 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
                 }
             }
         }
-        let called: BTreeMap<usize, usize> = live.iter().flat_map(|&g| inp.edges[g].iter().filter(|j| swap.contains(j)).map(move |&j| (j, g))).collect();
+        let called: BTreeMap<usize, usize> = live.iter().filter(|&&g| own(&defs[g])).flat_map(|&g| inp.edges[g].iter().filter(|j| swap.contains(j)).map(move |&j| (j, g))).collect();
         if called.is_empty() {
             break;
         }
@@ -1858,6 +1878,7 @@ mod tests {
     fn a_noema_type_reads_with_its_module() {
         let t = parse_nl("map(str, adt($Json, []))", "strata.types").unwrap();
         assert_eq!(t, Nl::Map(Box::new(Nl::Name("str".into())), Box::new(Nl::Adt("strata.types.Json".into(), vec![]))));
+        assert_eq!(parse_nl("arrow(str, [], option(adt(strata.types.RecordId, [])))", "").unwrap(), Nl::Arrow);
         assert_eq!(parse_nl("tuple(int, option(u64))", "").unwrap(), Nl::Tuple(vec![Nl::Name("int".into()), Nl::Option(Box::new(Nl::Name("u64".into())))]));
     }
 
@@ -1962,6 +1983,55 @@ mod tests {
         let text = "struct I {\n    user: u8,\n    tag: u8,\n}\nfn f() -> I {\n    I {\n        user: 1,\n        tag: 2,\n    }\n}\nfn g() -> I {\n    I { tag: 3, user: 4 }\n}\n";
         let out = remove_items(text, &BTreeSet::from([2])).unwrap();
         assert_eq!(out, "struct I {\n    tag: u8,\n}\nfn f() -> I {\n    I {\n        tag: 2,\n    }\n}\nfn g() -> I {\n    I { tag: 3,  }\n}\n"); // rustfmt tidies the space
+    }
+
+    /// A dependency crate's function never calls the crate's own (rule dependency-crate): an edge the
+    /// graph matched by method name out of it does not keep the crate's function in Rust, and the
+    /// holes of the dependency's translation that a definition reaches do.
+    #[test]
+    fn a_dependency_does_not_call_the_crate_and_its_holes_count() {
+        let f = def_of("pub fn f(x: u8) -> u8 { x }", &["u8"], "u8");
+        let mut g = def_of("pub fn admits(x: u8) -> u8 { x }", &["u8"], "u8");
+        g.id = "strata.kernel.m.g".into();
+        g.rust = "m::g".into();
+        let mut k = def_of("pub fn admits(x: u8) -> u8 { x }", &["u8"], "u8");
+        k.id = "strata.dep.k".into();
+        k.rust = "strata_dep::k".into();
+        k.file = "../dep/src/lib.rs".into();
+        let defs = vec![f, g, k];
+        // k (the dependency) "calls" f by a method name; g calls the dependency's k.
+        let edges = vec![vec![], vec![2], vec![0]];
+        let texts = vec!["module strata.kernel.m.\ndef $f :: arrow(u8, [], u8).\n$f(X) := X.\ndef $g :: arrow(u8, [], u8).\n$g(X) := app(ref(strata.dep.k), X).\n".to_string()];
+        let dep = vec!["module strata.dep.\ndef $k :: arrow(u8, [], u8).\n$k(X) := hole(u8, \"x\").\n".to_string()];
+        let empty = BTreeMap::new();
+        let inp = |dep_texts: &'_ [String]| -> Plan {
+            plan(&PlanInput { defs: &defs, edges: &edges, prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts, planted: &[], held: &BTreeMap::new() }).unwrap()
+        };
+        let p = inp(&dep);
+        assert_eq!(p.exports.iter().map(|e| e.rust.as_str()).collect::<Vec<_>>(), ["m::f"], "{:?}", p.kept);
+        assert_eq!(p.kept.iter().map(|k| (k.rust.as_str(), k.class.as_str())).collect::<Vec<_>>(), [("m::g", "reaches-hole")]);
+        assert!(p.kept[0].reason.contains("strata.dep.k"), "{}", p.kept[0].reason);
+        // Without the dependency's translation the hole is not seen.
+        assert_eq!(inp(&[]).exports.len(), 2);
+    }
+
+    /// A dependency crate's type is named by its own crate's path, a module it reads by the crate it
+    /// comes from, and converts only when it and its fields are `pub`.
+    #[test]
+    fn a_dependency_type_is_named_by_its_crate() {
+        let module = |rust_path: &str, file: &str, src: &str| crate::Module { rust_path: rust_path.into(), file: file.into(), items: vec![syn::parse_str(src).unwrap()] };
+        let modules = vec![
+            module("world", "src/world.rs", "pub struct Own { pub a: u8 }"),
+            module("strata_kernel::world", "../kernel/src/world.rs", "pub struct World { pub a: u8 }"),
+            module("strata_kernel::model_core::tenant_rule_language", "../model-core/src/tenant_rule_language.rs", "pub enum Expr { A }"),
+            module("strata_kernel::ops", "../kernel/src/ops.rs", "pub struct Budget { pub(crate) left: u8 }"),
+        ];
+        let id = |m: &str| format!("p.{}", m.replace("::", "."));
+        let r = rust_decls(Path::new("/nonexistent"), &modules, &id, &BTreeSet::from(["strata_kernel".to_string()]));
+        assert_eq!(r["p.world.Own"].path, "crate::world::Own");
+        assert_eq!(r["p.strata_kernel.world.World"].path, "strata_kernel::world::World");
+        assert_eq!(r["p.strata_kernel.model_core.tenant_rule_language.Expr"].path, "strata_model_core::tenant_rule_language::Expr");
+        assert!(r["p.strata_kernel.ops.Budget"].open.is_err(), "a pub(crate) field of another crate does not convert");
     }
 
     #[test]

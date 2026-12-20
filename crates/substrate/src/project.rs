@@ -7,7 +7,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
-use strata_kernel::expr::attribute;
 use strata_kernel::ext::*;
 use strata_kernel::refs_in;
 use strata_kernel::types::{AggregateId, AggregateRequest, AggregateResult};
@@ -99,13 +98,14 @@ pub fn name_for_reader(
     is_reader: bool,
     name: Option<String>,
 ) -> Option<String> {
-    let allowed = is_reader
-        || match mode {
-            "everyone" => true,
-            "nobody" => false,
-            _ => signed_in,
-        };
-    name.filter(|name| allowed && !name.trim().is_empty())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__name_for_reader(
+            crate::nm_bridge::to(mode),
+            crate::nm_bridge::to(&signed_in),
+            crate::nm_bridge::to(&is_reader),
+            crate::nm_bridge::to(&name),
+        )
+    }))
 }
 
 /// The field whose text titles a record of an object type: a field named `title` or `name` when
@@ -139,10 +139,13 @@ pub fn title_of(
     presentation: Option<&UiPresentation>,
     record: &Record,
 ) -> Option<String> {
-    match record.get(title_field(def, presentation)?) {
-        Value::Str(text) if !text.trim().is_empty() => Some(text.clone()),
-        _ => None,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__title_of(
+            crate::nm_bridge::to(def),
+            crate::nm_bridge::to(&presentation),
+            crate::nm_bridge::to(record),
+        )
+    }))
 }
 
 /// The raw result of one view section, before projection.
@@ -255,11 +258,9 @@ pub fn lookup_by_rows<E>(
 
 /// The groups of a row join by the row they belong to, in the order the aggregate gave them.
 pub fn groups_by_row(found: Vec<(RecordId, RowGroup)>) -> BTreeMap<RecordId, Vec<RowGroup>> {
-    let mut by_row: BTreeMap<RecordId, Vec<RowGroup>> = BTreeMap::new();
-    for (id, group) in found {
-        by_row.entry(id).or_default().push(group);
-    }
-    by_row
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__groups_by_row(crate::nm_bridge::to(&found))
+    }))
 }
 
 /// The raw result of a view: what the backend hands the BFF.
@@ -325,10 +326,9 @@ pub fn section_order(view: &ViewDef) -> Vec<&String> {
 /// The value a view argument from the reader (`principal`) takes: the reader's principal string,
 /// or null for the system and anonymous readers, who have none (WG-5599).
 pub fn principal_value(principal: &Principal) -> Value {
-    match principal {
-        Principal::User(id) => Value::Str(id.as_str().to_string()),
-        Principal::System | Principal::Anonymous => Value::Null,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__principal_value(crate::nm_bridge::to(principal))
+    }))
 }
 
 /// The values of a set of view arguments for one reader: a route or request string (null when
@@ -342,29 +342,16 @@ pub fn argument_values(
     settings: &BTreeMap<SettingId, Value>,
     reader: &Value,
 ) -> BTreeMap<String, Value> {
-    let text = |value: Option<&String>| value.map_or(Value::Null, |s| Value::Str(s.clone()));
-    args.iter()
-        .map(|(name, source)| {
-            let value = match source {
-                ArgSource::Route(key) => text(route.get(key)),
-                ArgSource::Request(key) => text(request.get(key)),
-                ArgSource::Const(value) => value.clone(),
-                ArgSource::Setting(setting) => {
-                    settings.get(setting).cloned().unwrap_or(Value::Null)
-                }
-                ArgSource::Principal => reader.clone(),
-                ArgSource::Section {
-                    section,
-                    attribute: name,
-                } => done
-                    .get(section)
-                    .and_then(|row| row.as_deref())
-                    .and_then(|row| attribute(Some(row), name).ok())
-                    .unwrap_or(Value::Null),
-            };
-            (name.clone(), value)
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__argument_values(
+            crate::nm_bridge::to(args),
+            crate::nm_bridge::to(route),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(done),
+            crate::nm_bridge::to(settings),
+            crate::nm_bridge::to(reader),
+        )
+    }))
 }
 
 /// The read request for one section, given the route and request parameters and the single rows
@@ -376,39 +363,29 @@ pub fn section_request(
     request: &BTreeMap<String, String>,
     done: &BTreeMap<String, Option<Arc<Record>>>,
 ) -> ReadRequest {
-    section_request_with(
-        section,
-        route,
-        request,
-        done,
-        &BTreeMap::new(),
-        &Value::Null,
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__section_request(
+            crate::nm_bridge::to(section),
+            crate::nm_bridge::to(route),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(done),
+        )
+    }))
 }
 
 /// The settings a view reads: the setting of each section argument that comes from one (SET-1540).
 pub fn view_settings(view: &ViewDef) -> BTreeSet<SettingId> {
-    view.sections
-        .values()
-        .flat_map(|section| section.args.values())
-        .filter_map(|source| match source {
-            ArgSource::Setting(setting) => Some(setting.clone()),
-            _ => None,
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__view_settings(crate::nm_bridge::to(view))
+    }))
 }
 
 /// Whether a view's reply is individual to its reader (WG-5599): one of its section arguments is
 /// the reader's principal, or it has a mark or a join, which count for the reader alone.
 pub fn view_reads_reader(view: &ViewDef) -> bool {
-    view.sections.values().any(|section| {
-        section
-            .args
-            .values()
-            .any(|source| matches!(source, ArgSource::Principal))
-            || section.marks.as_ref().is_some_and(|m| !m.is_empty())
-            || section.joins.as_ref().is_some_and(|j| !j.is_empty())
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__view_reads_reader(crate::nm_bridge::to(view))
+    }))
 }
 
 /// The value of each setting a view reads, resolved for the reader (SET-1540): what an argument
@@ -419,13 +396,13 @@ pub fn resolved_settings(
     principal: &Principal,
     view: &ViewDef,
 ) -> BTreeMap<SettingId, Value> {
-    view_settings(view)
-        .into_iter()
-        .filter_map(|setting| {
-            let found = strata_kernel::settings::resolve(tenant, principal, &setting).ok()?;
-            Some((setting, found.value))
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__resolved_settings(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(view),
+        )
+    }))
 }
 
 /// [`section_request`] with the settings the reader resolves, as [`resolved_settings`] gives them,
@@ -438,12 +415,16 @@ pub fn section_request_with(
     settings: &BTreeMap<SettingId, Value>,
     reader: &Value,
 ) -> ReadRequest {
-    ReadRequest::Named {
-        query: section.query.clone(),
-        params: argument_values(&section.args, route, request, done, settings, reader),
-        page_size: None,
-        cursor: None,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__section_request_with(
+            crate::nm_bridge::to(section),
+            crate::nm_bridge::to(route),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(done),
+            crate::nm_bridge::to(settings),
+            crate::nm_bridge::to(reader),
+        )
+    }))
 }
 
 /// The request of a section for one page: the section's own request with the page size and the
@@ -453,79 +434,41 @@ pub fn with_page(
     size: Option<u32>,
     after: Option<PageCursor>,
 ) -> ReadRequest {
-    match request {
-        ReadRequest::Named { query, params, .. } => ReadRequest::Named {
-            query,
-            params,
-            page_size: size,
-            cursor: after,
-        },
-        other => other,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__with_page(
+            crate::nm_bridge::to(&request),
+            crate::nm_bridge::to(&size),
+            crate::nm_bridge::to(&after),
+        )
+    }))
 }
 
 /// A page cursor as the browser holds it: `a<id>` continues after a record, `o<n>` skips `n`
 /// rows, `t<hex>` continues a query planned on the index of its order field after an index
 /// position, the hex digits of the position's JSON. Opaque to the client.
 pub fn encode_cursor(cursor: &PageCursor) -> String {
-    match cursor {
-        PageCursor::After(id) => format!("a{}", id.0),
-        PageCursor::Offset(rows) => format!("o{rows}"),
-        PageCursor::At(position) => {
-            let text = serde_json::to_string(position).unwrap_or_default();
-            let mut out = String::with_capacity(1 + 2 * text.len());
-            out.push('t');
-            for byte in text.bytes() {
-                out.push_str(&format!("{byte:02x}"));
-            }
-            out
-        }
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__encode_cursor(crate::nm_bridge::to(cursor))
+    }))
 }
-
-/// The longest `t` cursor [`decode_cursor`] reads: an index position holds one indexed value,
-/// whose key is bounded, and a record id.
-const MAX_POSITION_CURSOR: usize = 2 * 1024;
 
 /// The cursor an [`encode_cursor`] text stands for; `None` for any other text.
 pub fn decode_cursor(text: &str) -> Option<PageCursor> {
-    let (kind, rest) = text.split_at_checked(1)?;
-    if kind == "t" {
-        if rest.is_empty() || rest.len() > MAX_POSITION_CURSOR || rest.len() % 2 != 0 {
-            return None;
-        }
-        let bytes = (0..rest.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(rest.get(i..i + 2)?, 16).ok())
-            .collect::<Option<Vec<u8>>>()?;
-        return serde_json::from_slice::<strata_kernel::query_plan::IndexPosition>(&bytes)
-            .ok()
-            .map(PageCursor::At);
-    }
-    let digits = rest;
-    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    match kind {
-        "a" => digits
-            .parse()
-            .ok()
-            .map(|id| PageCursor::After(RecordId(id))),
-        "o" => digits.parse().ok().map(PageCursor::Offset),
-        _ => None,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__decode_cursor(crate::nm_bridge::to(text))
+    }))
 }
 
 /// The record as a reader who asked for `selected` fields receives it: those fields it holds and
 /// no others. Narrowing happens after the read, so a field the kernel redacted is not there to
 /// keep, and the selection can only take away from what the reader may see.
 pub fn select_fields(record: &Arc<Record>, selected: &BTreeSet<FieldId>) -> Arc<Record> {
-    if record.fields.keys().all(|field| selected.contains(field)) {
-        return record.clone();
-    }
-    let mut narrowed = Record::clone(record);
-    narrowed.fields.retain(|field, _| selected.contains(field));
-    Arc::new(narrowed)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__select_fields(
+            crate::nm_bridge::to(record),
+            crate::nm_bridge::to(selected),
+        )
+    }))
 }
 
 /// The request for the aggregate a section names: the arguments of the section, as
@@ -537,15 +480,15 @@ pub fn aggregate_request(
     request: &BTreeMap<String, String>,
     done: &BTreeMap<String, Option<Arc<Record>>>,
 ) -> AggregateRequest {
-    aggregate_request_with(
-        section,
-        aggregate,
-        route,
-        request,
-        done,
-        &BTreeMap::new(),
-        &Value::Null,
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__aggregate_request(
+            crate::nm_bridge::to(section),
+            crate::nm_bridge::to(aggregate),
+            crate::nm_bridge::to(route),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(done),
+        )
+    }))
 }
 
 /// [`aggregate_request`] with the settings and the reader's value the reader resolves
@@ -559,16 +502,17 @@ pub fn aggregate_request_with(
     settings: &BTreeMap<SettingId, Value>,
     reader: &Value,
 ) -> AggregateRequest {
-    let params = match section_request_with(section, route, request, done, settings, reader) {
-        ReadRequest::Named { params, .. } => params,
-        ReadRequest::Records { .. } => BTreeMap::new(),
-    };
-    AggregateRequest {
-        query: section.query.clone(),
-        aggregate: aggregate.clone(),
-        params,
-        filter: BTreeMap::new(),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__aggregate_request_with(
+            crate::nm_bridge::to(section),
+            crate::nm_bridge::to(aggregate),
+            crate::nm_bridge::to(route),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(done),
+            crate::nm_bridge::to(settings),
+            crate::nm_bridge::to(reader),
+        )
+    }))
 }
 
 /// An aggregate result as the browser's view model holds it: each group with its key and second

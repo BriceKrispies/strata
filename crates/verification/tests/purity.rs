@@ -291,7 +291,19 @@ fn the_kernel_depends_only_on_serialisation_hashing_and_its_generated_types() {
     );
     assert_eq!(
         dependencies("substrate"),
-        ["strata-kernel", "strata-model-core", "serde", "serde_json"]
+        [
+            "strata-kernel",
+            "strata-model-core",
+            "serde",
+            "serde_json",
+            // The substrate's logic written in Noema and emitted as Rust (WG-7260,
+            // docs/design/noema-swap-in.md): generated code, scanned by
+            // `the_noema_emitted_substrate_names_no_ambient_capability`. uuid converts the
+            // model's ids at the bridge.
+            "nms_app",
+            "nms_rt",
+            "uuid",
+        ]
     );
 }
 
@@ -305,11 +317,18 @@ const EMITTED_RUNTIME_STATE: &[&str] = &["thread_local", "RefCell", "Cell<", "Ha
 
 /// Relative to `crates/`, as `root()` is: the kernel's emission, and its planted emission (the same
 /// translation with the planted defects in place, `noema/core/kernel/planted`, feature planted-bugs).
-const EMITTED_KERNEL: &[&str] = &["../noema/generated/rust/kernel", "../noema/generated/rust/kernel/planted"];
+const EMITTED_KERNEL: &[&str] = &[
+    "../noema/generated/rust/kernel",
+    "../noema/generated/rust/kernel/planted",
+];
 
-fn emitted_violations() -> Vec<String> {
+/// The substrate's emission (`noema/core/swap.py substrate`). It holds again the kernel definitions
+/// the substrate's swapped functions reach: two emissions cannot share crates.
+const EMITTED_SUBSTRATE: &[&str] = &["../noema/generated/rust/substrate"];
+
+fn emitted_violations(emissions: &[&str]) -> Vec<String> {
     let mut files = Vec::new();
-    for emission in EMITTED_KERNEL {
+    for emission in emissions {
         let before = files.len();
         for entry in std::fs::read_dir(root().join(emission)).unwrap() {
             let dir = entry.unwrap().path().join("src");
@@ -317,7 +336,7 @@ fn emitted_violations() -> Vec<String> {
                 sources(&dir, &mut files);
             }
         }
-        assert!(files.len() > before, "no emitted kernel crate under {emission}");
+        assert!(files.len() > before, "no emitted crate under {emission}");
     }
     let mut found = Vec::new();
     for file in files {
@@ -336,11 +355,11 @@ fn emitted_violations() -> Vec<String> {
         } else {
             text
         };
-        found.extend(
-            violations_in(&name, &text)
-                .into_iter()
-                .filter(|v| !EMITTED_RUNTIME_STATE.iter().any(|t| v.contains(&format!("`{t}`")))),
-        );
+        found.extend(violations_in(&name, &text).into_iter().filter(|v| {
+            !EMITTED_RUNTIME_STATE
+                .iter()
+                .any(|t| v.contains(&format!("`{t}`")))
+        }));
     }
     found
 }
@@ -350,10 +369,23 @@ fn emitted_violations() -> Vec<String> {
 /// Inspects: noema/generated/rust/kernel/planted
 #[test]
 fn the_noema_emitted_kernel_names_no_ambient_capability() {
-    let found = emitted_violations();
+    let found = emitted_violations(EMITTED_KERNEL);
     assert!(
         found.is_empty(),
         "the Noema-emitted kernel must stay pure:\n{}",
+        found.join("\n")
+    );
+}
+
+/// The substrate stays pure through its swap as the kernel does (the same scan, the same one
+/// exception for the emitted runtime's state).
+/// Inspects: noema/generated/rust/substrate
+#[test]
+fn the_noema_emitted_substrate_names_no_ambient_capability() {
+    let found = emitted_violations(EMITTED_SUBSTRATE);
+    assert!(
+        found.is_empty(),
+        "the Noema-emitted substrate must stay pure:\n{}",
         found.join("\n")
     );
 }
@@ -365,10 +397,17 @@ fn the_emitted_exception_admits_only_the_runtime_state() {
     let planted = "thread_local! { static X: RefCell<u8> = RefCell::new(0); }\nfn f() { let _ = std::time::Instant::now(); }\n";
     let found: Vec<String> = violations_in("planted.rs", planted)
         .into_iter()
-        .filter(|v| !EMITTED_RUNTIME_STATE.iter().any(|t| v.contains(&format!("`{t}`"))))
+        .filter(|v| {
+            !EMITTED_RUNTIME_STATE
+                .iter()
+                .any(|t| v.contains(&format!("`{t}`")))
+        })
         .collect();
     assert!(found.iter().any(|v| v.contains("std::time")), "{found:?}");
-    assert!(!found.iter().any(|v| v.contains("thread_local")), "{found:?}");
+    assert!(
+        !found.iter().any(|v| v.contains("thread_local")),
+        "{found:?}"
+    );
 }
 
 /// Build, dev and target-specific dependency tables are scanned as well: a build script or a

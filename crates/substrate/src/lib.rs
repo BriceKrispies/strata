@@ -28,3 +28,6 @@ pub mod subscribe;
 pub mod theme;
 pub mod ui;
 pub mod view_needs;
+
+// The bridge to the crate's Noema emission (noema/core/swap.py).
+mod nm_bridge;

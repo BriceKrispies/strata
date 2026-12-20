@@ -295,11 +295,18 @@ def test_only_import(path, span):
     if item < 0 or text[line_start:item].strip() not in ("", "pub", "pub(crate)"):
         sys.exit(f"swap: {path}:{span['line_start']}: an import used only by tests outside a plain `use` item")
     leaves, item_end = use_leaves(text, item)
-    found = [l for l in leaves if l[1] <= start and end <= l[2]]
+    # The span is the name (in a group) or the whole path (`use a::b::C;`).
+    found = [l for l in leaves if (l[1] <= start and end <= l[2]) or (start <= l[1] and l[2] <= end)]
     if len(found) != 1:
         sys.exit(f"swap: {path}:{span['line_start']}: cannot read the path of the import used only by tests")
     full = found[0][0]
     remove = unused_name(path, span)
+    attr = text.rfind("\n", 0, max(line_start - 1, 0)) + 1
+    if line_start > 0 and text[attr:line_start].strip() == "#[cfg(test)]":
+        # Already an import of the tests only, and still unused: it goes, with its attribute.
+        if remove["byte_start"] <= item and remove["byte_end"] >= item_end:
+            return [(attr, remove["byte_end"], "")]
+        return [(remove["byte_start"], remove["byte_end"], "")]
     if remove["byte_start"] <= item and remove["byte_end"] >= item_end:
         # The whole item goes: put the cfg on it instead.
         return [(line_start, line_start, "#[cfg(test)]\n")]
@@ -453,8 +460,7 @@ def main(argv=None):
         manifest.write_text(new_manifest)
         for p in sorted(rewritten.rglob("*.rs")):
             shutil.copyfile(p, crate_dir / p.relative_to(rewritten))
-        if not os.environ.get('SWAP_NO_CLEAN'):
-            clean(args.crate, skeleton_bin())
+        clean(args.crate, skeleton_bin())
         print(f"written: {len(stale)} files changed")
     return 0
 
