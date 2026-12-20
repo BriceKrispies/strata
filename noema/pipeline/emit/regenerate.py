@@ -78,8 +78,8 @@ def _types_text(spec_dir, spec_hash):
     text = (pathlib.Path(spec_dir) / "01-types.nl").read_text(encoding="utf-8")
     order, decls = types_mod.parse_native(text)
     from .spec_facts import type_facts
-    notes = type_facts(spec_dir)
-    emitter = types_mod.Emitter(decls, use_compat=False, notes=notes, spec_hash=spec_hash,
+    facts = type_facts(spec_dir)
+    emitter = types_mod.Emitter(decls, use_compat=False, type_facts=facts, spec_hash=spec_hash,
                                 boundary=boundary_mod.boundary_types(spec_dir))
     return emitter.emit(order)
 

@@ -74,7 +74,80 @@ def snake_id(s):
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
 
 
-def block(items, root, prefix, docs, value_doc, singular=None):
+class Schema(cs.Schema):
+    """convert_sections.Schema with one more kind: a value at one of the
+    `json_paths` (or of mixed kinds there) is typed as strata.types.Json, the
+    JSON value of 01-types.nl, for objects whose keys are data (payloads,
+    storage maps) and values that are one of several JSON kinds."""
+
+    def __init__(self, json_paths=()):
+        super().__init__()
+        self.json_paths = set(json_paths)
+
+    def infer(self, values, name, where):
+        if where in self.json_paths:
+            return ("json",)
+        return super().infer(values, name, where)
+
+
+def ty_text(ty):
+    if ty[0] == "json":
+        return "adt(strata.types.Json, [])"
+    if ty[0] in ("array", "option"):
+        return f"{ty[0]}({ty_text(ty[1])})"
+    return cs.ty_text(ty)
+
+
+def json_term(v):
+    j = "strata.types.Json"
+    if v is None:
+        return f"con({j}, [], 'JNull', [])"
+    if v is True or v is False:
+        return f"con({j}, [], 'JBool', [lit(bool({'true' if v else 'false'}))])"
+    if isinstance(v, int):
+        return f"con({j}, [], 'JNum', [lit(str({cs.nl_str(str(v))}))])"
+    if isinstance(v, float):
+        return f"con({j}, [], 'JNum', [lit(str({cs.nl_str(repr(v))}))])"
+    if isinstance(v, str):
+        return f"con({j}, [], 'JStr', [lit(str({cs.nl_str(v)}))])"
+    t = f"adt({j}, [])"
+    if isinstance(v, list):
+        acc = f"prim(arrEmpty({t}), [])"
+        for x in v:
+            acc = f"prim(arrPush({t}), [{acc}, {json_term(x)}])"
+        return f"con({j}, [], 'JList', [{acc}])"
+    if isinstance(v, dict):
+        acc = f"ref(std.map.empty, [str, {t}])"
+        for k, x in v.items():
+            acc = (f"app(app(app(ref(std.map.insert, [str, {t}]), cmp(str), {acc}), "
+                   f"lit(str({cs.nl_str(k)}))), {json_term(x)})")
+        return f"con({j}, [], 'JObject', [{acc}])"
+    raise Refuse(f"no JSON term for {type(v).__name__}")
+
+
+def term(ty, v, schema):
+    k = ty[0]
+    if k == "json":
+        return json_term(v)
+    if k == "option":
+        inner = ty_text(ty[1])
+        if v is None:
+            return f"con(std.Option, [{inner}], 'None', [])"
+        return f"con(std.Option, [{inner}], 'Some', [{term(ty[1], v, schema)}])"
+    if k == "array":
+        et = ty_text(ty[1])
+        acc = f"prim(arrEmpty({et}), [])"
+        for x in v:
+            acc = f"prim(arrPush({et}), [{acc}, {term(ty[1], x, schema)}])"
+        return acc
+    if k == "adt":
+        name = ty[1]
+        args = [term(fty, v.get(key), schema) for (_f, key, fty) in schema.types[name]]
+        return f"con(strata.types.{name}, [], '{name}', [{', '.join(args)}])"
+    return cs.term(ty, v, schema)
+
+
+def block(items, root, prefix, docs, value_doc, singular=None, json_paths=()):
     """Type lines (with their doc notes) and one value def per item.
 
     items: JSON-like objects with camelCase keys; each has a "key" naming its def;
@@ -82,12 +155,12 @@ def block(items, root, prefix, docs, value_doc, singular=None):
     saved = dict(cs.SINGULAR)
     cs.SINGULAR.update(singular or {})
     try:
-        schema = cs.Schema()
+        schema = Schema(json_paths)
         bare = [{k: v for k, v in it.items() if k != "key"} for it in items]
         schema.struct(bare, root, root)
         lines = []
         for name in schema.order:
-            fields = ", ".join(f"{f}: {cs.ty_text(ty)}" for f, _k, ty in schema.types[name])
+            fields = ", ".join(f"{f}: {ty_text(ty)}" for f, _k, ty in schema.types[name])
             lines.append(f"type ${name} :: {name}({fields}).")
             lines.append(f"derive ${name} :: [eq, cmp].")
             if name not in docs:
@@ -100,7 +173,7 @@ def block(items, root, prefix, docs, value_doc, singular=None):
                 raise Refuse(f"duplicate value def {d}")
             seen.add(d)
             lines.append(f"def ${d} :: adt(strata.types.{root}, []).")
-            lines.append(f"${d}() := {cs.term(('adt', root), b, schema)}.")
+            lines.append(f"${d}() := {term(('adt', root), b, schema)}.")
             lines.append(f"note ${d} :: doc({cs.nl_str(value_doc(it))}).")
         return "\n".join(lines) + "\n"
     finally:

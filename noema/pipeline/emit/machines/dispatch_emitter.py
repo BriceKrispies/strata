@@ -4,12 +4,12 @@ machine files (routing table + members + router), derived from the native
 Noema spec fragments.
 
 Facts used (native only):
-  * event declaration order and `elapsed` flags from `04-events.nl`
-    (payload type order; the note on each payload type carries
-    `elapsed: True/False` and its payload field wire names);
+  * event declaration order from `04-events.nl` (payload type order) and
+    `elapsed` flags and payload field wire names from the typed events
+    section (`SpecEvent`, `20-spec-sections.nl`);
   * which generated machines receive an event, and whether only fault-only
-    transitions receive it, from the transition lists in the step-def notes
-    of `05-machines.nl` (parsed by machines_emitter.py and passed in);
+    transitions receive it, from the typed behaviors section
+    (`27-behaviors.nl`, read by machines_emitter.py and passed in);
   * scenario routes `by: key` from `11-scenario-instances.nl`: the
     `SpecScenarioRoute(event, behavior, by, field)` constructions in
     `strata.fn.spec_scenario_*` bodies (10-scenario-types.nl gives the

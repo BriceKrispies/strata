@@ -4,10 +4,10 @@ spec fragments (``noema/spec/*.nl``) alone.
 The records/contracts/routes and G5 emitters were written against the
 JSON dump of the JSONC specification (``strata-spec-full.json``). This
 module builds the same structure, section by section and in the dump's
-key spelling, from the typed native values and the structured doc notes
-of the fragments, so the emitters keep one shape of input while the
-fragments are the only source of facts (WG-7252). Nothing here reads the
-dump or any generated file.
+key spelling, from the typed native values of the fragments, so the
+emitters keep one shape of input while the fragments are the only source
+of facts (WG-7252). Doc notes are not read (WG-7255). Nothing here reads
+the dump or any generated file.
 
 Sections (only the facts the generate area reads):
 
@@ -16,9 +16,10 @@ Sections (only the facts the generate area reads):
   delegations, grants, feature flags, validations, languages) and
   ``08-intent-types.nl`` ``$spec_system`` (system id, name, generation,
   telemetry);
-- doc notes: ``01-types.nl`` (types), ``02-records.nl`` (records),
-  ``03``/``06`` (contracts), ``04-events.nl`` (events), ``05-machines.nl``
-  (behaviours), ``15-functions.nl`` (functions).
+- ``01-types.nl`` declarations with their facts in ``26-types.nl``
+  (types); ``20-spec-sections.nl`` (records, contracts, events);
+  ``27-behaviors.nl`` (behaviours); ``15-functions.nl`` signatures with
+  ``24-function-source.nl`` naming the specification functions.
 """
 
 import re
@@ -142,11 +143,13 @@ def load(spec_dir):
         model[section] = [sections.to_json(v) for _d, v in sections.values(typename)]
     from ..type_decls import types_emitter as te
     _o, decls01 = te.parse_native(read("01-types.nl"))
-    model["functions"] = _functions(read("15-functions.nl"), _TypeText(decls01, tfacts))
+    from ..spec_facts import section
+    spec_ids = [f["id"] for f in section(spec_dir, "SpecFunction", "24-function-source.nl")]
+    model["functions"] = _functions(read("15-functions.nl"), _TypeText(decls01, tfacts), spec_ids)
     # behaviours: transitions (emit/timer effects) and ignored events from
-    # the 05 step and state notes.
+    # the typed behaviors section (27-behaviors.nl).
     from ..g5.emitters5 import behaviours_05
-    model["behaviors"] = [dict(id=bid, **b) for bid, b in behaviours_05(read("05-machines.nl")).items()]
+    model["behaviors"] = [dict(id=bid, **b) for bid, b in behaviours_05(spec_dir).items()]
     return model
 
 
@@ -156,10 +159,10 @@ def load(spec_dir):
 class _TypeText:
     """Native type trees back to the specification's type text."""
 
-    def __init__(self, decls01, notes01):
+    def __init__(self, decls01, facts01):
         from ..type_decls import types_emitter as te
         self.te = te
-        self.ids = {n: (notes01.get(n) or {}).get("id") or te.kebab_id(n) for n in decls01}
+        self.ids = {n: (facts01.get(n) or {}).get("id") or te.kebab_id(n) for n in decls01}
 
     def __call__(self, t, shared=(), path=()):
         inner = self._text(t, shared, path)
@@ -185,15 +188,15 @@ class _TypeText:
         return self.ids.get(nm) or self.te.kebab_id(nm)
 
 
-def _types(text, notes):
+def _types(text, facts):
     from ..type_decls import types_emitter as te
     order, decls = te.parse_native(text)
-    em = te.Emitter(decls, use_compat=False, notes=notes)
-    text_of = _TypeText(decls, notes)
+    em = te.Emitter(decls, use_compat=False, type_facts=facts)
+    text_of = _TypeText(decls, facts)
     ids = text_of.ids
 
     def field(owner, variant, f):
-        note = notes.get(owner) or {}
+        note = facts.get(owner) or {}
         nk = f"{variant}.{f['name']}" if variant else f["name"]
         name = (note.get("fields") or {}).get(nk, f["name"])
         shared = tuple((note.get("shared") or {}).get(nk) or ())
@@ -214,7 +217,7 @@ def _types(text, notes):
     for name in order:
         if name in te.PSEUDO:
             continue
-        note = notes.get(name) or {}
+        note = facts.get(name) or {}
         kind = note.get("kind") or {"newtype": "scalar"}.get(em.kind[name], em.kind[name])
         t = {"id": ids[name], "name": note.get("name", ids[name]), "kind": kind}
         if note.get("description") is not None:
@@ -241,23 +244,20 @@ def _types(text, notes):
     return out
 
 
-_NOTE_LINE = re.compile(r'^note \$([A-Za-z0-9_]+) :: doc\("((?:[^"\\]|\\.)*)"\)\.$')
-
-
 # ---------------------------------------------------------------------------
-# functions (15-functions.nl: signatures, binders and doc notes)
+# functions (15-functions.nl: signatures and binders; 24-function-source.nl:
+# which definitions are specification functions)
 # ---------------------------------------------------------------------------
-_FN_NOTE = re.compile(r"^Strata fn (\S+?):")
-
-
-def _functions(text, text_of):
-    """The signature facts of every specification function: its id (from
-    the `Strata fn <id>:` doc note), parameter names (the binders of its
-    definition, without their numeric suffix) and types, return type and
-    error union (`Result<T, E>` returns). Helper definitions that are not
-    specification functions carry no such note and are left out."""
+def _functions(text, text_of, spec_ids):
+    """The signature facts of every specification function: its id (the
+    SpecFunction values of 24-function-source.nl; its definition in
+    15-functions.nl is named after it, snake_case), parameter names (the
+    binders of its definition, without their numeric suffix) and types,
+    return type and error union (`Result<T, E>` returns). Helper definitions
+    that are not specification functions are left out. Order: 15's."""
     from ..type_decls import types_emitter as te
-    sigs, heads, notes, order = {}, {}, {}, []
+    by_def = {i.replace("-", "_"): i for i in spec_ids}
+    sigs, heads, order = {}, {}, []
     for line in text.splitlines():
         if line.startswith("def $"):
             name, ty = line[len("def $"):].split(" :: ", 1)
@@ -267,18 +267,13 @@ def _functions(text, text_of):
             m = re.match(r"^\$([A-Za-z0-9_]+)\(([^)]*)\) := ", line)
             if m:
                 heads[m.group(1)] = [b.strip() for b in m.group(2).split(",") if b.strip()]
-        else:
-            m = _NOTE_LINE.match(line)
-            if m:
-                notes[m.group(1)] = te._nl_unescape(m.group(2))
     out = []
     for name in order:
-        m = _FN_NOTE.match(notes.get(name, ""))
-        if not m:
+        if name not in by_def:
             continue
         params, ret = _arrow(sigs[name])
         binders = heads.get(name, [])
-        f = {"id": m.group(1), "params": []}
+        f = {"id": by_def[name], "params": []}
         for b, t in zip(binders, params):
             f["params"].append({"name": te.kebab_id(re.sub(r"\d+$", "", b)),
                                 "type": text_of(_parse_ty(t))})

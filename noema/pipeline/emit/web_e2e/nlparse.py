@@ -3,7 +3,7 @@
 Parser/tokenizer conventions follow the G1c functions emitter
 (the `fns.functions_emitter` module): same AST tuple shapes, same tokenizer.
 A file parser handles `module`, `type` declarations (field lists kept),
-`derive` (skipped), `note ... doc("...")`, `def` signatures and equations
+`derive` and `note ... doc("...")` (both skipped), `def` signatures and equations
 (with or without binders). The evaluator turns data terms (con/lit/
 arrPush/app-map chains) into plain Python values; ADT instances become
 `Con` objects whose fields are named through the parsed type registry.
@@ -382,15 +382,13 @@ def parse_file(text):
     """Parse one .nl fragment.
 
     Returns dict with: module, types {name: {ctor: [(field, tynode)]}},
-    type_params {name: [params]}, notes {short: docstr},
-    defs [short names in order], sigs {short: tynode},
+    type_params {name: [params]}, defs [short names in order], sigs {short: tynode},
     bodies {short: (binders, bodynode)}.
     """
     p = Parser(tokenize(text))
     module = ""
     types = {}
     type_params = {}
-    notes = {}
     defs = []
     sigs = {}
     bodies = {}
@@ -452,20 +450,17 @@ def parse_file(text):
             p.expect_punct(".")
         elif p.at_ident("note"):
             p.next()
-            nname = p.expect_ident()
-            short = _short(nname)
+            p.expect_ident()
             p.expect_punct("::")
             p.expect_ident()  # doc
-            doc = None
+            # A note is documentation for people: its text is skipped and
+            # never returned, so no emitter can parse facts out of it
+            # (WG-7255, noema/spec/AUTHORITY.md).
             if p.at_punct("("):
                 p.next()
-                k2, v2, _ = p.next()
-                if k2 == "STRING":
-                    doc = v2
+                p.next()
                 p.expect_punct(")")
             p.expect_punct(".")
-            if doc is not None:
-                notes[short] = doc
         elif p.at_ident("def"):
             p.next()
             name = _short(p.expect_ident())
@@ -492,7 +487,7 @@ def parse_file(text):
             p.expect_punct(".")
             bodies[name] = (binders, body)
     return {"module": module, "types": types, "type_params": type_params,
-            "notes": notes, "defs": defs, "sigs": sigs, "bodies": bodies}
+            "defs": defs, "sigs": sigs, "bodies": bodies}
 
 
 # --------------------------------------------------------------------------

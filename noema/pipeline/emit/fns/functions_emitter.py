@@ -444,21 +444,13 @@ def parse_fns_file(text):
             module = p.expect_ident()
             p.expect_punct(".")
         elif p.at_ident("note"):
-            p.next()
-            nname = p.expect_ident()
-            short = nname[1:] if nname.startswith("$") else nname
-            p.expect_punct("::")
-            kind = p.expect_ident()
-            doc = None
-            if p.at_punct("("):
+            # Notes are documentation for people; their text is never read
+            # (WG-7255, noema/spec/AUTHORITY.md).
+            while not p.at_punct("."):
+                if p.peek()[0] == "EOF":
+                    raise ParseError("unterminated note")
                 p.next()
-                k2, v2, _ = p.next()
-                if k2 == "STRING":
-                    doc = v2
-                p.expect_punct(")")
-            p.expect_punct(".")
-            if short in sigs and doc:
-                sigs[short]["doc"] = doc
+            p.next()
         elif p.at_ident("def"):
             p.next()
             name = p.expect_ident()
@@ -1005,8 +997,7 @@ class Programme:
             params, ret = flatten_arrow(sig_ty)
             self.defs[d["name"]] = {
                 "name": d["name"], "params": params, "ret": ret,
-                "binders": d["binders"], "body": d["body"], "sig_ty": sig_ty,
-                "doc": d.get("doc")}
+                "binders": d["binders"], "body": d["body"], "sig_ty": sig_ty}
             self.order.append(d["name"])
         self.helpers = [n for n in self.order if n.startswith(HELPER_PREFIXES)]
         self.translated = [n for n in self.order if n not in set(self.helpers)]
@@ -3239,7 +3230,7 @@ def render_function(prog, renderer, name, pub=True):
     pre = "\n    ".join(prologue)
     if pre:
         pre += "\n    "
-    raw_doc = d.get("doc") or f"Native specification function `{name}`."
+    raw_doc = f"Native specification function `{name}`."
     doc_lines = []
     cur = ""
     for word in raw_doc.replace("\n", " ").split():

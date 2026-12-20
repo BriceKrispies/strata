@@ -9,17 +9,11 @@ Emits, next to this file (``*.rs.txt``):
 
 Sources of facts (and nothing else; the specc oracle `.rs` files are read
 only by the census, never for emission):
-  * `noema/spec/02-records.nl`  - record/key type decls and
-    the per-record doc notes (owner/key/retention/unique/indexes and the
-    per-field refersTo/onDelete/constraints/description annotations,
-    grammar in pipeline/work/boundary/convert_boundary.py).
+  * `noema/spec/02-records.nl`  - record/key type decls.
   * `...\\03-contract-types.nl` - Request/Response/Error type decls.
-  * `...\\06-contracts.nl` - contract def order; doc notes carry ref,
-    auth scheme, idempotent, implementedBy, realisation, exposure,
-    derivation, deployment, tenantScope, bffRoute, timeoutMs (parsed and
-    cross-checked against the typed contract values).
-  * `...\\01-types.nl` - spec type decls and their enriched doc notes
-    (kind/constraints per convert.py `_type_note`), for totality/Copy and
+  * `...\\06-contracts.nl` - contract def order.
+  * `...\\01-types.nl` - spec type decls; their kind/constraints come from
+    the typed `SpecType` facts of `26-types.nl`, for totality/Copy and
     constraint bases.
   * `...\\12-boundarydata.nl` - boundary-data def names (components,
     relationships, capabilities, quotas, plans, grants, delegations,
@@ -27,12 +21,15 @@ only by the census, never for emission):
     and cross-checked against the typed values.
   * the typed specification sections read by `native_spec.load` (12 and
     08 for the boundary sections and the system, `20-spec-sections.nl` for
-    records, contracts and events, 01 for types, 15 for functions): the
-    structured facts the flattened doc notes carry lossily (auth lists,
-    error conditions/kinds, field descriptions, personal-data classes,
-    quotas, retentions, the capability model, components/relationships,
-    logged events and `system.generation`: wire case, error kinds, error
-    body). No JSON dump is read.
+    records, contracts and events, 26 for types, 24 for functions, 27 for
+    behaviors): every structured fact (record owner/key/retention/unique/
+    indexes and field refersTo/onDelete/constraints/descriptions, contract
+    ref/auth/idempotent/implementedBy/realisation/exposure/derivation/
+    deployment/tenantScope/bffRoute/timeoutMs, error conditions/kinds,
+    personal-data classes, quotas, retentions, the capability model,
+    components/relationships, logged events and `system.generation`: wire
+    case, error kinds, error body). No doc note is parsed (WG-7255,
+    `noema/spec/AUTHORITY.md`); no JSON dump is read.
 
 The fixed authorizer template in routes.rs is ported from specc's
 generator source (`backend/routes.rs authorizer_items`, an algorithm, not
@@ -170,7 +167,7 @@ def doc_block(paragraphs, indent=""):
 
 
 # ---------------------------------------------------------------------------
-# .nl parsing: type decls and doc notes (02/03/01/04 shape, one decl per line).
+# .nl parsing: type decls (02/03/01/04 shape, one decl per line).
 # Type trees: ('prim', name) | ('array'|'set'|'option', inner) |
 #             ('map', k, v) | ('adt', Name, (args...))
 # ---------------------------------------------------------------------------
@@ -288,8 +285,8 @@ def boundarydata_def_names(path):
 
 
 # ---------------------------------------------------------------------------
-# Type facts from 01-types.nl (kinds, constraints, totality, Copy), ported
-# from specc resolve.rs. Note segments follow convert.py `_type_note`.
+# Type facts from 26-types.nl (kinds, constraints, totality, Copy), ported
+# from specc resolve.rs.
 # ---------------------------------------------------------------------------
 PRIM_BUILTIN = {
     "str": "string", "bool": "bool", "u8": "u8", "u16": "u16", "u32": "u32",
@@ -315,9 +312,9 @@ def builtin_total(b):
 
 
 class TypeFacts:
-    def __init__(self, decls, notes):
+    def __init__(self, decls, type_facts):
         self.decls = decls
-        self.notes = notes
+        self.type_facts = type_facts
         self._kind = {}
         self._cons = {}
         for name in decls:
@@ -326,7 +323,7 @@ class TypeFacts:
 
     def _read_facts(self, name):
         # kind and constraints from the typed facts of 26-types.nl (WG-7255)
-        facts = self.notes.get(name) or {}
+        facts = self.type_facts.get(name) or {}
         kind = facts.get("kind")
         self._cons[name] = {k: str(v) for k, v in (facts.get("constraints") or {}).items()
                             if v is not None}

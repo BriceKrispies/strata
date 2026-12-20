@@ -23,12 +23,11 @@ backend/audits.rs, backend/policies.rs, backend/types.rs Rest selection,
 backend/machines.rs registry_macros) — algorithm ports, not oracle text.
 Facts come from the native fragments of noema/spec alone: the typed
 sections as records_contracts_routes/native_spec.py reads them (the
-`model`, shaped like the specification's sections), the 05/06 notes, and
-the previous generations' emissions (G1c functions signatures, G2
-contracts shapes, G3 machine inventory). Where two fragments state the
-same fact (a 06 note and a typed contract, a 05 Event note and a 05 step
-note) the emitter cross-checks them and refuses on disagreement (see
-FACTS_LOG in census.txt).
+`model`, shaped like the specification's sections, with behaviors from
+`27-behaviors.nl`), and the previous generations' emissions (G1c
+functions signatures, G2 contracts shapes, G3 machine inventory). No doc
+note is parsed (WG-7255, `noema/spec/AUTHORITY.md`); facts the census
+cross-checks are logged in FACTS_LOG in census.txt.
 """
 
 import argparse
@@ -46,7 +45,7 @@ FNSFIX_TXT = None
 G2_CONTRACTS_TXT = None
 ORACLE_ROOT = None
 
-from ..fns import functions_emitter as fe  # noqa: E402  (G1c Tier-1 parser, for .nl terms/notes)
+from ..fns import functions_emitter as fe  # noqa: E402  (G1c Tier-1 parser, for .nl terms)
 
 # WG-6937 (EMIT-HDR-1): specc contract header (spec-compiler emit.rs
 # HEADER_MARKERS / main.rs header_source()). spec_hash is the explicit
@@ -205,25 +204,6 @@ def nl_text(name, spec_dir=None):
     return (Path(spec_dir if spec_dir is not None else SPEC_DIR) / name).read_text(encoding="utf-8")
 
 
-def note_doc(line):
-    """First STRING token of a `note` line of a .nl fragment (FE tokenizer)."""
-    for k, v, _ln in fe.tokenize(line):
-        if k == "STRING":
-            return v
-    return None
-
-
-def extract_notes(text):
-    out = {}
-    for line in text.splitlines():
-        if line.startswith("note "):
-            m = re.match(r"^note (\S+) ::", line)
-            if m:
-                name = m.group(1)
-                out[name[1:] if name.startswith("$") else name] = note_doc(line)
-    return out
-
-
 def _eval_term(n):
     """Small term evaluator for boundary-data con(...) values (as WG-6924)."""
     k = n[0]
@@ -316,32 +296,22 @@ def contracts_06(spec_dir):
     return out
 
 
-def parse_machines_05(text):
-    """05-machines.nl unit notes (shipped/target stored machines, in order),
-    Event notes (received events, events-section order) and State notes
-    (behaviour display names)."""
-    notes = extract_notes(text)
-    units = []   # (behaviour_id, class, module_root, module_name, note)
+def machines_05(spec_dir):
+    """The stored implementation machines (in behaviors-section order) with
+    their class, specc module and unit facts, the received events of every
+    machine (events-section order) and the display names, from the typed
+    behaviors section (spec_facts.behavior_views, 27-behaviors.nl)."""
+    from ..spec_facts import behavior_views
+    views = behavior_views(spec_dir if spec_dir is not None else SPEC_DIR)
+    units = []   # (behaviour_id, class, module_root, module_name, unit)
     received = {}  # behaviour_id -> [event ids in order]
     names = {}     # behaviour_id -> display name
-    for name, doc in notes.items():
-        if not doc:
-            continue
-        m = re.match(r"machine unit struct for behavior (\S+) class (\S+) \(specc module (\w+)::(\w+)\)", doc)
-        if m:
-            units.append((m.group(1), m.group(2), m.group(3), m.group(4), doc))
-            continue
-        references = name.endswith("Event") and not name.endswith("Emitted")
-        if references:
-            m = re.match(r"behavior (\S+) event events \(in events-section order\): (.*)$", doc, re.S)
-            if m:
-                received[m.group(1)] = [e.strip() for e in m.group(2).split(",") if e.strip()]
-            continue
-        if name.endswith("State"):
-            m = re.match(r"behavior (\S+) '(.*)' subject", doc)
-            if m:
-                names[m.group(1)] = m.group(2)
-    return units, received, names, notes
+    for bid, v in views.items():
+        if v["unit"] is not None:
+            units.append((bid, v["class"], v["unit"]["module_kind"], v["unit"]["module"], v["unit"]))
+        received[bid] = list(v["received"])
+        names[bid] = v["name"]
+    return units, received, names
 
 
 _TOKEN = r"[A-Za-z0-9_-]+"
@@ -369,56 +339,31 @@ def _split_top(text, sep="; "):
     return out
 
 
-def behaviours_05(text):
-    """The transitions of every behaviour as its 05 step note states them
-    (`note strata.fn.machine_<b>`: one line per transition, `[n] id:
-    from -on->to [guard]; effects: e1; e2`), with the emit and timer
-    effects (`emit E to=R`, `timer N after=A emit E`), and the events each
-    state ignores (`ignores:` segment of the `<B>State` note). Returns
+def behaviours_05(spec_dir):
+    """The transitions of every behaviour with their emit and timer effects
+    ({"emit", "to"} / {"timer", "emit"}) and the events each state ignores,
+    from the typed behaviors section (spec_facts.behavior_views). Returns
     {behaviour id: {"class", "transitions": [{"on", "effects"}],
-    "states": [{"id", "ignores"}]}} in note order."""
-    notes = extract_notes(text)
+    "states": [{"id", "ignores"}]}} in section order."""
+    from ..spec_facts import behavior_views, effect_kind
     out = {}
-    for name, doc in notes.items():
-        if not doc or not name.split(".")[-1].startswith("machine_"):
-            continue
-        m = re.match(r"behavior (\S+) '.*?' subject \S+ class (\S+);", doc)
-        if not m:
-            continue
+    for bid, v in behavior_views(spec_dir).items():
         transitions = []
-        body = doc.split("transitions:\n", 1)[1] if "transitions:\n" in doc else ""
-        for line in body.split("\n"):
-            lm = re.match(rf"\[\d+\] ({_TOKEN}): ({_TOKEN}) -({_TOKEN})->({_TOKEN})(?=[ ;]|$)", line)
-            if not lm:
-                continue
+        for t in v["transitions"]:
             effects = []
-            if "; effects: " in line:
-                for eff in _split_top(line.split("; effects: ", 1)[1]):
-                    em = re.match(rf"emit ({_TOKEN})(?: to=({_TOKEN}))?(?: |$)", eff)
-                    tm = re.match(rf"timer ({_TOKEN}) .*?emit ({_TOKEN})(?: |$)", eff)
-                    if em:
-                        e = {"emit": em.group(1)}
-                        if em.group(2):
-                            e["to"] = em.group(2)
-                        effects.append(e)
-                    elif tm:
-                        effects.append({"timer": tm.group(1), "emit": tm.group(2)})
-            transitions.append({"on": lm.group(3), "effects": effects})
-        out[m.group(1)] = {"class": m.group(2), "transitions": transitions, "states": []}
-    for name, doc in notes.items():
-        if not doc or not name.endswith("State"):
-            continue
-        m = re.match(r"behavior (\S+) '.*?' subject .*?; states: ([^;]*)", doc, re.S)
-        if not m or m.group(1) not in out:
-            continue
-        ignores = {}
-        ignored = doc.split("; ignores: ", 1)[1] if "; ignores: " in doc else ""
-        for seg in ignored.split("; "):
-            im = re.match(rf"({_TOKEN}) ignores (.*)$", seg.strip())
-            if im:
-                ignores[im.group(1)] = [x.strip() for x in im.group(2).split(",") if x.strip()]
-        out[m.group(1)]["states"] = [{"id": sid.strip(), "ignores": ignores.get(sid.strip(), [])}
-                                     for sid in m.group(2).split(",") if sid.strip()]
+            for e in t["effects"]:
+                k = effect_kind(e)
+                if k == "emit":
+                    eff = {"emit": e["emit"]}
+                    if isinstance(e.get("to"), str):
+                        eff["to"] = e["to"]
+                    effects.append(eff)
+                elif k == "timer":
+                    effects.append({"timer": e["timer"], "emit": e.get("emit")})
+            transitions.append({"on": t["on"], "effects": effects})
+        out[bid] = {"class": v["class"], "transitions": transitions,
+                    "states": [{"id": sid, "ignores": v["ignores"].get(sid, [])}
+                               for sid in v["states"]]}
     return out
 
 
@@ -1611,9 +1556,9 @@ def emit_derived(model, contracts06, spec_hash=DEFAULT_SPEC_HASH, functions_text
 # ---------------------------------------------------------------------------
 
 def emit_handlers(model, units, received_native, machine_names, spec_hash=DEFAULT_SPEC_HASH):
-    shipped = [(bid, modname) for (bid, cls, root, modname, _note) in units
+    shipped = [(bid, modname) for (bid, cls, root, modname, _unit) in units
                if cls == "impl-shipped-stored"]
-    fact(f"handlers: {len(shipped)} shipped stored machines from 05 unit notes (class impl-shipped-stored)")
+    fact(f"handlers: {len(shipped)} shipped stored machines from the typed behaviors (class impl-shipped-stored)")
     behaviours = {b["id"]: b for b in model["behaviors"]}
     contracts = {c["id"]: c for c in model["contracts"]}
     events = model["events"]
@@ -1656,19 +1601,21 @@ def emit_handlers(model, units, received_native, machine_names, spec_hash=DEFAUL
                for eff in t.get("effects") or [] if "emit" in eff and "timer" not in eff}
         return [e for e in events if e["id"] in ids]
 
-    def key_field(bid, note):
-        # storage/instances JSON in the 05 unit note
-        m = re.search(r'"record": "([^"]+)", "key": "([^"]+)"', note)
-        if not m:
-            m2 = re.search(r'"storedIn": "([^"]+)", "key": "([^"]+)"', note)
-            m = m2
-        if not m:
+    def key_field(bid, unit):
+        # the record and key a stored machine is kept under: its storage, or
+        # the record its instances are stored in
+        storage = (unit or {}).get("storage") or {}
+        instances = (unit or {}).get("instances") or {}
+        if isinstance(storage.get("record"), str) and isinstance(storage.get("key"), str):
+            rec, key = storage["record"], storage["key"]
+        elif isinstance(instances.get("storedIn"), str) and isinstance(instances.get("key"), str):
+            rec, key = instances["storedIn"], instances["key"]
+        else:
             return ("", "")
-        rec, key = m.group(1), m.group(2)
         field = next((f for f in records.get(rec, {}).get("fields", []) if f["name"] == key), None)
         return (key, field.get("type", "") if field else "")
 
-    unit_note = {bid: note for (bid, _c, _r, _m, note) in units}
+    unit_of = {bid: unit for (bid, _c, _r, _m, unit) in units}
     modules = []
     stats = {"contract": 0, "published": 0, "timer": 0, "unstated": 0}
     for bid, modname in shipped:
@@ -1681,7 +1628,7 @@ def emit_handlers(model, units, received_native, machine_names, spec_hash=DEFAUL
             raise Refuse(f"handlers: machine {bid} received mismatch native={native_recv} model={step_recv}")
         machine = f"crate::machines::{modname}"
         machine_ty = pascal(bid)
-        key_name, _key_ty = key_field(bid, unit_note.get(bid, ""))
+        key_name, _key_ty = key_field(bid, unit_of.get(bid))
         key_ident = snake(key_name) if key_name else ""
         lines, unstated, items = [], [], []
         publishers_seen = []
@@ -1761,7 +1708,7 @@ def emit_handlers(model, units, received_native, machine_names, spec_hash=DEFAUL
                          else doc_block(blocks) + f"pub mod {modname} {{}}\n")
     fact(f"handlers arrivals over {len(shipped)} shipped machines: {stats} "
          "(timer/emit effects and ignores from model behaviours[].transitions[].effects / "
-         "states[].ignores; received lists cross-checked against 05 Event notes; "
+         "states[].ignores; received lists from the typed behaviors; "
          "contract/role from model events)")
     return (_header_text(spec_hash) + "\n//! How incoming requests and events reach the implementation-level machines: for each machine, the glue that turns a contract's request or another machine's emitted event into the machine's event and runs it through `strata_runtime::Host`.\n"
             "//!\n//! Events whose arrival the specification does not state get nothing, and are listed on their machine's module.\n"
@@ -1932,7 +1879,7 @@ def emit_facade_lib(model, modules, shipped, target, spec_hash=DEFAULT_SPEC_HASH
                    f"        $callback! {{ {lst}, }}\n"
                    "    };\n}\n\n")
     fact(f"facade registry macros: {len(shipped_paths)} shipped + {len(target_paths)} target paths "
-         "from 05 unit notes in declaration order (backend/machines.rs registry_paths port)")
+         "from the typed behaviors in declaration order (backend/machines.rs registry_paths port)")
     return (_header_text(spec_hash) + "\n" + doc + "#![warn(missing_docs)]\n#![allow(clippy::enum_variant_names)]\n"
             + "\n".join(exports) + "\n" + macros).rstrip() + "\n"
 
@@ -2058,7 +2005,7 @@ def generate(spec_dir, model, previous_texts, functions_text, contracts_text, sp
         model = native_spec.load(spec_dir)
     system = model["system"]
     contracts06 = contracts_06(spec_dir)
-    units, received_native, machine_names, _notes05 = parse_machines_05(nl_text("05-machines.nl", spec_dir))
+    units, received_native, machine_names = machines_05(spec_dir)
     boundary = nl_text("12-boundarydata.nl", spec_dir)
 
     # audits/policies emptiness proof (spec facts, not oracle text):

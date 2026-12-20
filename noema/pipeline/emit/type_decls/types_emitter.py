@@ -19,17 +19,17 @@ repeated items, and prelude pseudo-types (`prelude::Timestamp`,
 `prelude::DurationMs`, `uuid::Uuid`, `serde_json::Value`) in place of the native
 pseudo declarations.
 
-WG-6901 enrichment (this copy): the native fragment now carries, in one
-structured doc note per type (grammar documented in pipeline/convert.py
-`_type_note`), every fact the G1a COMPAT table transcribed from specc's
-generated Rust: kind (id/scalar/enum/struct/union), constraints, union
-encoding, per-variant shape + spec name, enum values, per-type wire case +
-original field names, required/double-option fields, shared<> (Arc) paths,
-and display name/description. This copy reads those notes; the COMPAT table
-below is retained ONLY as a fallback for fragments without notes (compat
-mode) and is never consulted under `--no-compat`, which is therefore the
-pure native mapping: decls + notes, no oracle-derived data. Specc rules
-applied to note data are ports of backend/types.rs, backend/render.rs
+WG-6901 enrichment, WG-7255 authority: every fact the G1a COMPAT table
+transcribed from specc's generated Rust is typed data in `26-types.nl`
+(`SpecType`, read through `spec_facts.type_facts`): kind
+(id/scalar/enum/struct/union), constraints, union encoding, per-variant
+shape + spec name, enum values, per-type wire case + original field names,
+required/double-option fields, shared<> (Arc) paths, and display
+name/description. No doc note is parsed. The COMPAT table below is retained
+ONLY as a fallback when no type facts are given (compat mode) and is never
+consulted under `--no-compat`, which is therefore the pure native mapping:
+decls + typed facts, no oracle-derived data. Specc rules applied to the
+facts are ports of backend/types.rs, backend/render.rs
 (`Field`, `Doc.clean`), ir.rs `variant_wire_name`, wire.rs `WireCase.name`
 and naming.rs `words`, cited at each use.
 """
@@ -325,14 +325,14 @@ def contract_header_no_hash():
 
 
 class Emitter:
-    def __init__(self, decls, use_compat, notes=None, spec_hash=DEFAULT_SPEC_HASH, boundary=None):
+    def __init__(self, decls, use_compat, type_facts=None, spec_hash=DEFAULT_SPEC_HASH, boundary=None):
         self.spec_hash = spec_hash
         # Declared types read from outside the process (boundary.py; specc
         # boundary.rs). None: every type reads (specc without a boundary).
         self.boundary = boundary
         self._reading = True
         self.decls = decls
-        self.notes = notes or {}
+        self.type_facts = type_facts or {}
         self.use_compat = use_compat and COMPAT is not None
         self.compat = COMPAT if self.use_compat else {}
         self.kind = {n: self._kind(n) for n in decls if n not in PSEUDO}
@@ -343,7 +343,7 @@ class Emitter:
 
     # -- kind determination -------------------------------------------------
     def _kind(self, name):
-        note = self.notes.get(name)
+        note = self.type_facts.get(name)
         if note and note.get("kind"):
             return {"id": "newtype", "scalar": "newtype", "enum": "enum",
                     "struct": "struct", "union": "union"}[note["kind"]]
@@ -362,13 +362,13 @@ class Emitter:
         return "union"
 
     def is_constrained(self, name):
-        note = self.notes.get(name)
+        note = self.type_facts.get(name)
         if note is not None:
             return "constraints" in note
         return bool(self.use_compat and name in self.compat.get("constrained", {}))
 
     def note_constraints(self, name):
-        note = self.notes.get(name)
+        note = self.type_facts.get(name)
         if note is not None and "constraints" in note:
             c = note["constraints"]
             return (c["pattern"], c["minLength"], c["maxLength"])
@@ -377,7 +377,7 @@ class Emitter:
         return None
 
     def spec_id(self, name):
-        note = self.notes.get(name)
+        note = self.type_facts.get(name)
         return note["id"] if note and note.get("id") else kebab_id(name)
 
     # -- totality / copy -----------------------------------------------------
@@ -517,15 +517,15 @@ class Emitter:
         return f"{variant}.{field}" if variant else field
 
     def arc_paths_for(self, key):
-        """All shared<> paths recorded for a field (notes vocabulary:
+        """All shared<> paths recorded for a field (type-facts vocabulary:
         option/list/set/map_key/map_value), or None when no note speaks."""
         nk = self._note_key(key)
         if nk is None:
             return None
-        # owner is the first fkey component; notes are per-owner dicts, so
+        # owner is the first fkey component; facts are per-owner dicts, so
         # resolve through the owner rather than a flat key.
         owner = key.split("|")[0]
-        note = self.notes.get(owner)
+        note = self.type_facts.get(owner)
         if note is None or "shared" not in note:
             return None
         return note["shared"].get(nk)
@@ -730,7 +730,7 @@ class Emitter:
     def field_orig(self, owner, variant_ident, field):
         """Spec field name: the note's `fields` exception map, else the
         native name itself (convert.py snake() invariant, see _type_note)."""
-        note = self.notes.get(owner)
+        note = self.type_facts.get(owner)
         if note and "fields" in note:
             nk = self._note_key(self.fkey(owner, variant_ident, field["name"]))
             return note["fields"].get(nk, field["name"])
@@ -739,7 +739,7 @@ class Emitter:
     def field_opt_kind(self, owner, variant_ident, field, key):
         """'required'/'double' for an option<...>-typed field, from the
         note's optfields; None when no note speaks for this owner."""
-        note = self.notes.get(owner)
+        note = self.type_facts.get(owner)
         if note is None:
             return None
         nk = self._note_key(key)
@@ -775,7 +775,7 @@ class Emitter:
         # the spec name for the doc as well). Without a note wire case the
         # canonical default is snake_wire of the native name.
         orig = self.field_orig(owner, variant_ident, field)
-        note = self.notes.get(owner)
+        note = self.type_facts.get(owner)
         if note is not None and note.get("wire"):
             wire = wire_case_name(note["wire"], orig)
         else:
@@ -833,7 +833,7 @@ class Emitter:
 
     def is_display_id(self, name):
         # specc types.rs value_methods: Display only for kind `id`.
-        note = self.notes.get(name)
+        note = self.type_facts.get(name)
         if note is not None and note.get("kind"):
             return note["kind"] == "id"
         if self.use_compat:
@@ -845,7 +845,7 @@ class Emitter:
         # name), description paragraph when stated, then the
         # `Specification type ...` paragraph. Without a note (old
         # fragments) the id is synthesised from the decl name.
-        note = self.notes.get(name)
+        note = self.type_facts.get(name)
         if note is not None and note.get("name") is not None:
             kid = self.spec_id(name)
             lines = [f"/// {doc_clean(note['name'])}"]
@@ -1036,7 +1036,7 @@ class Emitter:
         )
         lines = doc + [f"#[derive({self.derives(name)})]", f"pub enum {rust_name} {{"]
         pairs = []
-        note = self.notes.get(name)
+        note = self.type_facts.get(name)
         note_values = note.get("values") if note else None
         for vi, v in enumerate(self.decls[name]):
             # specc types.rs Enum: wire/doc value is the spec value as written.
@@ -1064,7 +1064,7 @@ class Emitter:
             if len(variant["fields"]) == 0
             else ("positional" if len(variant["fields"]) == 1 else "structlike")
         )
-        note = self.notes.get(owner)
+        note = self.type_facts.get(owner)
         if note is not None and "shapes" in note:
             ident = pascal(variant["name"]).replace("r#", "")
             entry = note["shapes"].get(ident)
@@ -1087,7 +1087,7 @@ class Emitter:
         # internal -> #[serde(tag)], adjacent -> #[serde(tag, content)],
         # external/absent -> no container attr). A present note with no
         # encoding segment means specc's default external encoding.
-        note = self.notes.get(name)
+        note = self.type_facts.get(name)
         enc = note.get("encoding") if note is not None else None
         variant_case = enc.get("variantCase") if enc else None
         tag_attr = None
@@ -1158,7 +1158,7 @@ class Emitter:
         patterns_any = False
         prelude_used = False
         for name in order:
-            if name in PSEUDO or self.notes.get(name, {}).get("declared_by"):
+            if name in PSEUDO or self.type_facts.get(name, {}).get("declared_by"):
                 continue
             rust_name = ident_str(pascal(name))
             kind = self.kind[name]
@@ -1242,7 +1242,7 @@ def main(argv=None):
     ap.add_argument(
         "--no-compat",
         action="store_true",
-        help="notes + decls only: no oracle-transcribed compat table (compat is only a fallback for fragments without notes)",
+        help="typed facts + decls only: no oracle-transcribed compat table (compat is only a fallback for runs without type facts)",
     )
     args = ap.parse_args(argv)
     if args.inp is None:
@@ -1251,8 +1251,8 @@ def main(argv=None):
     order, decls = parse_native(text)
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from emit.spec_facts import type_facts
-    notes = type_facts(Path(args.inp).parent)
-    emitter = Emitter(decls, use_compat=not args.no_compat, notes=notes, spec_hash=args.spec_hash)
+    facts = type_facts(Path(args.inp).parent)
+    emitter = Emitter(decls, use_compat=not args.no_compat, type_facts=facts, spec_hash=args.spec_hash)
     out = emitter.emit(order)
     if args.out:
         Path(args.out).write_text(out, encoding="utf-8", newline="\n")
@@ -1264,7 +1264,7 @@ def main(argv=None):
     print(
         f"emitted {len(emitter.kind)} types {kinds}; "
         f"decoders={len(emitter.decoders)}; compat={'on' if emitter.use_compat else 'off'}; "
-        f"noted={sum(1 for n in emitter.kind if n in emitter.notes)}",
+        f"noted={sum(1 for n in emitter.kind if n in emitter.type_facts)}",
         file=sys.stderr,
     )
     return 0

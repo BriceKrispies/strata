@@ -4,11 +4,11 @@ specc's `crates/spec-compiler/src/backend/machines.rs` (`Gen::scope`, `view`,
 `assemble`), function by function, over a behavior read from the native
 specification:
 
-  * transitions, states, variables: the notes of fragment 05 (`machine_<b>`
-    step note, `<B>State` and `<B>Vars` notes);
+  * transitions, states, variables: the typed behaviors section
+    (`27-behaviors.nl`, through `spec_facts.behavior_views`);
   * the machine's description and its state names: `25-machines.nl`;
   * events, types and records: `ns.load` (typed sections of `20-spec-sections.nl`
-    and the notes of `01-types.nl`).
+    and the type facts of `26-types.nl`).
 
 Every refusal of the Rust renderer is an exception (`Refuse`): the machine is
 then not written, as in specc, where its diagnostics stop the run.
@@ -18,6 +18,7 @@ import json
 import re
 from pathlib import Path
 
+from .. import spec_facts
 from ..records_contracts_routes import native_spec as ns
 from ..type_decls import types_emitter as TE
 from ..web_e2e import web_ir
@@ -86,136 +87,40 @@ def load_machine_docs(spec_dir):
 
 
 # ---------------------------------------------------------------------------
-# The behavior (`ir::Behavior`), from the notes of fragment 05
+# The behavior (`ir::Behavior`), from the typed behaviors section (27-behaviors.nl)
 
 class Behavior(TimeBehavior):
     pass
 
 
-def _skip_json(text, pos):
-    value, end = json.JSONDecoder().raw_decode(text, pos)
-    return value, end
-
-
-def _split_top(text):
-    """Split at `; ` outside strings and brackets."""
-    parts, cur, depth, i, instr = [], [], 0, 0, False
-    while i < len(text):
-        ch = text[i]
-        if instr:
-            cur.append(ch)
-            if ch == "\\":
-                cur.append(text[i + 1])
-                i += 1
-            elif ch == '"':
-                instr = False
-        elif ch == '"':
-            instr = True
-            cur.append(ch)
-        elif ch in "{[(":
-            depth += 1
-            cur.append(ch)
-        elif ch in "}])":
-            depth -= 1
-            cur.append(ch)
-        elif ch == ";" and depth == 0 and text[i:i + 2] == "; ":
-            parts.append("".join(cur))
-            cur = []
-            i += 1
-        else:
-            cur.append(ch)
-        i += 1
-    if cur:
-        parts.append("".join(cur))
-    return parts
-
-
-_TOKEN = r"[A-Za-z0-9_.-]+"
-
-
-def _attrs(text, pos):
-    """` key=value` pairs from `pos`; values are JSON or a token."""
-    out = {}
-    while pos < len(text):
-        m = re.compile(r" ([a-z]+)=").match(text, pos)
-        if not m:
-            break
-        key = m.group(1)
-        pos = m.end()
-        if key in ("after", "payload", "source", "demand"):
-            if text[pos] in '{["' or text[pos].isdigit() or text[pos] == "-":
-                out[key], pos = _skip_json(text, pos)
-            else:
-                m2 = re.compile(r"\S+").match(text, pos)
-                out[key] = m2.group(0)
-                pos = m2.end()
-        else:
-            m2 = re.compile(r"\S+").match(text, pos)
-            out[key] = m2.group(0)
-            pos = m2.end()
-    return out, pos
-
-
-def _effect(text):
-    m = re.match(r"set (" + _TOKEN + r") := ", text)
-    if m:
-        value, _ = _skip_json(text, m.end())
-        return ("set", m.group(1), value)
-    m = re.match(r"emit (" + _TOKEN + r")", text)
-    if m:
-        attrs, _ = _attrs(text, m.end())
-        link = [attrs[k] for k in ("via", "size", "fanout") if k in attrs]
-        return ("emit", {"event": m.group(1), "to": attrs.get("to"), "target": attrs.get("target"),
-                         "after": attrs.get("after"), "payload": attrs.get("payload") or {},
+def effect(e):
+    """A transition effect of the behaviors section as `ir::Effect`
+    (load.rs effect(): set, timer, cancel, emit, or another kind)."""
+    kind = spec_facts.effect_kind(e)
+    if kind == "set":
+        return ("set", e["set"], e.get("to"))
+    if kind == "timer":
+        return ("timer", {"name": e["timer"], "after": e.get("after"), "event": e.get("emit"),
+                          "payload": e.get("payload") or {}})
+    if kind == "cancel":
+        return ("cancel", e["cancel"])
+    if kind == "emit":
+        link = [e[k] for k in ("via", "size", "fanout")
+                if k in e and e[k] is not None and e[k] is not False]
+        return ("emit", {"event": e["emit"], "to": e.get("to"), "target": e.get("target"),
+                         "after": e.get("after"), "payload": e.get("payload") or {},
                          "link": link})
-    m = re.match(r"timer (" + _TOKEN + r") after=", text)
-    if m:
-        after, pos = _skip_json(text, m.end())
-        m2 = re.compile(r" emit (" + _TOKEN + r")").match(text, pos)
-        attrs, _ = _attrs(text, m2.end())
-        return ("timer", {"name": m.group(1), "after": after, "event": m2.group(1),
-                          "payload": attrs.get("payload") or {}})
-    m = re.match(r"cancel (" + _TOKEN + r")$", text)
-    if m:
-        return ("cancel", m.group(1))
-    return ("other", text.split(" ", 1)[0])
+    return ("other", next(iter(e), ""))
 
 
-def parse_transitions(note):
-    out = []
-    tail = note.split("transitions:\n", 1)[1] if "transitions:\n" in note else ""
-    for line in tail.split("\n"):
-        m = re.match(r"\[\d+\] (\S+): (\S+) -(\S+)->(\S+)( \[.*?\])?; effects: (.*)$", line)
-        if not m:
-            continue
-        bracket = (m.group(5) or "").strip()
-        guard = None
-        if bracket.startswith("[guard: "):
-            guard = bracket[len("[guard: "):-1]
-        text = m.group(6).strip()
-        effects = [] if text in ("", "none") else [_effect(p) for p in _split_top(text)]
-        out.append({"id": m.group(1), "from": m.group(2), "to": m.group(4), "on": m.group(3),
-                    "guard": guard, "fault_only": bracket == "[faultOnly]", "effects": effects})
-    return out
+def transitions(view):
+    return [{"id": t["id"], "from": t["from"], "to": t["to"], "on": t["on"], "guard": t["guard"],
+             "fault_only": t["fault_only"], "effects": [effect(e) for e in t["effects"]]}
+            for t in view["transitions"]]
 
 
-def parse_variables(note):
-    out = []
-    m = re.search(r"variables: \[(.*)\]\s*$", note or "", re.S)
-    if not m:
-        return out
-    body = m.group(1)
-    pos = 0
-    entry = re.compile(r"(\S+) \(type (.*?), (?:repr (.*?)|no repr[^,]*?), initial ")
-    while True:
-        em = entry.match(body, pos)
-        if not em:
-            break
-        initial, end = _skip_json(body, em.end())
-        fm = re.compile(r"\) -> field (\S+?)(?:; |$)").match(body, end)
-        out.append({"name": em.group(1), "repr": em.group(3), "initial": initial})
-        pos = fm.end()
-    return out
+def variables(view):
+    return [{"name": v["name"], "repr": v["repr"], "initial": v["initial"]} for v in view["variables"]]
 
 
 def build_behavior(b, spec, step_spec, native):
@@ -230,8 +135,7 @@ def build_behavior(b, spec, step_spec, native):
     from ..web_e2e import web_model
     time_units = web_model._scenario_time_units(native, b["id"])
     beh = Behavior(b["id"], b["name"], docs.get("description"), b["initial_state_id"], states,
-                   parse_variables(spec.notes.get(b["prefix"] + "Vars")),
-                   parse_transitions(b["def_note"]), time_units)
+                   variables(b["view"]), transitions(b["view"]), time_units)
     return beh
 
 

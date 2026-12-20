@@ -1,16 +1,13 @@
 """Loaders: native .nl fragments -> plain structures for the G4 emitters.
 
-Emitter input is the .nl fragments only. Structured facts the fragments
-carry in `doc(...)` notes (contract notes, event notes, machine notes)
-are parsed with the marker-slicing conventions G2/G3 established; facts
-carried as typed data terms are evaluated through `nlparse.Evaluator`.
+Emitter input is the .nl fragments only. Every fact is read from typed
+data terms (evaluated through `nlparse.Evaluator` or `spec_facts`); no
+`doc(...)` note text is parsed (see `noema/spec/AUTHORITY.md`).
 Where a fact is absent, the loader leaves it None and the emitter names
 the gap (see REPORT.md) instead of reading any dump or oracle file.
 """
 
-import json
 import pathlib
-import re
 
 from ..spec_facts import event_view, section, contract_scalars, contract_structured, contracts_by_def, type_facts
 from .nlparse import Con, Evaluator, Refuse, enum_name, kebab, parse_file, ty_text, unbox
@@ -23,22 +20,6 @@ FRAGMENTS = [
     "12-boundarydata.nl", "13-remaining.nl", "14-fixtures.nl", "15-functions.nl",
 ]
 
-# WG-6944 token cleanup: `doc(...)` note segments are separated by ';'
-# (and items by ','). A bare `\S+` capture runs through the ';', so e.g.
-# the State-note fallback `initial: (\S+)` turned `cs-unknown-i;` into a
-# wire name with a trailing separator. Every state id / initial /
-# transition ref / event, timer and variable name taken from a note is
-# matched with an explicit token charset and passed through clean_token.
-def clean_token(tok):
-    """A note token with its segment delimiters removed (None stays None)."""
-    if tok is None:
-        return None
-    return str(tok).strip().rstrip(";,)]").strip()
-
-
-TOKEN = r"[A-Za-z0-9_-]+"
-
-
 
 class NativeSpec:
     def __init__(self, spec_dir):
@@ -46,7 +27,6 @@ class NativeSpec:
         self.files = {}
         self.type_fields = {}
         self.registry = {}
-        self.notes = {}
         self.def_order = []
         self.sigs = {}
         for fname in FRAGMENTS:
@@ -57,7 +37,6 @@ class NativeSpec:
                 self.type_fields[tname] = variants
             for name, body in parsed["bodies"].items():
                 self.registry[name] = body
-            self.notes.update(parsed["notes"])
             for d in parsed["defs"]:
                 self.def_order.append(d)
             self.sigs.update(parsed["sigs"])
@@ -90,7 +69,7 @@ class NativeSpec:
     def con_dict(self, con):
         return self.ev.fields_dict(con)
 
-    # -- contracts (06 order/notes + 03 type field lists) -----------------
+    # -- contracts (SpecContract section + 03 type field lists) -----------------
     def contracts(self):
         if self._contracts is not None:
             return self._contracts
@@ -132,7 +111,7 @@ class NativeSpec:
         self._contracts = out
         return out
 
-    # -- events (04 payload decls + notes) --------------------------------
+    # -- events (04 payload decls + SpecEvent section) --------------------------------
     def events(self):
         if self._events is not None:
             return self._events
@@ -241,44 +220,6 @@ class NativeSpec:
         values, refused = self.eval_bucket(["13-remaining.nl"], typename)
         return values, refused
 
-    # -- client machines (05 notes) ------------------------------------------
-    def client_machines(self):
-        types05 = self.files["05-machines.nl"]["types"]
-        out = {}
-        for name, note in self.notes.items():
-            if "class impl-client" not in note or "transitions:" not in note:
-                continue
-            m = re.match(r"behavior (" + TOKEN + r") ", note)
-            if not m:
-                continue
-            beh = m.group(1)
-            pascal = "".join(p[:1].upper() + p[1:] for p in beh.split("-"))
-            info = {
-                "id": beh,
-                "pascal": pascal,
-                "initial": clean_token(note.split("initial: ")[1].split(";")[0])
-                if "initial: " in note else None,
-                "transitions": parse_transitions(note),
-                "state_type": pascal + "State",
-                "vars_type": pascal + "Vars",
-                "event_type": pascal + "Event",
-                "emitted_type": pascal + "Emitted",
-                "types05": types05,
-                "note": note,
-            }
-            m2 = re.search(r"states: ([^;]+)", note)
-            states = [clean_token(s) for s in m2.group(1).split(",") if clean_token(s)] if m2 else []
-            if not states:
-                state_note = self.notes.get(info["state_type"], "")
-                m3 = re.search(r"states: ([^;]+)", state_note)
-                if m3:
-                    states = [clean_token(s) for s in m3.group(1).split(",") if clean_token(s)]
-                m4 = re.search(r"initial:\s*(" + TOKEN + r")", state_note)
-                if m4:
-                    info["initial"] = clean_token(m4.group(1))
-            info["states"] = states
-            out[beh] = info
-        return out
 
     def lang_census(self):
         defs15 = self.files["15-functions.nl"]["defs"]
@@ -345,74 +286,3 @@ def contract_dict(j):
     return c
 
 
-def parse_transitions(note):
-    """Machine-note transition list -> structured transitions.
-
-    Line shape: [n] tid: from -event->to [guard: expr|otherwise]; effects: ...
-    Effects: `set X := "expr"` | `emit ev to=R [payload={...}]` |
-    `timer name after=<n|{...}> emit ev source={...}` | `cancel name` | none.
-    """
-    out = []
-    tail = note.split("transitions:\n", 1)[1] if "transitions:\n" in note else ""
-    for line in tail.split("\n"):
-        line = line.strip()
-        m = re.match(r"\[\d+\] (" + TOKEN + r"): (" + TOKEN + r") -(" + TOKEN + r")->(" + TOKEN + r") \[(?:guard: ([^\]]*)|(otherwise))\]; effects: (.*)$", line)
-        if not m:
-            continue
-        effects = []
-        eff_text = m.group(7).strip()
-        if eff_text and eff_text != "none":
-            for part in split_effects(eff_text):
-                effects.append(parse_effect(part))
-        out.append({
-            "id": clean_token(m.group(1)), "from": clean_token(m.group(2)),
-            "event": clean_token(m.group(3)), "to": clean_token(m.group(4)),
-            "guard": None if m.group(6) else m.group(5),
-            "effects": effects,
-        })
-    return out
-
-
-def split_effects(text):
-    parts = []
-    depth = 0
-    cur = ""
-    i = 0
-    while i < len(text):
-        ch = text[i]
-        if ch in "{[(":
-            depth += 1
-        elif ch in "}])":
-            depth -= 1
-        if ch == ";" and depth == 0 and text[i:i + 2] == "; ":
-            parts.append(cur.strip())
-            cur = ""
-            i += 2
-            continue
-        cur += ch
-        i += 1
-    if cur.strip():
-        parts.append(cur.strip())
-    return parts
-
-
-def parse_effect(text):
-    m = re.match(r'set ([A-Za-z_][A-Za-z0-9_]*) := "(.*)"$', text)
-    if m:
-        return {"kind": "set", "var": clean_token(m.group(1)), "expr": m.group(2)}
-    m = re.match(r"emit (" + TOKEN + r") to=(" + TOKEN + r")(?: payload=(\{.*\}))?$", text)
-    if m:
-        import json
-        return {"kind": "emit", "event": clean_token(m.group(1)), "to": clean_token(m.group(2)),
-                "payload": json.loads(m.group(3)) if m.group(3) else {}}
-    m = re.match(r"timer (" + TOKEN + r") after=(.*) emit (" + TOKEN + r") source=(\{.*\})$", text)
-    if m:
-        import json
-        after_raw = m.group(2).strip()
-        after = json.loads(after_raw) if after_raw.startswith("{") else int(after_raw)
-        return {"kind": "timer", "name": clean_token(m.group(1)), "after": after,
-                "event": clean_token(m.group(3)), "source": json.loads(m.group(4))}
-    m = re.match(r"cancel (" + TOKEN + r")$", text)
-    if m:
-        return {"kind": "cancel", "name": clean_token(m.group(1))}
-    return {"kind": "unknown", "text": text}

@@ -205,7 +205,7 @@ def load_tokens(fragment):
         "templates": [],
     }
     # bindings/templates were converted as SatJson defs in source order
-    # (binding first, then template); split by the def notes' ids.
+    # (binding first, then template); split by the def names.
     named = spec.bucket_named("SatJson")
     catalogue["bindings"] = [json_plain(c) for name, c in named if "_ui_binding_" in name]
     catalogue["templates"] = [json_plain(c) for name, c in named if "_ui_template_" in name]
