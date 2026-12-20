@@ -482,7 +482,9 @@ impl Pairing<'_> {
                             _ => bad(),
                         }
                     }
-                    "BTreeMap" | "HashMap" => {
+                    // Not `HashMap`/`HashSet`: a pure crate does not hold them (KRN-012), and the
+                    // bridge, which is the crate's own source, names neither.
+                    "BTreeMap" => {
                         return match n {
                             Nl::Map(k, v) => {
                                 self.pair(arg(0)?, k, dir)?;
@@ -491,7 +493,7 @@ impl Pairing<'_> {
                             _ => bad(),
                         }
                     }
-                    "BTreeSet" | "HashSet" => {
+                    "BTreeSet" => {
                         return match n {
                             Nl::Set(e) => self.pair(arg(0)?, e, dir),
                             _ => bad(),
@@ -996,7 +998,7 @@ pub const RT: &str = "nmk_rt";
 /// The fixed part of the bridge: the traits, the base types and the structural containers.
 fn prelude() -> String {
     format!(
-        r#"use std::collections::{{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque}};
+        r#"use std::collections::{{BTreeMap, BTreeSet, VecDeque}};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -1295,18 +1297,9 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
                 let eg = g(entry);
                 // A Noema map is its entries in key order. Rust's `Ord` and Noema's derived `cmp` agree
                 // (both lexicographic by field, then by constructor position; text bytewise), so a
-                // `BTreeMap`'s order is the map's; a `HashMap`'s entries are sorted first.
-                for (ty, gens, sorted) in [("BTreeMap<K, V>", "K: ToNm<{k}>, V: ToNm<{v}>", false), ("HashMap<K, V>", "K: ToNm<{k}> + Ord, V: ToNm<{v}>", true)] {
-                    let gens = gens.replace("{k}", k).replace("{v}", v);
-                    let body = if sorted {
-                        format!("let mut es: Vec<(&K, &V)> = self.iter().collect();\n        es.sort_by(|a, b| a.0.cmp(b.0));\n        {cg} {{ f_0: Arc::new(es.into_iter().map(|(k, v)| {eg} {{ f_0: k.to_nm(), f_1: v.to_nm() }}).collect()) }}")
-                    } else {
-                        format!("{cg} {{ f_0: Arc::new(self.iter().map(|(k, v)| {eg} {{ f_0: k.to_nm(), f_1: v.to_nm() }}).collect()) }}")
-                    };
-                    out += &format!("\nimpl<{gens}> ToNm<{cg}> for {ty} {{\n    fn to_nm(&self) -> {cg} {{\n        {body}\n    }}\n}}\n");
-                }
+                // `BTreeMap`'s order is the map's.
+                out += &format!("\nimpl<K: ToNm<{k}>, V: ToNm<{v}>> ToNm<{cg}> for BTreeMap<K, V> {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ f_0: Arc::new(self.iter().map(|(k, v)| {eg} {{ f_0: k.to_nm(), f_1: v.to_nm() }}).collect()) }}\n    }}\n}}\n");
                 out += &format!("\nimpl<K: OfNm<{k}> + Ord, V: OfNm<{v}>> OfNm<{cg}> for BTreeMap<K, V> {{\n    fn of_nm(n: &{cg}) -> Self {{\n        n.f_0.iter().map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1))).collect()\n    }}\n}}\n");
-                out += &format!("\nimpl<K: OfNm<{k}> + std::hash::Hash + Eq, V: OfNm<{v}>> OfNm<{cg}> for HashMap<K, V> {{\n    fn of_nm(n: &{cg}) -> Self {{\n        n.f_0.iter().map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1))).collect()\n    }}\n}}\n");
                 if pt.args[0].text == "str" && pt.args[1].text == "strata.types.Json[]" {
                     out += &format!("\nimpl ToNm<{cg}> for serde_json::Map<String, serde_json::Value> {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ f_0: Arc::new(self.iter().map(|(k, v)| {eg} {{ f_0: k.to_nm(), f_1: v.to_nm() }}).collect()) }}\n    }}\n}}\nimpl OfNm<{cg}> for serde_json::Map<String, serde_json::Value> {{\n    fn of_nm(n: &{cg}) -> Self {{\n        n.f_0.iter().map(|e| (String::of_nm(&e.f_0), serde_json::Value::of_nm(&e.f_1))).collect()\n    }}\n}}\n");
                 }
@@ -1314,9 +1307,7 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
             ("std.Set", 1) => {
                 let a = &codes[0];
                 out += &format!("\nimpl<T: ToNm<{a}>> ToNm<{cg}> for BTreeSet<T> {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()) }}\n    }}\n}}\n");
-                out += &format!("\nimpl<T: ToNm<{a}> + Ord> ToNm<{cg}> for HashSet<T> {{\n    fn to_nm(&self) -> {cg} {{\n        let mut es: Vec<&T> = self.iter().collect();\n        es.sort();\n        {cg} {{ f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()) }}\n    }}\n}}\n");
                 out += &format!("\nimpl<T: OfNm<{a}> + Ord> OfNm<{cg}> for BTreeSet<T> {{\n    fn of_nm(n: &{cg}) -> Self {{\n        n.f_0.iter().map(T::of_nm).collect()\n    }}\n}}\n");
-                out += &format!("\nimpl<T: OfNm<{a}> + std::hash::Hash + Eq> OfNm<{cg}> for HashSet<T> {{\n    fn of_nm(n: &{cg}) -> Self {{\n        n.f_0.iter().map(T::of_nm).collect()\n    }}\n}}\n");
             }
             (h, k) if h.starts_with("std.Tuple") && h["std.Tuple".len()..].parse::<usize>() == Ok(k) => {
                 let vars: Vec<String> = (0..k).map(|i| format!("R{i}")).collect();

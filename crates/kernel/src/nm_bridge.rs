@@ -4,7 +4,7 @@
 //! (`docs/design/noema-swap-in.md`): one conversion each way per emitted type instance.
 #![allow(clippy::all, clippy::pedantic, dead_code, unused_imports)]
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -238,38 +238,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_UiElement>> ToNm<nmk_app:
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_UiElement>>
-    ToNm<nmk_app::Tstd_Map_074347ad> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_074347ad {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_074347ad {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_8c469107 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_UiElement>>
     OfNm<nmk_app::Tstd_Map_074347ad> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_074347ad) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_UiElement>>
-    OfNm<nmk_app::Tstd_Map_074347ad> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_074347ad) -> Self {
         n.f_0
@@ -297,43 +267,9 @@ impl<K: ToNm<nmk_app::Tstrata_types_ConstraintId>, V: ToNm<nmk_app::Tstrata_type
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_ConstraintId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_UniqueDef>,
-    > ToNm<nmk_app::Tstd_Map_0cc11342> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_0cc11342 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_0cc11342 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_2418c7fc {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_ConstraintId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_UniqueDef>,
     > OfNm<nmk_app::Tstd_Map_0cc11342> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_0cc11342) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_ConstraintId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_UniqueDef>,
-    > OfNm<nmk_app::Tstd_Map_0cc11342> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_0cc11342) -> Self {
         n.f_0
@@ -360,40 +296,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_TeamId>, V: ToNm<nmk_app::Tstrata_types_Team
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_TeamId> + Ord, V: ToNm<nmk_app::Tstrata_types_TeamDef>>
-    ToNm<nmk_app::Tstd_Map_190c4ff7> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_190c4ff7 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_190c4ff7 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_1a9a23c6 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_TeamId> + Ord, V: OfNm<nmk_app::Tstrata_types_TeamDef>>
     OfNm<nmk_app::Tstd_Map_190c4ff7> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_190c4ff7) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_TeamId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_TeamDef>,
-    > OfNm<nmk_app::Tstd_Map_190c4ff7> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_190c4ff7) -> Self {
         n.f_0
@@ -423,43 +327,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_LedgerPoolName> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_LedgerPoolDecl>,
-    > ToNm<nmk_app::Tstd_Map_19741f96> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_19741f96 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_19741f96 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_44ac1e82 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_LedgerPoolName> + Ord,
         V: OfNm<nmk_app::Tstrata_types_LedgerPoolDecl>,
     > OfNm<nmk_app::Tstd_Map_19741f96> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_19741f96) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_LedgerPoolName> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_LedgerPoolDecl>,
-    > OfNm<nmk_app::Tstd_Map_19741f96> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_19741f96) -> Self {
         n.f_0
@@ -486,38 +356,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_TokenDecl>> ToNm<nmk_app:
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_TokenDecl>>
-    ToNm<nmk_app::Tstd_Map_19a9c94d> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_19a9c94d {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_19a9c94d {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_f132b38e {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_TokenDecl>>
     OfNm<nmk_app::Tstd_Map_19a9c94d> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_19a9c94d) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_TokenDecl>>
-    OfNm<nmk_app::Tstd_Map_19a9c94d> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_19a9c94d) -> Self {
         n.f_0
@@ -547,43 +387,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_HeldOperationId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_HeldOperation>,
-    > ToNm<nmk_app::Tstd_Map_1df81b76> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_1df81b76 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_1df81b76 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_e6fda874 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_HeldOperationId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_HeldOperation>,
     > OfNm<nmk_app::Tstd_Map_1df81b76> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_1df81b76) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_HeldOperationId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_HeldOperation>,
-    > OfNm<nmk_app::Tstd_Map_1df81b76> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_1df81b76) -> Self {
         n.f_0
@@ -613,43 +419,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_StepName> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_AutomationStepDef>,
-    > ToNm<nmk_app::Tstd_Map_24ea284f> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_24ea284f {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_24ea284f {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_f4f1e80d {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_StepName> + Ord,
         V: OfNm<nmk_app::Tstrata_types_AutomationStepDef>,
     > OfNm<nmk_app::Tstd_Map_24ea284f> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_24ea284f) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_StepName> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_AutomationStepDef>,
-    > OfNm<nmk_app::Tstd_Map_24ea284f> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_24ea284f) -> Self {
         n.f_0
@@ -676,40 +448,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_ViewId>, V: ToNm<nmk_app::Tstrata_types_View
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_ViewId> + Ord, V: ToNm<nmk_app::Tstrata_types_ViewDef>>
-    ToNm<nmk_app::Tstd_Map_2cf67cf9> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_2cf67cf9 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_2cf67cf9 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_d585d050 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_ViewId> + Ord, V: OfNm<nmk_app::Tstrata_types_ViewDef>>
     OfNm<nmk_app::Tstd_Map_2cf67cf9> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_2cf67cf9) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_ViewId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_ViewDef>,
-    > OfNm<nmk_app::Tstd_Map_2cf67cf9> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_2cf67cf9) -> Self {
         n.f_0
@@ -737,43 +477,9 @@ impl<K: ToNm<nmk_app::Tstrata_types_WorkflowId>, V: ToNm<nmk_app::Tstrata_types_
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_WorkflowId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_AutomationDef>,
-    > ToNm<nmk_app::Tstd_Map_2d8a65c3> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_2d8a65c3 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_2d8a65c3 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_cd9fd621 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_WorkflowId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_AutomationDef>,
     > OfNm<nmk_app::Tstd_Map_2d8a65c3> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_2d8a65c3) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_WorkflowId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_AutomationDef>,
-    > OfNm<nmk_app::Tstd_Map_2d8a65c3> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_2d8a65c3) -> Self {
         n.f_0
@@ -803,43 +509,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_RoleId> + Ord,
-        V: ToNm<Arc<Vec<nmk_app::Tstrata_types_Permission>>>,
-    > ToNm<nmk_app::Tstd_Map_31574068> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_31574068 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_31574068 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_d72919e0 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_RoleId> + Ord,
         V: OfNm<Arc<Vec<nmk_app::Tstrata_types_Permission>>>,
     > OfNm<nmk_app::Tstd_Map_31574068> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_31574068) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_RoleId> + std::hash::Hash + Eq,
-        V: OfNm<Arc<Vec<nmk_app::Tstrata_types_Permission>>>,
-    > OfNm<nmk_app::Tstd_Map_31574068> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_31574068) -> Self {
         n.f_0
@@ -866,40 +538,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_FieldId>, V: ToNm<nmk_app::Tstrata_types_Fie
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_FieldId> + Ord, V: ToNm<nmk_app::Tstrata_types_FieldDef>>
-    ToNm<nmk_app::Tstd_Map_32c06dab> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_32c06dab {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_32c06dab {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_0a298ea2 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_FieldId> + Ord, V: OfNm<nmk_app::Tstrata_types_FieldDef>>
     OfNm<nmk_app::Tstd_Map_32c06dab> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_32c06dab) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_FieldId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_FieldDef>,
-    > OfNm<nmk_app::Tstd_Map_32c06dab> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_32c06dab) -> Self {
         n.f_0
@@ -926,38 +566,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_SummaryGroup>>
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_SummaryGroup>>
-    ToNm<nmk_app::Tstd_Map_37b1562c> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_37b1562c {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_37b1562c {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_2dbfe524 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_SummaryGroup>>
     OfNm<nmk_app::Tstd_Map_37b1562c> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_37b1562c) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_SummaryGroup>>
-    OfNm<nmk_app::Tstd_Map_37b1562c> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_37b1562c) -> Self {
         n.f_0
@@ -984,40 +594,8 @@ impl<K: ToNm<nmk_app::Tstd_Tuple2_da862ef4>, V: ToNm<nmk_app::Tstd_Option_f8e462
     }
 }
 
-impl<K: ToNm<nmk_app::Tstd_Tuple2_da862ef4> + Ord, V: ToNm<nmk_app::Tstd_Option_f8e46209>>
-    ToNm<nmk_app::Tstd_Map_3aa39e81> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_3aa39e81 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_3aa39e81 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_ad008f3c {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstd_Tuple2_da862ef4> + Ord, V: OfNm<nmk_app::Tstd_Option_f8e46209>>
     OfNm<nmk_app::Tstd_Map_3aa39e81> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_3aa39e81) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstd_Tuple2_da862ef4> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstd_Option_f8e46209>,
-    > OfNm<nmk_app::Tstd_Map_3aa39e81> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_3aa39e81) -> Self {
         n.f_0
@@ -1044,38 +622,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_Json>> ToNm<nmk_app::Tstd
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_Json>> ToNm<nmk_app::Tstd_Map_3e2222ea>
-    for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_3e2222ea {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_3e2222ea {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_10f8778a {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_Json>> OfNm<nmk_app::Tstd_Map_3e2222ea>
     for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_3e2222ea) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_Json>>
-    OfNm<nmk_app::Tstd_Map_3e2222ea> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_3e2222ea) -> Self {
         n.f_0
@@ -1128,43 +676,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_kernel_dependencies_DependentId> + Ord,
-        V: ToNm<nmk_app::Tstd_Map_59c400e5>,
-    > ToNm<nmk_app::Tstd_Map_3fb0a56e> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_3fb0a56e {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_3fb0a56e {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_295394a8 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId> + Ord,
         V: OfNm<nmk_app::Tstd_Map_59c400e5>,
     > OfNm<nmk_app::Tstd_Map_3fb0a56e> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_3fb0a56e) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstd_Map_59c400e5>,
-    > OfNm<nmk_app::Tstd_Map_3fb0a56e> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_3fb0a56e) -> Self {
         n.f_0
@@ -1194,43 +708,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_TenantOperationId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_TenantOperationDef>,
-    > ToNm<nmk_app::Tstd_Map_4319e4a8> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_4319e4a8 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_4319e4a8 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_91c38160 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_TenantOperationId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_TenantOperationDef>,
     > OfNm<nmk_app::Tstd_Map_4319e4a8> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_4319e4a8) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_TenantOperationId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_TenantOperationDef>,
-    > OfNm<nmk_app::Tstd_Map_4319e4a8> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_4319e4a8) -> Self {
         n.f_0
@@ -1257,40 +737,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_FieldId>, V: ToNm<nmk_app::Tstrata_types_Exp
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_FieldId> + Ord, V: ToNm<nmk_app::Tstrata_types_Expr>>
-    ToNm<nmk_app::Tstd_Map_43abfc77> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_43abfc77 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_43abfc77 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_a2ca5eaf {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_FieldId> + Ord, V: OfNm<nmk_app::Tstrata_types_Expr>>
     OfNm<nmk_app::Tstd_Map_43abfc77> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_43abfc77) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_FieldId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_Expr>,
-    > OfNm<nmk_app::Tstd_Map_43abfc77> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_43abfc77) -> Self {
         n.f_0
@@ -1317,40 +765,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_ObjectTypeId>, V: ToNm<nmk_app::Tstd_Map_b6b
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_ObjectTypeId> + Ord, V: ToNm<nmk_app::Tstd_Map_b6bfd7da>>
-    ToNm<nmk_app::Tstd_Map_4bb70482> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_4bb70482 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_4bb70482 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_f2b70a2f {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_ObjectTypeId> + Ord, V: OfNm<nmk_app::Tstd_Map_b6bfd7da>>
     OfNm<nmk_app::Tstd_Map_4bb70482> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_4bb70482) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_ObjectTypeId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstd_Map_b6bfd7da>,
-    > OfNm<nmk_app::Tstd_Map_4bb70482> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_4bb70482) -> Self {
         n.f_0
@@ -1380,43 +796,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_SegmentId> + Ord,
-        V: ToNm<nmk_app::Tstrata_kernel_segments_Segment>,
-    > ToNm<nmk_app::Tstd_Map_4e3826ac> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_4e3826ac {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_4e3826ac {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_624422cf {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_SegmentId> + Ord,
         V: OfNm<nmk_app::Tstrata_kernel_segments_Segment>,
     > OfNm<nmk_app::Tstd_Map_4e3826ac> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_4e3826ac) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_SegmentId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_kernel_segments_Segment>,
-    > OfNm<nmk_app::Tstd_Map_4e3826ac> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_4e3826ac) -> Self {
         n.f_0
@@ -1443,40 +825,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_FieldId>, V: ToNm<nmk_app::Tstrata_types_Val
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_FieldId> + Ord, V: ToNm<nmk_app::Tstrata_types_Value>>
-    ToNm<nmk_app::Tstd_Map_53439446> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_53439446 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_53439446 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_dbd99d95 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_FieldId> + Ord, V: OfNm<nmk_app::Tstrata_types_Value>>
     OfNm<nmk_app::Tstd_Map_53439446> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_53439446) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_FieldId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_Value>,
-    > OfNm<nmk_app::Tstd_Map_53439446> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_53439446) -> Self {
         n.f_0
@@ -1503,38 +853,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_RowJoin>> ToNm<nmk_app::T
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_RowJoin>>
-    ToNm<nmk_app::Tstd_Map_55f0dfeb> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_55f0dfeb {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_55f0dfeb {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_00fe6f7c {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_RowJoin>>
     OfNm<nmk_app::Tstd_Map_55f0dfeb> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_55f0dfeb) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_RowJoin>>
-    OfNm<nmk_app::Tstd_Map_55f0dfeb> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_55f0dfeb) -> Self {
         n.f_0
@@ -1564,43 +884,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_ConstraintId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_ConstraintDef>,
-    > ToNm<nmk_app::Tstd_Map_59763ed2> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_59763ed2 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_59763ed2 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_cf495002 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_ConstraintId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_ConstraintDef>,
     > OfNm<nmk_app::Tstd_Map_59763ed2> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_59763ed2) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_ConstraintId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_ConstraintDef>,
-    > OfNm<nmk_app::Tstd_Map_59763ed2> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_59763ed2) -> Self {
         n.f_0
@@ -1627,38 +913,8 @@ impl<K: ToNm<nmk_app::Tstd_Tuple2_8f02d251>, V: ToNm<u64>> ToNm<nmk_app::Tstd_Ma
     }
 }
 
-impl<K: ToNm<nmk_app::Tstd_Tuple2_8f02d251> + Ord, V: ToNm<u64>> ToNm<nmk_app::Tstd_Map_59c400e5>
-    for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_59c400e5 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_59c400e5 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_8c5ecf16 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstd_Tuple2_8f02d251> + Ord, V: OfNm<u64>> OfNm<nmk_app::Tstd_Map_59c400e5>
     for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_59c400e5) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<nmk_app::Tstd_Tuple2_8f02d251> + std::hash::Hash + Eq, V: OfNm<u64>>
-    OfNm<nmk_app::Tstd_Map_59c400e5> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_59c400e5) -> Self {
         n.f_0
@@ -1686,43 +942,9 @@ impl<K: ToNm<nmk_app::Tstrata_types_TenantId>, V: ToNm<nmk_app::Tstrata_types_Te
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_TenantId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_TenantState>,
-    > ToNm<nmk_app::Tstd_Map_5d3037b4> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_5d3037b4 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_5d3037b4 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_cd5cfc42 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_TenantId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_TenantState>,
     > OfNm<nmk_app::Tstd_Map_5d3037b4> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_5d3037b4) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_TenantId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_TenantState>,
-    > OfNm<nmk_app::Tstd_Map_5d3037b4> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_5d3037b4) -> Self {
         n.f_0
@@ -1752,43 +974,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_TemplateId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_NoticeTemplateDecl>,
-    > ToNm<nmk_app::Tstd_Map_6067714f> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_6067714f {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_6067714f {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_07461b06 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_TemplateId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_NoticeTemplateDecl>,
     > OfNm<nmk_app::Tstd_Map_6067714f> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_6067714f) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_TemplateId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_NoticeTemplateDecl>,
-    > OfNm<nmk_app::Tstd_Map_6067714f> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_6067714f) -> Self {
         n.f_0
@@ -1815,38 +1003,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_LedgerAccount>>
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_LedgerAccount>>
-    ToNm<nmk_app::Tstd_Map_6a04d885> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_6a04d885 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_6a04d885 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_ca22d448 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_LedgerAccount>>
     OfNm<nmk_app::Tstd_Map_6a04d885> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_6a04d885) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_LedgerAccount>>
-    OfNm<nmk_app::Tstd_Map_6a04d885> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_6a04d885) -> Self {
         n.f_0
@@ -1873,38 +1031,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_Value>, V: ToNm<i128>> ToNm<nmk_app::Tstd_Ma
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_Value> + Ord, V: ToNm<i128>> ToNm<nmk_app::Tstd_Map_787012b6>
-    for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_787012b6 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_787012b6 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_ce8b803a {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_Value> + Ord, V: OfNm<i128>> OfNm<nmk_app::Tstd_Map_787012b6>
     for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_787012b6) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<nmk_app::Tstrata_types_Value> + std::hash::Hash + Eq, V: OfNm<i128>>
-    OfNm<nmk_app::Tstd_Map_787012b6> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_787012b6) -> Self {
         n.f_0
@@ -1931,38 +1059,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_Value>> ToNm<nmk_app::Tst
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_Value>>
-    ToNm<nmk_app::Tstd_Map_7ba94ddd> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_7ba94ddd {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_7ba94ddd {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_21f6e423 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_Value>>
     OfNm<nmk_app::Tstd_Map_7ba94ddd> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_7ba94ddd) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_Value>>
-    OfNm<nmk_app::Tstd_Map_7ba94ddd> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_7ba94ddd) -> Self {
         n.f_0
@@ -1990,43 +1088,9 @@ impl<K: ToNm<nmk_app::Tstd_Tuple2_1d799ad8>, V: ToNm<nmk_app::Tstrata_kernel_seg
 }
 
 impl<
-        K: ToNm<nmk_app::Tstd_Tuple2_1d799ad8> + Ord,
-        V: ToNm<nmk_app::Tstrata_kernel_segments_Batch>,
-    > ToNm<nmk_app::Tstd_Map_7d548e85> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_7d548e85 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_7d548e85 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_a59ed162 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstd_Tuple2_1d799ad8> + Ord,
         V: OfNm<nmk_app::Tstrata_kernel_segments_Batch>,
     > OfNm<nmk_app::Tstd_Map_7d548e85> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_7d548e85) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstd_Tuple2_1d799ad8> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_kernel_segments_Batch>,
-    > OfNm<nmk_app::Tstd_Map_7d548e85> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_7d548e85) -> Self {
         n.f_0
@@ -2056,43 +1120,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_ObjectTypeId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_ObjectTypeDef>,
-    > ToNm<nmk_app::Tstd_Map_8000f1a8> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_8000f1a8 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_8000f1a8 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_bb2985d5 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_ObjectTypeId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_ObjectTypeDef>,
     > OfNm<nmk_app::Tstd_Map_8000f1a8> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_8000f1a8) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_ObjectTypeId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_ObjectTypeDef>,
-    > OfNm<nmk_app::Tstd_Map_8000f1a8> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_8000f1a8) -> Self {
         n.f_0
@@ -2119,40 +1149,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_QueryId>, V: ToNm<nmk_app::Tstrata_types_Que
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_QueryId> + Ord, V: ToNm<nmk_app::Tstrata_types_QueryDef>>
-    ToNm<nmk_app::Tstd_Map_83000ed9> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_83000ed9 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_83000ed9 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_81d8a9a3 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_QueryId> + Ord, V: OfNm<nmk_app::Tstrata_types_QueryDef>>
     OfNm<nmk_app::Tstd_Map_83000ed9> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_83000ed9) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_QueryId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_QueryDef>,
-    > OfNm<nmk_app::Tstd_Map_83000ed9> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_83000ed9) -> Self {
         n.f_0
@@ -2182,43 +1180,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_SettingId> + Ord,
-        V: ToNm<nmk_app::Tstrata_kernel_settings_PlatformLevel>,
-    > ToNm<nmk_app::Tstd_Map_86853304> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_86853304 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_86853304 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_8bd67f02 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_SettingId> + Ord,
         V: OfNm<nmk_app::Tstrata_kernel_settings_PlatformLevel>,
     > OfNm<nmk_app::Tstd_Map_86853304> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_86853304) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_SettingId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_kernel_settings_PlatformLevel>,
-    > OfNm<nmk_app::Tstd_Map_86853304> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_86853304) -> Self {
         n.f_0
@@ -2248,43 +1212,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_ProductId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_InstalledProduct>,
-    > ToNm<nmk_app::Tstd_Map_876041ad> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_876041ad {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_876041ad {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_e24709cc {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_ProductId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_InstalledProduct>,
     > OfNm<nmk_app::Tstd_Map_876041ad> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_876041ad) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_ProductId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_InstalledProduct>,
-    > OfNm<nmk_app::Tstd_Map_876041ad> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_876041ad) -> Self {
         n.f_0
@@ -2314,43 +1244,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_TemplateId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_MailTemplateDecl>,
-    > ToNm<nmk_app::Tstd_Map_89c59361> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_89c59361 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_89c59361 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_e0dbabe7 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_TemplateId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_MailTemplateDecl>,
     > OfNm<nmk_app::Tstd_Map_89c59361> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_89c59361) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_TemplateId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_MailTemplateDecl>,
-    > OfNm<nmk_app::Tstd_Map_89c59361> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_89c59361) -> Self {
         n.f_0
@@ -2377,38 +1273,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_WorkflowId>, V: ToNm<Arc<str>>> ToNm<nmk_app
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_WorkflowId> + Ord, V: ToNm<Arc<str>>>
-    ToNm<nmk_app::Tstd_Map_8ccc5199> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_8ccc5199 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_8ccc5199 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_a5ce7670 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_WorkflowId> + Ord, V: OfNm<Arc<str>>>
     OfNm<nmk_app::Tstd_Map_8ccc5199> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_8ccc5199) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<nmk_app::Tstrata_types_WorkflowId> + std::hash::Hash + Eq, V: OfNm<Arc<str>>>
-    OfNm<nmk_app::Tstd_Map_8ccc5199> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_8ccc5199) -> Self {
         n.f_0
@@ -2438,43 +1304,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_LedgerUnit> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_LedgerUnitDecl>,
-    > ToNm<nmk_app::Tstd_Map_918c0c4a> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_918c0c4a {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_918c0c4a {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_6b78a7a0 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_LedgerUnit> + Ord,
         V: OfNm<nmk_app::Tstrata_types_LedgerUnitDecl>,
     > OfNm<nmk_app::Tstd_Map_918c0c4a> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_918c0c4a) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_LedgerUnit> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_LedgerUnitDecl>,
-    > OfNm<nmk_app::Tstd_Map_918c0c4a> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_918c0c4a) -> Self {
         n.f_0
@@ -2501,40 +1333,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<Arc<Vec<nmk_app::Tstrata_types_LedgerEntry>>>>
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<Arc<Vec<nmk_app::Tstrata_types_LedgerEntry>>>>
-    ToNm<nmk_app::Tstd_Map_928d38c4> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_928d38c4 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_928d38c4 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_9239d91d {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<Arc<Vec<nmk_app::Tstrata_types_LedgerEntry>>>>
     OfNm<nmk_app::Tstd_Map_928d38c4> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_928d38c4) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<Arc<str>> + std::hash::Hash + Eq,
-        V: OfNm<Arc<Vec<nmk_app::Tstrata_types_LedgerEntry>>>,
-    > OfNm<nmk_app::Tstd_Map_928d38c4> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_928d38c4) -> Self {
         n.f_0
@@ -2562,43 +1362,9 @@ impl<K: ToNm<nmk_app::Tstrata_types_TriggerId>, V: ToNm<nmk_app::Tstrata_types_T
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_TriggerId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_TriggerDef>,
-    > ToNm<nmk_app::Tstd_Map_a25d6b91> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_a25d6b91 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_a25d6b91 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_54c62a41 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_TriggerId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_TriggerDef>,
     > OfNm<nmk_app::Tstd_Map_a25d6b91> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_a25d6b91) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_TriggerId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_TriggerDef>,
-    > OfNm<nmk_app::Tstd_Map_a25d6b91> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_a25d6b91) -> Self {
         n.f_0
@@ -2625,40 +1391,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_ObjectTypeId>, V: ToNm<nmk_app::Tstd_Set_9f8
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_ObjectTypeId> + Ord, V: ToNm<nmk_app::Tstd_Set_9f8c6afd>>
-    ToNm<nmk_app::Tstd_Map_b1363a86> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_b1363a86 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_b1363a86 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_b29f2922 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_ObjectTypeId> + Ord, V: OfNm<nmk_app::Tstd_Set_9f8c6afd>>
     OfNm<nmk_app::Tstd_Map_b1363a86> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_b1363a86) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_ObjectTypeId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstd_Set_9f8c6afd>,
-    > OfNm<nmk_app::Tstd_Map_b1363a86> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_b1363a86) -> Self {
         n.f_0
@@ -2685,38 +1419,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstd_Tuple2_0f71ec24>> ToNm<nmk_app::Ts
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstd_Tuple2_0f71ec24>>
-    ToNm<nmk_app::Tstd_Map_b2ba5ea5> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_b2ba5ea5 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_b2ba5ea5 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_9ec58984 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstd_Tuple2_0f71ec24>>
     OfNm<nmk_app::Tstd_Map_b2ba5ea5> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_b2ba5ea5) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstd_Tuple2_0f71ec24>>
-    OfNm<nmk_app::Tstd_Map_b2ba5ea5> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_b2ba5ea5) -> Self {
         n.f_0
@@ -2744,43 +1448,9 @@ impl<K: ToNm<nmk_app::Tstrata_types_HoldRuleId>, V: ToNm<nmk_app::Tstrata_types_
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_HoldRuleId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_HoldRule>,
-    > ToNm<nmk_app::Tstd_Map_b34b1416> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_b34b1416 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_b34b1416 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_01560dd5 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_HoldRuleId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_HoldRule>,
     > OfNm<nmk_app::Tstd_Map_b34b1416> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_b34b1416) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_HoldRuleId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_HoldRule>,
-    > OfNm<nmk_app::Tstd_Map_b34b1416> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_b34b1416) -> Self {
         n.f_0
@@ -2810,43 +1480,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_kernel_dependencies_DependentId> + Ord,
-        V: ToNm<nmk_app::Tstrata_kernel_dependencies_Reads>,
-    > ToNm<nmk_app::Tstd_Map_b4bd2290> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_b4bd2290 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_b4bd2290 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_b38f3760 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId> + Ord,
         V: OfNm<nmk_app::Tstrata_kernel_dependencies_Reads>,
     > OfNm<nmk_app::Tstd_Map_b4bd2290> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_b4bd2290) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_kernel_dependencies_Reads>,
-    > OfNm<nmk_app::Tstd_Map_b4bd2290> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_b4bd2290) -> Self {
         n.f_0
@@ -2873,40 +1509,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_PrincipalId>, V: ToNm<nmk_app::Tstd_Set_a4e5
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_PrincipalId> + Ord, V: ToNm<nmk_app::Tstd_Set_a4e5261e>>
-    ToNm<nmk_app::Tstd_Map_b4c7e4e8> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_b4c7e4e8 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_b4c7e4e8 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_2e9cfd43 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_PrincipalId> + Ord, V: OfNm<nmk_app::Tstd_Set_a4e5261e>>
     OfNm<nmk_app::Tstd_Map_b4c7e4e8> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_b4c7e4e8) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_PrincipalId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstd_Set_a4e5261e>,
-    > OfNm<nmk_app::Tstd_Map_b4c7e4e8> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_b4c7e4e8) -> Self {
         n.f_0
@@ -2933,40 +1537,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_RecordId>, V: ToNm<nmk_app::Tstrata_types_Re
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_RecordId> + Ord, V: ToNm<nmk_app::Tstrata_types_Record>>
-    ToNm<nmk_app::Tstd_Map_b6bfd7da> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_b6bfd7da {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_b6bfd7da {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_6f32a235 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_RecordId> + Ord, V: OfNm<nmk_app::Tstrata_types_Record>>
     OfNm<nmk_app::Tstd_Map_b6bfd7da> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_b6bfd7da) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_RecordId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_Record>,
-    > OfNm<nmk_app::Tstd_Map_b6bfd7da> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_b6bfd7da) -> Self {
         n.f_0
@@ -2994,43 +1566,9 @@ impl<K: ToNm<nmk_app::Tstrata_types_FieldId>, V: ToNm<nmk_app::Tstrata_types_UiF
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_FieldId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_UiFieldDisplay>,
-    > ToNm<nmk_app::Tstd_Map_b6eb4a85> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_b6eb4a85 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_b6eb4a85 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_36398dd8 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_FieldId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_UiFieldDisplay>,
     > OfNm<nmk_app::Tstd_Map_b6eb4a85> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_b6eb4a85) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_FieldId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_UiFieldDisplay>,
-    > OfNm<nmk_app::Tstd_Map_b6eb4a85> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_b6eb4a85) -> Self {
         n.f_0
@@ -3057,40 +1595,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_SegmentId>, V: ToNm<nmk_app::Tstd_Option_dc9
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_SegmentId> + Ord, V: ToNm<nmk_app::Tstd_Option_dc91a3d8>>
-    ToNm<nmk_app::Tstd_Map_b7f1bec7> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_b7f1bec7 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_b7f1bec7 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_c648422f {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_SegmentId> + Ord, V: OfNm<nmk_app::Tstd_Option_dc91a3d8>>
     OfNm<nmk_app::Tstd_Map_b7f1bec7> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_b7f1bec7) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_SegmentId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstd_Option_dc91a3d8>,
-    > OfNm<nmk_app::Tstd_Map_b7f1bec7> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_b7f1bec7) -> Self {
         n.f_0
@@ -3120,43 +1626,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_InvitationId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_InvitationDef>,
-    > ToNm<nmk_app::Tstd_Map_ba2d27d0> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_ba2d27d0 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_ba2d27d0 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_b2b1ccab {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_InvitationId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_InvitationDef>,
     > OfNm<nmk_app::Tstd_Map_ba2d27d0> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_ba2d27d0) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_InvitationId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_InvitationDef>,
-    > OfNm<nmk_app::Tstd_Map_ba2d27d0> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_ba2d27d0) -> Self {
         n.f_0
@@ -3183,38 +1655,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_ArgSource>> ToNm<nmk_app:
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_ArgSource>>
-    ToNm<nmk_app::Tstd_Map_be31dcb4> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_be31dcb4 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_be31dcb4 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_ee79482c {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_ArgSource>>
     OfNm<nmk_app::Tstd_Map_be31dcb4> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_be31dcb4) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_ArgSource>>
-    OfNm<nmk_app::Tstd_Map_be31dcb4> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_be31dcb4) -> Self {
         n.f_0
@@ -3241,40 +1683,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_PolicyId>, V: ToNm<nmk_app::Tstrata_types_Po
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_PolicyId> + Ord, V: ToNm<nmk_app::Tstrata_types_PolicyDef>>
-    ToNm<nmk_app::Tstd_Map_c09b7cca> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_c09b7cca {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_c09b7cca {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_a242547d {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_PolicyId> + Ord, V: OfNm<nmk_app::Tstrata_types_PolicyDef>>
     OfNm<nmk_app::Tstd_Map_c09b7cca> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_c09b7cca) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_PolicyId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_PolicyDef>,
-    > OfNm<nmk_app::Tstd_Map_c09b7cca> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_c09b7cca) -> Self {
         n.f_0
@@ -3302,43 +1712,9 @@ impl<K: ToNm<nmk_app::Tstrata_types_WorkflowId>, V: ToNm<nmk_app::Tstrata_types_
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_WorkflowId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_WorkflowDef>,
-    > ToNm<nmk_app::Tstd_Map_c971934e> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_c971934e {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_c971934e {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_05976207 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_WorkflowId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_WorkflowDef>,
     > OfNm<nmk_app::Tstd_Map_c971934e> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_c971934e) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_WorkflowId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_WorkflowDef>,
-    > OfNm<nmk_app::Tstd_Map_c971934e> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_c971934e) -> Self {
         n.f_0
@@ -3366,43 +1742,9 @@ impl<K: ToNm<nmk_app::Tstrata_types_SettingId>, V: ToNm<nmk_app::Tstrata_types_S
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_SettingId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_SettingDef>,
-    > ToNm<nmk_app::Tstd_Map_ca3cda9c> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_ca3cda9c {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_ca3cda9c {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_ce2945c9 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_SettingId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_SettingDef>,
     > OfNm<nmk_app::Tstd_Map_ca3cda9c> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_ca3cda9c) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_SettingId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_SettingDef>,
-    > OfNm<nmk_app::Tstd_Map_ca3cda9c> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_ca3cda9c) -> Self {
         n.f_0
@@ -3429,38 +1771,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_RowMark>> ToNm<nmk_app::T
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_RowMark>>
-    ToNm<nmk_app::Tstd_Map_cca7c101> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_cca7c101 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_cca7c101 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_5e3756a3 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_RowMark>>
     OfNm<nmk_app::Tstd_Map_cca7c101> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_cca7c101) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_RowMark>>
-    OfNm<nmk_app::Tstd_Map_cca7c101> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_cca7c101) -> Self {
         n.f_0
@@ -3487,38 +1799,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_Expr>> ToNm<nmk_app::Tstd
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_Expr>> ToNm<nmk_app::Tstd_Map_ce0fae1e>
-    for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_ce0fae1e {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_ce0fae1e {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_f8850f8a {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_Expr>> OfNm<nmk_app::Tstd_Map_ce0fae1e>
     for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_ce0fae1e) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_Expr>>
-    OfNm<nmk_app::Tstd_Map_ce0fae1e> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_ce0fae1e) -> Self {
         n.f_0
@@ -3548,43 +1830,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_CapabilityName> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_CapabilityDef>,
-    > ToNm<nmk_app::Tstd_Map_d4f4b733> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_d4f4b733 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_d4f4b733 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_50e573b2 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_CapabilityName> + Ord,
         V: OfNm<nmk_app::Tstrata_types_CapabilityDef>,
     > OfNm<nmk_app::Tstd_Map_d4f4b733> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_d4f4b733) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_CapabilityName> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_CapabilityDef>,
-    > OfNm<nmk_app::Tstd_Map_d4f4b733> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_d4f4b733) -> Self {
         n.f_0
@@ -3611,40 +1859,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_RoleId>, V: ToNm<nmk_app::Tstrata_types_Role
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_RoleId> + Ord, V: ToNm<nmk_app::Tstrata_types_RoleDef>>
-    ToNm<nmk_app::Tstd_Map_d57eb5a3> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_d57eb5a3 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_d57eb5a3 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_243d0800 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_RoleId> + Ord, V: OfNm<nmk_app::Tstrata_types_RoleDef>>
     OfNm<nmk_app::Tstd_Map_d57eb5a3> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_d57eb5a3) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_RoleId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_RoleDef>,
-    > OfNm<nmk_app::Tstd_Map_d57eb5a3> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_d57eb5a3) -> Self {
         n.f_0
@@ -3671,38 +1887,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_SettingOverride>>
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_SettingOverride>>
-    ToNm<nmk_app::Tstd_Map_dc9deafb> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_dc9deafb {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_dc9deafb {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_34a61b54 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_SettingOverride>>
     OfNm<nmk_app::Tstd_Map_dc9deafb> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_dc9deafb) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_SettingOverride>>
-    OfNm<nmk_app::Tstd_Map_dc9deafb> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_dc9deafb) -> Self {
         n.f_0
@@ -3729,38 +1915,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_SummaryState>>
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_SummaryState>>
-    ToNm<nmk_app::Tstd_Map_e0bd5aa4> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_e0bd5aa4 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_e0bd5aa4 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_10cbc939 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_SummaryState>>
     OfNm<nmk_app::Tstd_Map_e0bd5aa4> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_e0bd5aa4) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_SummaryState>>
-    OfNm<nmk_app::Tstd_Map_e0bd5aa4> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_e0bd5aa4) -> Self {
         n.f_0
@@ -3787,40 +1943,8 @@ impl<K: ToNm<nmk_app::Tstd_Tuple2_8b48a8ec>, V: ToNm<nmk_app::Tstrata_types_Time
     }
 }
 
-impl<K: ToNm<nmk_app::Tstd_Tuple2_8b48a8ec> + Ord, V: ToNm<nmk_app::Tstrata_types_Timestamp>>
-    ToNm<nmk_app::Tstd_Map_e1df743a> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_e1df743a {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_e1df743a {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_c7fbaf3f {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstd_Tuple2_8b48a8ec> + Ord, V: OfNm<nmk_app::Tstrata_types_Timestamp>>
     OfNm<nmk_app::Tstd_Map_e1df743a> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_e1df743a) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstd_Tuple2_8b48a8ec> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_Timestamp>,
-    > OfNm<nmk_app::Tstd_Map_e1df743a> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_e1df743a) -> Self {
         n.f_0
@@ -3847,38 +1971,8 @@ impl<K: ToNm<nmk_app::Tstrata_types_SettingId>, V: ToNm<u64>> ToNm<nmk_app::Tstd
     }
 }
 
-impl<K: ToNm<nmk_app::Tstrata_types_SettingId> + Ord, V: ToNm<u64>> ToNm<nmk_app::Tstd_Map_e27ac76d>
-    for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_e27ac76d {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_e27ac76d {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_b1f478a3 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstrata_types_SettingId> + Ord, V: OfNm<u64>> OfNm<nmk_app::Tstd_Map_e27ac76d>
     for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_e27ac76d) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<nmk_app::Tstrata_types_SettingId> + std::hash::Hash + Eq, V: OfNm<u64>>
-    OfNm<nmk_app::Tstd_Map_e27ac76d> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_e27ac76d) -> Self {
         n.f_0
@@ -3905,40 +1999,8 @@ impl<K: ToNm<nmk_app::Tstd_Tuple2_8f02d251>, V: ToNm<nmk_app::Tstd_Tuple2_e9b276
     }
 }
 
-impl<K: ToNm<nmk_app::Tstd_Tuple2_8f02d251> + Ord, V: ToNm<nmk_app::Tstd_Tuple2_e9b2764b>>
-    ToNm<nmk_app::Tstd_Map_e50d5185> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_e50d5185 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_e50d5185 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_d518395d {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<nmk_app::Tstd_Tuple2_8f02d251> + Ord, V: OfNm<nmk_app::Tstd_Tuple2_e9b2764b>>
     OfNm<nmk_app::Tstd_Map_e50d5185> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_e50d5185) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstd_Tuple2_8f02d251> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstd_Tuple2_e9b2764b>,
-    > OfNm<nmk_app::Tstd_Map_e50d5185> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_e50d5185) -> Self {
         n.f_0
@@ -3965,40 +2027,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_kernel_summary_Declared>>
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_kernel_summary_Declared>>
-    ToNm<nmk_app::Tstd_Map_e838bb02> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_e838bb02 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_e838bb02 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_adeac801 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_kernel_summary_Declared>>
     OfNm<nmk_app::Tstd_Map_e838bb02> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_e838bb02) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<Arc<str>> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_kernel_summary_Declared>,
-    > OfNm<nmk_app::Tstd_Map_e838bb02> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_e838bb02) -> Self {
         n.f_0
@@ -4026,43 +2056,9 @@ impl<K: ToNm<nmk_app::Tstd_Tuple2_c10e9fdf>, V: ToNm<nmk_app::Tstrata_kernel_seg
 }
 
 impl<
-        K: ToNm<nmk_app::Tstd_Tuple2_c10e9fdf> + Ord,
-        V: ToNm<nmk_app::Tstrata_kernel_segments_Wake>,
-    > ToNm<nmk_app::Tstd_Map_ea03e5d9> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_ea03e5d9 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_ea03e5d9 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_1bd63e95 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstd_Tuple2_c10e9fdf> + Ord,
         V: OfNm<nmk_app::Tstrata_kernel_segments_Wake>,
     > OfNm<nmk_app::Tstd_Map_ea03e5d9> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_ea03e5d9) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstd_Tuple2_c10e9fdf> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_kernel_segments_Wake>,
-    > OfNm<nmk_app::Tstd_Map_ea03e5d9> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_ea03e5d9) -> Self {
         n.f_0
@@ -4092,43 +2088,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstd_Tuple2_da862ef4> + Ord,
-        V: ToNm<nmk_app::Tstrata_kernel_subject_export_ExportedRecord>,
-    > ToNm<nmk_app::Tstd_Map_ede541c9> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_ede541c9 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_ede541c9 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_7d0e3ea6 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstd_Tuple2_da862ef4> + Ord,
         V: OfNm<nmk_app::Tstrata_kernel_subject_export_ExportedRecord>,
     > OfNm<nmk_app::Tstd_Map_ede541c9> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_ede541c9) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstd_Tuple2_da862ef4> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_kernel_subject_export_ExportedRecord>,
-    > OfNm<nmk_app::Tstd_Map_ede541c9> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_ede541c9) -> Self {
         n.f_0
@@ -4158,43 +2120,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstd_Tuple2_8b48a8ec> + Ord,
-        V: ToNm<nmk_app::Tstrata_kernel_segments_Membership>,
-    > ToNm<nmk_app::Tstd_Map_f61abbab> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_f61abbab {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_f61abbab {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_e9b0dce8 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstd_Tuple2_8b48a8ec> + Ord,
         V: OfNm<nmk_app::Tstrata_kernel_segments_Membership>,
     > OfNm<nmk_app::Tstd_Map_f61abbab> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_f61abbab) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstd_Tuple2_8b48a8ec> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_kernel_segments_Membership>,
-    > OfNm<nmk_app::Tstd_Map_f61abbab> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_f61abbab) -> Self {
         n.f_0
@@ -4224,43 +2152,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstd_Tuple2_8c5ecf16> + Ord,
-        V: ToNm<nmk_app::Tstrata_kernel_evolution_Projection>,
-    > ToNm<nmk_app::Tstd_Map_f6f6da5f> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_f6f6da5f {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_f6f6da5f {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_7892ccf0 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstd_Tuple2_8c5ecf16> + Ord,
         V: OfNm<nmk_app::Tstrata_kernel_evolution_Projection>,
     > OfNm<nmk_app::Tstd_Map_f6f6da5f> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_f6f6da5f) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstd_Tuple2_8c5ecf16> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_kernel_evolution_Projection>,
-    > OfNm<nmk_app::Tstd_Map_f6f6da5f> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_f6f6da5f) -> Self {
         n.f_0
@@ -4290,43 +2184,9 @@ impl<
 }
 
 impl<
-        K: ToNm<nmk_app::Tstrata_types_SeparationId> + Ord,
-        V: ToNm<nmk_app::Tstrata_types_SeparationDef>,
-    > ToNm<nmk_app::Tstd_Map_f76c967d> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_f76c967d {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_f76c967d {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_88be949b {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<
         K: OfNm<nmk_app::Tstrata_types_SeparationId> + Ord,
         V: OfNm<nmk_app::Tstrata_types_SeparationDef>,
     > OfNm<nmk_app::Tstd_Map_f76c967d> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_f76c967d) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<
-        K: OfNm<nmk_app::Tstrata_types_SeparationId> + std::hash::Hash + Eq,
-        V: OfNm<nmk_app::Tstrata_types_SeparationDef>,
-    > OfNm<nmk_app::Tstd_Map_f76c967d> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_f76c967d) -> Self {
         n.f_0
@@ -4351,38 +2211,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<Arc<str>>> ToNm<nmk_app::Tstd_Map_f7883c28> for 
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<Arc<str>>> ToNm<nmk_app::Tstd_Map_f7883c28>
-    for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_f7883c28 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_f7883c28 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_c93ae201 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<Arc<str>>> OfNm<nmk_app::Tstd_Map_f7883c28>
     for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_f7883c28) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<Arc<str>>> OfNm<nmk_app::Tstd_Map_f7883c28>
-    for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_f7883c28) -> Self {
         n.f_0
@@ -4409,38 +2239,8 @@ impl<K: ToNm<Arc<str>>, V: ToNm<nmk_app::Tstrata_types_ViewSection>>
     }
 }
 
-impl<K: ToNm<Arc<str>> + Ord, V: ToNm<nmk_app::Tstrata_types_ViewSection>>
-    ToNm<nmk_app::Tstd_Map_fbadeb07> for HashMap<K, V>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Map_fbadeb07 {
-        let mut es: Vec<(&K, &V)> = self.iter().collect();
-        es.sort_by(|a, b| a.0.cmp(b.0));
-        nmk_app::Tstd_Map_fbadeb07 {
-            f_0: Arc::new(
-                es.into_iter()
-                    .map(|(k, v)| nmk_app::Tstd_Tuple2_12d38a66 {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
 impl<K: OfNm<Arc<str>> + Ord, V: OfNm<nmk_app::Tstrata_types_ViewSection>>
     OfNm<nmk_app::Tstd_Map_fbadeb07> for BTreeMap<K, V>
-{
-    fn of_nm(n: &nmk_app::Tstd_Map_fbadeb07) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
-impl<K: OfNm<Arc<str>> + std::hash::Hash + Eq, V: OfNm<nmk_app::Tstrata_types_ViewSection>>
-    OfNm<nmk_app::Tstd_Map_fbadeb07> for HashMap<K, V>
 {
     fn of_nm(n: &nmk_app::Tstd_Map_fbadeb07) -> Self {
         n.f_0
@@ -7328,28 +5128,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_PrincipalId>> ToNm<nmk_app::Tstd_Set_129b97b
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_PrincipalId> + Ord> ToNm<nmk_app::Tstd_Set_129b97bf>
-    for HashSet<T>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Set_129b97bf {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_129b97bf {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_PrincipalId> + Ord> OfNm<nmk_app::Tstd_Set_129b97bf>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_129b97bf) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_PrincipalId> + std::hash::Hash + Eq>
-    OfNm<nmk_app::Tstd_Set_129b97bf> for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_129b97bf) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7364,25 +5144,7 @@ impl<T: ToNm<nmk_app::Tstrata_types_Grant>> ToNm<nmk_app::Tstd_Set_1aa56dfa> for
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_Grant> + Ord> ToNm<nmk_app::Tstd_Set_1aa56dfa> for HashSet<T> {
-    fn to_nm(&self) -> nmk_app::Tstd_Set_1aa56dfa {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_1aa56dfa {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_Grant> + Ord> OfNm<nmk_app::Tstd_Set_1aa56dfa> for BTreeSet<T> {
-    fn of_nm(n: &nmk_app::Tstd_Set_1aa56dfa) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_Grant> + std::hash::Hash + Eq> OfNm<nmk_app::Tstd_Set_1aa56dfa>
-    for HashSet<T>
-{
     fn of_nm(n: &nmk_app::Tstd_Set_1aa56dfa) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
     }
@@ -7396,23 +5158,7 @@ impl<T: ToNm<Arc<str>>> ToNm<nmk_app::Tstd_Set_284063f7> for BTreeSet<T> {
     }
 }
 
-impl<T: ToNm<Arc<str>> + Ord> ToNm<nmk_app::Tstd_Set_284063f7> for HashSet<T> {
-    fn to_nm(&self) -> nmk_app::Tstd_Set_284063f7 {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_284063f7 {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<Arc<str>> + Ord> OfNm<nmk_app::Tstd_Set_284063f7> for BTreeSet<T> {
-    fn of_nm(n: &nmk_app::Tstd_Set_284063f7) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<Arc<str>> + std::hash::Hash + Eq> OfNm<nmk_app::Tstd_Set_284063f7> for HashSet<T> {
     fn of_nm(n: &nmk_app::Tstd_Set_284063f7) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
     }
@@ -7426,28 +5172,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_StateNeed>> ToNm<nmk_app::Tstd_Set_434a496e>
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_StateNeed> + Ord> ToNm<nmk_app::Tstd_Set_434a496e>
-    for HashSet<T>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Set_434a496e {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_434a496e {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_StateNeed> + Ord> OfNm<nmk_app::Tstd_Set_434a496e>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_434a496e) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_StateNeed> + std::hash::Hash + Eq>
-    OfNm<nmk_app::Tstd_Set_434a496e> for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_434a496e) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7462,26 +5188,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_Action>> ToNm<nmk_app::Tstd_Set_52c34521> fo
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_Action> + Ord> ToNm<nmk_app::Tstd_Set_52c34521> for HashSet<T> {
-    fn to_nm(&self) -> nmk_app::Tstd_Set_52c34521 {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_52c34521 {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_Action> + Ord> OfNm<nmk_app::Tstd_Set_52c34521>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_52c34521) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_Action> + std::hash::Hash + Eq> OfNm<nmk_app::Tstd_Set_52c34521>
-    for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_52c34521) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7496,28 +5204,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_FieldId>> ToNm<nmk_app::Tstd_Set_9f8c6afd> f
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_FieldId> + Ord> ToNm<nmk_app::Tstd_Set_9f8c6afd>
-    for HashSet<T>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Set_9f8c6afd {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_9f8c6afd {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_FieldId> + Ord> OfNm<nmk_app::Tstd_Set_9f8c6afd>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_9f8c6afd) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_FieldId> + std::hash::Hash + Eq>
-    OfNm<nmk_app::Tstd_Set_9f8c6afd> for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_9f8c6afd) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7532,26 +5220,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_RoleId>> ToNm<nmk_app::Tstd_Set_a4e5261e> fo
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_RoleId> + Ord> ToNm<nmk_app::Tstd_Set_a4e5261e> for HashSet<T> {
-    fn to_nm(&self) -> nmk_app::Tstd_Set_a4e5261e {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_a4e5261e {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_RoleId> + Ord> OfNm<nmk_app::Tstd_Set_a4e5261e>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_a4e5261e) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_RoleId> + std::hash::Hash + Eq> OfNm<nmk_app::Tstd_Set_a4e5261e>
-    for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_a4e5261e) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7568,28 +5238,8 @@ impl<T: ToNm<nmk_app::Tstrata_kernel_dependencies_DependentId>> ToNm<nmk_app::Ts
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_kernel_dependencies_DependentId> + Ord>
-    ToNm<nmk_app::Tstd_Set_af8caed9> for HashSet<T>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Set_af8caed9 {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_af8caed9 {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId> + Ord>
     OfNm<nmk_app::Tstd_Set_af8caed9> for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_af8caed9) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId> + std::hash::Hash + Eq>
-    OfNm<nmk_app::Tstd_Set_af8caed9> for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_af8caed9) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7604,26 +5254,8 @@ impl<T: ToNm<nmk_app::Tstd_Tuple2_8f02d251>> ToNm<nmk_app::Tstd_Set_bdc8c710> fo
     }
 }
 
-impl<T: ToNm<nmk_app::Tstd_Tuple2_8f02d251> + Ord> ToNm<nmk_app::Tstd_Set_bdc8c710> for HashSet<T> {
-    fn to_nm(&self) -> nmk_app::Tstd_Set_bdc8c710 {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_bdc8c710 {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstd_Tuple2_8f02d251> + Ord> OfNm<nmk_app::Tstd_Set_bdc8c710>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_bdc8c710) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstd_Tuple2_8f02d251> + std::hash::Hash + Eq> OfNm<nmk_app::Tstd_Set_bdc8c710>
-    for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_bdc8c710) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7640,28 +5272,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_SettingLevel>> ToNm<nmk_app::Tstd_Set_be3942
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_SettingLevel> + Ord> ToNm<nmk_app::Tstd_Set_be3942e6>
-    for HashSet<T>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Set_be3942e6 {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_be3942e6 {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_SettingLevel> + Ord> OfNm<nmk_app::Tstd_Set_be3942e6>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_be3942e6) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_SettingLevel> + std::hash::Hash + Eq>
-    OfNm<nmk_app::Tstd_Set_be3942e6> for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_be3942e6) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7676,28 +5288,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_RecordId>> ToNm<nmk_app::Tstd_Set_bfa29576> 
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_RecordId> + Ord> ToNm<nmk_app::Tstd_Set_bfa29576>
-    for HashSet<T>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Set_bfa29576 {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_bfa29576 {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_RecordId> + Ord> OfNm<nmk_app::Tstd_Set_bfa29576>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_bfa29576) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_RecordId> + std::hash::Hash + Eq>
-    OfNm<nmk_app::Tstd_Set_bfa29576> for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_bfa29576) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7714,28 +5306,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_ObjectAction>> ToNm<nmk_app::Tstd_Set_ce3f58
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_ObjectAction> + Ord> ToNm<nmk_app::Tstd_Set_ce3f58bf>
-    for HashSet<T>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Set_ce3f58bf {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_ce3f58bf {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_ObjectAction> + Ord> OfNm<nmk_app::Tstd_Set_ce3f58bf>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_ce3f58bf) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_ObjectAction> + std::hash::Hash + Eq>
-    OfNm<nmk_app::Tstd_Set_ce3f58bf> for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_ce3f58bf) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7750,28 +5322,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_SettingId>> ToNm<nmk_app::Tstd_Set_d0358b3b>
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_SettingId> + Ord> ToNm<nmk_app::Tstd_Set_d0358b3b>
-    for HashSet<T>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Set_d0358b3b {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_d0358b3b {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_SettingId> + Ord> OfNm<nmk_app::Tstd_Set_d0358b3b>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_d0358b3b) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_SettingId> + std::hash::Hash + Eq>
-    OfNm<nmk_app::Tstd_Set_d0358b3b> for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_d0358b3b) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
@@ -7788,28 +5340,8 @@ impl<T: ToNm<nmk_app::Tstrata_types_ObjectTypeId>> ToNm<nmk_app::Tstd_Set_ea0251
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_ObjectTypeId> + Ord> ToNm<nmk_app::Tstd_Set_ea0251ef>
-    for HashSet<T>
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Set_ea0251ef {
-        let mut es: Vec<&T> = self.iter().collect();
-        es.sort();
-        nmk_app::Tstd_Set_ea0251ef {
-            f_0: Arc::new(es.into_iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
 impl<T: OfNm<nmk_app::Tstrata_types_ObjectTypeId> + Ord> OfNm<nmk_app::Tstd_Set_ea0251ef>
     for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_ea0251ef) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_ObjectTypeId> + std::hash::Hash + Eq>
-    OfNm<nmk_app::Tstd_Set_ea0251ef> for HashSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_ea0251ef) -> Self {
         n.f_0.iter().map(T::of_nm).collect()

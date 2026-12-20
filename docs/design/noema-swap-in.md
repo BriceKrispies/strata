@@ -116,3 +116,29 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
   there); no kernel export reaches them.
 - **Agreement after the swap.** A swapped function's Rust body is gone, so `agree.py` can no longer
   record its calls from Rust: its agreement evidence is what was recorded before the swap.
+
+### Purity (KRN-012): an owner decision before this can merge
+
+`crates/verification/tests/purity.rs` holds the kernel to an exact dependency list and scans its
+source for ambient capabilities. After the swap:
+
+- `the_kernel_names_no_ambient_capability` passes. The bridge first named `HashMap`/`HashSet`
+  (conversions the kernel never used); the generator now refuses those types, so the scanned
+  source stays clean.
+- `the_kernel_depends_only_on_serialisation_hashing_and_its_generated_types` **fails**: the kernel
+  now depends on `nmk_app`, `nmk_rt` (the emitted code) and `uuid` (already in model-core's
+  allowance; the bridge's `Uuid` conversion must live in the kernel). The test is left as it is,
+  because widening it changes a decided requirement.
+- The emitted crates would not pass the scan themselves: `nmk_rt` keeps thread-local state for
+  fuel, allocation counting, the depth stack and the lazy-value cache (`thread_local!`, `Cell`,
+  `RefCell`, a `HashMap` cache that is sorted before any iteration that matters), and `nmk_std` and
+  several namespace crates hold `thread_local!` constants. None of it reaches I/O, the clock or
+  randomness, and the bridge sets fuel to `u64::MAX` on every call, but it is global mutable state
+  in the KRN-012 sense.
+
+The decision for the owner: either (a) KRN-012 admits the emitted runtime as a named exception,
+with a scan of the emitted crates that allows exactly the runtime's thread-local counters and
+caches (and a requirement on Noema that the emitted runtime's state is unobservable in results),
+or (b) the emitter offers a mode without that state (constants computed eagerly, no fuel or lazy
+cache), and the scan extends unchanged to the emitted crates. Until then the branch fails that one
+test.
