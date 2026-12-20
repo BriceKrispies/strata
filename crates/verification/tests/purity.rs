@@ -275,12 +275,90 @@ fn the_kernel_depends_only_on_serialisation_hashing_and_its_generated_types() {
             // (docs/decisions.md D22): normalisation on write and the emoji properties.
             "unicode-normalization",
             "unicode-properties",
+            // The kernel's logic written in Noema and emitted as Rust (WG-7259,
+            // docs/design/noema-swap-in.md; owner decision 2026-12-20): generated code, scanned by
+            // `the_noema_emitted_kernel_names_no_ambient_capability`. uuid converts the model's ids
+            // at the bridge.
+            "nmk_app",
+            "nmk_rt",
+            "uuid",
         ]
     );
     assert_eq!(
         dependencies("substrate"),
         ["strata-kernel", "strata-model-core", "serde", "serde_json"]
     );
+}
+
+/// The tokens the Noema-emitted kernel crates may name, and nothing else of `FORBIDDEN` (owner
+/// decision 2026-12-20, KRN-012): the emitted runtime keeps per-thread state that no caller can
+/// observe in a result: the fuel and allocation counters, the depth stack, and memoised constants
+/// and lazy values, cached in a `thread_local!` `RefCell`/`Cell` and keyed by a `HashMap`/`HashSet`
+/// that is only looked up, never iterated. No file, network, clock, randomness, environment,
+/// process, thread, output or `unsafe` is allowed.
+const EMITTED_RUNTIME_STATE: &[&str] = &["thread_local", "RefCell", "Cell<", "HashMap", "HashSet"];
+
+/// Relative to `crates/`, as `root()` is.
+const EMITTED_KERNEL: &str = "../noema/generated/rust/kernel";
+
+fn emitted_violations() -> Vec<String> {
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(root().join(EMITTED_KERNEL)).unwrap() {
+        let dir = entry.unwrap().path().join("src");
+        if dir.is_dir() {
+            sources(&dir, &mut files);
+        }
+    }
+    assert!(!files.is_empty(), "no emitted kernel crate under {EMITTED_KERNEL}");
+    let mut found = Vec::new();
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        // Every emitted crate root forbids `unsafe` (Noema's Rust target prints it first); that
+        // line is the guarantee, not a use, so it is required and then left out of the scan.
+        let name = file.display().to_string();
+        let text = if file.ends_with("src/lib.rs") {
+            match text.strip_prefix("#![forbid(unsafe_code)]\n") {
+                Some(rest) => format!("\n{rest}"),
+                None => {
+                    found.push(format!("{name}:1: the crate root does not forbid `unsafe`"));
+                    text
+                }
+            }
+        } else {
+            text
+        };
+        found.extend(
+            violations_in(&name, &text)
+                .into_iter()
+                .filter(|v| !EMITTED_RUNTIME_STATE.iter().any(|t| v.contains(&format!("`{t}`")))),
+        );
+    }
+    found
+}
+
+/// Verifies: KRN-012
+/// Inspects: noema/generated/rust/kernel
+#[test]
+fn the_noema_emitted_kernel_names_no_ambient_capability() {
+    let found = emitted_violations();
+    assert!(
+        found.is_empty(),
+        "the Noema-emitted kernel must stay pure:\n{}",
+        found.join("\n")
+    );
+}
+
+/// The exception admits the runtime's state tokens and no other: a clock planted in an emitted
+/// crate's text is still found.
+#[test]
+fn the_emitted_exception_admits_only_the_runtime_state() {
+    let planted = "thread_local! { static X: RefCell<u8> = RefCell::new(0); }\nfn f() { let _ = std::time::Instant::now(); }\n";
+    let found: Vec<String> = violations_in("planted.rs", planted)
+        .into_iter()
+        .filter(|v| !EMITTED_RUNTIME_STATE.iter().any(|t| v.contains(&format!("`{t}`"))))
+        .collect();
+    assert!(found.iter().any(|v| v.contains("std::time")), "{found:?}");
+    assert!(!found.iter().any(|v| v.contains("thread_local")), "{found:?}");
 }
 
 /// Build, dev and target-specific dependency tables are scanned as well: a build script or a
