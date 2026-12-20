@@ -101,6 +101,17 @@ def _lang_texts(spec_dir, types_text, spec_hash):
     return lang_mod.generate(spec_dir, types_text, spec_hash=spec_hash)
 
 
+def _lang_rust_text(spec_dir, spec_hash):
+    """tenant_rule_language.rs: specc's `language::emit` ported in lang/lang_render.py."""
+    from .lang import lang_render
+    from .web_e2e import web as web_mod
+    from .web_e2e.web import specc_header
+    spec = _load_main_spec(spec_dir)
+    files, diagnostics = lang_render.generate(
+        web_mod.web_ir(spec), spec.notes, specc_header("//", spec_hash, True))
+    return files["tenant_rule_language"], {entity: msg for _code, entity, msg in diagnostics}
+
+
 def _load_main_spec(spec_dir):
     from .web_e2e import loader as loader_mod
     return loader_mod.NativeSpec(spec_dir)
@@ -149,7 +160,7 @@ def cmd_generate(args):
     files["crates/model-core/src/functions.rs"] = functions_text
     refusals += [("functions", name, reason) for name, reason in sorted(f_refusals.items())]
 
-    rust_text, _js_text, rust_refusals, _js_refused = _lang_texts(spec_dir, types_text, args.spec_hash)
+    rust_text, rust_refusals = _lang_rust_text(spec_dir, args.spec_hash)
     files["crates/model-core/src/tenant_rule_language.rs"] = rust_text
     refusals += [("lang-rs", name, reason) for name, reason in sorted(rust_refusals.items())]
 
