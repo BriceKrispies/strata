@@ -5072,12 +5072,38 @@ pub struct Checked {
     pub clean: bool,
 }
 
+const STANDARD_AXIOMS: [&str; 3] = ["propext", "Classical.choice", "Quot.sound"];
+
 /// Parse the output of `lake env lean Audit.lean`: its `AXIOMS {"name", "axioms"}` line for every
 /// theorem of a Strata module.
 pub fn parse_audit(output: &str) -> Vec<Checked> {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nmv_app::nm_export_lean__parse_audit(crate::nm_bridge::to(output))
-    }))
+    #[derive(Deserialize)]
+    struct Row {
+        name: String,
+        axioms: Vec<String>,
+    }
+    output
+        .lines()
+        .filter_map(|line| {
+            let json = line.strip_prefix("AXIOMS ")?;
+            let Ok(row) = serde_json::from_str::<Row>(json) else {
+                return Some(Checked {
+                    theorem: format!("unreadable AXIOMS line: {json}"),
+                    axioms: Vec::new(),
+                    clean: false,
+                });
+            };
+            let clean = row
+                .axioms
+                .iter()
+                .all(|axiom| STANDARD_AXIOMS.contains(&axiom.as_str()));
+            Some(Checked {
+                theorem: row.name,
+                axioms: row.axioms,
+                clean,
+            })
+        })
+        .collect()
 }
 
 /// The lines of each operation in one scenario's output (from its `scenario` line, as `chunks` and

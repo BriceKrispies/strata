@@ -5,42 +5,6 @@ use nma_rt::*;
 use nma_std::*;
 use nma_std_set::*;
 
-pub fn k_std_cmp_bool_a94df41e(mut a0: u8) -> Arc<dyn Fn(u8) -> Tstd_Ordering> {
-return { let __c0 = a0; (Arc::new(move |_a0: u8| -> Tstd_Ordering { k_std_cmp_bool_a94df41e_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(u8) -> Tstd_Ordering>) };
-}
-
-pub fn k_std_cmp_bool_a94df41e_l_0(mut cp_1: u8, mut a0: u8) -> Tstd_Ordering {
-let mut t_2: u8 = 0u8;
-let mut r_3: u8 = 0u8;
-let mut t_4: u8 = 0u8;
-let mut r_5: u8 = 0u8;
-let mut r_6: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_7: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-t_2 = ((cp_1) ^ (1u8));
-if (t_2) != 0 {
-r_3 = a0;
-} else {
-r_3 = 0u8;
-}
-if (r_3) != 0 {
-r_7 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C0) };
-} else {
-t_4 = ((a0) ^ (1u8));
-if (t_4) != 0 {
-r_5 = cp_1;
-} else {
-r_5 = 0u8;
-}
-if (r_5) != 0 {
-r_6 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
-} else {
-r_6 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C1) };
-}
-r_7 = r_6;
-}
-return r_7;
-}
-
 pub fn k_std_cmp_bool_a94df41e_u(mut a0: u8, mut a1: u8) -> Tstd_Ordering {
 let mut t_0: u8 = 0u8;
 let mut r_1: u8 = 0u8;

@@ -1387,30 +1387,6 @@ impl<K: OfNm<nmv_app::Tstrata_types_QueryId> + Ord, V: OfNm<nmv_app::Tstrata_typ
     }
 }
 
-impl<K: ToNm<Arc<str>>, V: ToNm<Big>> ToNm<nmv_app::Tstd_Map_8540dcbe> for BTreeMap<K, V> {
-    fn to_nm(&self) -> nmv_app::Tstd_Map_8540dcbe {
-        nmv_app::Tstd_Map_8540dcbe {
-            f_0: Arc::new(
-                self.iter()
-                    .map(|(k, v)| nmv_app::Tstd_Tuple2_4b9ecb9a {
-                        f_0: k.to_nm(),
-                        f_1: v.to_nm(),
-                    })
-                    .collect(),
-            ),
-        }
-    }
-}
-
-impl<K: OfNm<Arc<str>> + Ord, V: OfNm<Big>> OfNm<nmv_app::Tstd_Map_8540dcbe> for BTreeMap<K, V> {
-    fn of_nm(n: &nmv_app::Tstd_Map_8540dcbe) -> Self {
-        n.f_0
-            .iter()
-            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
-            .collect()
-    }
-}
-
 impl<
         K: ToNm<nmv_app::Tstrata_types_SettingId>,
         V: ToNm<nmv_app::Tstrata_kernel_settings_PlatformLevel>,
@@ -2578,25 +2554,6 @@ impl<R: OfNm<nmv_app::Tstd_Map_6067714f>> OfNm<nmv_app::Tstd_Option_08182db2> fo
         match &*n.v {
             nmv_app::__nm_Tstd_Option_08182db2::C0 => None,
             nmv_app::__nm_Tstd_Option_08182db2::C1(x) => Some(R::of_nm(x)),
-        }
-    }
-}
-
-impl<R: ToNm<nmv_app::Tstd_Tuple2_26f6df2e>> ToNm<nmv_app::Tstd_Option_0a1723b3> for Option<R> {
-    fn to_nm(&self) -> nmv_app::Tstd_Option_0a1723b3 {
-        nmv_app::Tstd_Option_0a1723b3 {
-            v: Arc::new(match self {
-                None => nmv_app::__nm_Tstd_Option_0a1723b3::C0,
-                Some(x) => nmv_app::__nm_Tstd_Option_0a1723b3::C1(x.to_nm()),
-            }),
-        }
-    }
-}
-impl<R: OfNm<nmv_app::Tstd_Tuple2_26f6df2e>> OfNm<nmv_app::Tstd_Option_0a1723b3> for Option<R> {
-    fn of_nm(n: &nmv_app::Tstd_Option_0a1723b3) -> Self {
-        match &*n.v {
-            nmv_app::__nm_Tstd_Option_0a1723b3::C0 => None,
-            nmv_app::__nm_Tstd_Option_0a1723b3::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -6396,25 +6353,6 @@ impl<R: OfNm<nmv_app::Tstrata_types_LedgerOwner>> OfNm<nmv_app::Tstd_Option_fa0a
     }
 }
 
-impl<R: ToNm<Arc<Vec<Arc<str>>>>> ToNm<nmv_app::Tstd_Option_fc93d43d> for Option<R> {
-    fn to_nm(&self) -> nmv_app::Tstd_Option_fc93d43d {
-        nmv_app::Tstd_Option_fc93d43d {
-            v: Arc::new(match self {
-                None => nmv_app::__nm_Tstd_Option_fc93d43d::C0,
-                Some(x) => nmv_app::__nm_Tstd_Option_fc93d43d::C1(x.to_nm()),
-            }),
-        }
-    }
-}
-impl<R: OfNm<Arc<Vec<Arc<str>>>>> OfNm<nmv_app::Tstd_Option_fc93d43d> for Option<R> {
-    fn of_nm(n: &nmv_app::Tstd_Option_fc93d43d) -> Self {
-        match &*n.v {
-            nmv_app::__nm_Tstd_Option_fc93d43d::C0 => None,
-            nmv_app::__nm_Tstd_Option_fc93d43d::C1(x) => Some(R::of_nm(x)),
-        }
-    }
-}
-
 impl<R: ToNm<Big>> ToNm<nmv_app::Tstd_Option_fe180200> for Option<R> {
     fn to_nm(&self) -> nmv_app::Tstd_Option_fe180200 {
         nmv_app::Tstd_Option_fe180200 {
@@ -8266,20 +8204,6 @@ impl<R0: ToNm<Arc<str>>, R1: ToNm<Big>> ToNm<nmv_app::Tstd_Tuple2_4b9ecb9a> for 
 }
 impl<R0: OfNm<Arc<str>>, R1: OfNm<Big>> OfNm<nmv_app::Tstd_Tuple2_4b9ecb9a> for (R0, R1) {
     fn of_nm(n: &nmv_app::Tstd_Tuple2_4b9ecb9a) -> Self {
-        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
-    }
-}
-
-impl<R0: ToNm<u8>, R1: ToNm<Arc<Vec<Arc<str>>>>> ToNm<nmv_app::Tstd_Tuple2_4ba84d2b> for (R0, R1) {
-    fn to_nm(&self) -> nmv_app::Tstd_Tuple2_4ba84d2b {
-        nmv_app::Tstd_Tuple2_4ba84d2b {
-            f_0: self.0.to_nm(),
-            f_1: self.1.to_nm(),
-        }
-    }
-}
-impl<R0: OfNm<u8>, R1: OfNm<Arc<Vec<Arc<str>>>>> OfNm<nmv_app::Tstd_Tuple2_4ba84d2b> for (R0, R1) {
-    fn of_nm(n: &nmv_app::Tstd_Tuple2_4ba84d2b) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -28597,29 +28521,6 @@ impl OfNm<nmv_app::Tstrata_types_WorkflowTransition>
     }
 }
 
-impl ToNm<nmv_app::Tstrata_verification_drt_Case> for crate::drt::Case {
-    fn to_nm(&self) -> nmv_app::Tstrata_verification_drt_Case {
-        match self {
-            crate::drt::Case { name: x0, ops: x1 } => nmv_app::Tstrata_verification_drt_Case {
-                f_0: x0.to_nm(),
-                f_1: x1.to_nm(),
-            },
-        }
-    }
-}
-impl OfNm<nmv_app::Tstrata_verification_drt_Case> for crate::drt::Case {
-    fn of_nm(n: &nmv_app::Tstrata_verification_drt_Case) -> Self {
-        {
-            let x0 = &n.f_0;
-            let x1 = &n.f_1;
-            crate::drt::Case {
-                name: OfNm::of_nm(x0),
-                ops: OfNm::of_nm(x1),
-            }
-        }
-    }
-}
-
 impl ToNm<nmv_app::Tstrata_verification_evidence_Class> for crate::evidence::Class {
     fn to_nm(&self) -> nmv_app::Tstrata_verification_evidence_Class {
         match self {
@@ -28704,36 +28605,6 @@ impl OfNm<nmv_app::Tstrata_verification_invariants_InvariantResult>
                 violations: OfNm::of_nm(x3),
                 violation_count: OfNm::of_nm(x4),
                 class: OfNm::of_nm(x5),
-            }
-        }
-    }
-}
-
-impl ToNm<nmv_app::Tstrata_verification_lean_Checked> for crate::lean::Checked {
-    fn to_nm(&self) -> nmv_app::Tstrata_verification_lean_Checked {
-        match self {
-            crate::lean::Checked {
-                theorem: x0,
-                axioms: x1,
-                clean: x2,
-            } => nmv_app::Tstrata_verification_lean_Checked {
-                f_0: x0.to_nm(),
-                f_1: x1.to_nm(),
-                f_2: x2.to_nm(),
-            },
-        }
-    }
-}
-impl OfNm<nmv_app::Tstrata_verification_lean_Checked> for crate::lean::Checked {
-    fn of_nm(n: &nmv_app::Tstrata_verification_lean_Checked) -> Self {
-        {
-            let x0 = &n.f_0;
-            let x1 = &n.f_1;
-            let x2 = &n.f_2;
-            crate::lean::Checked {
-                theorem: OfNm::of_nm(x0),
-                axioms: OfNm::of_nm(x1),
-                clean: OfNm::of_nm(x2),
             }
         }
     }
@@ -29249,52 +29120,6 @@ impl OfNm<nmv_app::Tstrata_verification_lean_diff_OpKind> for crate::lean_diff::
             }
             nmv_app::__nm_Tstrata_verification_lean_diff_OpKind::C32(x0, x1) => {
                 crate::lean_diff::OpKind::Fill(OfNm::of_nm(x0), OfNm::of_nm(x1))
-            }
-        }
-    }
-}
-
-impl ToNm<nmv_app::Tstrata_verification_obligations_Obligation> for crate::obligations::Obligation {
-    fn to_nm(&self) -> nmv_app::Tstrata_verification_obligations_Obligation {
-        match self {
-            crate::obligations::Obligation {
-                id: x0,
-                property: x1,
-                statement: x2,
-                theorems: x3,
-                rust_tests: x4,
-                limits: x5,
-                class: x6,
-            } => nmv_app::Tstrata_verification_obligations_Obligation {
-                f_0: x0.to_nm(),
-                f_1: x1.to_nm(),
-                f_2: x2.to_nm(),
-                f_3: x3.to_nm(),
-                f_4: x4.to_nm(),
-                f_5: x5.to_nm(),
-                f_6: x6.to_nm(),
-            },
-        }
-    }
-}
-impl OfNm<nmv_app::Tstrata_verification_obligations_Obligation> for crate::obligations::Obligation {
-    fn of_nm(n: &nmv_app::Tstrata_verification_obligations_Obligation) -> Self {
-        {
-            let x0 = &n.f_0;
-            let x1 = &n.f_1;
-            let x2 = &n.f_2;
-            let x3 = &n.f_3;
-            let x4 = &n.f_4;
-            let x5 = &n.f_5;
-            let x6 = &n.f_6;
-            crate::obligations::Obligation {
-                id: OfNm::of_nm(x0),
-                property: OfNm::of_nm(x1),
-                statement: OfNm::of_nm(x2),
-                theorems: OfNm::of_nm(x3),
-                rust_tests: OfNm::of_nm(x4),
-                limits: OfNm::of_nm(x5),
-                class: OfNm::of_nm(x6),
             }
         }
     }

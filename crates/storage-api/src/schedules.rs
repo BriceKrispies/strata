@@ -17,7 +17,7 @@
 //! - What the occurrences are, and the time zone they are read in, is the worker's: the rule is
 //!   expanded in `strata-backend` (`worker::recurrence`) and the store is given the due time.
 
-use crate::jobs::NewJob;
+use crate::jobs::{JobWork, NewJob, RetryPolicy};
 use serde::{Deserialize, Serialize};
 use strata_kernel::Timestamp;
 
@@ -66,9 +66,7 @@ pub struct AutomationPurged {
 
 impl AutomationPurged {
     pub fn total(&self) -> u64 {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nma_app::nm_export_schedules__AutomationPurged__total(crate::nm_bridge::to(self))
-        }))
+        self.jobs + self.runs + self.steps + self.exceptions
     }
 }
 
@@ -97,9 +95,7 @@ pub struct Schedule {
 impl Schedule {
     /// A job of the schedule is open: created and not yet completed.
     pub fn has_open_job(&self) -> bool {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nma_app::nm_export_schedules__Schedule__has_open_job(crate::nm_bridge::to(self))
-        }))
+        self.created > self.completions
     }
 }
 
@@ -129,23 +125,20 @@ pub struct ScheduleAdvance {
 /// job that is created again by a repeat is the same job, and a job that replaces a cancelled
 /// one of the same time is a new one.
 pub fn job_key(schedule: &str, n: u64) -> String {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_schedules__job_key(
-            crate::nm_bridge::to(schedule),
-            crate::nm_bridge::to(&n),
-        )
-    }))
+    format!("schedule:{schedule}:{n}")
 }
 
 /// The `n`th job of `schedule`, for the occurrence due at `due`.
 pub fn new_schedule_job(schedule: &str, n: u64, due: Timestamp) -> NewJob {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_schedules__new_schedule_job(
-            crate::nm_bridge::to(schedule),
-            crate::nm_bridge::to(&n),
-            crate::nm_bridge::to(&due),
-        )
-    }))
+    NewJob {
+        key: job_key(schedule, n),
+        work: JobWork::ScheduleDue {
+            schedule: schedule.to_string(),
+            due,
+        },
+        due_at: due,
+        policy: RetryPolicy::default(),
+    }
 }
 
 /// What a definition does to the store.
@@ -169,13 +162,56 @@ pub struct SetOutcome {
 ///   successor.
 /// - Resuming creates a job only when none is open (`created == completions`).
 pub fn apply_set(existing: Option<&Schedule>, set: &ScheduleSet, now: Timestamp) -> SetOutcome {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_schedules__apply_set(
-            crate::nm_bridge::to(&existing),
-            crate::nm_bridge::to(set),
-            crate::nm_bridge::to(&now),
-        )
-    }))
+    let mut next = match existing {
+        Some(held) => held.clone(),
+        None => Schedule {
+            id: set.id.clone(),
+            rule: set.rule.clone(),
+            anchor: set.anchor,
+            paused: set.paused,
+            next_due: set.due.unwrap_or(set.anchor),
+            created: 0,
+            completions: 0,
+            created_at_pause: 0,
+            defined_at: now,
+        },
+    };
+    let mut replace_open = false;
+    if let Some(held) = existing {
+        if held.rule != set.rule {
+            next.rule = set.rule.clone();
+            next.anchor = set.anchor;
+            if held.has_open_job() {
+                replace_open = true;
+                next.completions = next.created;
+            }
+        }
+        if set.paused && !held.paused {
+            next.created_at_pause = next.created;
+        }
+        next.paused = set.paused;
+        next.defined_at = now;
+    }
+    let mut create = None;
+    if !next.paused && !next.has_open_job() {
+        if let Some(due) = set.due {
+            next.created += 1;
+            next.next_due = due;
+            create = Some(new_schedule_job(&next.id, next.created, due));
+        }
+    }
+    if next.paused || create.is_none() {
+        if let Some(due) = set.due {
+            if !next.has_open_job() {
+                next.next_due = due;
+            }
+        }
+    }
+    SetOutcome {
+        schedule: next,
+        create,
+        replace_open,
+    }
 }
 
 /// Count the completion of a job of `schedule` and decide the next one: none when the schedule is
@@ -186,12 +222,17 @@ pub fn apply_completion(
     schedule: &Schedule,
     advance: &ScheduleAdvance,
 ) -> (Schedule, Option<NewJob>) {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_schedules__apply_completion(
-            crate::nm_bridge::to(schedule),
-            crate::nm_bridge::to(advance),
-        )
-    }))
+    let mut next = schedule.clone();
+    next.completions += 1;
+    let mut create = None;
+    if !next.paused {
+        if let Some(due) = advance.next_due {
+            next.created += 1;
+            next.next_due = due;
+            create = Some(new_schedule_job(&next.id, next.created, due));
+        }
+    }
+    (next, create)
 }
 
 #[cfg(test)]

@@ -71,10 +71,11 @@ pub struct Outcome {
 
 /// The refusal of an intent that was not committed because another writer now holds the tenant.
 pub fn fenced_error() -> ExecuteError {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_writer__fenced_error(crate::nm_bridge::to(&()))
-    }))
+    ExecuteError::Store(StoreError::Unavailable(FENCED.into()))
 }
+
+const FENCED: &str =
+    "the tenant is now written by another writer; nothing was committed, send the request again";
 
 /// Whether `error` is [`fenced_error`]: the intent was certainly not committed, so a writer that
 /// takes the tenant back may decide it again.
@@ -159,9 +160,10 @@ fn invalid_key() -> ExecuteError {
 }
 
 pub fn expired() -> ExecuteError {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_writer__expired(crate::nm_bridge::to(&()))
-    }))
+    ExecuteError::Store(StoreError::Unavailable(
+        "the request's deadline passed before the change was committed; nothing was committed"
+            .into(),
+    ))
 }
 
 /// The keys a decision reads that the overlay of earlier deltas cannot stand in for: an earlier
@@ -593,9 +595,9 @@ enum Written {
 /// writing it and could not then be read. A retry with the same idempotency key is answered with
 /// the first result if there was one.
 pub fn outcome_unknown() -> ExecuteError {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_writer__outcome_unknown(crate::nm_bridge::to(&()))
-    }))
+    ExecuteError::Store(StoreError::Corrupt(
+        "the store failed while writing this change and could not be read back; it may or may not have been committed (send it again with the same idempotency key)".into(),
+    ))
 }
 
 /// After a failed write transaction: whether `commits` were written, by their content. The

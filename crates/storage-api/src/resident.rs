@@ -288,9 +288,27 @@ pub enum Invalidated {
 
 /// The invalidation map. The match is exhaustive, so a new kind of operation must be placed here.
 pub fn invalidated_by(delta: &StateDelta) -> Invalidated {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_resident__invalidated_by(crate::nm_bridge::to(delta))
-    }))
+    let mut keys = BTreeSet::new();
+    for op in &delta.ops {
+        match op {
+            DeltaOp::CreateTenant { .. } | DeltaOp::PutSchema(_) => return Invalidated::All,
+            DeltaOp::PutRecord(record) => {
+                keys.insert((record.object.clone(), record.id));
+            }
+            DeltaOp::DeleteRecord { object, id } => {
+                keys.insert((object.clone(), *id));
+            }
+            // Members, settings, the ledger and summaries are not records and are not read through
+            // a record need.
+            DeltaOp::PutMember { .. }
+            | DeltaOp::PutSettingOverride(_)
+            | DeltaOp::DeleteSettingOverride { .. }
+            | DeltaOp::PutSettingRevision { .. }
+            | DeltaOp::Ledger(_)
+            | DeltaOp::Summary(_) => {}
+        }
+    }
+    Invalidated::Keys(keys)
 }
 
 /// What a read asks for.

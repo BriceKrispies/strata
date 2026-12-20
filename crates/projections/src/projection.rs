@@ -129,9 +129,7 @@ pub struct Build {
 
 impl Build {
     pub fn table(&self) -> String {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nmj_app::nm_export_projection__Build__table(crate::nm_bridge::to(self))
-        }))
+        format!("pt_{}", self.id)
     }
 }
 

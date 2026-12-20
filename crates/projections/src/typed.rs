@@ -4,7 +4,7 @@
 use rusqlite::types::{ToSqlOutput, Value as SqlValue, ValueRef};
 use rusqlite::ToSql;
 use serde::{Deserialize, Serialize};
-use strata_kernel::{FieldId, ObjectTypeDef, ObjectTypeId, Record, Value};
+use strata_kernel::{canon, FieldId, FieldType, ObjectTypeDef, ObjectTypeId, Record, Value};
 
 /// How a column holds its values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -69,9 +69,10 @@ impl Cell {
     }
 
     pub fn as_int(&self) -> Option<i64> {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nmj_app::nm_export_typed__Cell__as_int(crate::nm_bridge::to(self))
-        }))
+        match self {
+            Cell::Int(i) => Some(*i),
+            _ => None,
+        }
     }
 }
 
@@ -80,9 +81,30 @@ pub type Row = Vec<Cell>;
 
 impl Shape {
     pub fn of(def: &ObjectTypeDef) -> Shape {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nmj_app::nm_export_typed__Shape__of(crate::nm_bridge::to(def))
-        }))
+        let columns = def
+            .fields
+            .values()
+            .map(|f| {
+                let (kind, target, time) = match &f.ty {
+                    FieldType::Int => (ColumnKind::Int, None, false),
+                    FieldType::Time => (ColumnKind::Int, None, true),
+                    FieldType::Bool => (ColumnKind::Int, None, false),
+                    FieldType::Ref { target, .. } => (ColumnKind::Int, Some(target.clone()), false),
+                    FieldType::Str | FieldType::Language => (ColumnKind::Text, None, false),
+                    FieldType::List(_) | FieldType::File { .. } => (ColumnKind::Json, None, false),
+                };
+                Column {
+                    field: f.id.clone(),
+                    kind,
+                    target,
+                    time,
+                }
+            })
+            .collect();
+        Shape {
+            object: def.id.clone(),
+            columns,
+        }
     }
 
     /// The canonical hash of the shape: a schema change that changes it makes every build of the
@@ -95,55 +117,81 @@ impl Shape {
 
     /// The column position of a field, after the fixed columns.
     pub fn position(&self, field: &str) -> Option<usize> {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nmj_app::nm_export_typed__Shape__position(
-                crate::nm_bridge::to(self),
-                crate::nm_bridge::to(field),
-            )
-        }))
+        if let Some(i) = FIXED.iter().position(|c| *c == field) {
+            return Some(i);
+        }
+        let field = field.strip_prefix('$').unwrap_or(field);
+        if let Some(i) = FIXED.iter().position(|c| *c == field) {
+            return Some(i);
+        }
+        self.columns
+            .iter()
+            .position(|c| c.field.as_str() == field)
+            .map(|i| i + FIXED.len())
     }
 
     /// The SQL column name of a position: `id`, ... for the fixed ones, `c<n>` for fields.
     pub fn column_name(&self, position: usize) -> String {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nmj_app::nm_export_typed__Shape__column_name(
-                crate::nm_bridge::to(self),
-                crate::nm_bridge::to(&position),
-            )
-        }))
+        if position < FIXED.len() {
+            FIXED[position].to_string()
+        } else {
+            format!("c{}", position - FIXED.len())
+        }
     }
 
     /// The column named by a report or an index: a field id, or one of the fixed names.
     pub fn column(&self, name: &str) -> Option<Column> {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nmj_app::nm_export_typed__Shape__column(
-                crate::nm_bridge::to(self),
-                crate::nm_bridge::to(name),
-            )
-        }))
+        let p = self.position(name)?;
+        Some(if p < FIXED.len() {
+            Column {
+                field: FieldId::new(FIXED[p]).unwrap_or_else(|_| self.columns[0].field.clone()),
+                kind: if p == 4 {
+                    ColumnKind::Text
+                } else {
+                    ColumnKind::Int
+                },
+                target: None,
+                time: p == 2 || p == 3,
+            }
+        } else {
+            self.columns[p - FIXED.len()].clone()
+        })
     }
 
     pub fn width(&self) -> usize {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nmj_app::nm_export_typed__Shape__width(crate::nm_bridge::to(self))
-        }))
+        FIXED.len() + self.columns.len()
     }
 
     /// The typed mapping of one record (SCL-031): a pure function of the record and the shape.
     pub fn row(&self, record: &Record) -> Row {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nmj_app::nm_export_typed__Shape__row(
-                crate::nm_bridge::to(self),
-                crate::nm_bridge::to(record),
-            )
-        }))
+        let mut row = Vec::with_capacity(self.width());
+        row.push(Cell::Int(record.id.0 as i64));
+        row.push(Cell::Int(record.version as i64));
+        row.push(Cell::Int(record.created_at.0));
+        row.push(Cell::Int(record.updated_at.0));
+        row.push(match &record.created_by {
+            Some(p) => Cell::Text(p.as_str().to_string()),
+            None => Cell::Null,
+        });
+        for c in &self.columns {
+            row.push(match record.fields.get(&c.field) {
+                None => Cell::Null,
+                Some(v) => cell_of(c.kind, v),
+            });
+        }
+        row
     }
 }
 
 /// A value in a column of `kind`. A value of another kind than the column's (one a schema change
 /// kept) is held as its canonical JSON, so the mapping stays total.
 pub fn cell_of(kind: ColumnKind, v: &Value) -> Cell {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nmj_app::nm_export_typed__cell_of(crate::nm_bridge::to(&kind), crate::nm_bridge::to(v))
-    }))
+    match (kind, v) {
+        (_, Value::Null) => Cell::Null,
+        (ColumnKind::Int, Value::Int(i)) | (ColumnKind::Int, Value::Time(i)) => Cell::Int(*i),
+        (ColumnKind::Int, Value::Bool(b)) => Cell::Int(*b as i64),
+        (ColumnKind::Int, Value::Ref(id)) => Cell::Int(id.0 as i64),
+        (ColumnKind::Text, Value::Str(s)) => Cell::Text(s.clone()),
+        _ => Cell::Text(canon::canonical_json(v)),
+    }
 }

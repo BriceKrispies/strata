@@ -720,7 +720,9 @@ pub fn commit_change(
 /// The conflict a store answers when a segment write no longer rests on what it holds. A
 /// conflict carries no revisions here (the tenant did not move); the caller decides again.
 pub fn write_conflict() -> StoreError {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_segments__write_conflict(crate::nm_bridge::to(&()))
-    }))
+    StoreError::Conflict {
+        expected: None,
+        found: None,
+        found_generation: None,
+    }
 }

@@ -46,27 +46,24 @@ pub struct Generation {
 impl Generation {
     /// The first generation of a tenant: a freshly drawn nonce and counter 1.
     pub fn first(nonce: u128) -> Generation {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nma_app::nm_export_generation__Generation__first(crate::nm_bridge::to(&nonce))
-        }))
+        Generation { nonce, counter: 1 }
     }
 
     /// This generation with the counter raised by one: what a write transaction that changes a
     /// load result leaves.
     pub fn raised(self) -> Generation {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nma_app::nm_export_generation__Generation__raised(crate::nm_bridge::to(&self))
-        }))
+        Generation {
+            nonce: self.nonce,
+            counter: self.counter + 1,
+        }
     }
 
     /// This generation under a new nonce, with the counter as it is.
     pub fn rotated(self, nonce: u128) -> Generation {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nma_app::nm_export_generation__Generation__rotated(
-                crate::nm_bridge::to(&self),
-                crate::nm_bridge::to(&nonce),
-            )
-        }))
+        Generation {
+            nonce,
+            counter: self.counter,
+        }
     }
 
     /// The nonce as the 32 lower-case hex digits a store keeps.
@@ -78,9 +75,10 @@ impl Generation {
 
     /// The nonce of a stored text, or `None` when it is not 32 hex digits.
     pub fn parse_nonce(text: &str) -> Option<u128> {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nma_app::nm_export_generation__Generation__parse_nonce(crate::nm_bridge::to(text))
-        }))
+        if text.len() != 32 {
+            return None;
+        }
+        u128::from_str_radix(text, 16).ok()
     }
 }
 

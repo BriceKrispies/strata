@@ -7,7 +7,6 @@ use nma_std_array::*;
 use nma_std_cmp::*;
 use nma_std_eq::*;
 use nma_std_set::*;
-use nma_strata_kernel_types::*;
 use nma_strata_types::*;
 
 pub fn k_strata_kernel_schema_ObjectAction_of_55de556e(mut a0: Tstrata_types_Action) -> Tstd_Option_bdfa7315 {
@@ -185,87 +184,5 @@ t_11 = (t_11).wrapping_add(1u64);
 x_15 = t_9;
 t_16 = { (Arc::new(move |_a0: Tstrata_types_Grant| -> Arc<dyn Fn(Tstrata_types_Grant) -> Tstd_Ordering> { k_strata_types_Grant_cmp_051b4698(_a0) }) as Arc<dyn Fn(Tstrata_types_Grant) -> Arc<dyn Fn(Tstrata_types_Grant) -> Tstd_Ordering>>) };
 return k_std_set_of_array_893d8d87_u(t_16, x_15);
-}
-
-pub fn k_strata_kernel_schema_TenantSchema_referr_3cb62d2c_u(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_ObjectTypeId) -> Arc<Vec<Tstd_Tuple3_1c1ab26c>> {
-let mut t_0: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_1: Arc<Vec<Tstrata_types_ObjectTypeDef>> = Arc::new(Vec::new());
-let mut t_2: Arc<Vec<Tstd_Tuple3_1c1ab26c>> = Arc::new(Vec::new());
-let mut t_3: Arc<Vec<Tstd_Tuple3_1c1ab26c>> = Arc::new(Vec::new());
-let mut t_4: Tstrata_types_ObjectTypeDef = Tstrata_types_ObjectTypeDef::__nm_zero();
-let mut t_5: u64 = 0u64;
-let mut t_6: u64 = 0u64;
-let mut t_8: Tstd_Map_32c06dab = Tstd_Map_32c06dab::__nm_zero();
-let mut t_9: Arc<Vec<Tstrata_types_FieldDef>> = Arc::new(Vec::new());
-let mut t_10: Arc<Vec<Tstd_Tuple3_1c1ab26c>> = Arc::new(Vec::new());
-let mut t_11: Tstrata_types_FieldDef = Tstrata_types_FieldDef::__nm_zero();
-let mut t_12: u64 = 0u64;
-let mut t_13: u64 = 0u64;
-let mut t_15: Tstrata_types_FieldType = Tstrata_types_FieldType::__nm_zero();
-let mut t_16: Tstd_Option_7c596d00 = Tstd_Option_7c596d00::__nm_zero();
-let mut v_17: Tstd_Tuple3_80823475 = Tstd_Tuple3_80823475::__nm_zero();
-let mut t_18: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut t_19: u8 = 0u8;
-let mut t_20: u8 = 0u8;
-let mut t_21: Tstd_Tuple3_1c1ab26c = Tstd_Tuple3_1c1ab26c::__nm_zero();
-let mut r_22: Arc<Vec<Tstd_Tuple3_1c1ab26c>> = Arc::new(Vec::new());
-let mut r_23: Arc<Vec<Tstd_Tuple3_1c1ab26c>> = Arc::new(Vec::new());
-t_0 = a0.f_1.clone();
-t_1 = k_std_map_values_0e7cc881(t_0);
-t_2 = Arc::new(Vec::<Tstd_Tuple3_1c1ab26c>::new());
-t_3 = t_2;
-t_5 = 0u64;
-t_6 = (t_1.len() as u64);
-'l_L_7: loop {
-__nm_tick("strata.kernel.schema.TenantSchema.referrers");
-if ((((t_5) >= (t_6)) as u8)) != 0 {
-break 'l_L_7;
-} else {
-}
-t_4 = t_1[__nm_ix(t_5)].clone();
-t_8 = t_4.f_2.clone();
-t_9 = k_std_map_values_e3472a93(t_8);
-t_10 = t_3;
-t_12 = 0u64;
-t_13 = (t_9.len() as u64);
-'l_L_14: loop {
-__nm_tick("strata.kernel.schema.TenantSchema.referrers");
-if ((((t_12) >= (t_13)) as u8)) != 0 {
-break 'l_L_14;
-} else {
-}
-t_11 = t_9[__nm_ix(t_12)].clone();
-t_15 = t_11.f_2.clone();
-t_16 = k_strata_kernel_types_FieldType_ref_target_01044950(t_15);
-{ let __nm_s = t_16;
-match &*__nm_s.v {
-__nm_Tstd_Option_7c596d00::C0 => {
-r_23 = t_10;
-}
-__nm_Tstd_Option_7c596d00::C1(__f0) => {
-v_17 = __f0.clone();
-t_18 = v_17.f_0.clone();
-t_19 = k_strata_types_ObjectTypeId_eq_ee014195_u(t_18, a1.clone());
-if (t_19) != 0 {
-t_20 = v_17.f_2.clone();
-t_21 = Tstd_Tuple3_1c1ab26c { f_0: t_4.clone(), f_1: t_11, f_2: t_20 };
-r_22 = { let mut __t = t_10; let __v = t_21; __nm_push("strata.kernel.schema.TenantSchema.referrers", &mut __t, __v); __t };
-} else {
-r_22 = t_10;
-}
-r_23 = r_22;
-}
-_ => {
-__nm_trap();
-}
-}
-}
-t_10 = r_23;
-t_12 = (t_12).wrapping_add(1u64);
-}
-t_3 = t_10;
-t_5 = (t_5).wrapping_add(1u64);
-}
-return t_3;
 }
 

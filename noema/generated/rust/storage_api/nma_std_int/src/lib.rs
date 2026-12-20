@@ -65,18 +65,6 @@ r_12 = r_11;
 return r_12;
 }
 
-pub fn k_std_int_max_e3d80f03_u(mut a0: Big, mut a1: Big) -> Big {
-let mut t_0: u8 = 0u8;
-let mut r_1: Big = Big::default();
-t_0 = __nm_ble(a1.clone(), a0.clone());
-if (t_0) != 0 {
-r_1 = a0;
-} else {
-r_1 = a1;
-}
-return r_1;
-}
-
 pub fn k_std_int_min_dc475d91_u(mut a0: Big, mut a1: Big) -> Big {
 let mut t_0: u8 = 0u8;
 let mut r_1: Big = Big::default();
@@ -111,24 +99,6 @@ t_4 = __nm_bmul(a1, t_3);
 r_5 = __nm_bsub(a0, t_4);
 }
 return r_5;
-}
-
-pub fn k_std_int_pow2_817abaa9(mut a0: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut r_4: Big = Big::default();
-t_0 = Big::S(0i64);
-t_1 = __nm_blt(a0.clone(), t_0);
-if (t_1) != 0 {
-r_4 = Big::S(0i64);
-} else {
-t_2 = Big::S(1i64);
-t_3 = Big::S(2i64);
-r_4 = k_std_int_pow_go_36eadf15_u(a0, t_2, t_3);
-}
-return r_4;
 }
 
 pub fn k_std_int_pow_4110ee14_u(mut a0: Big, mut a1: Big) -> Big {
@@ -199,13 +169,5 @@ continue 'l_tail;
 }
 return r_10;
 }
-}
-
-pub fn k_std_int_rem_euclid_cb15806e_u(mut a0: Big, mut a1: Big) -> Big {
-if (__nm_beq(a1.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.rem_euclid", &*(Arc::<str>::from("division by zero")));
-} else {
-}
-return __nm_bemod(a0, a1);
 }
 

@@ -128,27 +128,17 @@ pub fn parse_token(text: &str) -> Option<Token<'_>> {
 
 /// The token of a payload sealed under `key_id` with `blinds`.
 pub fn format_token(key_id: &str, blinds: &str, payload: &str) -> String {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_sealed__format_token(
-            crate::nm_bridge::to(key_id),
-            crate::nm_bridge::to(blinds),
-            crate::nm_bridge::to(payload),
-        )
-    }))
+    format!("{TOKEN_PREFIX}{key_id}:{blinds}:{payload}")
 }
 
 /// Whether a value is a token: sealed, opened or not.
 pub fn is_sealed(value: &Value) -> bool {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_sealed__is_sealed(crate::nm_bridge::to(value))
-    }))
+    matches!(value, Value::Str(text) if parse_token(text).is_some())
 }
 
 /// The value a lookup of a blind hash names.
 pub fn blind_value(hash: &str) -> Value {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_sealed__blind_value(crate::nm_bridge::to(hash))
-    }))
+    Value::Str(format!("{BLIND_PREFIX}{hash}"))
 }
 
 /// Whether a lookup value names a blind hash.

@@ -1358,9 +1358,55 @@ fn avg(sum: i128, n: i64) -> Cell {
 
 /// The CSV export of a result: a header of the group and measure names, one line per group.
 pub fn csv(def: &ReportDef, result: &ReportResult) -> String {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nmj_app::nm_export_report__csv(crate::nm_bridge::to(def), crate::nm_bridge::to(result))
-    }))
+    let mut out = String::new();
+    let mut head: Vec<String> = def.group_by.clone();
+    for m in &def.measures {
+        let k = format!("{:?}", m.kind).to_lowercase();
+        head.push(match &m.column {
+            Some(c) => format!("{k}({c})"),
+            None => k,
+        });
+    }
+    out.push_str(&head.iter().map(|h| field(h)).collect::<Vec<_>>().join(","));
+    out.push_str("\r\n");
+    for r in &result.rows {
+        let cells: Vec<String> = r
+            .group
+            .iter()
+            .chain(r.measures.iter())
+            .map(|c| match c {
+                Cell::Null => String::new(),
+                Cell::Int(i) => i.to_string(),
+                Cell::Text(t) => field(t),
+            })
+            .collect();
+        out.push_str(&cells.join(","));
+        out.push_str("\r\n");
+    }
+    out
+}
+
+/// One CSV field, quoted when it holds a comma, a quote or a line break (RFC 4180). Text a
+/// spreadsheet would run as a formula is prefixed with `'` and quoted; a plain number is not.
+fn field(s: &str) -> String {
+    let formula = s.starts_with(['=', '+', '-', '@', '\t', '\r']) && !is_number(s);
+    if formula {
+        format!("\"'{}\"", s.replace('"', "\"\""))
+    } else if s.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", s.replace('"', "\"\""))
+    } else {
+        s.to_string()
+    }
+}
+
+/// `-?digits(.digits)?`: the averages and wide sums a result writes as text.
+fn is_number(s: &str) -> bool {
+    let s = s.strip_prefix('-').unwrap_or(s);
+    let (int, frac) = s.split_once('.').unwrap_or((s, "0"));
+    !int.is_empty()
+        && !frac.is_empty()
+        && int.bytes().all(|b| b.is_ascii_digit())
+        && frac.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// Is a build in service? For callers that report status.

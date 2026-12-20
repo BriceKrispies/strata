@@ -899,6 +899,9 @@ pub struct PlanInput<'a> {
     pub defs: &'a [Def],
     /// The Rust call graph over `defs`, by index.
     pub edges: &'a [Vec<usize>],
+    /// Rust that is no definition (a function the translation refused), by Rust path, with the
+    /// definitions it calls: it stays Rust, so rule boundary-at-the-edge keeps what it calls.
+    pub rust_callers: &'a [(String, Vec<usize>)],
     pub prefix: &'a str,
     pub nl: &'a BTreeMap<String, NlDecl>,
     pub rust: &'a BTreeMap<String, RustDecl>,
@@ -1044,6 +1047,8 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
             .collect();
         // Breadth first, so each function made live by a call names a shortest chain to a root.
         let mut parent: BTreeMap<usize, usize> = BTreeMap::new();
+        // What Rust that is no definition calls is live too (and a swapped callee of it is kept).
+        live.extend(inp.rust_callers.iter().flat_map(|(_, cs)| cs.iter().copied()).filter(|j| !swap.contains(j)));
         let mut queue: std::collections::VecDeque<usize> = live.iter().copied().collect();
         while let Some(x) = queue.pop_front() {
             // A dependency crate's function never calls this crate's (the dependency does not depend
@@ -1059,8 +1064,17 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
             }
         }
         let called: BTreeMap<usize, usize> = live.iter().filter(|&&g| own(&defs[g])).flat_map(|&g| inp.edges[g].iter().filter(|j| swap.contains(j)).map(move |&j| (j, g))).collect();
-        if called.is_empty() {
+        let by_refused: BTreeMap<usize, &str> =
+            inp.rust_callers.iter().flat_map(|(r, cs)| cs.iter().filter(|j| swap.contains(j)).map(move |&j| (j, r.as_str()))).collect();
+        if called.is_empty() && by_refused.is_empty() {
             break;
+        }
+        for (f, r) in by_refused {
+            if called.contains_key(&f) {
+                continue;
+            }
+            swap.remove(&f);
+            kept.insert(f, ("called-by-rust".into(), format!("{r} stays Rust (the translation refused it) and calls it")));
         }
         for (f, g) in called {
             swap.remove(&f);
@@ -1074,6 +1088,36 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
             let via = if chain.is_empty() { String::new() } else { format!(" (used through {})", chain.join(" <- ")) };
             kept.insert(f, ("called-by-rust".into(), format!("{} stays Rust and calls it{via}", defs[g].rust)));
         }
+    }
+    // A held function that Rust staying for another reason calls would stay Rust without its hold:
+    // the hold is stale, and is refused by name like one that would not swap at all. Reached from the
+    // roots without passing through a held function.
+    let held_ix: BTreeSet<usize> = kept.iter().filter(|(_, (c, _))| c == "held").map(|(i, _)| *i).collect();
+    let mut live: BTreeSet<usize> = (0..defs.len())
+        .filter(|i| !swap.contains(i) && !held_ix.contains(i) && own(&defs[*i]) && (defs[*i].public || defs[*i].trait_impl || !(defs[*i].kind == "fn" || defs[*i].kind == "method")))
+        .collect();
+    live.extend(inp.rust_callers.iter().flat_map(|(_, cs)| cs.iter().copied()).filter(|j| !swap.contains(j) && !held_ix.contains(j)));
+    let mut queue: std::collections::VecDeque<usize> = live.iter().copied().collect();
+    while let Some(x) = queue.pop_front() {
+        if !own(&defs[x]) {
+            continue;
+        }
+        for &y in &inp.edges[x] {
+            if !swap.contains(&y) && !held_ix.contains(&y) && live.insert(y) {
+                queue.push_back(y);
+            }
+        }
+    }
+    let redundant: Vec<String> = held_ix
+        .iter()
+        .filter_map(|&h| {
+            let by = live.iter().find(|&&g| own(&defs[g]) && inp.edges[g].contains(&h)).map(|&g| defs[g].rust.clone());
+            let by = by.or_else(|| inp.rust_callers.iter().find(|(_, cs)| cs.contains(&h)).map(|(r, _)| r.clone()));
+            by.map(|g| format!("{} ({g} stays Rust and calls it)", defs[h].rust))
+        })
+        .collect();
+    if !redundant.is_empty() {
+        return Err(format!("held.json holds {}, which would stay Rust anyway (rule boundary-at-the-edge): remove it", redundant.join(", ")));
     }
     // A function an earlier swap rewrote has no Rust body left (its body calls the emission, and the
     // private Rust it called was removed as dead): it cannot be kept in Rust. Keeping it would leave a
@@ -2005,7 +2049,7 @@ mod tests {
         let dep = vec!["module strata.dep.\ndef $k :: arrow(u8, [], u8).\n$k(X) := hole(u8, \"x\").\n".to_string()];
         let empty = BTreeMap::new();
         let inp = |dep_texts: &'_ [String]| -> Plan {
-            plan(&PlanInput { defs: &defs, edges: &edges, prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts, planted: &[], held: &BTreeMap::new() }).unwrap()
+            plan(&PlanInput { defs: &defs, edges: &edges, rust_callers: &[], prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts, planted: &[], held: &BTreeMap::new() }).unwrap()
         };
         let p = inp(&dep);
         assert_eq!(p.exports.iter().map(|e| e.rust.as_str()).collect::<Vec<_>>(), ["m::f"], "{:?}", p.kept);
@@ -2013,6 +2057,43 @@ mod tests {
         assert!(p.kept[0].reason.contains("strata.dep.k"), "{}", p.kept[0].reason);
         // Without the dependency's translation the hole is not seen.
         assert_eq!(inp(&[]).exports.len(), 2);
+    }
+
+    /// Rust that is no definition (a function the translation refused) stays Rust: what it calls
+    /// stays Rust too (rule boundary-at-the-edge), and so does what that calls. Found by the
+    /// projections swap: the refused `ProjectionDb::build_step` called the swapped `Shape::row` once a
+    /// row, converting the whole shape at each call.
+    #[test]
+    fn what_refused_rust_calls_stays_rust() {
+        let f = def_of("pub fn f(x: u8) -> u8 { x }", &["u8"], "u8");
+        let mut g = def_of("pub fn g(x: u8) -> u8 { x }", &["u8"], "u8");
+        g.id = "strata.kernel.m.g".into();
+        g.rust = "m::g".into();
+        let mut h = def_of("pub fn h(x: u8) -> u8 { x }", &["u8"], "u8");
+        h.id = "strata.kernel.m.h".into();
+        h.rust = "m::h".into();
+        h.public = false;
+        let defs = vec![f, g, h];
+        // g calls the private h; the refused Rust calls g.
+        let edges = vec![vec![], vec![2], vec![]];
+        let texts = vec!["module strata.kernel.m.\ndef $f :: arrow(u8, [], u8).\n$f(X) := X.\ndef $g :: arrow(u8, [], u8).\n$g(X) := X.\ndef $h :: arrow(u8, [], u8).\n$h(X) := X.\n".to_string()];
+        let empty = BTreeMap::new();
+        let callers = vec![("m::Db::step".to_string(), vec![1])];
+        let p = |rust_callers: &[(String, Vec<usize>)]| -> Plan {
+            plan(&PlanInput { defs: &defs, edges: &edges, rust_callers, prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts: &[], planted: &[], held: &BTreeMap::new() }).unwrap()
+        };
+        assert_eq!(p(&[]).exports.len(), 2, "without the refused caller f and g swap");
+        let with = p(&callers);
+        assert_eq!(with.exports.iter().map(|e| e.rust.as_str()).collect::<Vec<_>>(), ["m::f"]);
+        assert_eq!(with.kept.iter().map(|k| (k.rust.as_str(), k.class.as_str())).collect::<Vec<_>>(), [("m::g", "called-by-rust")]);
+        assert!(with.kept[0].reason.contains("m::Db::step"), "{}", with.kept[0].reason);
+        // Holding g is then stale: it would stay Rust without the hold.
+        let held = BTreeMap::from([("m::g".to_string(), "slow".to_string())]);
+        let e = plan(&PlanInput { defs: &defs, edges: &edges, rust_callers: &callers, prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts: &[], planted: &[], held: &held }).err().expect("a stale hold is refused");
+        assert!(e.contains("m::g (m::Db::step stays Rust") && e.contains("would stay Rust anyway"), "{e}");
+        // Without the refused caller the hold is what keeps g in Rust.
+        let p = plan(&PlanInput { defs: &defs, edges: &edges, rust_callers: &[], prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts: &[], planted: &[], held: &held }).unwrap();
+        assert_eq!(p.kept.iter().map(|k| (k.rust.as_str(), k.class.as_str())).collect::<Vec<_>>(), [("m::g", "held")]);
     }
 
     /// A dependency crate's type is named by its own crate's path, a module it reads by the crate it

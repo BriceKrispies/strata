@@ -4,13 +4,14 @@ use std::sync::Arc;
 use nma_rt::*;
 use nma_std::*;
 use nma_std_array::*;
-use nma_std_char_cyc_1::*;
-use nma_std_char_cyc_2::*;
-use nma_std_char_cyc_3::*;
-use nma_std_char_cyc_4::*;
+use nma_std_char::*;
 use nma_std_cmp::*;
 use nma_std_eq::*;
 use nma_std_set::*;
+use nma_std_str_cyc_1::*;
+use nma_std_str_cyc_2::*;
+use nma_std_str_cyc_3::*;
+use nma_std_str_cyc_4::*;
 use nma_std_utf8::*;
 use nma_strata_types::*;
 

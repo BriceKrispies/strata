@@ -382,12 +382,16 @@ impl Op {
 
 /// Render scenarios named `<prefix>0`, `<prefix>1`, ... into one scenario file.
 pub fn render(prefix: &str, scenarios: &[Scenario]) -> String {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nmv_app::nm_export_lean_diff__render(
-            crate::nm_bridge::to(prefix),
-            crate::nm_bridge::to(scenarios),
-        )
-    }))
+    let mut out = String::new();
+    for (n, ops) in scenarios.iter().enumerate() {
+        out.push_str(&format!("scenario {prefix}{n}\n"));
+        for op in ops {
+            out.push_str(&op.render());
+            out.push('\n');
+        }
+        out.push_str("end\n");
+    }
+    out
 }
 
 struct Lcg(u64);
@@ -4145,9 +4149,22 @@ pub const MIN_OUTCOME_COUNT: usize = 20;
 /// The errors the model can print, from the `showErr` function of `Main.lean`: the name after
 /// each `=>`.
 pub fn lean_error_names(main_source: &str) -> Result<Vec<String>, String> {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nmv_app::nm_export_lean_diff__lean_error_names(crate::nm_bridge::to(main_source))
-    }))
+    let start = main_source
+        .find("def showErr")
+        .ok_or("Main.lean has no showErr")?;
+    let names: Vec<String> = main_source[start..]
+        .lines()
+        .skip(1)
+        .take_while(|l| l.trim_start().starts_with('|'))
+        .filter_map(|l| {
+            let (_, rest) = l.split_once("=>")?;
+            Some(rest.trim().trim_matches('"').to_string())
+        })
+        .collect();
+    if names.is_empty() {
+        return Err("no error names found in showErr".into());
+    }
+    Ok(names)
 }
 
 /// Outcomes that must also be reached through a particular intent, because reaching the error
@@ -4251,12 +4268,35 @@ pub const REQUIRED_PER_INTENT: &[&str] = &[
 /// can print, and each of [`REQUIRED_PER_INTENT`] occur at least [`MIN_OUTCOME_COUNT`] times, and
 /// nothing was unparsed. A generator that stops reaching a rule must fail here, not pass quietly.
 pub fn check_coverage(outcomes: &Outcomes, main_source: &str) -> Result<(), String> {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nmv_app::nm_export_lean_diff__check_coverage(
-            crate::nm_bridge::to(outcomes),
-            crate::nm_bridge::to(main_source),
-        )
-    }))
+    let mut wanted: Vec<String> = vec!["ok".to_string()];
+    wanted.extend(
+        lean_error_names(main_source)?
+            .into_iter()
+            .map(|n| format!("err {n}")),
+    );
+    wanted.extend(REQUIRED_PER_INTENT.iter().map(|s| s.to_string()));
+    wanted.extend(LEDGER_KINDS.iter().map(|s| s.to_string()));
+    wanted.extend(INVOKE_KINDS.iter().map(|s| s.to_string()));
+    wanted.extend(TRIGGER_KINDS.iter().map(|s| s.to_string()));
+    wanted.extend(SEGMENT_KINDS.iter().map(|s| s.to_string()));
+    let seen = |k: &str| outcomes.get(k).copied().unwrap_or(0);
+    let thin: Vec<String> = wanted
+        .iter()
+        .filter(|k| seen(k) < MIN_OUTCOME_COUNT)
+        .map(|k| format!("`{k}` {} times", seen(k)))
+        .collect();
+    let unparsed = outcomes
+        .keys()
+        .filter(|k| k.starts_with("unparsed"))
+        .count();
+    if !thin.is_empty() || unparsed > 0 {
+        return Err(format!(
+            "the generator does not reach every outcome (need {MIN_OUTCOME_COUNT} each): {}; \
+             unparsed lines: {unparsed}. Counts: {outcomes:?}",
+            thin.join(", ")
+        ));
+    }
+    Ok(())
 }
 
 /// Run `cases` generated sequences from `base_seed`. `Err` carries the full failure report: the

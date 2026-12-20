@@ -17,10 +17,6 @@ use nmv_strata_kernel_model::*;
 use nmv_strata_types_1::*;
 use nmv_strata_types_2::*;
 
-pub fn k_strata_kernel_debug_int_23355a52(mut a0: Big) -> Arc<str> {
-return __nm_bdec(a0);
-}
-
 pub fn k_strata_kernel_debug_types_CapabilityDef_776b3cd6(mut a0: Tstrata_types_CapabilityDef) -> Arc<str> {
 let mut t_0: Arc<str> = Arc::<str>::from("");
 let mut t_1: Tstrata_types_CapabilityName = Tstrata_types_CapabilityName::__nm_zero();

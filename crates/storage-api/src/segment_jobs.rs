@@ -20,10 +20,10 @@
 //! salt of a batch job, which is the correlation of the decision that left the continuation: a
 //! continuation that is left again by another decision is another job.
 
-use crate::jobs::NewJob;
+use crate::jobs::{JobWork, NewJob, RetryPolicy};
 use serde::{Deserialize, Serialize};
-use strata_kernel::segments::{Batch, Segment, SegmentId, SegmentWrite};
-use strata_kernel::{PrincipalId, RecordId, StepName, Timestamp, WorkflowId};
+use strata_kernel::segments::{Batch, BatchChange, Segment, SegmentId, SegmentWrite};
+use strata_kernel::{canon, PrincipalId, RecordId, StepName, Timestamp, WorkflowId};
 
 /// One quota day, in milliseconds: the daily job quota of a plan counts the jobs created from
 /// 00:00 UTC to 24:00 UTC (D-6533).
@@ -60,65 +60,75 @@ pub enum SegmentWork {
     },
 }
 
+/// The first 16 hex digits of a SHA-256 of `text`: a salt short enough for a job key.
+fn short(text: &str) -> String {
+    canon::hash_bytes(text.as_bytes())
+        .chars()
+        .take(16)
+        .collect()
+}
+
 /// The key of the batch job of a continuation as one decision left it (`salt` is the
 /// correlation of the decision).
 pub fn batch_key(batch: &Batch, salt: &str) -> String {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_segment_jobs__batch_key(
-            crate::nm_bridge::to(batch),
-            crate::nm_bridge::to(salt),
-        )
-    }))
+    format!(
+        "segb:{}:{}:{}:{}:{}",
+        batch.segment,
+        batch.scope.key(),
+        batch.version,
+        batch.after.map_or(0, |after| after.0),
+        short(salt)
+    )
 }
 
 /// The job that runs a continuation, due at `due`.
 pub fn batch_job(batch: &Batch, salt: &str, due: Timestamp) -> NewJob {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_segment_jobs__batch_job(
-            crate::nm_bridge::to(batch),
-            crate::nm_bridge::to(salt),
-            crate::nm_bridge::to(&due),
-        )
-    }))
+    NewJob {
+        key: batch_key(batch, salt),
+        work: JobWork::Segment(SegmentWork::Batch {
+            segment: batch.segment,
+            scope: batch.scope.key(),
+            version: batch.version,
+            after: batch.after,
+        }),
+        due_at: due,
+        policy: RetryPolicy::default(),
+    }
 }
 
 /// The refresh job of `segment` due at `due`: one job for each segment and due time.
 pub fn refresh_job(segment: SegmentId, due: Timestamp) -> NewJob {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_segment_jobs__refresh_job(
-            crate::nm_bridge::to(&segment),
-            crate::nm_bridge::to(&due),
-        )
-    }))
+    NewJob {
+        key: format!("segr:{segment}:{}", due.0),
+        work: JobWork::Segment(SegmentWork::Refresh { segment, due }),
+        due_at: due,
+        policy: RetryPolicy::default(),
+    }
 }
 
 /// The job that hands the event log on, named by `tag`: one job for each tag.
 pub fn events_job(tag: &str, due: Timestamp) -> NewJob {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_segment_jobs__events_job(
-            crate::nm_bridge::to(tag),
-            crate::nm_bridge::to(&due),
-        )
-    }))
+    NewJob {
+        key: format!("sege:{}", short(tag)),
+        work: JobWork::Segment(SegmentWork::Events),
+        due_at: due,
+        policy: RetryPolicy::default(),
+    }
 }
 
 /// The refresh interval of a segment in milliseconds, when it refreshes on a schedule: a
 /// time-dependent segment that declares one (SEG-017).
 pub fn interval_ms(segment: &Segment) -> Option<i64> {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_segment_jobs__interval_ms(crate::nm_bridge::to(segment))
-    }))
+    match (segment.time_dependent, segment.refresh_seconds) {
+        (true, Some(seconds)) if seconds > 0 => Some(i64::from(seconds) * 1_000),
+        _ => None,
+    }
 }
 
 /// The first due time of the schedule of `segment` after `now`: the next multiple of its refresh
 /// interval. `None` for a segment that does not refresh.
 pub fn next_refresh(segment: &Segment, now: Timestamp) -> Option<Timestamp> {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_segment_jobs__next_refresh(
-            crate::nm_bridge::to(segment),
-            crate::nm_bridge::to(&now),
-        )
-    }))
+    interval_ms(segment).map(|interval| Timestamp((now.0.div_euclid(interval) + 1) * interval))
 }
 
 /// The jobs a segment write asks for, as it is committed at `now` under `salt` (the correlation
@@ -132,13 +142,21 @@ pub fn next_refresh(segment: &Segment, now: Timestamp) -> Option<Timestamp> {
 /// The jobs are created in the transaction of the write ([`crate::Commit::jobs`],
 /// [`crate::segments::SegmentCommit::work`]), due now.
 pub fn of_write(write: &SegmentWrite, salt: &str, now: Timestamp) -> Vec<NewJob> {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_segment_jobs__of_write(
-            crate::nm_bridge::to(write),
-            crate::nm_bridge::to(salt),
-            crate::nm_bridge::to(&now),
-        )
-    }))
+    let mut jobs = Vec::new();
+    for change in &write.batches {
+        if let BatchChange::Put(batch) = change {
+            jobs.push(batch_job(batch, salt, now));
+        }
+    }
+    for segment in &write.put_segments {
+        if let Some(due) = next_refresh(segment, now) {
+            jobs.push(refresh_job(segment.id, due));
+        }
+    }
+    if !write.events.is_empty() {
+        jobs.push(events_job(salt, now));
+    }
+    jobs
 }
 
 /// The start of the quota day that holds `now`.

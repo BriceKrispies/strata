@@ -4,14 +4,12 @@ use std::sync::Arc;
 use nma_rt::*;
 use nma_std::*;
 use nma_std_array::*;
-use nma_std_char_cyc_1::*;
 use nma_std_cmp::*;
 use nma_std_crypto::*;
 use nma_std_eq::*;
-use nma_std_f64::*;
 use nma_std_int::*;
-use nma_std_json::*;
 use nma_std_set::*;
+use nma_std_str_cyc_1::*;
 use nma_std_utf8::*;
 use nma_strata_kernel_json::*;
 use nma_strata_types::*;
@@ -22,14 +20,6 @@ return k_strata_kernel_canon_write_canonical_25f49973_u(a0, Arc::<str>::from("")
 
 pub fn k_strata_kernel_canon_hash_bytes_fa5251c7(mut a0: Arc<Vec<u8>>) -> Arc<str> {
 return k_std_crypto_sha256_hex_cef905c1(a0);
-}
-
-pub fn k_strata_kernel_canon_hash_of_d98d0076(mut a0: Tstrata_types_Json) -> Arc<str> {
-let mut t_0: Arc<str> = Arc::<str>::from("");
-let mut t_1: Arc<Vec<u8>> = Arc::new(Vec::new());
-t_0 = k_strata_kernel_canon_canonical_json_57023ca2(a0);
-t_1 = k_std_str_bytes_33c0a508(t_0);
-return k_strata_kernel_canon_hash_bytes_fa5251c7(t_1);
 }
 
 pub fn k_strata_kernel_canon_write_canonical_25f49973_u(mut a0: Tstrata_types_Json, mut a1: Arc<str>) -> Arc<str> {

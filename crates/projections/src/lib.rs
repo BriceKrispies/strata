@@ -42,9 +42,7 @@ pub struct Stamp {
 
 impl Stamp {
     pub fn nonce_text(&self) -> String {
-        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-            nmj_app::nm_export_Stamp__nonce_text(crate::nm_bridge::to(self))
-        }))
+        format!("{:032x}", self.nonce)
     }
 }
 

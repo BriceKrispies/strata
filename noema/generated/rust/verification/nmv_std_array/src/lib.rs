@@ -86,33 +86,6 @@ t_2 = (t_2).wrapping_add(1u64);
 return t_0;
 }
 
-pub fn k_std_array_all_bb915751_u(mut a0: Arc<dyn Fn(Arc<str>) -> u8>, mut a1: Arc<Vec<Arc<str>>>) -> u8 {
-let mut t_0: u8 = 0u8;
-let mut t_1: Arc<str> = Arc::<str>::from("");
-let mut t_2: u64 = 0u64;
-let mut t_3: u64 = 0u64;
-let mut r_5: u8 = 0u8;
-t_0 = 1u8;
-t_2 = 0u64;
-t_3 = (a1.len() as u64);
-'l_L_4: loop {
-__nm_tick("std.array.all");
-if ((((t_2) >= (t_3)) as u8)) != 0 {
-break 'l_L_4;
-} else {
-}
-t_1 = a1[__nm_ix(t_2)].clone();
-if (t_0) != 0 {
-r_5 = (&*(a0.clone()))(t_1);
-} else {
-r_5 = 0u8;
-}
-t_0 = r_5;
-t_2 = (t_2).wrapping_add(1u64);
-}
-return t_0;
-}
-
 pub fn k_std_array_any_2cbde623_u(mut a0: Arc<dyn Fn(Arc<str>) -> u8>, mut a1: Arc<Vec<Arc<str>>>) -> u8 {
 let mut t_0: u8 = 0u8;
 let mut t_1: Arc<str> = Arc::<str>::from("");

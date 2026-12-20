@@ -1424,6 +1424,29 @@ struct Def {
     trait_own: bool,
 }
 
+/// What the call graph reads of a caller: a definition, or Rust that is none (a refused function).
+struct Caller {
+    id: String,
+    module: String,
+    owner: Option<String>,
+    rust_name: String,
+    rust_params: Vec<String>,
+    rust_param_tys: Vec<String>,
+}
+
+impl Caller {
+    fn of(d: &Def) -> Caller {
+        Caller {
+            id: d.id.clone(),
+            module: d.module.clone(),
+            owner: d.owner.clone(),
+            rust_name: d.rust_name.clone(),
+            rust_params: d.rust_params.clone(),
+            rust_param_tys: d.rust_param_tys.clone(),
+        }
+    }
+}
+
 fn rust_param_tys(sig: &syn::Signature) -> Vec<String> {
     fn name(t: &syn::Type) -> String {
         match t {
@@ -3094,8 +3117,9 @@ fn main() {
     // Refused items a definition calls: it cannot be filled faithfully until they are translated.
     let refused_ids: BTreeSet<String> = refusals.iter().map(|r| r.item.clone()).collect();
     let mut blocked_by: Vec<BTreeSet<String>> = vec![BTreeSet::new(); defs.len()];
-    for (i, d) in defs.iter().enumerate() {
-        let Some(body) = &d.body else { continue };
+    // The definitions a body calls, and the refused items it calls (rule boundary-at-the-edge reads
+    // the same resolution for Rust that is no definition: a refused function that stays Rust).
+    let resolve = |d: &Caller, body: &syn::Block| -> (BTreeSet<usize>, BTreeSet<String>) {
         let dmod = d.id[..d.id.len() - d.rust_name.len() - 1].to_string();
         let dmod = match &d.owner {
             Some(o) => dmod.strip_suffix(&format!(".{o}")).unwrap_or(&dmod).to_string(),
@@ -3104,6 +3128,7 @@ fn main() {
         let mut calls = Calls::default();
         calls.visit_block(body);
         let mut out = BTreeSet::new();
+        let mut blocked = BTreeSet::new();
         for p in &calls.paths {
             let last = p.last().unwrap();
             // A local (or parameter) of that name read as a value: not an edge. Found by the
@@ -3135,12 +3160,12 @@ fn main() {
                     continue;
                 }
                 if refused_ids.contains(&want) {
-                    blocked_by[i].insert(want);
+                    blocked.insert(want);
                     continue;
                 }
                 let owned = format!("{dmod}.{owner}.{last}");
                 if refused_ids.contains(&owned) {
-                    blocked_by[i].insert(owned);
+                    blocked.insert(owned);
                     continue;
                 }
             } else if let Some(j) = ctx
@@ -3154,7 +3179,7 @@ fn main() {
                 out.insert(*j);
                 continue;
             } else if !by_name.contains_key(last) && refused_ids.contains(&format!("{dmod}.{last}")) {
-                blocked_by[i].insert(format!("{dmod}.{last}"));
+                blocked.insert(format!("{dmod}.{last}"));
                 continue;
             }
             if let Some(v) = by_name.get(last) {
@@ -3180,7 +3205,7 @@ fn main() {
                 }
                 let owned = format!("{dmod}.{ty}.{mname}");
                 if refused_ids.contains(&owned) {
-                    blocked_by[i].insert(owned);
+                    blocked.insert(owned);
                     continue;
                 }
             }
@@ -3196,8 +3221,60 @@ fn main() {
                 out.extend(v.iter().copied());
             }
         }
+        (out, blocked)
+    };
+    for (i, d) in defs.iter().enumerate() {
+        let Some(body) = &d.body else { continue };
+        let (mut out, blocked) = resolve(&Caller::of(d), body);
+        blocked_by[i] = blocked;
         out.remove(&i);
         edges[i] = out.into_iter().collect();
+    }
+    // Rust that is no definition (a function or method the translation refused: a `dyn` store, a
+    // connection, a result alias) stays Rust, and rule boundary-at-the-edge must see what it calls.
+    // Found by the projections swap: `ProjectionDb::build_step` (refused: it holds a `Connection`)
+    // calls `Shape::row` once a row, and the swap converted the whole shape at every call.
+    let as_def: BTreeSet<(String, Option<String>, String)> = defs.iter().map(|d| (d.module.clone(), d.owner.clone(), d.rust_name.clone())).collect();
+    let mut rust_callers: Vec<(String, Vec<usize>)> = vec![];
+    for m in modules.iter().filter(|m| ctx.foreign_of(&m.rust_path).is_none() && !m.file.starts_with("../")) {
+        let mid = ctx.module_id(&m.rust_path);
+        let mut fns: Vec<(Option<String>, &syn::Signature, &syn::Block)> = vec![];
+        for it in &m.items {
+            match it {
+                syn::Item::Fn(f) => fns.push((None, &f.sig, &f.block)),
+                syn::Item::Impl(im) => {
+                    let syn::Type::Path(tp) = &*im.self_ty else { continue };
+                    let Some(owner) = tp.path.segments.last().map(|s| s.ident.to_string()) else { continue };
+                    for ii in &im.items {
+                        if let syn::ImplItem::Fn(f) = ii {
+                            if !is_cfg_test(&f.attrs) {
+                                fns.push((Some(owner.clone()), &f.sig, &f.block));
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        for (owner, sig, block) in fns {
+            let name = sig.ident.to_string();
+            if as_def.contains(&(m.rust_path.clone(), owner.clone(), name.clone())) {
+                continue;
+            }
+            let id = match &owner {
+                Some(o) => format!("{mid}.{o}.{name}"),
+                None => format!("{mid}.{name}"),
+            };
+            let caller = Caller { id, module: m.rust_path.clone(), owner: owner.clone(), rust_name: name.clone(), rust_params: rust_param_names(sig), rust_param_tys: rust_param_tys(sig) };
+            let (out, _) = resolve(&caller, block);
+            if !out.is_empty() {
+                let rust = match &owner {
+                    Some(o) => format!("{}::{o}::{name}", m.rust_path),
+                    None => format!("{}::{name}", m.rust_path),
+                };
+                rust_callers.push((rust, out.into_iter().collect()));
+            }
+        }
     }
     // A caller of a lens accessor also writes back through it: it depends on `<id>.put` too.
     for i in 0..defs.len() {
@@ -3647,7 +3724,7 @@ fn main() {
 
 
     if args.bridge_plan.is_some() || args.bridge_generate.is_some() {
-        run_bridge(&args, &defs, &edges, &modules, &ctx, &spec_files_for_debug);
+        run_bridge(&args, &defs, &edges, &rust_callers, &modules, &ctx, &spec_files_for_debug);
     }
     if let Some(dir) = &args.instrument {
         let ids: BTreeMap<(String, usize), String> =
@@ -3665,7 +3742,7 @@ fn main() {
 }
 
 /// `--bridge-plan` and `--bridge-generate` (module bridge).
-fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module], ctx: &Ctx, spec_files: &[(String, String)]) {
+fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], rust_callers: &[(String, Vec<usize>)], modules: &[Module], ctx: &Ctx, spec_files: &[(String, String)]) {
     let nl_dir = args.nl_dir.clone().unwrap_or_else(|| die("--nl-dir is required with the bridge"));
     let mut nl_files: Vec<PathBuf> = fs::read_dir(&nl_dir)
         .map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "nl")).collect())
@@ -3722,7 +3799,7 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
         Err(_) => BTreeMap::new(),
     };
     if let Some(out) = &args.bridge_plan {
-        let plan = bridge::plan(&bridge::PlanInput { defs, edges, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts, dep_texts: &dep_texts, planted: &planted, held: &held })
+        let plan = bridge::plan(&bridge::PlanInput { defs, edges, rust_callers, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts, dep_texts: &dep_texts, planted: &planted, held: &held })
             .unwrap_or_else(|e| die(&format!("bridge plan refused:\n{e}")));
         fs::write(out, serde_json::to_string_pretty(&plan).unwrap() + "\n").unwrap();
         eprintln!("bridge plan: {} exports, {} public functions stay Rust", plan.exports.len(), plan.kept.len());

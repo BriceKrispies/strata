@@ -19,6 +19,7 @@
 
 use crate::AuditEntry;
 use serde::{Deserialize, Serialize};
+use strata_kernel::canon;
 
 /// One line of the audit trail as stored, with what places it in the chain.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,12 +53,13 @@ pub struct AuditAnchor {
 /// The chain value of `entry` written after a line whose chain value is `previous` (the empty
 /// string for the first chained line of a tenant).
 pub fn audit_link(previous: &str, entry: &AuditEntry) -> String {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_audit_chain__audit_link(
-            crate::nm_bridge::to(previous),
-            crate::nm_bridge::to(entry),
+    canon::hash_bytes(
+        format!(
+            "strata/audit-chain/v1\0{previous}\0{}",
+            canon::canonical_json(entry)
         )
-    }))
+        .as_bytes(),
+    )
 }
 
 /// What a check of the chain found.

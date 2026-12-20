@@ -2395,9 +2395,24 @@ pub fn run(make: &dyn Fn() -> Box<dyn Store>) -> Vec<&'static str> {
 /// The cases of the conformance table in the text of the specification file: the first column of
 /// the table in the `cases-storage-conformance` section, in order.
 pub fn spec_cases(spec: &str) -> Vec<String> {
-    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
-        nma_app::nm_export_conformance__spec_cases(crate::nm_bridge::to(spec))
-    }))
+    let line = spec
+        .lines()
+        .find(|line| {
+            line.trim_start()
+                .starts_with("{\"id\":\"cases-storage-conformance\"")
+        })
+        .expect("the specification has a cases-storage-conformance section");
+    let section: serde_json::Value =
+        serde_json::from_str(line.trim().trim_end_matches(',')).expect("the section is JSON");
+    section["body"]
+        .as_str()
+        .expect("the section has a body")
+        .lines()
+        .filter(|row| row.starts_with('|'))
+        .skip(2) // the header and its rule
+        .filter_map(|row| row.trim_matches('|').split('|').next())
+        .map(|cell| cell.trim().to_string())
+        .collect()
 }
 
 /// Schedules (`crate::schedules`, SCH-003, SCH-005): a defined schedule has its first job; the

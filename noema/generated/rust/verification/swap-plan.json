@@ -1,12 +1,6 @@
 {
   "exports": [
     {
-      "id": "strata.verification.drt.render_cases",
-      "name": "drt__render_cases",
-      "rust": "drt::render_cases",
-      "file": "src/drt.rs"
-    },
-    {
       "id": "strata.verification.invariants.check_tenant",
       "name": "invariants__check_tenant",
       "rust": "invariants::check_tenant",
@@ -17,12 +11,6 @@
       "name": "invariants__check_world",
       "rust": "invariants::check_world",
       "file": "src/invariants.rs"
-    },
-    {
-      "id": "strata.verification.lean.parse_audit",
-      "name": "lean__parse_audit",
-      "rust": "lean::parse_audit",
-      "file": "src/lean.rs"
     },
     {
       "id": "strata.verification.lean.record_fixture",
@@ -37,33 +25,15 @@
       "file": "src/lean.rs"
     },
     {
-      "id": "strata.verification.lean_diff.check_coverage",
-      "name": "lean_diff__check_coverage",
-      "rust": "lean_diff::check_coverage",
-      "file": "src/lean_diff.rs"
-    },
-    {
       "id": "strata.verification.lean_diff.generate_store_reads",
       "name": "lean_diff__generate_store_reads",
       "rust": "lean_diff::generate_store_reads",
       "file": "src/lean_diff.rs"
     },
     {
-      "id": "strata.verification.lean_diff.lean_error_names",
-      "name": "lean_diff__lean_error_names",
-      "rust": "lean_diff::lean_error_names",
-      "file": "src/lean_diff.rs"
-    },
-    {
       "id": "strata.verification.lean_diff.lean_intents",
       "name": "lean_diff__lean_intents",
       "rust": "lean_diff::lean_intents",
-      "file": "src/lean_diff.rs"
-    },
-    {
-      "id": "strata.verification.lean_diff.render",
-      "name": "lean_diff__render",
-      "rust": "lean_diff::render",
       "file": "src/lean_diff.rs"
     },
     {
@@ -83,12 +53,6 @@
       "name": "lean_diff__with_query_changes",
       "rust": "lean_diff::with_query_changes",
       "file": "src/lean_diff.rs"
-    },
-    {
-      "id": "strata.verification.obligations.all",
-      "name": "obligations__all",
-      "rust": "obligations::all",
-      "file": "src/obligations.rs"
     }
   ],
   "kept": [
@@ -107,8 +71,14 @@
     {
       "id": "strata.verification.drt.parse_cases",
       "rust": "drt::parse_cases",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): fails with alloc.total (4 GiB) in __nm_push (verification_it minimise::the_full_generator_emits_every_operation_form): the same flaw as lean::kernel_output, an output array pushed while the state tuple holding it is live, copied at every step"
+      "class": "called-by-rust",
+      "reason": "drt::run stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.verification.drt.render_cases",
+      "rust": "drt::render_cases",
+      "class": "called-by-rust",
+      "reason": "drt::minimise_disagreement stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.verification.evidence.Class.label",
@@ -191,8 +161,8 @@
     {
       "id": "strata.verification.lean.compare_outputs",
       "rust": "lean::compare_outputs",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): fails with alloc.total (4 GiB) after 36 to 43 s (verification_slow the_lean_model_agrees_with_the_kernel, the_lean_proofs_check_with_only_standard_axioms): it reads the Lean and Rust outputs' lines with a per-character fold that appends each character to the current line and pushes each line into a live state tuple, both copying on every step"
+      "class": "called-by-rust",
+      "reason": "lean::verify stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.verification.lean.hand_written",
@@ -203,8 +173,8 @@
     {
       "id": "strata.verification.lean.kernel_output",
       "rust": "lean::kernel_output",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): fails with alloc.total (the runtime's 4 GiB allocation limit) in __nm_push after 25 s (lean_diff::tests::the_generator_places_schema_changes_the_kernel_reads): its loops carry their output array inside a state tuple that is still live when the array is pushed, so the emitted push copies the whole array at every step (quadratic), as std.str.nfc does in the kernel"
+      "class": "called-by-rust",
+      "reason": "lean_diff::diff_batch_counted stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.verification.lean.op_outcomes",
@@ -219,6 +189,12 @@
       "reason": "STOPGAP (noema/core/<crate>/held.json): fails with alloc.total (4 GiB) after about 25 s on the committed correspondence fixtures (verification_slow committed_fixtures_match_the_generator_and_the_kernel, an_always_scan_planner_is_caught_by_the_fixture): it joins the kept lines by appending each to the text so far (a Noema text is immutable, so every append copies the whole text: quadratic), and splits them into an array pushed inside a live state tuple (copied at every push)"
     },
     {
+      "id": "strata.verification.lean.parse_audit",
+      "rust": "lean::parse_audit",
+      "class": "called-by-rust",
+      "reason": "lean::verify stays Rust (the translation refused it) and calls it"
+    },
+    {
       "id": "strata.verification.lean.read_shapes",
       "rust": "lean::read_shapes",
       "class": "generic",
@@ -228,13 +204,19 @@
       "id": "strata.verification.lean_diff.Op.render",
       "rust": "lean_diff::Op::render",
       "class": "called-by-rust",
-      "reason": "lean::write_full_scenario stays Rust and calls it (used through lean::ScenarioStream::batch)"
+      "reason": "lean_diff::count_outcomes stays Rust and calls it"
     },
     {
       "id": "strata.verification.lean_diff.case_seed",
       "rust": "lean_diff::case_seed",
       "class": "called-by-rust",
       "reason": "lean::write_full_scenario stays Rust and calls it (used through lean::ScenarioStream::batch)"
+    },
+    {
+      "id": "strata.verification.lean_diff.check_coverage",
+      "rust": "lean_diff::check_coverage",
+      "class": "called-by-rust",
+      "reason": "lean_diff::run stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.verification.lean_diff.generate",
@@ -249,10 +231,22 @@
       "reason": "lean::write_full_scenario stays Rust and calls it (used through lean::ScenarioStream::batch)"
     },
     {
+      "id": "strata.verification.lean_diff.lean_error_names",
+      "rust": "lean_diff::lean_error_names",
+      "class": "called-by-rust",
+      "reason": "drt::run stays Rust (the translation refused it) and calls it"
+    },
+    {
       "id": "strata.verification.lean_diff.ledger_shapes",
       "rust": "lean_diff::ledger_shapes",
       "class": "generic",
       "reason": "a generic function: Noema exports monomorphic instances"
+    },
+    {
+      "id": "strata.verification.lean_diff.render",
+      "rust": "lean_diff::render",
+      "class": "called-by-rust",
+      "reason": "lean_diff::run stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.verification.lean_diff.segment_shapes",
@@ -271,6 +265,12 @@
       "rust": "lean_diff::trigger_shapes",
       "class": "generic",
       "reason": "a generic function: Noema exports monomorphic instances"
+    },
+    {
+      "id": "strata.verification.obligations.all",
+      "rust": "obligations::all",
+      "class": "called-by-rust",
+      "reason": "lean::verify stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.verification.obligations.assumptions",

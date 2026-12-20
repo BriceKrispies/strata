@@ -67,5 +67,6 @@ nmv_strata_kernel_world = { path = "../nmv_strata_kernel_world" }
 nmv_strata_types_1 = { path = "../nmv_strata_types_1" }
 nmv_strata_types_2 = { path = "../nmv_strata_types_2" }
 nmv_strata_types_3 = { path = "../nmv_strata_types_3" }
+nmv_strata_verification_lean_diff_Op = { path = "../nmv_strata_verification_lean_diff_Op" }
 nmv_strata_verification_lean_diff_cyc_1 = { path = "../nmv_strata_verification_lean_diff_cyc_1" }
 nmv_strata_verification_lean_diff_cyc_2 = { path = "../nmv_strata_verification_lean_diff_cyc_2" }

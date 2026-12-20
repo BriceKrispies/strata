@@ -4,16 +4,12 @@ use std::sync::Arc;
 use nma_rt::*;
 use nma_std::*;
 use nma_std_array::*;
-use nma_std_char_cyc_1::*;
 use nma_std_cmp::*;
 use nma_std_eq::*;
-use nma_std_f64::*;
-use nma_std_int::*;
-use nma_std_json::*;
 use nma_std_set::*;
+use nma_std_str_cyc_1::*;
 use nma_std_utf8::*;
 use nma_strata_kernel_json::*;
-use nma_strata_kernel_json_str::*;
 use nma_strata_types::*;
 
 pub fn k_strata_kernel_limits_DEFAULT_PAGE_SIZE_d3ee833c(mut a0: u8) -> u32 {

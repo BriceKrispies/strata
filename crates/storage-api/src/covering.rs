@@ -135,15 +135,17 @@ pub fn read_asking_with_stats(
     stats: Option<&strata_kernel::query_plan::TypeStats>,
     asked: &mut Vec<StateNeed>,
 ) -> Result<ReadResult, DomainError> {
-    let r = crate::nm_bridge::call(|| {
-        nma_app::nm_export_covering__read_asking_with_stats(
-            crate::nm_bridge::to(state),
-            crate::nm_bridge::to(request),
-            crate::nm_bridge::to(ctx),
-            crate::nm_bridge::to(&stats),
-            crate::nm_bridge::to(asked),
-        )
-    });
-    *asked = crate::nm_bridge::of(&r.f_1);
-    crate::nm_bridge::of(&r.f_0)
+    let outcome = strata_kernel::read_with_stats(state, request, ctx, stats);
+    if let Err(DomainError {
+        kind: ErrorKind::InsufficientState,
+        missing,
+        ..
+    }) = &outcome
+    {
+        asked.extend(strata_kernel::query_plan::read_missing_with_stats(
+            state, request, ctx, stats,
+        ));
+        asked.extend(missing.iter().cloned());
+    }
+    outcome
 }
