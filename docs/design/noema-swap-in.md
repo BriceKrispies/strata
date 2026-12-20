@@ -254,6 +254,9 @@ test.
   `std.array.sort`/`merge`: the five entries stay held with the new measurements.
   `composite::fold_char` is held: its emission rebuilds a 17.8 KB table literal at each call
   (`Arc::<str>::from("...")`), 30 s for the 1.1 million calls of the Unicode case-fold test.
+  Holding keeps only a function's own Rust entry: swapped callers run the Noema code all the same,
+  so `composite::fold` and `composite::key` still run the emitted `fold_char` (about 27 µs a
+  character, the table copy), and `bulk::decide_batch` the quadratic `std.str.nfc`.
 - **Translation defects the agreement check could not see.** Three newly swapped definitions were
   wrong, found by `kernel_it`, not by `agree.py` (which reads 0 cases of `steps_problems` and of
   the rule language's `order`: their values have no readable Debug):
