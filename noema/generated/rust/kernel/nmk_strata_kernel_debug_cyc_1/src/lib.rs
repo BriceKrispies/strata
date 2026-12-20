@@ -1840,6 +1840,132 @@ t_7 = __nm_cat(&*(t_4), &*(t_6));
 return __nm_cat(&*(t_7), &*(Arc::<str>::from(" }")));
 }
 
+pub fn k_strata_kernel_debug_types_ErrorKind_76831db8(mut a0: Tstrata_types_ErrorKind) -> Arc<str> {
+let mut r_0: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_types_ErrorKind::C0 => {
+r_0 = Arc::<str>::from("TenantMismatch");
+}
+__nm_Tstrata_types_ErrorKind::C1 => {
+r_0 = Arc::<str>::from("TenantExists");
+}
+__nm_Tstrata_types_ErrorKind::C2 => {
+r_0 = Arc::<str>::from("TenantNotFound");
+}
+__nm_Tstrata_types_ErrorKind::C3 => {
+r_0 = Arc::<str>::from("Unauthorized");
+}
+__nm_Tstrata_types_ErrorKind::C4 => {
+r_0 = Arc::<str>::from("UnknownObject");
+}
+__nm_Tstrata_types_ErrorKind::C5 => {
+r_0 = Arc::<str>::from("UnknownField");
+}
+__nm_Tstrata_types_ErrorKind::C6 => {
+r_0 = Arc::<str>::from("UnknownRecord");
+}
+__nm_Tstrata_types_ErrorKind::C7 => {
+r_0 = Arc::<str>::from("UnknownRole");
+}
+__nm_Tstrata_types_ErrorKind::C8 => {
+r_0 = Arc::<str>::from("UnknownQuery");
+}
+__nm_Tstrata_types_ErrorKind::C9 => {
+r_0 = Arc::<str>::from("TypeMismatch");
+}
+__nm_Tstrata_types_ErrorKind::C10 => {
+r_0 = Arc::<str>::from("MissingRequired");
+}
+__nm_Tstrata_types_ErrorKind::C11 => {
+r_0 = Arc::<str>::from("ConstraintViolated");
+}
+__nm_Tstrata_types_ErrorKind::C12 => {
+r_0 = Arc::<str>::from("UniqueViolated");
+}
+__nm_Tstrata_types_ErrorKind::C13 => {
+r_0 = Arc::<str>::from("DanglingReference");
+}
+__nm_Tstrata_types_ErrorKind::C14 => {
+r_0 = Arc::<str>::from("StillReferenced");
+}
+__nm_Tstrata_types_ErrorKind::C15 => {
+r_0 = Arc::<str>::from("WorkflowViolation");
+}
+__nm_Tstrata_types_ErrorKind::C16 => {
+r_0 = Arc::<str>::from("VersionConflict");
+}
+__nm_Tstrata_types_ErrorKind::C17 => {
+r_0 = Arc::<str>::from("SchemaConflict");
+}
+__nm_Tstrata_types_ErrorKind::C18 => {
+r_0 = Arc::<str>::from("InvalidSchema");
+}
+__nm_Tstrata_types_ErrorKind::C19 => {
+r_0 = Arc::<str>::from("MigrationRejected");
+}
+__nm_Tstrata_types_ErrorKind::C20 => {
+r_0 = Arc::<str>::from("InsufficientState");
+}
+__nm_Tstrata_types_ErrorKind::C21 => {
+r_0 = Arc::<str>::from("Evaluation");
+}
+__nm_Tstrata_types_ErrorKind::C22 => {
+r_0 = Arc::<str>::from("InvalidIntent");
+}
+__nm_Tstrata_types_ErrorKind::C23 => {
+r_0 = Arc::<str>::from("LimitExceeded");
+}
+__nm_Tstrata_types_ErrorKind::C24 => {
+r_0 = Arc::<str>::from("IdempotencyMismatch");
+}
+__nm_Tstrata_types_ErrorKind::C25 => {
+r_0 = Arc::<str>::from("SelfAction");
+}
+__nm_Tstrata_types_ErrorKind::C26 => {
+r_0 = Arc::<str>::from("LastOwner");
+}
+__nm_Tstrata_types_ErrorKind::C27 => {
+r_0 = Arc::<str>::from("ConflictingRoles");
+}
+__nm_Tstrata_types_ErrorKind::C28 => {
+r_0 = Arc::<str>::from("ScopeUnknownField");
+}
+__nm_Tstrata_types_ErrorKind::C29 => {
+r_0 = Arc::<str>::from("ViewReadOnly");
+}
+__nm_Tstrata_types_ErrorKind::C30 => {
+r_0 = Arc::<str>::from("AudienceNotPermitted");
+}
+__nm_Tstrata_types_ErrorKind::C31 => {
+r_0 = Arc::<str>::from("ApproverPermission");
+}
+__nm_Tstrata_types_ErrorKind::C32 => {
+r_0 = Arc::<str>::from("HoldExpired");
+}
+__nm_Tstrata_types_ErrorKind::C33 => {
+r_0 = Arc::<str>::from("StaleHold");
+}
+__nm_Tstrata_types_ErrorKind::C34 => {
+r_0 = Arc::<str>::from("AgentCeilingDenies");
+}
+__nm_Tstrata_types_ErrorKind::C35 => {
+r_0 = Arc::<str>::from("AgentDenied");
+}
+__nm_Tstrata_types_ErrorKind::C36 => {
+r_0 = Arc::<str>::from("AgentAdminPower");
+}
+__nm_Tstrata_types_ErrorKind::C37 => {
+r_0 = Arc::<str>::from("AppendOnly");
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_0;
+}
+
 pub fn k_strata_kernel_debug_types_EventKind_ddddf822(mut a0: Tstrata_types_EventKind) -> Arc<str> {
 let mut t_0: Arc<str> = Arc::<str>::from("");
 let mut t_1: Arc<str> = Arc::<str>::from("");
@@ -3602,6 +3728,33 @@ t_0 = a0.f_0.clone();
 t_1 = k_strata_kernel_debug_str_366768f8(t_0);
 t_2 = __nm_cat(&*(Arc::<str>::from("PrincipalId(")), &*(t_1));
 return __nm_cat(&*(t_2), &*(Arc::<str>::from(")")));
+}
+
+pub fn k_strata_kernel_debug_types_Principal_e782b42d(mut a0: Tstrata_types_Principal) -> Arc<str> {
+let mut v_0: Tstrata_types_PrincipalId = Tstrata_types_PrincipalId::__nm_zero();
+let mut t_1: Arc<str> = Arc::<str>::from("");
+let mut t_2: Arc<str> = Arc::<str>::from("");
+let mut r_3: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_types_Principal::C0 => {
+r_3 = Arc::<str>::from("System");
+}
+__nm_Tstrata_types_Principal::C1 => {
+r_3 = Arc::<str>::from("Anonymous");
+}
+__nm_Tstrata_types_Principal::C2(__f0) => {
+v_0 = __f0.clone();
+t_1 = k_strata_kernel_debug_types_PrincipalId_14653677(v_0);
+t_2 = __nm_cat(&*(Arc::<str>::from("User(")), &*(t_1));
+r_3 = __nm_cat(&*(t_2), &*(Arc::<str>::from(")")));
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_3;
 }
 
 pub fn k_strata_kernel_debug_types_ProductId_71c8f0df(mut a0: Tstrata_types_ProductId) -> Arc<str> {
@@ -9088,34 +9241,6 @@ return r_222;
 
 pub fn k_strata_kernel_model_core_tenant_rule_lan_3550992f_l_2(mut a0: u32) -> Big {
 return k_std_char_code_b1b749bb(a0);
-}
-
-pub fn k_strata_kernel_model_core_tenant_rule_lan_3c0714c0_u(mut a0: Tstrata_types_Expr, mut a1: Tstrata_kernel_model_core_tenant_rule_language_Env) -> Tstrata_types_Result_f9bc265d {
-let mut t_0: Tstrata_types_Result_862bda5f = Tstrata_types_Result_862bda5f::__nm_zero();
-let mut v_1: Tstrata_types_Value = Tstrata_types_Value::__nm_zero();
-let mut t_2: Tstrata_types_Value = Tstrata_types_Value::__nm_zero();
-let mut t_3: u8 = 0u8;
-let mut v_4: Tstrata_types_EvalError = Tstrata_types_EvalError::__nm_zero();
-let mut r_5: Tstrata_types_Result_f9bc265d = Tstrata_types_Result_f9bc265d::__nm_zero();
-t_0 = k_strata_kernel_model_core_tenant_rule_lan_7c8a1c9c_u(a0, a1);
-{ let __nm_s = t_0;
-match &*__nm_s.v {
-__nm_Tstrata_types_Result_862bda5f::C0(__f0) => {
-v_1 = __f0.clone();
-t_2 = Tstrata_types_Value { v: Arc::new(__nm_Tstrata_types_Value::C1(1u8)) };
-t_3 = k_strata_types_Value_eq_f48447d0_u(v_1, t_2);
-r_5 = Tstrata_types_Result_f9bc265d { v: Arc::new(__nm_Tstrata_types_Result_f9bc265d::C0(t_3)) };
-}
-__nm_Tstrata_types_Result_862bda5f::C1(__f0) => {
-v_4 = __f0.clone();
-r_5 = Tstrata_types_Result_f9bc265d { v: Arc::new(__nm_Tstrata_types_Result_f9bc265d::C1(v_4)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-return r_5;
 }
 
 pub fn k_strata_kernel_model_core_tenant_rule_lan_3dcb459a(mut a0: Arc<str>) -> Tstrata_types_Result_fe8fc072 {
@@ -15818,10 +15943,6 @@ return (9007199254740991u64 as i64);
 
 pub fn k_strata_kernel_model_core_tenant_rule_lan_b643c33d(mut a0: u32) -> u8 {
 return k_std_char_is_emoji_modifier_base_30ed1578(a0);
-}
-
-pub fn k_strata_kernel_model_core_tenant_rule_lan_b91a9241(mut a0: Tstrata_types_EvalError) -> Arc<str> {
-return a0.f_0.clone();
 }
 
 pub fn k_strata_kernel_model_core_tenant_rule_lan_bb09982c(mut a0: Tstd_Option_960e8fd3) -> Tstrata_types_Result_bbb79185 {

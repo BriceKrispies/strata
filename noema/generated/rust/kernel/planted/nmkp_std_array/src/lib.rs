@@ -32,6 +32,33 @@ t_2 = (t_2).wrapping_add(1u64);
 return t_0;
 }
 
+pub fn k_std_array_all_2c953a97_u(mut a0: Arc<dyn Fn(u8) -> u8>, mut a1: Arc<Vec<u8>>) -> u8 {
+let mut t_0: u8 = 0u8;
+let mut t_1: u8 = 0u8;
+let mut t_2: u64 = 0u64;
+let mut t_3: u64 = 0u64;
+let mut r_5: u8 = 0u8;
+t_0 = 1u8;
+t_2 = 0u64;
+t_3 = (a1.len() as u64);
+'l_L_4: loop {
+__nm_tick("std.array.all");
+if ((((t_2) >= (t_3)) as u8)) != 0 {
+break 'l_L_4;
+} else {
+}
+t_1 = a1[__nm_ix(t_2)].clone();
+if (t_0) != 0 {
+r_5 = (&*(a0.clone()))(t_1);
+} else {
+r_5 = 0u8;
+}
+t_0 = r_5;
+t_2 = (t_2).wrapping_add(1u64);
+}
+return t_0;
+}
+
 pub fn k_std_array_all_819d2fdd_u(mut a0: Arc<dyn Fn(Arc<Vec<u32>>) -> u8>, mut a1: Arc<Vec<Arc<Vec<u32>>>>) -> u8 {
 let mut t_0: u8 = 0u8;
 let mut t_1: Arc<Vec<u32>> = Arc::new(Vec::new());
@@ -59,9 +86,84 @@ t_2 = (t_2).wrapping_add(1u64);
 return t_0;
 }
 
+pub fn k_std_array_any_2cbde623_u(mut a0: Arc<dyn Fn(Arc<str>) -> u8>, mut a1: Arc<Vec<Arc<str>>>) -> u8 {
+let mut t_0: u8 = 0u8;
+let mut t_1: Arc<str> = Arc::<str>::from("");
+let mut t_2: u64 = 0u64;
+let mut t_3: u64 = 0u64;
+let mut r_5: u8 = 0u8;
+t_0 = 0u8;
+t_2 = 0u64;
+t_3 = (a1.len() as u64);
+'l_L_4: loop {
+__nm_tick("std.array.any");
+if ((((t_2) >= (t_3)) as u8)) != 0 {
+break 'l_L_4;
+} else {
+}
+t_1 = a1[__nm_ix(t_2)].clone();
+if (t_0) != 0 {
+r_5 = 1u8;
+} else {
+r_5 = (&*(a0.clone()))(t_1);
+}
+t_0 = r_5;
+t_2 = (t_2).wrapping_add(1u64);
+}
+return t_0;
+}
+
+pub fn k_std_array_any_c5927897_u(mut a0: Arc<dyn Fn(Big) -> u8>, mut a1: Arc<Vec<Big>>) -> u8 {
+let mut t_0: u8 = 0u8;
+let mut t_1: Big = Big::default();
+let mut t_2: u64 = 0u64;
+let mut t_3: u64 = 0u64;
+let mut r_5: u8 = 0u8;
+t_0 = 0u8;
+t_2 = 0u64;
+t_3 = (a1.len() as u64);
+'l_L_4: loop {
+__nm_tick("std.array.any");
+if ((((t_2) >= (t_3)) as u8)) != 0 {
+break 'l_L_4;
+} else {
+}
+t_1 = a1[__nm_ix(t_2)].clone();
+if (t_0) != 0 {
+r_5 = 1u8;
+} else {
+r_5 = (&*(a0.clone()))(t_1);
+}
+t_0 = r_5;
+t_2 = (t_2).wrapping_add(1u64);
+}
+return t_0;
+}
+
 pub fn k_std_array_concat_2da9cacc_u(mut a0: Arc<Vec<Arc<str>>>, mut a1: Arc<Vec<Arc<str>>>) -> Arc<Vec<Arc<str>>> {
 let mut t_0: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
 let mut t_1: Arc<str> = Arc::<str>::from("");
+let mut t_2: u64 = 0u64;
+let mut t_3: u64 = 0u64;
+t_0 = a0;
+t_2 = 0u64;
+t_3 = (a1.len() as u64);
+'l_L_4: loop {
+__nm_tick("std.array.concat");
+if ((((t_2) >= (t_3)) as u8)) != 0 {
+break 'l_L_4;
+} else {
+}
+t_1 = a1[__nm_ix(t_2)].clone();
+{ let __v = t_1; __nm_push("std.array.concat", &mut t_0, __v); }
+t_2 = (t_2).wrapping_add(1u64);
+}
+return t_0;
+}
+
+pub fn k_std_array_concat_6d99f8a9_u(mut a0: Arc<Vec<Big>>, mut a1: Arc<Vec<Big>>) -> Arc<Vec<Big>> {
+let mut t_0: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_1: Big = Big::default();
 let mut t_2: u64 = 0u64;
 let mut t_3: u64 = 0u64;
 t_0 = a0;
@@ -99,6 +201,37 @@ t_1 = a1[__nm_ix(t_2)].clone();
 t_2 = (t_2).wrapping_add(1u64);
 }
 return t_0;
+}
+
+pub fn k_std_array_filter_f106dbf4_u(mut a0: Arc<dyn Fn(Arc<str>) -> u8>, mut a1: Arc<Vec<Arc<str>>>) -> Arc<Vec<Arc<str>>> {
+let mut t_0: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+let mut t_1: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+let mut t_2: Arc<str> = Arc::<str>::from("");
+let mut t_3: u64 = 0u64;
+let mut t_4: u64 = 0u64;
+let mut t_6: u8 = 0u8;
+let mut r_7: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+t_0 = Arc::new(Vec::<Arc<str>>::new());
+t_1 = t_0;
+t_3 = 0u64;
+t_4 = (a1.len() as u64);
+'l_L_5: loop {
+__nm_tick("std.array.filter");
+if ((((t_3) >= (t_4)) as u8)) != 0 {
+break 'l_L_5;
+} else {
+}
+t_2 = a1[__nm_ix(t_3)].clone();
+t_6 = (&*(a0.clone()))(t_2.clone());
+if (t_6) != 0 {
+r_7 = { let mut __t = t_1; let __v = t_2; __nm_push("std.array.filter", &mut __t, __v); __t };
+} else {
+r_7 = t_1;
+}
+t_1 = r_7;
+t_3 = (t_3).wrapping_add(1u64);
+}
+return t_1;
 }
 
 pub fn k_std_array_insert_at_7a5a6311_u(mut a0: Arc<Vec<Arc<str>>>, mut a1: Big, mut a2: Arc<str>) -> Arc<Vec<Arc<str>>> {
@@ -178,6 +311,39 @@ r_12 = t_5;
 return r_12;
 }
 
+pub fn k_std_array_tabulate_29d1614a_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> Big>) -> Arc<Vec<Big>> {
+let mut t_0: Big = Big::default();
+let mut t_1: u8 = 0u8;
+let mut t_2: Big = Big::default();
+let mut t_3: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_4: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_5: u64 = 0u64;
+let mut t_6: u64 = 0u64;
+let mut r_8: Arc<Vec<Big>> = Arc::new(Vec::new());
+t_0 = Big::S(0i64);
+t_1 = __nm_blt(a0.clone(), t_0);
+if (t_1) != 0 {
+r_8 = Arc::new(Vec::<Big>::new());
+} else {
+t_2 = Big::S(0i64);
+t_3 = k_std_array_range_b5e8a0dd_u(t_2, a0);
+t_4 = Arc::new(Vec::<Big>::new());
+t_5 = 0u64;
+t_6 = (t_3.len() as u64);
+'l_L_7: loop {
+__nm_tick("std.array.tabulate");
+if ((((t_5) >= (t_6)) as u8)) != 0 {
+break 'l_L_7;
+} else {
+}
+{ let __v = (&*(a1.clone()))(t_3[__nm_ix(t_5)].clone()); __nm_push("std.array.tabulate", &mut t_4, __v); }
+t_5 = (t_5).wrapping_add(1u64);
+}
+r_8 = t_4;
+}
+return r_8;
+}
+
 pub fn k_std_array_tabulate_bd59c5d5_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> u8>) -> Arc<Vec<u8>> {
 let mut t_0: Big = Big::default();
 let mut t_1: u8 = 0u8;
@@ -195,6 +361,39 @@ r_8 = Arc::new(Vec::<u8>::new());
 t_2 = Big::S(0i64);
 t_3 = k_std_array_range_b5e8a0dd_u(t_2, a0);
 t_4 = Arc::new(Vec::<u8>::new());
+t_5 = 0u64;
+t_6 = (t_3.len() as u64);
+'l_L_7: loop {
+__nm_tick("std.array.tabulate");
+if ((((t_5) >= (t_6)) as u8)) != 0 {
+break 'l_L_7;
+} else {
+}
+{ let __v = (&*(a1.clone()))(t_3[__nm_ix(t_5)].clone()); __nm_push("std.array.tabulate", &mut t_4, __v); }
+t_5 = (t_5).wrapping_add(1u64);
+}
+r_8 = t_4;
+}
+return r_8;
+}
+
+pub fn k_std_array_tabulate_c22c5a41_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> u32>) -> Arc<Vec<u32>> {
+let mut t_0: Big = Big::default();
+let mut t_1: u8 = 0u8;
+let mut t_2: Big = Big::default();
+let mut t_3: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_4: Arc<Vec<u32>> = Arc::new(Vec::new());
+let mut t_5: u64 = 0u64;
+let mut t_6: u64 = 0u64;
+let mut r_8: Arc<Vec<u32>> = Arc::new(Vec::new());
+t_0 = Big::S(0i64);
+t_1 = __nm_blt(a0.clone(), t_0);
+if (t_1) != 0 {
+r_8 = Arc::new(Vec::<u32>::new());
+} else {
+t_2 = Big::S(0i64);
+t_3 = k_std_array_range_b5e8a0dd_u(t_2, a0);
+t_4 = Arc::new(Vec::<u32>::new());
 t_5 = 0u64;
 t_6 = (t_3.len() as u64);
 'l_L_7: loop {
@@ -258,6 +457,29 @@ break 'l_L_5;
 } else {
 }
 t_2 = a1[__nm_ix(t_3)].clone();
+t_1 = k_std_set_insert_9d1a40e7_u(a0.clone(), t_1, t_2);
+t_3 = (t_3).wrapping_add(1u64);
+}
+return t_1;
+}
+
+pub fn k_std_set_union_d531662b_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Tstd_Set_284063f7, mut a2: Tstd_Set_284063f7) -> Tstd_Set_284063f7 {
+let mut t_0: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+let mut t_1: Tstd_Set_284063f7 = Tstd_Set_284063f7::__nm_zero();
+let mut t_2: Arc<str> = Arc::<str>::from("");
+let mut t_3: u64 = 0u64;
+let mut t_4: u64 = 0u64;
+t_0 = k_std_set_elements_d9bfcab4(a2);
+t_1 = a1;
+t_3 = 0u64;
+t_4 = (t_0.len() as u64);
+'l_L_5: loop {
+__nm_tick("std.set.union");
+if ((((t_3) >= (t_4)) as u8)) != 0 {
+break 'l_L_5;
+} else {
+}
+t_2 = t_0[__nm_ix(t_3)].clone();
 t_1 = k_std_set_insert_9d1a40e7_u(a0.clone(), t_1, t_2);
 t_3 = (t_3).wrapping_add(1u64);
 }

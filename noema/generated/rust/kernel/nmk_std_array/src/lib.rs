@@ -32,6 +32,33 @@ t_2 = (t_2).wrapping_add(1u64);
 return t_0;
 }
 
+pub fn k_std_array_all_2c953a97_u(mut a0: Arc<dyn Fn(u8) -> u8>, mut a1: Arc<Vec<u8>>) -> u8 {
+let mut t_0: u8 = 0u8;
+let mut t_1: u8 = 0u8;
+let mut t_2: u64 = 0u64;
+let mut t_3: u64 = 0u64;
+let mut r_5: u8 = 0u8;
+t_0 = 1u8;
+t_2 = 0u64;
+t_3 = (a1.len() as u64);
+'l_L_4: loop {
+__nm_tick("std.array.all");
+if ((((t_2) >= (t_3)) as u8)) != 0 {
+break 'l_L_4;
+} else {
+}
+t_1 = a1[__nm_ix(t_2)].clone();
+if (t_0) != 0 {
+r_5 = (&*(a0.clone()))(t_1);
+} else {
+r_5 = 0u8;
+}
+t_0 = r_5;
+t_2 = (t_2).wrapping_add(1u64);
+}
+return t_0;
+}
+
 pub fn k_std_array_all_819d2fdd_u(mut a0: Arc<dyn Fn(Arc<Vec<u32>>) -> u8>, mut a1: Arc<Vec<Arc<Vec<u32>>>>) -> u8 {
 let mut t_0: u8 = 0u8;
 let mut t_1: Arc<Vec<u32>> = Arc::new(Vec::new());
@@ -113,9 +140,57 @@ t_2 = (t_2).wrapping_add(1u64);
 return t_0;
 }
 
+pub fn k_std_array_any_c5927897_u(mut a0: Arc<dyn Fn(Big) -> u8>, mut a1: Arc<Vec<Big>>) -> u8 {
+let mut t_0: u8 = 0u8;
+let mut t_1: Big = Big::default();
+let mut t_2: u64 = 0u64;
+let mut t_3: u64 = 0u64;
+let mut r_5: u8 = 0u8;
+t_0 = 0u8;
+t_2 = 0u64;
+t_3 = (a1.len() as u64);
+'l_L_4: loop {
+__nm_tick("std.array.any");
+if ((((t_2) >= (t_3)) as u8)) != 0 {
+break 'l_L_4;
+} else {
+}
+t_1 = a1[__nm_ix(t_2)].clone();
+if (t_0) != 0 {
+r_5 = 1u8;
+} else {
+r_5 = (&*(a0.clone()))(t_1);
+}
+t_0 = r_5;
+t_2 = (t_2).wrapping_add(1u64);
+}
+return t_0;
+}
+
 pub fn k_std_array_concat_2da9cacc_u(mut a0: Arc<Vec<Arc<str>>>, mut a1: Arc<Vec<Arc<str>>>) -> Arc<Vec<Arc<str>>> {
 let mut t_0: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
 let mut t_1: Arc<str> = Arc::<str>::from("");
+let mut t_2: u64 = 0u64;
+let mut t_3: u64 = 0u64;
+t_0 = a0;
+t_2 = 0u64;
+t_3 = (a1.len() as u64);
+'l_L_4: loop {
+__nm_tick("std.array.concat");
+if ((((t_2) >= (t_3)) as u8)) != 0 {
+break 'l_L_4;
+} else {
+}
+t_1 = a1[__nm_ix(t_2)].clone();
+{ let __v = t_1; __nm_push("std.array.concat", &mut t_0, __v); }
+t_2 = (t_2).wrapping_add(1u64);
+}
+return t_0;
+}
+
+pub fn k_std_array_concat_6d99f8a9_u(mut a0: Arc<Vec<Big>>, mut a1: Arc<Vec<Big>>) -> Arc<Vec<Big>> {
+let mut t_0: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_1: Big = Big::default();
 let mut t_2: u64 = 0u64;
 let mut t_3: u64 = 0u64;
 t_0 = a0;

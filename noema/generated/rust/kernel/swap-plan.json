@@ -73,6 +73,19 @@
       "file": "src/bulk.rs"
     },
     {
+      "id": "strata.kernel.bulk.check_batch",
+      "name": "bulk__check_batch",
+      "rust": "bulk::check_batch",
+      "file": "src/bulk.rs"
+    },
+    {
+      "id": "strata.kernel.bulk.decide_batch",
+      "name": "bulk__decide_batch",
+      "rust": "bulk::decide_batch",
+      "file": "src/bulk.rs",
+      "planted": "crate::summary::key_bug_planted"
+    },
+    {
       "id": "strata.kernel.composite.check_fields",
       "name": "composite__check_fields",
       "rust": "composite::check_fields",
@@ -127,6 +140,12 @@
       "file": "src/evolution.rs"
     },
     {
+      "id": "strata.kernel.evolution.Touch.overlaps",
+      "name": "evolution__Touch__overlaps",
+      "rust": "evolution::Touch::overlaps",
+      "file": "src/evolution.rs"
+    },
+    {
       "id": "strata.kernel.evolution.footprints",
       "name": "evolution__footprints",
       "rust": "evolution::footprints",
@@ -142,6 +161,12 @@
       "id": "strata.kernel.evolution.project_record",
       "name": "evolution__project_record",
       "rust": "evolution::project_record",
+      "file": "src/evolution.rs"
+    },
+    {
+      "id": "strata.kernel.evolution.rebase",
+      "name": "evolution__rebase",
+      "rust": "evolution::rebase",
       "file": "src/evolution.rs"
     },
     {
@@ -943,7 +968,7 @@
       "id": "strata.kernel.aggregates.problems",
       "rust": "aggregates::problems",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.aggregates.row_lookup_problems",
@@ -955,7 +980,7 @@
       "id": "strata.kernel.aggregates.run",
       "rust": "aggregates::run",
       "class": "called-by-rust",
-      "reason": "operations::invoke stays Rust and calls it"
+      "reason": "object_meta::publication_problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.aggregates.section_aggregate",
@@ -967,13 +992,13 @@
       "id": "strata.kernel.append_only.declared",
       "rust": "append_only::declared",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "blocks::render stays Rust and calls it"
     },
     {
       "id": "strata.kernel.append_only.guard",
       "rust": "append_only::guard",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.append_only.restore_refusal",
@@ -1038,8 +1063,8 @@
     {
       "id": "strata.kernel.blocks.analyse",
       "rust": "blocks::analyse",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "class": "called-by-rust",
+      "reason": "blocks::render stays Rust and calls it"
     },
     {
       "id": "strata.kernel.blocks.is_name",
@@ -1050,26 +1075,14 @@
     {
       "id": "strata.kernel.blocks.render",
       "rust": "blocks::render",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "class": "noema-type",
+      "reason": "expected a type at 11"
     },
     {
       "id": "strata.kernel.bulk.BulkKind.name",
       "rust": "bulk::BulkKind::name",
       "class": "borrowed-result",
       "reason": "the result borrows or is `impl Trait`"
-    },
-    {
-      "id": "strata.kernel.bulk.check_batch",
-      "rust": "bulk::check_batch",
-      "class": "called-by-rust",
-      "reason": "bulk::decide_batch stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.bulk.decide_batch",
-      "rust": "bulk::decide_batch",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.canon.canonical_json",
@@ -1147,7 +1160,7 @@
       "id": "strata.kernel.composite.key",
       "rust": "composite::key",
       "class": "called-by-rust",
-      "reason": "transition::remove_from stays Rust and calls it"
+      "reason": "summary_check::Verify::values stays Rust and calls it"
     },
     {
       "id": "strata.kernel.computed.decide_refresh",
@@ -1165,7 +1178,7 @@
       "id": "strata.kernel.computed.problems",
       "rust": "computed::problems",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.computed.reads_now",
@@ -1189,7 +1202,7 @@
       "id": "strata.kernel.computed.values",
       "rust": "computed::values",
       "class": "called-by-rust",
-      "reason": "triggers::fired stays Rust and calls it"
+      "reason": "settings::overrides_of stays Rust and calls it"
     },
     {
       "id": "strata.kernel.computed.writer_problems",
@@ -1201,7 +1214,7 @@
       "id": "strata.kernel.computed.written",
       "rust": "computed::written",
       "class": "called-by-rust",
-      "reason": "transition::create_record stays Rust and calls it"
+      "reason": "operations::plan stays Rust and calls it"
     },
     {
       "id": "strata.kernel.declared_types.DeclaredType.holds",
@@ -1285,7 +1298,7 @@
       "id": "strata.kernel.definitions.operation_powers",
       "rust": "definitions::operation_powers",
       "class": "called-by-rust",
-      "reason": "transition::require_operation_powers stays Rust and calls it"
+      "reason": "definitions::operation_problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.definitions.operation_problems",
@@ -1375,7 +1388,7 @@
       "id": "strata.kernel.dependencies.DependencyGraph.of",
       "rust": "dependencies::DependencyGraph::of",
       "class": "called-by-rust",
-      "reason": "evolution::assess_on stays Rust and calls it"
+      "reason": "rewrite::in_dependency_order stays Rust and calls it"
     },
     {
       "id": "strata.kernel.dependencies.DependentId.display.fmt",
@@ -1435,7 +1448,7 @@
       "id": "strata.kernel.duties.problems",
       "rust": "duties::problems",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.erasure.decide",
@@ -1468,12 +1481,6 @@
       "reason": "evolution::switch_back stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.evolution.Touch.overlaps",
-      "rust": "evolution::Touch::overlaps",
-      "class": "called-by-rust",
-      "reason": "evolution::rebase stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.evolution.advance",
       "rust": "evolution::advance",
       "class": "called-by-rust",
@@ -1496,12 +1503,6 @@
       "rust": "evolution::expired_pins",
       "class": "called-by-rust",
       "reason": "evolution::decide_breaking stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.evolution.rebase",
-      "rust": "evolution::rebase",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.evolution.recode",
@@ -1609,19 +1610,19 @@
       "id": "strata.kernel.expr.eval",
       "rust": "expr::eval",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "rules::authorize_needing stays Rust and calls it"
     },
     {
       "id": "strata.kernel.expr.holds",
       "rust": "expr::holds",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "summary_check::Verify::selects stays Rust and calls it"
     },
     {
       "id": "strata.kernel.expr.missing",
       "rust": "expr::missing",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "rules::missing_error stays Rust and calls it"
     },
     {
       "id": "strata.kernel.holds.change_of",
@@ -1633,7 +1634,7 @@
       "id": "strata.kernel.holds.intent_of",
       "rust": "holds::intent_of",
       "class": "called-by-rust",
-      "reason": "holds::file stays Rust and calls it"
+      "reason": "transition::needs stays Rust and calls it"
     },
     {
       "id": "strata.kernel.holds.is_hold_change",
@@ -1657,7 +1658,7 @@
       "id": "strata.kernel.holds.problems",
       "rust": "holds::problems",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.holds.rule_holding",
@@ -1855,7 +1856,7 @@
       "id": "strata.kernel.ledger_expiry.cutoff",
       "rust": "ledger_expiry::cutoff",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "ledger_expiry::due_accounts stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_expiry.decide",
@@ -1915,7 +1916,7 @@
       "id": "strata.kernel.ledger_policy.fields",
       "rust": "ledger_policy::fields",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "transition::field_needs stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_policy.policy_problems",
@@ -2023,7 +2024,7 @@
       "id": "strata.kernel.object_meta.problems",
       "rust": "object_meta::problems",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.object_meta.removal_needs",
@@ -2161,7 +2162,7 @@
       "id": "strata.kernel.products.problems",
       "rust": "products::problems",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.products.touched",
@@ -2197,19 +2198,19 @@
       "id": "strata.kernel.query_plan.explain_query",
       "rust": "query_plan::explain_query",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
     },
     {
       "id": "strata.kernel.query_plan.field_stats",
       "rust": "query_plan::field_stats",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
     },
     {
       "id": "strata.kernel.query_plan.field_stats_of",
       "rust": "query_plan::field_stats_of",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
     },
     {
       "id": "strata.kernel.query_plan.for_query",
@@ -2275,7 +2276,7 @@
       "id": "strata.kernel.query_plan.query_stats",
       "rust": "query_plan::query_stats",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
     },
     {
       "id": "strata.kernel.query_plan.read_missing",
@@ -2323,7 +2324,7 @@
       "id": "strata.kernel.query_plan.type_stats",
       "rust": "query_plan::type_stats",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
     },
     {
       "id": "strata.kernel.query_plan.within",
@@ -2359,7 +2360,7 @@
       "id": "strata.kernel.retention.cutoff",
       "rust": "retention::cutoff",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::needs stays Rust and calls it"
     },
     {
       "id": "strata.kernel.retention.decide",
@@ -2401,7 +2402,7 @@
       "id": "strata.kernel.rewrite.check",
       "rust": "rewrite::check",
       "class": "called-by-rust",
-      "reason": "transition::require_conferrable stays Rust and calls it"
+      "reason": "transition::Draft::reject stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rewrite.is_rewriting",
@@ -2443,7 +2444,7 @@
       "id": "strata.kernel.rule_reads.setting",
       "rust": "rule_reads::setting",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "settings::overrides_of stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.Lookup.all_of",
@@ -2491,13 +2492,13 @@
       "id": "strata.kernel.rules.assigned_roles",
       "rust": "rules::assigned_roles",
       "class": "called-by-rust",
-      "reason": "transition::team_role stays Rust and calls it"
+      "reason": "rules::roles_of stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.authorize",
       "rust": "rules::authorize",
       "class": "called-by-rust",
-      "reason": "transition::redeem_invitation stays Rust and calls it"
+      "reason": "settings::allowed_problem stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.describe_role_power",
@@ -2515,7 +2516,7 @@
       "id": "strata.kernel.rules.holds_any",
       "rust": "rules::holds_any",
       "class": "called-by-rust",
-      "reason": "transition::require_capability stays Rust and calls it"
+      "reason": "holds::pending_for stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.holds_power",
@@ -2563,7 +2564,7 @@
       "id": "strata.kernel.rules.roles_of",
       "rust": "rules::roles_of",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "rules::authorize_needing stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.validate_record",
@@ -2689,13 +2690,13 @@
       "id": "strata.kernel.scoped.predicate_problem",
       "rust": "scoped::predicate_problem",
       "class": "called-by-rust",
-      "reason": "transition::assign_scoped_role stays Rust and calls it"
+      "reason": "scoped::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.scoped.problems",
       "rust": "scoped::problems",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.scoped.without",
@@ -2755,7 +2756,7 @@
       "id": "strata.kernel.search.problems",
       "rust": "search::problems",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.search.run",
@@ -2809,7 +2810,7 @@
       "id": "strata.kernel.segments.changes",
       "rust": "segments::changes",
       "class": "called-by-rust",
-      "reason": "transition::touched_objects stays Rust and calls it"
+      "reason": "object_meta::removals stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.count",
@@ -2833,7 +2834,7 @@
       "id": "strata.kernel.segments.draft",
       "rust": "segments::draft",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "transition::stored stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.evaluate",
@@ -2929,7 +2930,7 @@
       "id": "strata.kernel.settings.apply_op",
       "rust": "settings::apply_op",
       "class": "called-by-rust",
-      "reason": "transition::apply_delta stays Rust and calls it"
+      "reason": "operations::Run::write_setting stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.apply_remove",
@@ -2941,7 +2942,7 @@
       "id": "strata.kernel.settings.definition",
       "rust": "settings::definition",
       "class": "called-by-rust",
-      "reason": "settings::write_setting stays Rust and calls it"
+      "reason": "holds::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.definition_problems",
@@ -2965,7 +2966,7 @@
       "id": "strata.kernel.settings.is_open",
       "rust": "settings::is_open",
       "class": "called-by-rust",
-      "reason": "settings::write_setting stays Rust and calls it"
+      "reason": "definitions::setting_write_problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.is_setting_change",
@@ -3031,7 +3032,7 @@
       "id": "strata.kernel.settings.type_problem",
       "rust": "settings::type_problem",
       "class": "called-by-rust",
-      "reason": "settings::write_setting stays Rust and calls it"
+      "reason": "settings::definition_problems_against stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.view_argument_problem",
@@ -3169,7 +3170,7 @@
       "id": "strata.kernel.summary.key",
       "rust": "summary::key",
       "class": "called-by-rust",
-      "reason": "transition::remove_from stays Rust and calls it"
+      "reason": "summary_check::Verify::values stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.maintain",
@@ -3252,8 +3253,8 @@
     {
       "id": "strata.kernel.templates.problems",
       "rust": "templates::problems",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.templates.tokens",
@@ -3265,7 +3266,7 @@
       "id": "strata.kernel.transition.apply_delta",
       "rust": "transition::apply_delta",
       "class": "called-by-rust",
-      "reason": "world::World::step stays Rust and calls it"
+      "reason": "triggers::after_decision stays Rust and calls it"
     },
     {
       "id": "strata.kernel.transition.assess_changes",
@@ -3282,20 +3283,20 @@
     {
       "id": "strata.kernel.transition.plan_migration",
       "rust": "transition::plan_migration",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
     },
     {
       "id": "strata.kernel.transition.transition",
       "rust": "transition::transition",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.transition.transition_pinned",
       "rust": "transition::transition_pinned",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "class": "called-by-rust",
+      "reason": "transition::transition stays Rust and calls it"
     },
     {
       "id": "strata.kernel.triggers.after_decision",
@@ -3367,13 +3368,13 @@
       "id": "strata.kernel.types.owner_role",
       "rust": "types::owner_role",
       "class": "called-by-rust",
-      "reason": "transition::require_owner_role_kept stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.types.public_role",
       "rust": "types::public_role",
       "class": "called-by-rust",
-      "reason": "transition::team_role stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.types.refs_in",
@@ -3421,7 +3422,7 @@
       "id": "strata.kernel.ui.problems",
       "rust": "ui::problems",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ui.route_params",
@@ -3463,13 +3464,13 @@
       "id": "strata.kernel.world.World.state",
       "rust": "world::World::state",
       "class": "called-by-rust",
-      "reason": "world::World::step stays Rust and calls it"
+      "reason": "world::World::search stays Rust and calls it"
     },
     {
       "id": "strata.kernel.world.World.step",
       "rust": "world::World::step",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
+      "class": "called-by-rust",
+      "reason": "operations::invoke stays Rust and calls it"
     }
   ],
   "types": {

@@ -17,6 +17,26 @@ r_2 = a0;
 return r_2;
 }
 
+pub fn k_std_int_clamp_4947f762_u(mut a0: Big, mut a1: Big, mut a2: Big) -> Big {
+let mut t_0: u8 = 0u8;
+let mut t_1: u8 = 0u8;
+let mut r_2: Big = Big::default();
+let mut r_3: Big = Big::default();
+t_0 = __nm_blt(a0.clone(), a1.clone());
+if (t_0) != 0 {
+r_3 = a1;
+} else {
+t_1 = __nm_blt(a2.clone(), a0.clone());
+if (t_1) != 0 {
+r_2 = a2;
+} else {
+r_2 = a0;
+}
+r_3 = r_2;
+}
+return r_3;
+}
+
 pub fn k_std_int_div_euclid_e279a2e8_u(mut a0: Big, mut a1: Big) -> Big {
 if (__nm_beq(a1.clone(), Big::S(0i64))) != 0 {
 __nm_fail("std.int.div_euclid", &*(Arc::<str>::from("division by zero")));
@@ -109,6 +129,24 @@ r_1 = a0;
 r_1 = a1;
 }
 return r_1;
+}
+
+pub fn k_std_int_pow2_817abaa9(mut a0: Big) -> Big {
+let mut t_0: Big = Big::default();
+let mut t_1: u8 = 0u8;
+let mut t_2: Big = Big::default();
+let mut t_3: Big = Big::default();
+let mut r_4: Big = Big::default();
+t_0 = Big::S(0i64);
+t_1 = __nm_blt(a0.clone(), t_0);
+if (t_1) != 0 {
+r_4 = Big::S(0i64);
+} else {
+t_2 = Big::S(1i64);
+t_3 = Big::S(2i64);
+r_4 = k_std_int_pow_go_36eadf15_u(a0, t_2, t_3);
+}
+return r_4;
 }
 
 pub fn k_std_int_pow_4110ee14_u(mut a0: Big, mut a1: Big) -> Big {

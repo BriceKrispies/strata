@@ -15,4 +15,5 @@ nmkp_std_array = { path = "../nmkp_std_array" }
 nmkp_std_cmp = { path = "../nmkp_std_cmp" }
 nmkp_std_eq = { path = "../nmkp_std_eq" }
 nmkp_std_set = { path = "../nmkp_std_set" }
-nmkp_strata_types = { path = "../nmkp_strata_types" }
+nmkp_strata_types_1 = { path = "../nmkp_strata_types_1" }
+nmkp_strata_types_2 = { path = "../nmkp_strata_types_2" }

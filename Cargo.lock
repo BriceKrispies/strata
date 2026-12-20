@@ -2421,60 +2421,50 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_crypto",
  "nmk_std_eq",
+ "nmk_std_f64",
  "nmk_std_int",
+ "nmk_std_json",
  "nmk_std_set",
  "nmk_std_utf8",
+ "nmk_strata_fn",
  "nmk_strata_kernel_activation",
- "nmk_strata_kernel_agents",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_aggregates_cyc_2",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_10",
+ "nmk_strata_kernel_agents_cyc_11",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_agents_cyc_8",
+ "nmk_strata_kernel_agents_cyc_9",
  "nmk_strata_kernel_append_only",
- "nmk_strata_kernel_approvals",
  "nmk_strata_kernel_audience",
  "nmk_strata_kernel_automation",
- "nmk_strata_kernel_blocks",
  "nmk_strata_kernel_bulk",
- "nmk_strata_kernel_capabilities",
  "nmk_strata_kernel_composite",
- "nmk_strata_kernel_computed_cyc",
  "nmk_strata_kernel_debug_cyc_1",
  "nmk_strata_kernel_debug_cyc_2",
- "nmk_strata_kernel_declared_types",
- "nmk_strata_kernel_definitions",
- "nmk_strata_kernel_dependencies",
- "nmk_strata_kernel_duties",
  "nmk_strata_kernel_editor_rules",
- "nmk_strata_kernel_erasure",
- "nmk_strata_kernel_evolution",
- "nmk_strata_kernel_holds",
  "nmk_strata_kernel_intent",
- "nmk_strata_kernel_ledger_chain",
- "nmk_strata_kernel_ledger_cyc",
- "nmk_strata_kernel_ledger_policy",
- "nmk_strata_kernel_ledger_transaction",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_object_meta",
+ "nmk_strata_kernel_normalise",
  "nmk_strata_kernel_products",
- "nmk_strata_kernel_retention",
- "nmk_strata_kernel_rewrite",
  "nmk_strata_kernel_rule_reads",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_search",
  "nmk_strata_kernel_segment_flow",
  "nmk_strata_kernel_segments_Referencing",
  "nmk_strata_kernel_segments_SegmentTables",
  "nmk_strata_kernel_segments_SegmentWrite",
- "nmk_strata_kernel_segments_cyc_1",
- "nmk_strata_kernel_segments_cyc_2",
- "nmk_strata_kernel_settings",
  "nmk_strata_kernel_state",
  "nmk_strata_kernel_subject_export",
- "nmk_strata_kernel_templates",
- "nmk_strata_kernel_triggers",
  "nmk_strata_kernel_types",
  "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
@@ -2552,6 +2542,58 @@ dependencies = [
 ]
 
 [[package]]
+name = "nmk_std_char_cyc_5"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_set",
+ "nmk_std_utf8",
+]
+
+[[package]]
+name = "nmk_std_char_cyc_6"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_set",
+ "nmk_std_utf8",
+]
+
+[[package]]
+name = "nmk_std_char_cyc_7"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+]
+
+[[package]]
+name = "nmk_std_char_cyc_8"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_set",
+ "nmk_std_utf8",
+]
+
+[[package]]
 name = "nmk_std_cmp"
 version = "0.1.0"
 dependencies = [
@@ -2581,10 +2623,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "nmk_std_f64"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_int",
+ "nmk_std_set",
+]
+
+[[package]]
 name = "nmk_std_int"
 version = "0.1.0"
 dependencies = [
  "nmk_rt",
+]
+
+[[package]]
+name = "nmk_std_json"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_cmp",
+ "nmk_std_f64",
+ "nmk_std_int",
+ "nmk_std_set",
+ "nmk_std_utf8",
 ]
 
 [[package]]
@@ -2602,6 +2669,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "nmk_strata_fn"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_cmp",
+ "nmk_std_eq",
+ "nmk_std_set",
+ "nmk_std_utf8",
+ "nmk_strata_types_1",
+]
+
+[[package]]
 name = "nmk_strata_kernel_activation"
 version = "0.1.0"
 dependencies = [
@@ -2612,10 +2694,12 @@ dependencies = [
  "nmk_std_eq",
  "nmk_std_set",
  "nmk_strata_types_1",
+ "nmk_strata_types_2",
+ "nmk_strata_types_3",
 ]
 
 [[package]]
-name = "nmk_strata_kernel_agents"
+name = "nmk_strata_kernel_agents_cyc_1"
 version = "0.1.0"
 dependencies = [
  "nmk_rt",
@@ -2626,38 +2710,154 @@ dependencies = [
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
  "nmk_std_cmp",
- "nmk_std_crypto",
  "nmk_std_eq",
  "nmk_std_int",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_approvals",
+ "nmk_strata_kernel_automation",
+ "nmk_strata_kernel_debug_cyc_1",
+ "nmk_strata_kernel_model",
+ "nmk_strata_kernel_products",
+ "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
+ "nmk_strata_types_1",
+ "nmk_strata_types_2",
+ "nmk_strata_types_3",
+]
+
+[[package]]
+name = "nmk_strata_kernel_agents_cyc_10"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_2",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
+ "nmk_std_cmp",
+ "nmk_std_crypto",
+ "nmk_std_eq",
+ "nmk_std_f64",
+ "nmk_std_int",
+ "nmk_std_json",
+ "nmk_std_set",
+ "nmk_std_utf8",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_agents_cyc_8",
+ "nmk_strata_kernel_agents_cyc_9",
+ "nmk_strata_kernel_append_only",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
  "nmk_strata_kernel_debug_cyc_2",
- "nmk_strata_kernel_declared_types",
- "nmk_strata_kernel_definitions",
- "nmk_strata_kernel_holds",
  "nmk_strata_kernel_intent",
- "nmk_strata_kernel_ledger_chain",
- "nmk_strata_kernel_ledger_cyc",
- "nmk_strata_kernel_ledger_policy",
+ "nmk_strata_kernel_model",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
+ "nmk_strata_kernel_state",
+ "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
+ "nmk_strata_types_1",
+ "nmk_strata_types_2",
+ "nmk_strata_types_3",
+]
+
+[[package]]
+name = "nmk_strata_kernel_agents_cyc_11"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_2",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
+ "nmk_std_cmp",
+ "nmk_std_crypto",
+ "nmk_std_eq",
+ "nmk_std_f64",
+ "nmk_std_int",
+ "nmk_std_json",
+ "nmk_std_set",
+ "nmk_std_utf8",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_10",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_agents_cyc_8",
+ "nmk_strata_kernel_agents_cyc_9",
+ "nmk_strata_kernel_append_only",
+ "nmk_strata_kernel_automation",
+ "nmk_strata_kernel_debug_cyc_1",
+ "nmk_strata_kernel_debug_cyc_2",
+ "nmk_strata_kernel_intent",
+ "nmk_strata_kernel_model",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
+ "nmk_strata_kernel_state",
+ "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
+ "nmk_strata_types_1",
+ "nmk_strata_types_2",
+ "nmk_strata_types_3",
+]
+
+[[package]]
+name = "nmk_strata_kernel_agents_cyc_2"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_2",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_cmp",
+ "nmk_std_crypto",
+ "nmk_std_eq",
+ "nmk_std_int",
+ "nmk_std_set",
+ "nmk_std_utf8",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_automation",
+ "nmk_strata_kernel_debug_cyc_1",
  "nmk_strata_kernel_model",
  "nmk_strata_kernel_products",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_segments_cyc_1",
- "nmk_strata_kernel_settings",
  "nmk_strata_kernel_state",
  "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
 ]
 
 [[package]]
-name = "nmk_strata_kernel_aggregates_cyc_1"
+name = "nmk_strata_kernel_agents_cyc_3"
 version = "0.1.0"
 dependencies = [
  "nmk_rt",
@@ -2673,21 +2873,23 @@ dependencies = [
  "nmk_std_int",
  "nmk_std_set",
  "nmk_std_utf8",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
  "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
+ "nmk_strata_kernel_products",
  "nmk_strata_kernel_state",
  "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
 ]
 
 [[package]]
-name = "nmk_strata_kernel_aggregates_cyc_2"
+name = "nmk_strata_kernel_agents_cyc_4"
 version = "0.1.0"
 dependencies = [
  "nmk_rt",
@@ -2703,15 +2905,246 @@ dependencies = [
  "nmk_std_int",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
  "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
+ "nmk_strata_kernel_products",
  "nmk_strata_kernel_state",
  "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
+ "nmk_strata_types_1",
+ "nmk_strata_types_2",
+ "nmk_strata_types_3",
+]
+
+[[package]]
+name = "nmk_strata_kernel_agents_cyc_5"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_2",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
+ "nmk_std_cmp",
+ "nmk_std_crypto",
+ "nmk_std_eq",
+ "nmk_std_f64",
+ "nmk_std_int",
+ "nmk_std_json",
+ "nmk_std_set",
+ "nmk_std_utf8",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_automation",
+ "nmk_strata_kernel_debug_cyc_1",
+ "nmk_strata_kernel_debug_cyc_2",
+ "nmk_strata_kernel_intent",
+ "nmk_strata_kernel_model",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
+ "nmk_strata_kernel_state",
+ "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
+ "nmk_strata_types_1",
+ "nmk_strata_types_2",
+ "nmk_strata_types_3",
+]
+
+[[package]]
+name = "nmk_strata_kernel_agents_cyc_6"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_2",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
+ "nmk_std_cmp",
+ "nmk_std_crypto",
+ "nmk_std_eq",
+ "nmk_std_f64",
+ "nmk_std_int",
+ "nmk_std_json",
+ "nmk_std_set",
+ "nmk_std_utf8",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_automation",
+ "nmk_strata_kernel_debug_cyc_1",
+ "nmk_strata_kernel_debug_cyc_2",
+ "nmk_strata_kernel_intent",
+ "nmk_strata_kernel_model",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
+ "nmk_strata_kernel_state",
+ "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
+ "nmk_strata_types_1",
+ "nmk_strata_types_2",
+ "nmk_strata_types_3",
+]
+
+[[package]]
+name = "nmk_strata_kernel_agents_cyc_7"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_2",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
+ "nmk_std_cmp",
+ "nmk_std_crypto",
+ "nmk_std_eq",
+ "nmk_std_f64",
+ "nmk_std_int",
+ "nmk_std_json",
+ "nmk_std_set",
+ "nmk_std_utf8",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_automation",
+ "nmk_strata_kernel_debug_cyc_1",
+ "nmk_strata_kernel_debug_cyc_2",
+ "nmk_strata_kernel_intent",
+ "nmk_strata_kernel_model",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
+ "nmk_strata_kernel_state",
+ "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
+ "nmk_strata_types_1",
+ "nmk_strata_types_2",
+ "nmk_strata_types_3",
+]
+
+[[package]]
+name = "nmk_strata_kernel_agents_cyc_8"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_2",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
+ "nmk_std_cmp",
+ "nmk_std_crypto",
+ "nmk_std_eq",
+ "nmk_std_f64",
+ "nmk_std_int",
+ "nmk_std_json",
+ "nmk_std_set",
+ "nmk_std_utf8",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_append_only",
+ "nmk_strata_kernel_automation",
+ "nmk_strata_kernel_debug_cyc_1",
+ "nmk_strata_kernel_debug_cyc_2",
+ "nmk_strata_kernel_intent",
+ "nmk_strata_kernel_model",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
+ "nmk_strata_kernel_state",
+ "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
+ "nmk_strata_types_1",
+ "nmk_strata_types_2",
+ "nmk_strata_types_3",
+]
+
+[[package]]
+name = "nmk_strata_kernel_agents_cyc_9"
+version = "0.1.0"
+dependencies = [
+ "nmk_rt",
+ "nmk_std",
+ "nmk_std_array",
+ "nmk_std_char_cyc_1",
+ "nmk_std_char_cyc_2",
+ "nmk_std_char_cyc_3",
+ "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
+ "nmk_std_cmp",
+ "nmk_std_crypto",
+ "nmk_std_eq",
+ "nmk_std_f64",
+ "nmk_std_int",
+ "nmk_std_json",
+ "nmk_std_set",
+ "nmk_std_utf8",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_agents_cyc_8",
+ "nmk_strata_kernel_append_only",
+ "nmk_strata_kernel_automation",
+ "nmk_strata_kernel_debug_cyc_1",
+ "nmk_strata_kernel_debug_cyc_2",
+ "nmk_strata_kernel_intent",
+ "nmk_strata_kernel_model",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
+ "nmk_strata_kernel_state",
+ "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -2727,35 +3160,6 @@ dependencies = [
  "nmk_std_cmp",
  "nmk_std_eq",
  "nmk_std_set",
- "nmk_strata_types_1",
-]
-
-[[package]]
-name = "nmk_strata_kernel_approvals"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -2773,20 +3177,17 @@ dependencies = [
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
  "nmk_std_cmp",
- "nmk_std_crypto",
  "nmk_std_eq",
  "nmk_std_int",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_kernel_agents_cyc_1",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
+ "nmk_strata_kernel_products",
  "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -2808,18 +3209,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nmk_strata_kernel_blocks"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_set",
- "nmk_std_utf8",
-]
-
-[[package]]
 name = "nmk_strata_kernel_bulk"
 version = "0.1.0"
 dependencies = [
@@ -2830,58 +3219,42 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_crypto",
  "nmk_std_eq",
+ "nmk_std_f64",
  "nmk_std_int",
+ "nmk_std_json",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_agents_cyc_8",
+ "nmk_strata_kernel_append_only",
  "nmk_strata_kernel_automation",
- "nmk_strata_kernel_blocks",
- "nmk_strata_kernel_capabilities",
- "nmk_strata_kernel_computed_cyc",
  "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_declared_types",
- "nmk_strata_kernel_definitions",
- "nmk_strata_kernel_dependencies",
- "nmk_strata_kernel_duties",
- "nmk_strata_kernel_erasure",
- "nmk_strata_kernel_holds",
+ "nmk_strata_kernel_debug_cyc_2",
  "nmk_strata_kernel_intent",
- "nmk_strata_kernel_ledger_chain",
- "nmk_strata_kernel_ledger_cyc",
- "nmk_strata_kernel_ledger_policy",
- "nmk_strata_kernel_ledger_transaction",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_object_meta",
+ "nmk_strata_kernel_normalise",
  "nmk_strata_kernel_products",
- "nmk_strata_kernel_retention",
- "nmk_strata_kernel_rewrite",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_search",
- "nmk_strata_kernel_settings",
  "nmk_strata_kernel_state",
- "nmk_strata_kernel_templates",
  "nmk_strata_kernel_types",
  "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_capabilities"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_strata_types_1",
 ]
 
 [[package]]
@@ -2895,70 +3268,33 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_crypto",
  "nmk_std_eq",
+ "nmk_std_f64",
  "nmk_std_int",
+ "nmk_std_json",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
+ "nmk_strata_kernel_debug_cyc_2",
  "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_computed_cyc"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_blocks",
- "nmk_strata_kernel_capabilities",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_declared_types",
- "nmk_strata_kernel_definitions",
- "nmk_strata_kernel_dependencies",
- "nmk_strata_kernel_duties",
- "nmk_strata_kernel_erasure",
- "nmk_strata_kernel_holds",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_ledger_chain",
- "nmk_strata_kernel_ledger_cyc",
- "nmk_strata_kernel_ledger_policy",
- "nmk_strata_kernel_ledger_transaction",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_object_meta",
+ "nmk_strata_kernel_normalise",
  "nmk_strata_kernel_products",
- "nmk_strata_kernel_retention",
- "nmk_strata_kernel_rewrite",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_search",
- "nmk_strata_kernel_settings",
  "nmk_strata_kernel_state",
- "nmk_strata_kernel_templates",
  "nmk_strata_kernel_types",
  "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
@@ -3009,104 +3345,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nmk_strata_kernel_declared_types"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_definitions"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
-]
-
-[[package]]
-name = "nmk_strata_kernel_dependencies"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_definitions",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_duties"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_ledger_chain",
- "nmk_strata_kernel_ledger_cyc",
- "nmk_strata_kernel_ledger_policy",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
 name = "nmk_strata_kernel_editor_rules"
 version = "0.1.0"
 dependencies = [
@@ -3117,107 +3355,38 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_crypto",
  "nmk_std_eq",
+ "nmk_std_f64",
  "nmk_std_int",
+ "nmk_std_json",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
+ "nmk_strata_kernel_debug_cyc_2",
  "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_erasure"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_evolution"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_blocks",
- "nmk_strata_kernel_capabilities",
- "nmk_strata_kernel_computed_cyc",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_declared_types",
- "nmk_strata_kernel_definitions",
- "nmk_strata_kernel_dependencies",
- "nmk_strata_kernel_duties",
- "nmk_strata_kernel_erasure",
- "nmk_strata_kernel_holds",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_ledger_chain",
- "nmk_strata_kernel_ledger_cyc",
- "nmk_strata_kernel_ledger_policy",
- "nmk_strata_kernel_ledger_transaction",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_object_meta",
+ "nmk_strata_kernel_normalise",
  "nmk_strata_kernel_products",
- "nmk_strata_kernel_retention",
- "nmk_strata_kernel_rewrite",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_search",
- "nmk_strata_kernel_settings",
  "nmk_strata_kernel_state",
- "nmk_strata_kernel_templates",
  "nmk_strata_kernel_types",
  "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_holds"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
 ]
 
 [[package]]
@@ -3232,135 +3401,6 @@ dependencies = [
  "nmk_std_set",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
-]
-
-[[package]]
-name = "nmk_strata_kernel_ledger_chain"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_ledger_cyc"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_ledger_chain",
- "nmk_strata_kernel_ledger_policy",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_ledger_policy"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_ledger_transaction"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_ledger_chain",
- "nmk_strata_kernel_ledger_cyc",
- "nmk_strata_kernel_ledger_policy",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
 ]
 
 [[package]]
@@ -3379,7 +3419,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nmk_strata_kernel_object_meta"
+name = "nmk_strata_kernel_normalise"
 version = "0.1.0"
 dependencies = [
  "nmk_rt",
@@ -3389,13 +3429,15 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_eq",
  "nmk_std_set",
  "nmk_std_utf8",
  "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_types",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -3417,58 +3459,8 @@ dependencies = [
  "nmk_std_set",
  "nmk_std_utf8",
  "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_retention"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_erasure",
- "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_rewrite"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_definitions",
- "nmk_strata_kernel_dependencies",
- "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -3491,70 +3483,15 @@ dependencies = [
  "nmk_std_int",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_ledger_chain",
- "nmk_strata_kernel_ledger_cyc",
- "nmk_strata_kernel_ledger_policy",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
+ "nmk_strata_kernel_products",
  "nmk_strata_kernel_state",
  "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_schema"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_scoped"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_strata_types_1",
-]
-
-[[package]]
-name = "nmk_strata_kernel_search"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_blocks",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_state",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -3571,25 +3508,40 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_crypto",
  "nmk_std_eq",
+ "nmk_std_f64",
  "nmk_std_int",
+ "nmk_std_json",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_agents_cyc_8",
+ "nmk_strata_kernel_agents_cyc_9",
+ "nmk_strata_kernel_append_only",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
  "nmk_strata_kernel_debug_cyc_2",
- "nmk_strata_kernel_definitions",
  "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_segments_cyc_1",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
  "nmk_strata_kernel_state",
- "nmk_strata_kernel_triggers",
  "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -3606,24 +3558,40 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_crypto",
  "nmk_std_eq",
+ "nmk_std_f64",
  "nmk_std_int",
+ "nmk_std_json",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_agents_cyc_8",
+ "nmk_strata_kernel_agents_cyc_9",
+ "nmk_strata_kernel_append_only",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
  "nmk_strata_kernel_debug_cyc_2",
- "nmk_strata_kernel_definitions",
  "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_segments_cyc_1",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
  "nmk_strata_kernel_state",
  "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -3640,24 +3608,40 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_crypto",
  "nmk_std_eq",
+ "nmk_std_f64",
  "nmk_std_int",
+ "nmk_std_json",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_agents_cyc_8",
+ "nmk_strata_kernel_agents_cyc_9",
+ "nmk_strata_kernel_append_only",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
  "nmk_strata_kernel_debug_cyc_2",
- "nmk_strata_kernel_definitions",
  "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_segments_cyc_1",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
  "nmk_strata_kernel_state",
  "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -3674,123 +3658,40 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_crypto",
  "nmk_std_eq",
+ "nmk_std_f64",
  "nmk_std_int",
+ "nmk_std_json",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
+ "nmk_strata_kernel_agents_cyc_8",
+ "nmk_strata_kernel_agents_cyc_9",
+ "nmk_strata_kernel_append_only",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
  "nmk_strata_kernel_debug_cyc_2",
- "nmk_strata_kernel_definitions",
  "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_segments_cyc_1",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
  "nmk_strata_kernel_state",
  "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_segments_cyc_1"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_debug_cyc_2",
- "nmk_strata_kernel_definitions",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_segments_cyc_2"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_debug_cyc_2",
- "nmk_strata_kernel_definitions",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_segments_cyc_1",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_settings"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_crypto",
- "nmk_std_eq",
- "nmk_std_int",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
- "nmk_strata_kernel_automation",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_declared_types",
- "nmk_strata_kernel_intent",
- "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
- "nmk_strata_kernel_state",
- "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
@@ -3821,53 +3722,40 @@ dependencies = [
  "nmk_std_char_cyc_2",
  "nmk_std_char_cyc_3",
  "nmk_std_char_cyc_4",
+ "nmk_std_char_cyc_5",
+ "nmk_std_char_cyc_6",
+ "nmk_std_char_cyc_7",
+ "nmk_std_char_cyc_8",
  "nmk_std_cmp",
  "nmk_std_crypto",
  "nmk_std_eq",
+ "nmk_std_f64",
  "nmk_std_int",
+ "nmk_std_json",
  "nmk_std_set",
  "nmk_std_utf8",
- "nmk_strata_kernel_aggregates_cyc_1",
+ "nmk_strata_fn",
+ "nmk_strata_kernel_activation",
+ "nmk_strata_kernel_agents_cyc_1",
+ "nmk_strata_kernel_agents_cyc_2",
+ "nmk_strata_kernel_agents_cyc_3",
+ "nmk_strata_kernel_agents_cyc_4",
+ "nmk_strata_kernel_agents_cyc_5",
+ "nmk_strata_kernel_agents_cyc_6",
+ "nmk_strata_kernel_agents_cyc_7",
  "nmk_strata_kernel_automation",
  "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_kernel_erasure",
+ "nmk_strata_kernel_debug_cyc_2",
  "nmk_strata_kernel_intent",
  "nmk_strata_kernel_model",
- "nmk_strata_kernel_schema",
- "nmk_strata_kernel_scoped",
+ "nmk_strata_kernel_normalise",
+ "nmk_strata_kernel_products",
  "nmk_strata_kernel_state",
  "nmk_strata_kernel_types",
+ "nmk_strata_kernel_ui",
  "nmk_strata_types_1",
  "nmk_strata_types_2",
  "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_templates"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
- "nmk_std",
- "nmk_std_array",
- "nmk_std_char_cyc_1",
- "nmk_std_char_cyc_2",
- "nmk_std_char_cyc_3",
- "nmk_std_char_cyc_4",
- "nmk_std_cmp",
- "nmk_std_eq",
- "nmk_std_set",
- "nmk_std_utf8",
- "nmk_strata_kernel_debug_cyc_1",
- "nmk_strata_types_1",
- "nmk_strata_types_2",
- "nmk_strata_types_3",
-]
-
-[[package]]
-name = "nmk_strata_kernel_triggers"
-version = "0.1.0"
-dependencies = [
- "nmk_rt",
 ]
 
 [[package]]
@@ -3952,33 +3840,60 @@ dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
- "nmkp_std_char",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
  "nmkp_std_cmp",
+ "nmkp_std_crypto",
  "nmkp_std_eq",
+ "nmkp_std_f64",
  "nmkp_std_int",
+ "nmkp_std_json",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_str_cyc_2",
- "nmkp_std_str_cyc_3",
- "nmkp_std_str_cyc_4",
  "nmkp_std_utf8",
- "nmkp_strata_kernel_aggregates_cyc",
+ "nmkp_strata_fn",
+ "nmkp_strata_kernel_activation",
+ "nmkp_strata_kernel_agents_cyc_1",
+ "nmkp_strata_kernel_agents_cyc_2",
+ "nmkp_strata_kernel_agents_cyc_3",
+ "nmkp_strata_kernel_agents_cyc_4",
+ "nmkp_strata_kernel_agents_cyc_5",
+ "nmkp_strata_kernel_agents_cyc_6",
+ "nmkp_strata_kernel_agents_cyc_7",
+ "nmkp_strata_kernel_append_only",
+ "nmkp_strata_kernel_approvals",
  "nmkp_strata_kernel_automation",
- "nmkp_strata_kernel_debug",
- "nmkp_strata_kernel_expr_cyc",
+ "nmkp_strata_kernel_blocks",
+ "nmkp_strata_kernel_bulk",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_debug_cyc_2",
+ "nmkp_strata_kernel_declared_types",
  "nmkp_strata_kernel_intent",
  "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_ledger_chain",
+ "nmkp_strata_kernel_ledger_policy",
  "nmkp_strata_kernel_limits",
  "nmkp_strata_kernel_model",
- "nmkp_strata_kernel_model_core",
+ "nmkp_strata_kernel_normalise",
+ "nmkp_strata_kernel_products",
  "nmkp_strata_kernel_query_plan",
- "nmkp_strata_kernel_read",
- "nmkp_strata_kernel_schema",
- "nmkp_strata_kernel_scoped",
+ "nmkp_strata_kernel_search",
+ "nmkp_strata_kernel_segments",
  "nmkp_strata_kernel_state",
+ "nmkp_strata_kernel_templates",
  "nmkp_strata_kernel_types",
+ "nmkp_strata_kernel_ui",
  "nmkp_strata_kernel_world",
- "nmkp_strata_types",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
 ]
 
 [[package]]
@@ -4003,14 +3918,102 @@ dependencies = [
 ]
 
 [[package]]
-name = "nmkp_std_char"
+name = "nmkp_std_char_cyc_1"
 version = "0.1.0"
 dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
+ "nmkp_std_utf8",
+]
+
+[[package]]
+name = "nmkp_std_char_cyc_2"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+]
+
+[[package]]
+name = "nmkp_std_char_cyc_3"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+]
+
+[[package]]
+name = "nmkp_std_char_cyc_4"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+]
+
+[[package]]
+name = "nmkp_std_char_cyc_5"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+]
+
+[[package]]
+name = "nmkp_std_char_cyc_6"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+]
+
+[[package]]
+name = "nmkp_std_char_cyc_7"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+]
+
+[[package]]
+name = "nmkp_std_char_cyc_8"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_set",
  "nmkp_std_utf8",
 ]
 
@@ -4024,10 +4027,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "nmkp_std_crypto"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_int",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+]
+
+[[package]]
 name = "nmkp_std_eq"
 version = "0.1.0"
 dependencies = [
  "nmkp_rt",
+]
+
+[[package]]
+name = "nmkp_std_f64"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_int",
+ "nmkp_std_set",
 ]
 
 [[package]]
@@ -4038,58 +4064,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "nmkp_std_json"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_cmp",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+]
+
+[[package]]
 name = "nmkp_std_set"
 version = "0.1.0"
 dependencies = [
  "nmkp_rt",
-]
-
-[[package]]
-name = "nmkp_std_str_cyc_1"
-version = "0.1.0"
-dependencies = [
- "nmkp_rt",
- "nmkp_std",
- "nmkp_std_array",
- "nmkp_std_set",
- "nmkp_std_utf8",
-]
-
-[[package]]
-name = "nmkp_std_str_cyc_2"
-version = "0.1.0"
-dependencies = [
- "nmkp_rt",
- "nmkp_std",
- "nmkp_std_array",
- "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_utf8",
-]
-
-[[package]]
-name = "nmkp_std_str_cyc_3"
-version = "0.1.0"
-dependencies = [
- "nmkp_rt",
- "nmkp_std",
- "nmkp_std_array",
- "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_utf8",
-]
-
-[[package]]
-name = "nmkp_std_str_cyc_4"
-version = "0.1.0"
-dependencies = [
- "nmkp_rt",
- "nmkp_std",
- "nmkp_std_array",
- "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_str_cyc_3",
- "nmkp_std_utf8",
 ]
 
 [[package]]
@@ -4100,37 +4093,414 @@ dependencies = [
 ]
 
 [[package]]
-name = "nmkp_strata_kernel_aggregates_cyc"
+name = "nmkp_strata_fn"
 version = "0.1.0"
 dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
- "nmkp_std_char",
+ "nmkp_std_char_cyc_1",
  "nmkp_std_cmp",
  "nmkp_std_eq",
- "nmkp_std_int",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_str_cyc_2",
- "nmkp_std_str_cyc_3",
- "nmkp_std_str_cyc_4",
  "nmkp_std_utf8",
+ "nmkp_strata_types_1",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_activation"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_set",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_agents_cyc_1"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_approvals",
  "nmkp_strata_kernel_automation",
- "nmkp_strata_kernel_debug",
- "nmkp_strata_kernel_expr_cyc",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
  "nmkp_strata_kernel_intent",
  "nmkp_strata_kernel_json",
  "nmkp_strata_kernel_limits",
  "nmkp_strata_kernel_model",
- "nmkp_strata_kernel_model_core",
- "nmkp_strata_kernel_query_plan",
- "nmkp_strata_kernel_read",
- "nmkp_strata_kernel_schema",
- "nmkp_strata_kernel_scoped",
+ "nmkp_strata_kernel_products",
+ "nmkp_strata_kernel_segments",
  "nmkp_strata_kernel_state",
  "nmkp_strata_kernel_types",
- "nmkp_strata_types",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_agents_cyc_2"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_agents_cyc_1",
+ "nmkp_strata_kernel_approvals",
+ "nmkp_strata_kernel_automation",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_intent",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_limits",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_kernel_products",
+ "nmkp_strata_kernel_segments",
+ "nmkp_strata_kernel_state",
+ "nmkp_strata_kernel_types",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_agents_cyc_3"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_agents_cyc_1",
+ "nmkp_strata_kernel_agents_cyc_2",
+ "nmkp_strata_kernel_approvals",
+ "nmkp_strata_kernel_automation",
+ "nmkp_strata_kernel_blocks",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_debug_cyc_2",
+ "nmkp_strata_kernel_intent",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_limits",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_kernel_normalise",
+ "nmkp_strata_kernel_products",
+ "nmkp_strata_kernel_search",
+ "nmkp_strata_kernel_segments",
+ "nmkp_strata_kernel_state",
+ "nmkp_strata_kernel_templates",
+ "nmkp_strata_kernel_types",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_agents_cyc_4"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_agents_cyc_1",
+ "nmkp_strata_kernel_agents_cyc_2",
+ "nmkp_strata_kernel_agents_cyc_3",
+ "nmkp_strata_kernel_approvals",
+ "nmkp_strata_kernel_automation",
+ "nmkp_strata_kernel_blocks",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_debug_cyc_2",
+ "nmkp_strata_kernel_declared_types",
+ "nmkp_strata_kernel_intent",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_ledger_policy",
+ "nmkp_strata_kernel_limits",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_kernel_normalise",
+ "nmkp_strata_kernel_products",
+ "nmkp_strata_kernel_search",
+ "nmkp_strata_kernel_segments",
+ "nmkp_strata_kernel_state",
+ "nmkp_strata_kernel_templates",
+ "nmkp_strata_kernel_types",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_agents_cyc_5"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_activation",
+ "nmkp_strata_kernel_agents_cyc_1",
+ "nmkp_strata_kernel_agents_cyc_2",
+ "nmkp_strata_kernel_agents_cyc_3",
+ "nmkp_strata_kernel_agents_cyc_4",
+ "nmkp_strata_kernel_approvals",
+ "nmkp_strata_kernel_automation",
+ "nmkp_strata_kernel_blocks",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_debug_cyc_2",
+ "nmkp_strata_kernel_declared_types",
+ "nmkp_strata_kernel_intent",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_ledger_policy",
+ "nmkp_strata_kernel_limits",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_kernel_normalise",
+ "nmkp_strata_kernel_products",
+ "nmkp_strata_kernel_query_plan",
+ "nmkp_strata_kernel_search",
+ "nmkp_strata_kernel_segments",
+ "nmkp_strata_kernel_state",
+ "nmkp_strata_kernel_templates",
+ "nmkp_strata_kernel_types",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_agents_cyc_6"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_fn",
+ "nmkp_strata_kernel_activation",
+ "nmkp_strata_kernel_agents_cyc_1",
+ "nmkp_strata_kernel_agents_cyc_2",
+ "nmkp_strata_kernel_agents_cyc_3",
+ "nmkp_strata_kernel_agents_cyc_4",
+ "nmkp_strata_kernel_agents_cyc_5",
+ "nmkp_strata_kernel_approvals",
+ "nmkp_strata_kernel_automation",
+ "nmkp_strata_kernel_blocks",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_debug_cyc_2",
+ "nmkp_strata_kernel_declared_types",
+ "nmkp_strata_kernel_intent",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_ledger_chain",
+ "nmkp_strata_kernel_ledger_policy",
+ "nmkp_strata_kernel_limits",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_kernel_normalise",
+ "nmkp_strata_kernel_products",
+ "nmkp_strata_kernel_query_plan",
+ "nmkp_strata_kernel_search",
+ "nmkp_strata_kernel_segments",
+ "nmkp_strata_kernel_state",
+ "nmkp_strata_kernel_templates",
+ "nmkp_strata_kernel_types",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_agents_cyc_7"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_fn",
+ "nmkp_strata_kernel_activation",
+ "nmkp_strata_kernel_agents_cyc_1",
+ "nmkp_strata_kernel_agents_cyc_2",
+ "nmkp_strata_kernel_agents_cyc_3",
+ "nmkp_strata_kernel_agents_cyc_4",
+ "nmkp_strata_kernel_agents_cyc_5",
+ "nmkp_strata_kernel_agents_cyc_6",
+ "nmkp_strata_kernel_append_only",
+ "nmkp_strata_kernel_approvals",
+ "nmkp_strata_kernel_automation",
+ "nmkp_strata_kernel_blocks",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_debug_cyc_2",
+ "nmkp_strata_kernel_declared_types",
+ "nmkp_strata_kernel_intent",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_ledger_chain",
+ "nmkp_strata_kernel_ledger_policy",
+ "nmkp_strata_kernel_limits",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_kernel_normalise",
+ "nmkp_strata_kernel_products",
+ "nmkp_strata_kernel_query_plan",
+ "nmkp_strata_kernel_search",
+ "nmkp_strata_kernel_segments",
+ "nmkp_strata_kernel_state",
+ "nmkp_strata_kernel_templates",
+ "nmkp_strata_kernel_types",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_append_only"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_set",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_approvals"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
 ]
 
 [[package]]
@@ -4140,59 +4510,239 @@ dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
  "nmkp_std_cmp",
  "nmkp_std_eq",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
  "nmkp_std_utf8",
- "nmkp_strata_types",
+ "nmkp_strata_types_1",
 ]
 
 [[package]]
-name = "nmkp_strata_kernel_debug"
+name = "nmkp_strata_kernel_blocks"
 version = "0.1.0"
 dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
- "nmkp_std_char",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
  "nmkp_std_cmp",
  "nmkp_std_eq",
- "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_utf8",
- "nmkp_strata_types",
-]
-
-[[package]]
-name = "nmkp_strata_kernel_expr_cyc"
-version = "0.1.0"
-dependencies = [
- "nmkp_rt",
- "nmkp_std",
- "nmkp_std_array",
- "nmkp_std_char",
- "nmkp_std_cmp",
- "nmkp_std_eq",
+ "nmkp_std_f64",
  "nmkp_std_int",
+ "nmkp_std_json",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_str_cyc_2",
- "nmkp_std_str_cyc_3",
- "nmkp_std_str_cyc_4",
  "nmkp_std_utf8",
- "nmkp_strata_kernel_automation",
- "nmkp_strata_kernel_debug",
- "nmkp_strata_kernel_intent",
+ "nmkp_strata_kernel_debug_cyc_1",
  "nmkp_strata_kernel_json",
  "nmkp_strata_kernel_limits",
  "nmkp_strata_kernel_model",
- "nmkp_strata_kernel_model_core",
- "nmkp_strata_kernel_schema",
- "nmkp_strata_kernel_scoped",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_bulk"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_fn",
+ "nmkp_strata_kernel_activation",
+ "nmkp_strata_kernel_agents_cyc_1",
+ "nmkp_strata_kernel_agents_cyc_2",
+ "nmkp_strata_kernel_agents_cyc_3",
+ "nmkp_strata_kernel_agents_cyc_4",
+ "nmkp_strata_kernel_agents_cyc_5",
+ "nmkp_strata_kernel_agents_cyc_6",
+ "nmkp_strata_kernel_agents_cyc_7",
+ "nmkp_strata_kernel_append_only",
+ "nmkp_strata_kernel_approvals",
+ "nmkp_strata_kernel_automation",
+ "nmkp_strata_kernel_blocks",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_debug_cyc_2",
+ "nmkp_strata_kernel_declared_types",
+ "nmkp_strata_kernel_intent",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_ledger_chain",
+ "nmkp_strata_kernel_ledger_policy",
+ "nmkp_strata_kernel_limits",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_kernel_normalise",
+ "nmkp_strata_kernel_products",
+ "nmkp_strata_kernel_query_plan",
+ "nmkp_strata_kernel_search",
+ "nmkp_strata_kernel_segments",
  "nmkp_strata_kernel_state",
+ "nmkp_strata_kernel_templates",
  "nmkp_strata_kernel_types",
- "nmkp_strata_types",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_canon"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_capabilities"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_limits",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_debug_cyc_1"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_debug_cyc_2"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_declared_types"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_kernel_types",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
 ]
 
 [[package]]
@@ -4201,11 +4751,10 @@ version = "0.1.0"
 dependencies = [
  "nmkp_rt",
  "nmkp_std",
- "nmkp_std_array",
  "nmkp_std_cmp",
  "nmkp_std_eq",
  "nmkp_std_set",
- "nmkp_strata_types",
+ "nmkp_strata_types_1",
 ]
 
 [[package]]
@@ -4215,13 +4764,69 @@ dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
- "nmkp_std_char",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_ledger_chain"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_cmp",
+ "nmkp_std_crypto",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_ledger_policy"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
  "nmkp_std_cmp",
  "nmkp_std_eq",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
  "nmkp_std_utf8",
- "nmkp_strata_types",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
 ]
 
 [[package]]
@@ -4231,14 +4836,19 @@ dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
- "nmkp_std_char",
+ "nmkp_std_char_cyc_1",
  "nmkp_std_cmp",
  "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
  "nmkp_std_utf8",
  "nmkp_strata_kernel_json",
- "nmkp_strata_types",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
 ]
 
 [[package]]
@@ -4248,32 +4858,64 @@ dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
- "nmkp_std_char",
+ "nmkp_std_char_cyc_1",
  "nmkp_std_cmp",
  "nmkp_std_eq",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
  "nmkp_std_utf8",
- "nmkp_strata_types",
+ "nmkp_strata_types_1",
 ]
 
 [[package]]
-name = "nmkp_strata_kernel_model_core"
+name = "nmkp_strata_kernel_normalise"
 version = "0.1.0"
 dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
- "nmkp_std_char",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
  "nmkp_std_cmp",
  "nmkp_std_eq",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_str_cyc_2",
- "nmkp_std_str_cyc_3",
- "nmkp_std_str_cyc_4",
  "nmkp_std_utf8",
- "nmkp_strata_types",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_products"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
 ]
 
 [[package]]
@@ -4283,73 +4925,56 @@ dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
- "nmkp_std_char",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
  "nmkp_std_cmp",
  "nmkp_std_eq",
- "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_utf8",
- "nmkp_strata_kernel_json",
- "nmkp_strata_kernel_limits",
- "nmkp_strata_types",
-]
-
-[[package]]
-name = "nmkp_strata_kernel_read"
-version = "0.1.0"
-dependencies = [
- "nmkp_rt",
- "nmkp_std",
- "nmkp_std_array",
- "nmkp_std_char",
- "nmkp_std_cmp",
- "nmkp_std_eq",
+ "nmkp_std_f64",
  "nmkp_std_int",
+ "nmkp_std_json",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_str_cyc_2",
- "nmkp_std_str_cyc_3",
- "nmkp_std_str_cyc_4",
  "nmkp_std_utf8",
- "nmkp_strata_kernel_automation",
- "nmkp_strata_kernel_debug",
- "nmkp_strata_kernel_expr_cyc",
  "nmkp_strata_kernel_intent",
  "nmkp_strata_kernel_json",
  "nmkp_strata_kernel_limits",
  "nmkp_strata_kernel_model",
- "nmkp_strata_kernel_model_core",
- "nmkp_strata_kernel_schema",
- "nmkp_strata_kernel_scoped",
- "nmkp_strata_kernel_state",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_search"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_debug_cyc_1",
  "nmkp_strata_kernel_types",
- "nmkp_strata_types",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
 ]
 
 [[package]]
-name = "nmkp_strata_kernel_schema"
+name = "nmkp_strata_kernel_segments"
 version = "0.1.0"
 dependencies = [
  "nmkp_rt",
- "nmkp_std",
- "nmkp_std_array",
- "nmkp_std_cmp",
- "nmkp_std_eq",
- "nmkp_std_set",
- "nmkp_strata_types",
-]
-
-[[package]]
-name = "nmkp_strata_kernel_scoped"
-version = "0.1.0"
-dependencies = [
- "nmkp_rt",
- "nmkp_std",
- "nmkp_std_array",
- "nmkp_std_cmp",
- "nmkp_std_eq",
- "nmkp_std_set",
- "nmkp_strata_types",
 ]
 
 [[package]]
@@ -4358,11 +4983,43 @@ version = "0.1.0"
 dependencies = [
  "nmkp_rt",
  "nmkp_std",
- "nmkp_std_array",
  "nmkp_std_cmp",
  "nmkp_std_eq",
  "nmkp_std_set",
- "nmkp_strata_types",
+ "nmkp_strata_types_1",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_templates"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_f64",
+ "nmkp_std_int",
+ "nmkp_std_json",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_blocks",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_debug_cyc_2",
+ "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_limits",
+ "nmkp_strata_kernel_model",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
 ]
 
 [[package]]
@@ -4375,7 +5032,33 @@ dependencies = [
  "nmkp_std_cmp",
  "nmkp_std_eq",
  "nmkp_std_set",
- "nmkp_strata_types",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+]
+
+[[package]]
+name = "nmkp_strata_kernel_ui"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_set",
+ "nmkp_std_utf8",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
 ]
 
 [[package]]
@@ -4385,36 +5068,73 @@ dependencies = [
  "nmkp_rt",
  "nmkp_std",
  "nmkp_std_array",
- "nmkp_std_char",
+ "nmkp_std_char_cyc_1",
+ "nmkp_std_char_cyc_2",
+ "nmkp_std_char_cyc_3",
+ "nmkp_std_char_cyc_4",
+ "nmkp_std_char_cyc_5",
+ "nmkp_std_char_cyc_6",
+ "nmkp_std_char_cyc_7",
+ "nmkp_std_char_cyc_8",
  "nmkp_std_cmp",
+ "nmkp_std_crypto",
  "nmkp_std_eq",
+ "nmkp_std_f64",
  "nmkp_std_int",
+ "nmkp_std_json",
  "nmkp_std_set",
- "nmkp_std_str_cyc_1",
- "nmkp_std_str_cyc_2",
- "nmkp_std_str_cyc_3",
- "nmkp_std_str_cyc_4",
  "nmkp_std_utf8",
- "nmkp_strata_kernel_aggregates_cyc",
+ "nmkp_strata_fn",
+ "nmkp_strata_kernel_activation",
+ "nmkp_strata_kernel_agents_cyc_1",
+ "nmkp_strata_kernel_agents_cyc_2",
+ "nmkp_strata_kernel_agents_cyc_3",
+ "nmkp_strata_kernel_agents_cyc_4",
+ "nmkp_strata_kernel_agents_cyc_5",
+ "nmkp_strata_kernel_agents_cyc_6",
+ "nmkp_strata_kernel_agents_cyc_7",
+ "nmkp_strata_kernel_append_only",
+ "nmkp_strata_kernel_approvals",
  "nmkp_strata_kernel_automation",
- "nmkp_strata_kernel_debug",
- "nmkp_strata_kernel_expr_cyc",
+ "nmkp_strata_kernel_blocks",
+ "nmkp_strata_kernel_canon",
+ "nmkp_strata_kernel_capabilities",
+ "nmkp_strata_kernel_debug_cyc_1",
+ "nmkp_strata_kernel_debug_cyc_2",
+ "nmkp_strata_kernel_declared_types",
  "nmkp_strata_kernel_intent",
  "nmkp_strata_kernel_json",
+ "nmkp_strata_kernel_ledger_chain",
+ "nmkp_strata_kernel_ledger_policy",
  "nmkp_strata_kernel_limits",
  "nmkp_strata_kernel_model",
- "nmkp_strata_kernel_model_core",
+ "nmkp_strata_kernel_normalise",
+ "nmkp_strata_kernel_products",
  "nmkp_strata_kernel_query_plan",
- "nmkp_strata_kernel_read",
- "nmkp_strata_kernel_schema",
- "nmkp_strata_kernel_scoped",
+ "nmkp_strata_kernel_search",
+ "nmkp_strata_kernel_segments",
  "nmkp_strata_kernel_state",
+ "nmkp_strata_kernel_templates",
  "nmkp_strata_kernel_types",
- "nmkp_strata_types",
+ "nmkp_strata_kernel_ui",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
+ "nmkp_strata_types_3",
 ]
 
 [[package]]
-name = "nmkp_strata_types"
+name = "nmkp_strata_types_1"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_set",
+]
+
+[[package]]
+name = "nmkp_strata_types_2"
 version = "0.1.0"
 dependencies = [
  "nmkp_rt",
@@ -4423,6 +5143,21 @@ dependencies = [
  "nmkp_std_cmp",
  "nmkp_std_eq",
  "nmkp_std_set",
+ "nmkp_strata_types_1",
+]
+
+[[package]]
+name = "nmkp_strata_types_3"
+version = "0.1.0"
+dependencies = [
+ "nmkp_rt",
+ "nmkp_std",
+ "nmkp_std_array",
+ "nmkp_std_cmp",
+ "nmkp_std_eq",
+ "nmkp_std_set",
+ "nmkp_strata_types_1",
+ "nmkp_strata_types_2",
 ]
 
 [[package]]

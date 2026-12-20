@@ -8,60 +8,50 @@ pub use nmk_std_char_cyc_1::*;
 pub use nmk_std_char_cyc_2::*;
 pub use nmk_std_char_cyc_3::*;
 pub use nmk_std_char_cyc_4::*;
+pub use nmk_std_char_cyc_5::*;
+pub use nmk_std_char_cyc_6::*;
+pub use nmk_std_char_cyc_7::*;
+pub use nmk_std_char_cyc_8::*;
 pub use nmk_std_cmp::*;
 pub use nmk_std_crypto::*;
 pub use nmk_std_eq::*;
+pub use nmk_std_f64::*;
 pub use nmk_std_int::*;
+pub use nmk_std_json::*;
 pub use nmk_std_set::*;
 pub use nmk_std_utf8::*;
+pub use nmk_strata_fn::*;
 pub use nmk_strata_kernel_activation::*;
-pub use nmk_strata_kernel_agents::*;
-pub use nmk_strata_kernel_aggregates_cyc_1::*;
-pub use nmk_strata_kernel_aggregates_cyc_2::*;
+pub use nmk_strata_kernel_agents_cyc_1::*;
+pub use nmk_strata_kernel_agents_cyc_10::*;
+pub use nmk_strata_kernel_agents_cyc_11::*;
+pub use nmk_strata_kernel_agents_cyc_2::*;
+pub use nmk_strata_kernel_agents_cyc_3::*;
+pub use nmk_strata_kernel_agents_cyc_4::*;
+pub use nmk_strata_kernel_agents_cyc_5::*;
+pub use nmk_strata_kernel_agents_cyc_6::*;
+pub use nmk_strata_kernel_agents_cyc_7::*;
+pub use nmk_strata_kernel_agents_cyc_8::*;
+pub use nmk_strata_kernel_agents_cyc_9::*;
 pub use nmk_strata_kernel_append_only::*;
-pub use nmk_strata_kernel_approvals::*;
 pub use nmk_strata_kernel_audience::*;
 pub use nmk_strata_kernel_automation::*;
-pub use nmk_strata_kernel_blocks::*;
 pub use nmk_strata_kernel_bulk::*;
-pub use nmk_strata_kernel_capabilities::*;
 pub use nmk_strata_kernel_composite::*;
-pub use nmk_strata_kernel_computed_cyc::*;
 pub use nmk_strata_kernel_debug_cyc_1::*;
 pub use nmk_strata_kernel_debug_cyc_2::*;
-pub use nmk_strata_kernel_declared_types::*;
-pub use nmk_strata_kernel_definitions::*;
-pub use nmk_strata_kernel_dependencies::*;
-pub use nmk_strata_kernel_duties::*;
 pub use nmk_strata_kernel_editor_rules::*;
-pub use nmk_strata_kernel_erasure::*;
-pub use nmk_strata_kernel_evolution::*;
-pub use nmk_strata_kernel_holds::*;
 pub use nmk_strata_kernel_intent::*;
-pub use nmk_strata_kernel_ledger_chain::*;
-pub use nmk_strata_kernel_ledger_cyc::*;
-pub use nmk_strata_kernel_ledger_policy::*;
-pub use nmk_strata_kernel_ledger_transaction::*;
 pub use nmk_strata_kernel_model::*;
-pub use nmk_strata_kernel_object_meta::*;
+pub use nmk_strata_kernel_normalise::*;
 pub use nmk_strata_kernel_products::*;
-pub use nmk_strata_kernel_retention::*;
-pub use nmk_strata_kernel_rewrite::*;
 pub use nmk_strata_kernel_rule_reads::*;
-pub use nmk_strata_kernel_schema::*;
-pub use nmk_strata_kernel_scoped::*;
-pub use nmk_strata_kernel_search::*;
 pub use nmk_strata_kernel_segment_flow::*;
 pub use nmk_strata_kernel_segments_Referencing::*;
 pub use nmk_strata_kernel_segments_SegmentTables::*;
 pub use nmk_strata_kernel_segments_SegmentWrite::*;
-pub use nmk_strata_kernel_segments_cyc_1::*;
-pub use nmk_strata_kernel_segments_cyc_2::*;
-pub use nmk_strata_kernel_settings::*;
 pub use nmk_strata_kernel_state::*;
 pub use nmk_strata_kernel_subject_export::*;
-pub use nmk_strata_kernel_templates::*;
-pub use nmk_strata_kernel_triggers::*;
 pub use nmk_strata_kernel_types::*;
 pub use nmk_strata_kernel_ui::*;
 pub use nmk_strata_types_1::*;
@@ -116,6 +106,14 @@ pub fn nm_export_bulk__batch_needs(mut a0: Tstd_Option_7beab53f, mut a1: Arc<Vec
 return k_strata_kernel_bulk_batch_needs_dc04af91_u(a0, a1);
 }
 
+pub fn nm_export_bulk__check_batch(mut a0: Tstrata_kernel_bulk_BatchSpec, mut a1: Arc<Vec<Tstrata_types_Intent>>) -> Tstrata_types_Result_bf6b37d9 {
+return k_strata_kernel_bulk_check_batch_d92dc078_u(a0, a1);
+}
+
+pub fn nm_export_bulk__decide_batch(mut a0: Tstrata_types_State, mut a1: Tstrata_types_Context, mut a2: Tstrata_kernel_bulk_BatchSpec, mut a3: Arc<Vec<Tstrata_types_Intent>>) -> Tstrata_types_Result_fc8d3ee0 {
+return k_strata_kernel_bulk_decide_batch_3c887d13_u(a0, a1, a2, a3);
+}
+
 pub fn nm_export_composite__check_fields(mut a0: Arc<Vec<Tstrata_types_FieldId>>) -> Tstrata_types_Result_bf6b37d9 {
 return k_strata_kernel_composite_check_fields_3cb6f09c(a0);
 }
@@ -152,6 +150,10 @@ pub fn nm_export_evolution__PinBook__pin_at(mut a0: Tstrata_kernel_evolution_Pin
 return k_strata_kernel_evolution_PinBook_pin_at_64ed42ef_u(a0, a1, a2);
 }
 
+pub fn nm_export_evolution__Touch__overlaps(mut a0: Tstrata_kernel_evolution_Touch, mut a1: Tstrata_kernel_evolution_Touch) -> u8 {
+return k_strata_kernel_evolution_Touch_overlaps_546de260_u(a0, a1);
+}
+
 pub fn nm_export_evolution__footprints(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<Vec<Tstrata_types_SchemaChange>>) -> Arc<Vec<Tstrata_kernel_dependencies_Footprint>> {
 return k_strata_kernel_evolution_footprints_6ec2ac2e_u(a0, a1);
 }
@@ -162,6 +164,10 @@ return k_strata_kernel_evolution_has_left_inverse_06eba880(a0);
 
 pub fn nm_export_evolution__project_record(mut a0: Tstrata_kernel_evolution_PinBook, mut a1: Tstrata_kernel_dependencies_DependentId, mut a2: Tstrata_types_Record, mut a3: Tstrata_types_Timestamp) -> Tstrata_types_Result_bf4937ee {
 return k_strata_kernel_evolution_project_record_2a5c76da_u(a0, a1, a2, a3);
+}
+
+pub fn nm_export_evolution__rebase(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<Vec<Tstrata_types_SchemaChange>>, mut a2: Tstrata_types_TenantSchema, mut a3: Arc<Vec<Tstrata_types_SchemaChange>>) -> Tstrata_kernel_evolution_Rebase {
+return k_strata_kernel_evolution_rebase_f0bb5111_u(a0, a1, a2, a3);
 }
 
 pub fn nm_export_ledger__Replay__agrees(mut a0: Tstrata_kernel_ledger_Replay, mut a1: i64, mut a2: u64) -> u8 {

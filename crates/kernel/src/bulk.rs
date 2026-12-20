@@ -10,12 +10,10 @@
 //! deciding any of them. Pure, like the rest of the kernel.
 
 use crate::intent::Transition;
-use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, ErrorKind, Intent};
-use crate::state::{State, StateNeed, TenantState};
-use crate::transition::{apply_delta, transition};
-use crate::types::{DeltaOp, ObjectTypeId, TenantSchema};
+use crate::intent::{Context, DomainError, Intent};
+use crate::state::{State, StateNeed};
+use crate::types::{ObjectTypeId, TenantSchema};
 use serde::{Deserialize, Serialize};
-use std::sync::Arc;
 
 /// The most changes one batch may carry, whatever bound its job declares.
 pub const MAX_BATCH_CHANGES: u32 = 1_000;
@@ -40,16 +38,6 @@ impl BulkKind {
             BulkKind::Delete => "delete",
         }
     }
-
-    /// The object type of `intent` when it is an intent of this kind.
-    fn object_of(self, intent: &Intent) -> Option<&ObjectTypeId> {
-        match (self, intent) {
-            (BulkKind::Load, Intent::CreateRecord { object, .. })
-            | (BulkKind::Update, Intent::UpdateRecord { object, .. })
-            | (BulkKind::Delete, Intent::DeleteRecord { object, .. }) => Some(object),
-            _ => None,
-        }
-    }
 }
 
 /// What a job declares about each of its batches.
@@ -61,48 +49,15 @@ pub struct BatchSpec {
     pub bound: u32,
 }
 
-fn refuse(kind: ErrorKind, rule: &str, message: String) -> DomainError {
-    DomainError::new(kind, message.clone()).with(vec![Check::fail(rule, message)])
-}
-
 /// Whether `items` fit the job's declaration: at most `bound` of them, each of the job's kind and
 /// object type, and a bound between 1 and [`MAX_BATCH_CHANGES`].
 pub fn check_batch(spec: &BatchSpec, items: &[Intent]) -> Result<(), DomainError> {
-    if spec.bound == 0 || spec.bound > MAX_BATCH_CHANGES {
-        return Err(refuse(
-            ErrorKind::LimitExceeded,
-            "bulk:batch_bound",
-            format!(
-                "a bulk job declares a batch bound of 1 to {MAX_BATCH_CHANGES} changes, not {}",
-                spec.bound
-            ),
-        ));
-    }
-    if items.len() as u64 > u64::from(spec.bound) {
-        return Err(refuse(
-            ErrorKind::LimitExceeded,
-            "bulk:batch_bound",
-            format!(
-                "the batch carries {} changes, more than the job's bound of {}",
-                items.len(),
-                spec.bound
-            ),
-        ));
-    }
-    for (index, item) in items.iter().enumerate() {
-        if spec.kind.object_of(item) != Some(&spec.object) {
-            return Err(refuse(
-                ErrorKind::InvalidIntent,
-                "bulk:batch_item",
-                format!(
-                    "change {index} of the batch is not a {} of {}",
-                    spec.kind.name(),
-                    spec.object
-                ),
-            ));
-        }
-    }
-    Ok(())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_bulk__check_batch(
+            crate::nm_bridge::to(spec),
+            crate::nm_bridge::to(items),
+        )
+    }))
 }
 
 /// The state the batch is expected to need: what each of its intents needs.
@@ -115,43 +70,6 @@ pub fn batch_needs(schema: Option<&TenantSchema>, items: &[Intent]) -> Vec<State
     }))
 }
 
-/// Apply a delta of record changes in place; any other delta goes through [`apply_delta`].
-fn advance(tenant: &mut Arc<TenantState>, transition: &Transition) -> Result<(), DomainError> {
-    let delta = &transition.delta;
-    let records_only = delta
-        .ops
-        .iter()
-        .all(|op| matches!(op, DeltaOp::PutRecord(_) | DeltaOp::DeleteRecord { .. }));
-    if !records_only || delta.base_revision != Some(tenant.revision) {
-        *tenant = Arc::new(apply_delta(Some(tenant), delta)?);
-        return Ok(());
-    }
-    let next = Arc::make_mut(tenant);
-    for op in &delta.ops {
-        match op {
-            DeltaOp::PutRecord(record) => {
-                next.records
-                    .entry(record.object.clone())
-                    .or_default()
-                    .insert(record.id, record.clone());
-            }
-            DeltaOp::DeleteRecord { object, id } => {
-                if let Some(records) = next.records.get_mut(object) {
-                    records.remove(id);
-                    if records.is_empty() {
-                        next.records.remove(object);
-                    }
-                }
-            }
-            _ => {}
-        }
-    }
-    next.revision = delta.new_revision;
-    next.next_record = delta.next_record;
-    next.event_seq = delta.event_seq;
-    Ok(())
-}
-
 /// Decide one batch: [`check_batch`], then each intent in order against the state the ones before
 /// it leave. Returns the transitions, one per intent, or the first refusal, with the position of
 /// the intent that was refused in its message. A refusal for state the snapshot lacks
@@ -162,26 +80,25 @@ pub fn decide_batch(
     spec: &BatchSpec,
     items: &[Intent],
 ) -> Result<Vec<Transition>, DomainError> {
-    check_batch(spec, items)?;
-    let mut current = state.clone();
-    let mut out = Vec::with_capacity(items.len());
-    for (index, item) in items.iter().enumerate() {
-        let decided = transition(&current, item, ctx).map_err(|mut error| {
-            if error.kind != ErrorKind::InsufficientState {
-                error.message = format!("change {index} of the batch: {}", error.message);
-            }
-            error
-        })?;
-        let Some(tenant) = current.tenant.as_mut() else {
-            return Err(DomainError::new(
-                ErrorKind::TenantNotFound,
-                "a bulk job runs on an existing tenant",
-            ));
-        };
-        advance(tenant, &decided)?;
-        out.push(decided);
+    #[cfg(feature = "planted-bugs")]
+    if crate::summary::key_bug_planted() {
+        return crate::nm_bridge::of(&crate::nm_bridge::planted::call(|| {
+            nmkp_app::nm_export_bulk__decide_batch(
+                crate::nm_bridge::to(state),
+                crate::nm_bridge::to(ctx),
+                crate::nm_bridge::to(spec),
+                crate::nm_bridge::to(items),
+            )
+        }));
     }
-    Ok(out)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_bulk__decide_batch(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(ctx),
+            crate::nm_bridge::to(spec),
+            crate::nm_bridge::to(items),
+        )
+    }))
 }
 
 #[cfg(test)]

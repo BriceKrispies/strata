@@ -18,6 +18,37 @@ use nmk_strata_types_1::*;
 use nmk_strata_types_2::*;
 use nmk_strata_types_3::*;
 
+pub fn k_strata_kernel_debug_types_HoldState_b4a637c5(mut a0: Tstrata_types_HoldState) -> Arc<str> {
+let mut r_0: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_types_HoldState::C0 => {
+r_0 = Arc::<str>::from("Pending");
+}
+__nm_Tstrata_types_HoldState::C1 => {
+r_0 = Arc::<str>::from("Applied");
+}
+__nm_Tstrata_types_HoldState::C2 => {
+r_0 = Arc::<str>::from("Rejected");
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_0;
+}
+
+pub fn k_strata_kernel_debug_types_StateRevision_b86e51a4(mut a0: Tstrata_types_StateRevision) -> Arc<str> {
+let mut t_0: u64 = 0u64;
+let mut t_1: Arc<str> = Arc::<str>::from("");
+let mut t_2: Arc<str> = Arc::<str>::from("");
+t_0 = a0.f_0.clone();
+t_1 = k_strata_kernel_debug_u64_e56c4624(t_0);
+t_2 = __nm_cat(&*(Arc::<str>::from("StateRevision(")), &*(t_1));
+return __nm_cat(&*(t_2), &*(Arc::<str>::from(")")));
+}
+
 pub fn k_strata_kernel_model_core_tenant_rule_lan_0e782069(mut a0: Tstrata_kernel_model_core_tenant_rule_language_Parser) -> Tstd_Tuple2_47d36745 {
 let mut t_0: Tstd_Tuple2_47d36745 = Tstd_Tuple2_47d36745::__nm_zero();
 let mut t_1: Tstrata_types_Result_51e0da99 = Tstrata_types_Result_51e0da99::__nm_zero();
@@ -160,6 +191,34 @@ r_38 = Tstd_Tuple2_47d36745 { f_0: t_36, f_1: t_37 };
 r_39 = r_38;
 }
 return r_39;
+}
+
+pub fn k_strata_kernel_model_core_tenant_rule_lan_3c0714c0_u(mut a0: Tstrata_types_Expr, mut a1: Tstrata_kernel_model_core_tenant_rule_language_Env) -> Tstrata_types_Result_f9bc265d {
+let mut t_0: Tstrata_types_Result_862bda5f = Tstrata_types_Result_862bda5f::__nm_zero();
+let mut v_1: Tstrata_types_Value = Tstrata_types_Value::__nm_zero();
+let mut t_2: Tstrata_types_Value = Tstrata_types_Value::__nm_zero();
+let mut t_3: u8 = 0u8;
+let mut v_4: Tstrata_types_EvalError = Tstrata_types_EvalError::__nm_zero();
+let mut r_5: Tstrata_types_Result_f9bc265d = Tstrata_types_Result_f9bc265d::__nm_zero();
+t_0 = k_strata_kernel_model_core_tenant_rule_lan_7c8a1c9c_u(a0, a1);
+{ let __nm_s = t_0;
+match &*__nm_s.v {
+__nm_Tstrata_types_Result_862bda5f::C0(__f0) => {
+v_1 = __f0.clone();
+t_2 = Tstrata_types_Value { v: Arc::new(__nm_Tstrata_types_Value::C1(1u8)) };
+t_3 = k_strata_types_Value_eq_f48447d0_u(v_1, t_2);
+r_5 = Tstrata_types_Result_f9bc265d { v: Arc::new(__nm_Tstrata_types_Result_f9bc265d::C0(t_3)) };
+}
+__nm_Tstrata_types_Result_862bda5f::C1(__f0) => {
+v_4 = __f0.clone();
+r_5 = Tstrata_types_Result_f9bc265d { v: Arc::new(__nm_Tstrata_types_Result_f9bc265d::C1(v_4)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_5;
 }
 
 pub fn k_strata_kernel_model_core_tenant_rule_lan_54a29b73(mut a0: Arc<str>) -> Tstrata_types_Result_51e0da99 {
@@ -4532,6 +4591,10 @@ t_13 = t_0.f_1.clone();
 r_14 = k_strata_kernel_model_core_tenant_rule_lan_eb8520c1(t_13);
 }
 return r_14;
+}
+
+pub fn k_strata_kernel_model_core_tenant_rule_lan_b91a9241(mut a0: Tstrata_types_EvalError) -> Arc<str> {
+return a0.f_0.clone();
 }
 
 pub fn k_strata_kernel_model_core_tenant_rule_lan_eb8520c1(mut a0: Tstrata_kernel_model_core_tenant_rule_language_Parser) -> Tstd_Tuple2_47d36745 {

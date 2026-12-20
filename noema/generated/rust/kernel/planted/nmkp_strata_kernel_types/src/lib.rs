@@ -7,7 +7,8 @@ use nmkp_std_array::*;
 use nmkp_std_cmp::*;
 use nmkp_std_eq::*;
 use nmkp_std_set::*;
-use nmkp_strata_types::*;
+use nmkp_strata_types_1::*;
+use nmkp_strata_types_2::*;
 
 pub fn k_strata_kernel_types_FieldType_admits_1f78a871(mut a0: Tstrata_types_FieldType) -> Arc<dyn Fn(Tstrata_types_Value) -> u8> {
 return { let __c0 = a0; (Arc::new(move |_a0: Tstrata_types_Value| -> u8 { k_strata_kernel_types_FieldType_admits_1f78a871_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_Value) -> u8>) };
@@ -769,6 +770,62 @@ __nm_trap();
 return r_63;
 }
 
+pub fn k_strata_kernel_types_FieldType_name_f8696b0f(mut a0: Tstrata_types_FieldType) -> Arc<str> {
+let mut v_0: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
+let mut v_1: Tstrata_types_OnDelete = Tstrata_types_OnDelete::__nm_zero();
+let mut t_2: Arc<str> = Arc::<str>::from("");
+let mut t_3: Arc<str> = Arc::<str>::from("");
+let mut v_4: Tstrata_types_FieldType = Tstrata_types_FieldType::__nm_zero();
+let mut t_5: Arc<str> = Arc::<str>::from("");
+let mut t_6: Arc<str> = Arc::<str>::from("");
+let mut v_7: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+let mut v_8: u64 = 0u64;
+let mut v_9: Arc<Vec<Tstrata_types_RenditionDef>> = Arc::new(Vec::new());
+let mut r_10: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_types_FieldType::C0 => {
+r_10 = Arc::<str>::from("string");
+}
+__nm_Tstrata_types_FieldType::C1 => {
+r_10 = Arc::<str>::from("int");
+}
+__nm_Tstrata_types_FieldType::C2 => {
+r_10 = Arc::<str>::from("bool");
+}
+__nm_Tstrata_types_FieldType::C3 => {
+r_10 = Arc::<str>::from("timestamp");
+}
+__nm_Tstrata_types_FieldType::C4(__f0, __f1) => {
+v_0 = __f0.clone();
+v_1 = __f1.clone();
+t_2 = v_0.f_0.clone();
+t_3 = __nm_cat(&*(Arc::<str>::from("reference<")), &*(t_2));
+r_10 = __nm_cat(&*(t_3), &*(Arc::<str>::from(">")));
+}
+__nm_Tstrata_types_FieldType::C5(__f0) => {
+v_4 = __f0.clone();
+t_5 = k_strata_kernel_types_FieldType_name_f8696b0f(v_4);
+t_6 = __nm_cat(&*(Arc::<str>::from("list<")), &*(t_5));
+r_10 = __nm_cat(&*(t_6), &*(Arc::<str>::from(">")));
+}
+__nm_Tstrata_types_FieldType::C6(__f0, __f1, __f2) => {
+v_7 = __f0.clone();
+v_8 = __f1.clone();
+v_9 = __f2.clone();
+r_10 = Arc::<str>::from("file");
+}
+__nm_Tstrata_types_FieldType::C7 => {
+r_10 = Arc::<str>::from("language");
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_10;
+}
+
 pub fn k_strata_kernel_types_FieldType_ref_target_01044950(mut a0: Tstrata_types_FieldType) -> Tstd_Option_7c596d00 {
 let mut v_0: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
 let mut v_1: Tstrata_types_OnDelete = Tstrata_types_OnDelete::__nm_zero();
@@ -865,6 +922,51 @@ __nm_trap();
 return r_15;
 }
 
+pub fn k_strata_kernel_types_Value_as_str_0cf6370d(mut a0: Tstrata_types_Value) -> Tstd_Option_ac72a09a {
+let mut v_0: u8 = 0u8;
+let mut v_1: i64 = 0i64;
+let mut v_2: Arc<str> = Arc::<str>::from("");
+let mut v_3: i64 = 0i64;
+let mut v_4: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut v_5: Arc<Vec<Tstrata_types_Value>> = Arc::new(Vec::new());
+let mut r_6: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_types_Value::C0 => {
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C1(__f0) => {
+v_0 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C2(__f0) => {
+v_1 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C3(__f0) => {
+v_2 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(v_2)) };
+}
+__nm_Tstrata_types_Value::C4(__f0) => {
+v_3 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C5(__f0) => {
+v_4 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C6(__f0) => {
+v_5 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_6;
+}
+
 pub fn k_strata_kernel_types_Value_is_null_1f043704(mut a0: Tstrata_types_Value) -> u8 {
 let mut v_0: u8 = 0u8;
 let mut v_1: i64 = 0i64;
@@ -910,11 +1012,124 @@ __nm_trap();
 return r_6;
 }
 
+pub fn k_strata_kernel_types_Value_kind_9a8444fc(mut a0: Tstrata_types_Value) -> Arc<str> {
+let mut v_0: u8 = 0u8;
+let mut v_1: i64 = 0i64;
+let mut v_2: Arc<str> = Arc::<str>::from("");
+let mut v_3: i64 = 0i64;
+let mut v_4: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut v_5: Arc<Vec<Tstrata_types_Value>> = Arc::new(Vec::new());
+let mut r_6: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_types_Value::C0 => {
+r_6 = Arc::<str>::from("null");
+}
+__nm_Tstrata_types_Value::C1(__f0) => {
+v_0 = __f0.clone();
+r_6 = Arc::<str>::from("bool");
+}
+__nm_Tstrata_types_Value::C2(__f0) => {
+v_1 = __f0.clone();
+r_6 = Arc::<str>::from("int");
+}
+__nm_Tstrata_types_Value::C3(__f0) => {
+v_2 = __f0.clone();
+r_6 = Arc::<str>::from("string");
+}
+__nm_Tstrata_types_Value::C4(__f0) => {
+v_3 = __f0.clone();
+r_6 = Arc::<str>::from("timestamp");
+}
+__nm_Tstrata_types_Value::C5(__f0) => {
+v_4 = __f0.clone();
+r_6 = Arc::<str>::from("reference");
+}
+__nm_Tstrata_types_Value::C6(__f0) => {
+v_5 = __f0.clone();
+r_6 = Arc::<str>::from("list");
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_6;
+}
+
 pub fn k_strata_kernel_types_owner_role_01c29659(mut a0: u8) -> Tstrata_types_RoleId {
 return Tstrata_types_RoleId { f_0: Arc::<str>::from("owner") };
 }
 
 pub fn k_strata_kernel_types_public_role_c2db6245(mut a0: u8) -> Tstrata_types_RoleId {
 return Tstrata_types_RoleId { f_0: Arc::<str>::from("public") };
+}
+
+pub fn k_strata_kernel_types_refs_in_8ba8161a(mut a0: Tstrata_types_Value) -> Arc<Vec<Tstrata_types_RecordId>> {
+let mut v_0: u8 = 0u8;
+let mut v_1: i64 = 0i64;
+let mut v_2: Arc<str> = Arc::<str>::from("");
+let mut v_3: i64 = 0i64;
+let mut v_4: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut t_5: Arc<Vec<Tstrata_types_RecordId>> = Arc::new(Vec::new());
+let mut v_6: Arc<Vec<Tstrata_types_Value>> = Arc::new(Vec::new());
+let mut t_7: Arc<Vec<Tstrata_types_RecordId>> = Arc::new(Vec::new());
+let mut t_8: Arc<Vec<Tstrata_types_RecordId>> = Arc::new(Vec::new());
+let mut t_9: Tstrata_types_Value = Tstrata_types_Value::__nm_zero();
+let mut t_10: u64 = 0u64;
+let mut t_11: u64 = 0u64;
+let mut t_13: Arc<Vec<Tstrata_types_RecordId>> = Arc::new(Vec::new());
+let mut r_14: Arc<Vec<Tstrata_types_RecordId>> = Arc::new(Vec::new());
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_types_Value::C0 => {
+r_14 = Arc::new(Vec::<Tstrata_types_RecordId>::new());
+}
+__nm_Tstrata_types_Value::C1(__f0) => {
+v_0 = __f0.clone();
+r_14 = Arc::new(Vec::<Tstrata_types_RecordId>::new());
+}
+__nm_Tstrata_types_Value::C2(__f0) => {
+v_1 = __f0.clone();
+r_14 = Arc::new(Vec::<Tstrata_types_RecordId>::new());
+}
+__nm_Tstrata_types_Value::C3(__f0) => {
+v_2 = __f0.clone();
+r_14 = Arc::new(Vec::<Tstrata_types_RecordId>::new());
+}
+__nm_Tstrata_types_Value::C4(__f0) => {
+v_3 = __f0.clone();
+r_14 = Arc::new(Vec::<Tstrata_types_RecordId>::new());
+}
+__nm_Tstrata_types_Value::C5(__f0) => {
+v_4 = __f0.clone();
+t_5 = Arc::new(Vec::<Tstrata_types_RecordId>::new());
+r_14 = { let mut __t = t_5; let __v = v_4; __nm_push("strata.kernel.types.refs_in", &mut __t, __v); __t };
+}
+__nm_Tstrata_types_Value::C6(__f0) => {
+v_6 = __f0.clone();
+t_7 = Arc::new(Vec::<Tstrata_types_RecordId>::new());
+t_8 = t_7;
+t_10 = 0u64;
+t_11 = (v_6.len() as u64);
+'l_L_12: loop {
+__nm_tick("strata.kernel.types.refs_in");
+if ((((t_10) >= (t_11)) as u8)) != 0 {
+break 'l_L_12;
+} else {
+}
+t_9 = v_6[__nm_ix(t_10)].clone();
+t_13 = k_strata_kernel_types_refs_in_8ba8161a(t_9);
+t_8 = k_std_array_concat_e58aa8c5_u(t_8, t_13);
+t_10 = (t_10).wrapping_add(1u64);
+}
+r_14 = t_8;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_14;
 }
 

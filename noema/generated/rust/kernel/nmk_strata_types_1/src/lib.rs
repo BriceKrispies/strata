@@ -856,6 +856,19 @@ pub fn __nm_zero() -> Self { Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option
 }
 
 #[derive(Clone)]
+pub enum __nm_Tstd_Option_52fe7aae {
+C0,
+C1(Tstrata_types_ViewSection),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_52fe7aae { pub v: Arc<__nm_Tstd_Option_52fe7aae> }
+
+impl Tstd_Option_52fe7aae {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_52fe7aae { v: Arc::new(__nm_Tstd_Option_52fe7aae::C0) } }
+}
+
+#[derive(Clone)]
 pub enum __nm_Tstd_Option_55a4d743 {
 C0,
 C1(Tstrata_types_TeamId),

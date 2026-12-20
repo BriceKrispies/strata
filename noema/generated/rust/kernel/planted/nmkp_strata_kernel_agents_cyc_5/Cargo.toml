@@ -1,0 +1,60 @@
+# emitted by noema-emit-app (WG-6776); rewritten by every emission
+[package]
+name = "nmkp_strata_kernel_agents_cyc_5"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nmkp_rt = { path = "../nmkp_rt" }
+nmkp_std = { path = "../nmkp_std" }
+nmkp_std_array = { path = "../nmkp_std_array" }
+nmkp_std_char_cyc_1 = { path = "../nmkp_std_char_cyc_1" }
+nmkp_std_char_cyc_2 = { path = "../nmkp_std_char_cyc_2" }
+nmkp_std_char_cyc_3 = { path = "../nmkp_std_char_cyc_3" }
+nmkp_std_char_cyc_4 = { path = "../nmkp_std_char_cyc_4" }
+nmkp_std_char_cyc_5 = { path = "../nmkp_std_char_cyc_5" }
+nmkp_std_char_cyc_6 = { path = "../nmkp_std_char_cyc_6" }
+nmkp_std_char_cyc_7 = { path = "../nmkp_std_char_cyc_7" }
+nmkp_std_char_cyc_8 = { path = "../nmkp_std_char_cyc_8" }
+nmkp_std_cmp = { path = "../nmkp_std_cmp" }
+nmkp_std_crypto = { path = "../nmkp_std_crypto" }
+nmkp_std_eq = { path = "../nmkp_std_eq" }
+nmkp_std_f64 = { path = "../nmkp_std_f64" }
+nmkp_std_int = { path = "../nmkp_std_int" }
+nmkp_std_json = { path = "../nmkp_std_json" }
+nmkp_std_set = { path = "../nmkp_std_set" }
+nmkp_std_utf8 = { path = "../nmkp_std_utf8" }
+nmkp_strata_kernel_activation = { path = "../nmkp_strata_kernel_activation" }
+nmkp_strata_kernel_agents_cyc_1 = { path = "../nmkp_strata_kernel_agents_cyc_1" }
+nmkp_strata_kernel_agents_cyc_2 = { path = "../nmkp_strata_kernel_agents_cyc_2" }
+nmkp_strata_kernel_agents_cyc_3 = { path = "../nmkp_strata_kernel_agents_cyc_3" }
+nmkp_strata_kernel_agents_cyc_4 = { path = "../nmkp_strata_kernel_agents_cyc_4" }
+nmkp_strata_kernel_approvals = { path = "../nmkp_strata_kernel_approvals" }
+nmkp_strata_kernel_automation = { path = "../nmkp_strata_kernel_automation" }
+nmkp_strata_kernel_blocks = { path = "../nmkp_strata_kernel_blocks" }
+nmkp_strata_kernel_canon = { path = "../nmkp_strata_kernel_canon" }
+nmkp_strata_kernel_capabilities = { path = "../nmkp_strata_kernel_capabilities" }
+nmkp_strata_kernel_debug_cyc_1 = { path = "../nmkp_strata_kernel_debug_cyc_1" }
+nmkp_strata_kernel_debug_cyc_2 = { path = "../nmkp_strata_kernel_debug_cyc_2" }
+nmkp_strata_kernel_declared_types = { path = "../nmkp_strata_kernel_declared_types" }
+nmkp_strata_kernel_intent = { path = "../nmkp_strata_kernel_intent" }
+nmkp_strata_kernel_json = { path = "../nmkp_strata_kernel_json" }
+nmkp_strata_kernel_ledger_policy = { path = "../nmkp_strata_kernel_ledger_policy" }
+nmkp_strata_kernel_limits = { path = "../nmkp_strata_kernel_limits" }
+nmkp_strata_kernel_model = { path = "../nmkp_strata_kernel_model" }
+nmkp_strata_kernel_normalise = { path = "../nmkp_strata_kernel_normalise" }
+nmkp_strata_kernel_products = { path = "../nmkp_strata_kernel_products" }
+nmkp_strata_kernel_query_plan = { path = "../nmkp_strata_kernel_query_plan" }
+nmkp_strata_kernel_search = { path = "../nmkp_strata_kernel_search" }
+nmkp_strata_kernel_segments = { path = "../nmkp_strata_kernel_segments" }
+nmkp_strata_kernel_state = { path = "../nmkp_strata_kernel_state" }
+nmkp_strata_kernel_templates = { path = "../nmkp_strata_kernel_templates" }
+nmkp_strata_kernel_types = { path = "../nmkp_strata_kernel_types" }
+nmkp_strata_kernel_ui = { path = "../nmkp_strata_kernel_ui" }
+nmkp_strata_types_1 = { path = "../nmkp_strata_types_1" }
+nmkp_strata_types_2 = { path = "../nmkp_strata_types_2" }
+nmkp_strata_types_3 = { path = "../nmkp_strata_types_3" }

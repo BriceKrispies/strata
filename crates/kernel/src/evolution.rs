@@ -32,9 +32,8 @@
 //! A projection is applied to the record a dependent is evaluated on. A read that follows a
 //! reference into another record reads that record as it is stored.
 
-use crate::dependencies::{Assessment, Cell, ChangeClass, DependencyGraph, DependentId, Footprint};
+use crate::dependencies::{Assessment, Cell, ChangeClass, DependentId, Footprint};
 use crate::expr::{self, Env, Expr};
-use crate::schema::TenantSchemaExt;
 use crate::state::{Principal, Record};
 use crate::types::{
     FieldId, ObjectTypeId, RecordId, RoleId, SchemaChange, TenantSchema, Timestamp, Value, ValueExt,
@@ -401,39 +400,14 @@ pub struct Touch {
 }
 
 impl Touch {
-    fn of(assessments: &[Assessment], after: &DependencyGraph) -> Touch {
-        let mut out = Touch::default();
-        for a in assessments {
-            for entity in &a.footprint.entities {
-                if let Some(reads) = after.reads.get(entity) {
-                    out.reads.extend(reads.cells.iter().cloned());
-                }
-            }
-            out.cells.extend(a.footprint.cells.iter().cloned());
-            out.cells.extend(a.footprint.created.iter().cloned());
-            out.objects.extend(a.footprint.objects.iter().cloned());
-            out.dependents.extend(a.footprint.entities.iter().cloned());
-            out.dependents.extend(a.impact.iter().cloned());
-        }
-        out
-    }
-
     /// Whether the two have anything in common (Lean `¬ Disjoint`).
     pub fn overlaps(&self, other: &Touch) -> bool {
-        self.cells.intersection(&other.cells).next().is_some()
-            || self.cells.intersection(&other.reads).next().is_some()
-            || self.reads.intersection(&other.cells).next().is_some()
-            || self.objects.intersection(&other.objects).next().is_some()
-            || self.dependents.intersection(&other.dependents).next().is_some()
-            // A removed object type takes every cell of it.
-            || self
-                .objects
-                .iter()
-                .any(|o| other.cells.iter().any(|(c, _)| c == o))
-            || other
-                .objects
-                .iter()
-                .any(|o| self.cells.iter().any(|(c, _)| c == o))
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_evolution__Touch__overlaps(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(other),
+            )
+        }))
     }
 }
 
@@ -461,33 +435,6 @@ pub enum Rebase {
     },
 }
 
-/// Apply a list of changes in order to a copy of a schema.
-fn apply_all(schema: &TenantSchema, changes: &[SchemaChange]) -> Result<TenantSchema, String> {
-    let mut working = schema.clone();
-    for change in changes {
-        crate::transition::apply_change(&mut working, change)?;
-    }
-    Ok(working)
-}
-
-/// The assessments of a change list on a schema, and the dependency graph after it. Fails where a
-/// change does not apply, or where the schema after the list is not consistent (the first problem
-/// is the reason, as the kernel would refuse it).
-fn assess_on(
-    schema: &TenantSchema,
-    changes: &[SchemaChange],
-) -> Result<(Vec<Assessment>, DependencyGraph), String> {
-    let after = apply_all(schema, changes)?;
-    if let Some(problem) = after.problems().into_iter().next() {
-        return Err(problem);
-    }
-    let assessments = crate::transition::assess_changes(schema, changes, &after);
-    if assessments.len() != changes.len() {
-        return Err("a change does not apply".to_string());
-    }
-    Ok((assessments, DependencyGraph::of(&after)))
-}
-
 /// Rebase `changes`, made from `base`, onto `current`, the schema after the `committed` changes
 /// that came in since (D-8216, MIG-602, MIG-603). Pure: the shell that retries a change refused as
 /// stale (`SchemaConflict`) gives the kernel the schema it was based on and the changes committed
@@ -498,23 +445,14 @@ pub fn rebase(
     current: &TenantSchema,
     changes: &[SchemaChange],
 ) -> Rebase {
-    let incoming = assess_on(base, changes);
-    let since = assess_on(base, committed);
-    let now = assess_on(current, changes);
-    let disjoint = match (&incoming, &since) {
-        (Ok((a, ga)), Ok((b, gb))) => !Touch::of(a, ga).overlaps(&Touch::of(b, gb)),
-        // Either list does not apply to its base: nothing is known to commute.
-        _ => false,
-    };
-    let now = now.map(|(assessments, _)| assessments);
-    match (disjoint, now) {
-        (true, Ok(assessments)) => Rebase::Commutes { assessments },
-        (_, now) => Rebase::Reclassified {
-            at_base: incoming.map(|(a, _)| a).unwrap_or_default(),
-            refused: now.as_ref().err().cloned(),
-            now: now.unwrap_or_default(),
-        },
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_evolution__rebase(
+            crate::nm_bridge::to(base),
+            crate::nm_bridge::to(committed),
+            crate::nm_bridge::to(current),
+            crate::nm_bridge::to(changes),
+        )
+    }))
 }
 
 /// The footprint of every change of a list as it is applied to `schema`, for a caller that wants
