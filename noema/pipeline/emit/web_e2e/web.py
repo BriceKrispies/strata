@@ -1818,6 +1818,22 @@ def emit_client_machines(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
     return files, refusals
 
 
+def emit_kernel(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
+    """contracts.js, forms.js, actions.js and live.js: `Kernel` of `web_kernel.rs`."""
+    from . import web_kernel, web_model
+    ir = web_ir(spec)
+    machines = web_model.client_behaviors(spec, spec.dir)
+    k = web_kernel.Kernel(ir, ir.model, machines)
+    head = js_header(spec_hash)
+    files = {
+        "web/src/generated/contracts.js": head + k.contracts(),
+        "web/src/generated/forms.js": head + k.forms(),
+        "web/src/generated/actions.js": head + k.actions(),
+        "web/src/generated/live.js": head + k.live(),
+    }
+    return files, [(code, msg) for code, _e, msg in k.out]
+
+
 def emit_web(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
     files = {}
     refusals = []
@@ -1827,10 +1843,11 @@ def emit_web(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
          "view_model": s["viewModel"], "kind": s["kind"]} for s in screen_rows(spec)])
     files["web/src/generated/routes.js"] = js_header(spec_hash) + routes_js
     refusals += route_refusals
-    for fn in (emit_contracts, emit_forms, emit_actions, emit_live,
-               emit_errors):
-        path, text = fn(spec, spec_hash=spec_hash)
-        files[path] = text
+    path, text = emit_errors(spec, spec_hash=spec_hash)
+    files[path] = text
+    kernel_files, kernel_refusals = emit_kernel(spec, spec_hash=spec_hash)
+    files.update(kernel_files)
+    refusals += kernel_refusals
     modules, screen_refusals = _screens_modules(spec)
     refusals += screen_refusals
     if modules is not None:
