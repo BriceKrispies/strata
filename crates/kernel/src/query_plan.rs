@@ -2005,18 +2005,22 @@ pub struct TypeStats {
 /// The key a value is counted under: its canonical JSON, or `None` when that is longer than the
 /// index key limit (such a value makes its record present but is no distinct value).
 pub fn stat_key(value: &Value) -> Option<String> {
-    let key = crate::canon::canonical_json(value);
-    (key.len() <= INDEX_KEY_BYTES).then_some(key)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__stat_key(crate::nm_bridge::to(value))
+    }))
 }
 
 /// The values a field contributes to its statistics: none when absent or `null`, each element of
 /// a list, or the value itself.
 pub fn stat_values(value: Option<&Value>) -> Option<Vec<&Value>> {
-    match value {
-        None | Some(Value::Null) => None,
-        Some(Value::List(items)) => Some(items.iter().collect()),
-        Some(value) => Some(vec![value]),
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__stat_values(crate::nm_bridge::to(&value))
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<Value>()], false);
+    if let Some(x) = value {
+        places.add(x);
     }
+    crate::nm_bridge::resolve::<Option<Vec<Value>>, _, _>(&mut places, &r)
 }
 
 /// A field's statistics from its counts: `present` of `records` hold a value, `distinct` keys are
@@ -2025,19 +2029,16 @@ pub fn field_stats_of(
     records: u64,
     present: u64,
     distinct: u64,
-    mut top: Vec<(String, u64)>,
+    top: Vec<(String, u64)>,
 ) -> FieldStats {
-    top.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
-    top.truncate(COMMON_VALUES);
-    FieldStats {
-        records,
-        distinct,
-        nulls: records.saturating_sub(present),
-        common: top
-            .into_iter()
-            .filter_map(|(key, n)| serde_json::from_str::<Value>(&key).ok().map(|v| (v, n)))
-            .collect(),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__field_stats_of(
+            crate::nm_bridge::to(&records),
+            crate::nm_bridge::to(&present),
+            crate::nm_bridge::to(&distinct),
+            crate::nm_bridge::to(&top),
+        )
+    }))
 }
 
 /// The statistics of `field` over `records`, counted exactly as a store keeps them.
@@ -2045,40 +2046,22 @@ pub fn field_stats<'a>(
     records: impl IntoIterator<Item = &'a Record>,
     field: &FieldId,
 ) -> FieldStats {
-    let mut counts: BTreeMap<String, u64> = BTreeMap::new();
-    let (mut total, mut present) = (0, 0);
-    for record in records {
-        total += 1;
-        if let Some(values) = stat_values(record.fields.get(field)) {
-            present += 1;
-            for key in values.into_iter().filter_map(stat_key) {
-                *counts.entry(key).or_insert(0) += 1;
-            }
-        }
-    }
-    let distinct = counts.len() as u64;
-    field_stats_of(total, present, distinct, counts.into_iter().collect())
+    let records: Vec<_> = records.into_iter().collect();
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__field_stats(
+            crate::nm_bridge::to(&records),
+            crate::nm_bridge::to(field),
+        )
+    }))
 }
 
 /// The statistics of every field the records of a type hold, counted exactly: what a store's
 /// maintained statistics must equal.
 pub fn type_stats<'a>(records: impl IntoIterator<Item = &'a Record> + Clone) -> TypeStats {
-    let fields: BTreeSet<FieldId> = records
-        .clone()
-        .into_iter()
-        .flat_map(|record| record.fields.keys().cloned())
-        .collect();
-    TypeStats {
-        records: records.clone().into_iter().count() as u64,
-        fields: fields
-            .into_iter()
-            .map(|field| {
-                let stats = field_stats(records.clone(), &field);
-                (field, stats)
-            })
-            .filter(|(_, stats)| stats.records > stats.nulls)
-            .collect(),
-    }
+    let records: Vec<_> = records.into_iter().collect();
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__type_stats(crate::nm_bridge::to(&records))
+    }))
 }
 
 /// The statistics of a type kept to the fields a query's plans can read: its indexable fields.

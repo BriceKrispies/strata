@@ -63,12 +63,15 @@ impl ValueType {
 
     /// The type as a body writes it.
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Str => "str",
-            Self::Int => "int",
-            Self::Bool => "bool",
-            Self::Time => "time",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nmk_app::nm_export_blocks__ValueType__as_str(crate::nm_bridge::to(&self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("bool");
+        places.add("int");
+        places.add("str");
+        places.add("time");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
 
     fn holds(self, value: &Value) -> bool {

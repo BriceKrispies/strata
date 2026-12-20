@@ -100,3 +100,6 @@ mod create_permission;
 
 #[path = "delete_constraints.rs"]
 mod delete_constraints;
+
+#[path = "bridge_resolution.rs"]
+mod bridge_resolution;

@@ -272,6 +272,19 @@ pub fn __nm_zero() -> Self { Tstd_Option_1153bb03 { v: Arc::new(__nm_Tstd_Option
 }
 
 #[derive(Clone)]
+pub enum __nm_Tstd_Option_15e9a4e0 {
+C0,
+C1(Tstrata_types_UiPresentation),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_15e9a4e0 { pub v: Arc<__nm_Tstd_Option_15e9a4e0> }
+
+impl Tstd_Option_15e9a4e0 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_15e9a4e0 { v: Arc::new(__nm_Tstd_Option_15e9a4e0::C0) } }
+}
+
+#[derive(Clone)]
 pub enum __nm_Tstd_Option_1b021e91 {
 C0,
 C1(Tstrata_types_LedgerDefinitionRef),
@@ -15873,6 +15886,29 @@ t_3 = (t_3).wrapping_add(1u64);
 return t_2;
 }
 
+pub fn k_std_map_values_42310500(mut a0: Tstd_Map_19a9c94d) -> Arc<Vec<Tstrata_types_TokenDecl>> {
+let mut t_0: Arc<Vec<Tstd_Tuple2_f132b38e>> = Arc::new(Vec::new());
+let mut t_1: Arc<dyn Fn(Tstd_Tuple2_f132b38e) -> Tstrata_types_TokenDecl> = (Arc::new(|_p0: Tstd_Tuple2_f132b38e| -> Tstrata_types_TokenDecl { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_f132b38e) -> Tstrata_types_TokenDecl>);
+let mut t_2: Arc<Vec<Tstrata_types_TokenDecl>> = Arc::new(Vec::new());
+let mut t_3: u64 = 0u64;
+let mut t_4: u64 = 0u64;
+t_0 = k_std_map_entries_b3d51411(a0);
+t_1 = { (Arc::new(move |_a0: Tstd_Tuple2_f132b38e| -> Tstrata_types_TokenDecl { k_std_snd_28f066bf(_a0) }) as Arc<dyn Fn(Tstd_Tuple2_f132b38e) -> Tstrata_types_TokenDecl>) };
+t_2 = Arc::new(Vec::<Tstrata_types_TokenDecl>::new());
+t_3 = 0u64;
+t_4 = (t_0.len() as u64);
+'l_L_5: loop {
+__nm_tick("std.map.values");
+if ((((t_3) >= (t_4)) as u8)) != 0 {
+break 'l_L_5;
+} else {
+}
+{ let __v = (&*(t_1.clone()))(t_0[__nm_ix(t_3)].clone()); __nm_push("std.map.values", &mut t_2, __v); }
+t_3 = (t_3).wrapping_add(1u64);
+}
+return t_2;
+}
+
 pub fn k_std_map_values_87b83d1c(mut a0: Tstd_Map_b4c7e4e8) -> Arc<Vec<Tstd_Set_a4e5261e>> {
 let mut t_0: Arc<Vec<Tstd_Tuple2_2e9cfd43>> = Arc::new(Vec::new());
 let mut t_1: Arc<dyn Fn(Tstd_Tuple2_2e9cfd43) -> Tstd_Set_a4e5261e> = (Arc::new(|_p0: Tstd_Tuple2_2e9cfd43| -> Tstd_Set_a4e5261e { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_2e9cfd43) -> Tstd_Set_a4e5261e>);
@@ -17170,6 +17206,10 @@ return t_1;
 }
 
 pub fn k_std_snd_01e69088(mut a0: Tstd_Tuple2_34a61b54) -> Tstrata_types_SettingOverride {
+return a0.f_1.clone();
+}
+
+pub fn k_std_snd_28f066bf(mut a0: Tstd_Tuple2_f132b38e) -> Tstrata_types_TokenDecl {
 return a0.f_1.clone();
 }
 

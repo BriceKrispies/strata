@@ -156,6 +156,22 @@ def same_tree(a, b):
     return sorted(p for p in fa | fb if p not in fa or p not in fb or not filecmp.cmp(a / p, b / p, shallow=False))
 
 
+def export_id(e):
+    """The definition an export names: the function's own, or the monomorphic companion the plan
+    generated for it (`cross.instance`: a polymorphic definition at `unit` for every type variable it
+    holds abstract; noema/skeleton/src/crossing.rs)."""
+    return ((e.get("cross") or {}).get("instance") or {}).get("id", e["id"])
+
+
+def commit_instances(nl, db, plan, scratch):
+    """Commits the plan's companion definitions (one module each) to the store, before the emission."""
+    texts = [inst["nl"] for e in plan["exports"] for inst in [(e.get("cross") or {}).get("instance")] if inst]
+    if texts:
+        f = scratch / "instances.nl"
+        f.write_text("\n".join(texts), encoding="utf-8")
+        run([nl, "commit", "--in", f, "--db", db, "--author", "swap", "--message", "monomorphic companions of the swap (bridge)"])
+
+
 def build(crate, nl, emit, scratch):
     """Steps 1 to 4 into `scratch`: returns (plan, emitted dir, bridge file, rewritten dir)."""
     crate_dir, prefix, cprefix = CRATES[crate]
@@ -170,8 +186,9 @@ def build(crate, nl, emit, scratch):
     plan_path = scratch / "swap-plan.json"
     run([skel, *skeleton_args(crate, crate_dir, prefix, scratch), "--bridge-plan", plan_path], cwd=STRATA)
     plan = json.loads(plan_path.read_text())
+    commit_instances(nl, db, plan, scratch)
     emitted = scratch / "emitted"
-    exports = [a for e in plan["exports"] for a in ("--export", f"{e['id']}={e['name']}")]
+    exports = [a for e in plan["exports"] for a in ("--export", f"{export_id(e)}={e['name']}")]
     run([emit, "--db", db, "--out", emitted, "--library", *exports, "--crate-prefix", cprefix])
     shutil.copyfile(plan_path, emitted / "swap-plan.json")
     planted = [e for e in plan["exports"] if e.get("planted")]
@@ -184,7 +201,7 @@ def build(crate, nl, emit, scratch):
         ptext.write_text("\n".join(f.read_text(encoding="utf-8") for f in planted_files(crate)), encoding="utf-8")
         authorize = [a for p in plan["planted"] for a in ("--authorize", p["id"])]
         run([nl, "commit", "--in", ptext, "--db", pdb, "--author", "swap", "--message", "planted defects (feature planted-bugs)", *authorize])
-        pexports = [a for e in planted for a in ("--export", f"{e['id']}={e['name']}")]
+        pexports = [a for e in planted for a in ("--export", f"{export_id(e)}={e['name']}")]
         run([emit, "--db", pdb, "--out", emitted / "planted", "--library", *pexports, "--crate-prefix", cprefix + "p"])
     bridge = scratch / "nm_bridge.rs"
     rewritten = scratch / "rewritten"

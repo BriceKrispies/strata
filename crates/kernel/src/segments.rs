@@ -1249,19 +1249,21 @@ pub fn locate<'a>(
     lookup: &Lookup<'a>,
     target: &Target,
 ) -> Result<Option<&'a Arc<Record>>, DomainError> {
-    let found = match &target.locate {
-        Locate::Id(id) => lookup.record(&segment.subject, *id)?,
-        Locate::Principal => lookup
-            .by_field(
-                &segment.subject,
-                &segment.principal_field,
-                &Value::Str(target.person.as_str().to_string()),
-            )?
-            .into_iter()
-            .next(),
-        Locate::Gone => None,
-    };
-    Ok(found.filter(|r| person_of(r, &segment.principal_field).as_ref() == Some(&target.person)))
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__locate(
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(lookup),
+            crate::nm_bridge::to(target),
+        )
+    });
+    let mut places =
+        crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<Arc<Record>>()], false);
+    places.add(lookup.coverage);
+    places.add(lookup.tenant);
+    crate::nm_bridge::resolve::<Result<Option<Arc<Record>>, crate::nm_bridge::Own<DomainError>>, _, _>(
+        &mut places,
+        &r,
+    )
 }
 
 /// A snapshot with the changes of a transition laid over it: the state after the commit, as far

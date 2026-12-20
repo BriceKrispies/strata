@@ -101,26 +101,11 @@ pub fn restore_refusal<'a>(
     held: impl IntoIterator<Item = &'a Record>,
     snapshot: &crate::state::TenantState,
 ) -> Option<String> {
-    for record in held {
-        let there = snapshot
-            .records
-            .get(&record.object)
-            .and_then(|records| records.get(&record.id));
-        match there {
-            None => {
-                return Some(format!(
-                    "{CODE}: the snapshot lacks record {} of {}, which is append-only and is never removed",
-                    record.id, record.object
-                ))
-            }
-            Some(old) if old.version != record.version => {
-                return Some(format!(
-                    "{CODE}: the snapshot holds record {} of {} at version {}, not {}, and an append-only record is never rewritten",
-                    record.id, record.object, old.version, record.version
-                ))
-            }
-            Some(_) => {}
-        }
-    }
-    None
+    let held: Vec<_> = held.into_iter().collect();
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_append_only__restore_refusal(
+            crate::nm_bridge::to(&held),
+            crate::nm_bridge::to(snapshot),
+        )
+    }))
 }

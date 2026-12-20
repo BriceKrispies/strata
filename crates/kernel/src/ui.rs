@@ -479,10 +479,16 @@ pub fn presentation_of<'a>(
     schema: &'a TenantSchema,
     object: &crate::types::ObjectTypeId,
 ) -> Option<&'a UiPresentation> {
-    elements(schema).find_map(|(_, element)| match element {
-        UiElement::Presentation(p) if p.object == *object => Some(p),
-        _ => None,
-    })
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ui__presentation_of(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(object),
+        )
+    });
+    let mut places =
+        crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<UiPresentation>()], false);
+    places.add(schema);
+    crate::nm_bridge::resolve::<Option<UiPresentation>, _, _>(&mut places, &r)
 }
 
 fn presentation_problems(

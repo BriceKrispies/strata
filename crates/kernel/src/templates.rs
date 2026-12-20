@@ -291,5 +291,11 @@ pub fn list(schema: &TenantSchema) -> Vec<TemplateEntry<'_>> {
 
 /// Every token of the schema, in name order.
 pub fn tokens(schema: &TenantSchema) -> Vec<&TokenDecl> {
-    schema.tokens.iter().flatten().map(|(_, t)| t).collect()
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_templates__tokens(crate::nm_bridge::to(schema))
+    });
+    let mut places =
+        crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<TokenDecl>()], false);
+    places.add(schema);
+    crate::nm_bridge::resolve::<Vec<TokenDecl>, _, _>(&mut places, &r)
 }
