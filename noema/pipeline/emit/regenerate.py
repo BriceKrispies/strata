@@ -212,10 +212,11 @@ def cmd_web(args):
     files, refusals = web_mod.emit_web(spec, spec_hash=args.spec_hash)
     # tenant-rule-language.js comes from the lang area (emit_web names the
     # refusal; the driver resolves it here).
-    types_text = _types_text(args.spec_dir, args.spec_hash)
-    _rust, js_text, _rr, _jr = _lang_texts(args.spec_dir, types_text, args.spec_hash)
-    files["web/src/generated/tenant-rule-language.js"] = js_text
-    refusals = [r for r in refusals if r[0] != "LANG-JS"]
+    if "web/src/generated/tenant-rule-language.js" not in files:
+        types_text = _types_text(args.spec_dir, args.spec_hash)
+        _rust, js_text, _rr, _jr = _lang_texts(args.spec_dir, types_text, args.spec_hash)
+        files["web/src/generated/tenant-rule-language.js"] = js_text
+        refusals = [r for r in refusals if r[0] != "LANG-JS"]
     return files, [("web", code, msg) for code, msg in refusals]
 
 

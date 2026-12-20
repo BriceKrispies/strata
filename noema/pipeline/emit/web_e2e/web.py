@@ -1860,10 +1860,10 @@ def emit_web(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
     files_m, refusals_m = emit_client_machines(spec, spec_hash=spec_hash)
     files.update(files_m)
     refusals += refusals_m
-    # tenant-rule-language.js: named refusal (full JS lowering out of scope).
-    census = spec.lang_census()
-    refusals.append(("LANG-JS", "tenant-rule-language.js not emitted: full JS lowering of "
-                                  f"{len(census['lang'])} lang_* defs in 15-functions.nl + "
-                                  f"{len(census['rule'])} rule_* defs is out of prototype reach; "
-                                  "see REPORT.md gap G-LANG"))
+    from . import web_language
+    ir = web_ir(spec)
+    lang_files, lang_diags = web_language.generate_js(ir, spec.notes, js_header(spec_hash)[:-1])
+    for file, text in lang_files.items():
+        files[f"web/src/generated/{file}"] = text
+    refusals += [(code, msg) for code, _entity, msg in lang_diags]
     return files, refusals
