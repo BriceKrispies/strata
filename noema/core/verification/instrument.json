@@ -1,0 +1,26 @@
+{
+  "instrumented": 269,
+  "skipped": {
+    "strata.verification.drt.intent_of": "result holds a reference or lifetime",
+    "strata.verification.drt.outputs_by_scenario": "result holds a reference or lifetime",
+    "strata.verification.evidence.Class.label": "result holds a reference or lifetime",
+    "strata.verification.evidence.Class.meaning": "result holds a reference or lifetime",
+    "strata.verification.evidence.unmodelled": "result holds a reference or lifetime",
+    "strata.verification.lean.cmp_text": "result holds a reference or lifetime",
+    "strata.verification.lean.dir_text": "result holds a reference or lifetime",
+    "strata.verification.lean.hand_written": "result holds a reference or lifetime",
+    "strata.verification.lean.initial_membership": "result holds a reference or lifetime",
+    "strata.verification.lean.op_outcomes": "result holds a reference or lifetime",
+    "strata.verification.lean.parse_segment_expr": "result holds a reference or lifetime",
+    "strata.verification.lean.segment_ids": "result holds a reference or lifetime",
+    "strata.verification.lean.show_error": "result holds a reference or lifetime",
+    "strata.verification.lean.source_text": "result holds a reference or lifetime",
+    "strata.verification.lean.split_expected_version": "result holds a reference or lifetime",
+    "strata.verification.lean_diff.fields_mut": "result holds a reference or lifetime",
+    "strata.verification.lean_diff.intent_name": "result holds a reference or lifetime",
+    "strata.verification.lean_diff.setting_level": "result holds a reference or lifetime",
+    "strata.verification.lean_diff.setting_name": "result holds a reference or lifetime",
+    "strata.verification.lean_diff.word": "result holds a reference or lifetime",
+    "strata.verification.obligations.assumptions": "result holds a reference or lifetime"
+  }
+}
