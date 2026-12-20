@@ -13,7 +13,7 @@
 //! from the record itself (SCL-019). `Strata.Query.Plan.composite_sound` and `marker_candidate`
 //! are the Lean statement.
 
-use crate::intent::{DomainError, DomainErrorExt, ErrorKind};
+use crate::intent::DomainError;
 use crate::query_plan::INDEX_KEY_BYTES;
 use crate::types::{FieldId, Value};
 
@@ -97,54 +97,26 @@ pub fn key(values: &[Value]) -> Option<Vec<u8>> {
 
 /// A composite index declared by a query: its fields, leading equality fields first.
 pub fn check_fields(fields: &[FieldId]) -> Result<(), DomainError> {
-    if fields.is_empty() {
-        return Err(DomainError::new(
-            ErrorKind::InvalidIntent,
-            "a composite index names at least one field",
-        ));
-    }
-    if fields.len() > MAX_COMPOSITE_FIELDS {
-        return Err(DomainError::new(
-            ErrorKind::LimitExceeded,
-            format!(
-                "a composite index of {} fields is more than the {MAX_COMPOSITE_FIELDS} allowed",
-                fields.len()
-            ),
-        ));
-    }
-    let mut seen = std::collections::BTreeSet::new();
-    if let Some(twice) = fields.iter().find(|f| !seen.insert(*f)) {
-        return Err(DomainError::new(
-            ErrorKind::InvalidIntent,
-            format!("a composite index names {} twice", twice.as_str()),
-        ));
-    }
-    Ok(())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_composite__check_fields(crate::nm_bridge::to(fields))
+    }))
 }
 
 /// The keys from `lower` to just past every key that starts with `prefix`: the run a prefix of
 /// the key (an equality on the leading fields, or a folded string prefix) is answered from.
 pub fn prefix_end(prefix: &[u8]) -> Option<Vec<u8>> {
-    let mut end = prefix.to_vec();
-    while let Some(last) = end.pop() {
-        if last < 0xFF {
-            end.push(last + 1);
-            return Some(end);
-        }
-    }
-    None
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_composite__prefix_end(crate::nm_bridge::to(prefix))
+    }))
 }
 
 /// The key prefix of a folded string prefix in a component position: the kind byte and the
 /// escaped bytes of the folded prefix, without the terminator.
 pub fn string_prefix(leading: &[Value], prefix: &str) -> Option<Vec<u8>> {
-    let mut out = key(leading)?;
-    out.push(rank(&Value::Str(String::new())));
-    for b in fold(prefix).as_bytes() {
-        out.push(*b);
-        if *b == 0 {
-            out.push(0xFF);
-        }
-    }
-    (out.len() <= INDEX_KEY_BYTES).then_some(out)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_composite__string_prefix(
+            crate::nm_bridge::to(leading),
+            crate::nm_bridge::to(prefix),
+        )
+    }))
 }

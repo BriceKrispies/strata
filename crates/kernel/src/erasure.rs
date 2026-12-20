@@ -297,9 +297,14 @@ pub fn erase_archived(
     subject: &PrincipalId,
     now: Timestamp,
 ) -> Option<Record> {
-    erase_record(object, record, subject, now)
-        .0
-        .map(|erased| erased.after)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_erasure__erase_archived(
+            crate::nm_bridge::to(object),
+            crate::nm_bridge::to(record),
+            crate::nm_bridge::to(subject),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// The principals who hold `owner` in effect, directly or through a team.

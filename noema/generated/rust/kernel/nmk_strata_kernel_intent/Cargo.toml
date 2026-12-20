@@ -1,0 +1,18 @@
+# emitted by noema-emit-app (WG-6776); rewritten by every emission
+[package]
+name = "nmk_strata_kernel_intent"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nmk_rt = { path = "../nmk_rt" }
+nmk_std = { path = "../nmk_std" }
+nmk_std_array = { path = "../nmk_std_array" }
+nmk_std_cmp = { path = "../nmk_std_cmp" }
+nmk_std_eq = { path = "../nmk_std_eq" }
+nmk_std_set = { path = "../nmk_std_set" }
+nmk_strata_types_1 = { path = "../nmk_strata_types_1" }

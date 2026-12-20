@@ -23,12 +23,12 @@ use crate::intent::{Context, DomainError, Effect};
 use crate::read::visible_in;
 use crate::rules::{insufficient, roles_of, Lookup};
 use crate::segments::{
-    locate, Batch, BatchChange, BatchScope, Locate, Segment, SegmentDirection, SegmentEvent,
-    SegmentMembershipEvent, SegmentReason, SegmentWrite, Target,
+    locate, Locate, Segment, SegmentDirection, SegmentEvent, SegmentMembershipEvent, SegmentWrite,
+    Target,
 };
 use crate::state::{Principal, Record, StateNeed};
 use crate::triggers::HOP_LIMIT;
-use crate::types::{PrincipalId, Timestamp, TriggerDef, TriggerEvent, Value};
+use crate::types::{PrincipalId, TriggerDef, TriggerEvent, Value};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use strata_model_core::types::{AutomationDecline, AutomationExceptionReason, AutomationStart};
@@ -83,11 +83,12 @@ pub fn event_params(position: u64, logged: &SegmentEvent) -> BTreeMap<String, Va
 
 /// What a decision needs loaded to read the subject record of the person of an event.
 pub fn subject_need(segment: &Segment, person: &PrincipalId) -> StateNeed {
-    StateNeed::ByField {
-        object: segment.subject.clone(),
-        field: segment.principal_field.clone(),
-        value: Value::Str(person.as_str().to_string()),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segment_flow__subject_need(
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(person),
+        )
+    }))
 }
 
 /// The subject record of the person of an event, when the state holds it: `None` for a person
@@ -254,25 +255,7 @@ pub fn decide(
 /// membership and wake rows of the segments, which no event accompanies: a restore is not a
 /// transition (D-7280). The event log is kept: it is history.
 pub fn restore_write(catalog: &[Segment]) -> SegmentWrite {
-    let mut write = SegmentWrite::default();
-    for segment in catalog {
-        let version = segment.version + 1;
-        write.expect.insert(segment.id, Some(segment.version));
-        write.put_segments.push(Segment {
-            version,
-            member_count: 0,
-            ..segment.clone()
-        });
-        write.clear_batches.push(segment.id);
-        write.batches.push(BatchChange::Put(Batch {
-            segment: segment.id,
-            scope: BatchScope::All,
-            version,
-            after: None,
-            reason: SegmentReason::PredicateChange,
-            hop: 0,
-            at: Timestamp(0),
-        }));
-    }
-    write
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segment_flow__restore_write(crate::nm_bridge::to(catalog))
+    }))
 }

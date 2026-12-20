@@ -37,15 +37,9 @@ use std::collections::BTreeMap;
 
 /// Whether `change` is one this module applies.
 pub fn is_template_change(change: &SchemaChange) -> bool {
-    matches!(
-        change,
-        SchemaChange::DefineMailTemplate(_)
-            | SchemaChange::RemoveMailTemplate(_)
-            | SchemaChange::DefineNoticeTemplate(_)
-            | SchemaChange::RemoveNoticeTemplate(_)
-            | SchemaChange::DefineToken(_)
-            | SchemaChange::RemoveToken(_)
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_templates__is_template_change(crate::nm_bridge::to(change))
+    }))
 }
 
 /// Remove `key` from an optional table; a table left empty is no table at all, so a schema

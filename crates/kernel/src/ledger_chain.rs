@@ -205,11 +205,9 @@ pub fn restore_refusal(
 pub fn heads(
     ledger: Option<&LedgerState>,
 ) -> std::collections::BTreeMap<String, (u64, Option<String>)> {
-    ledger
-        .into_iter()
-        .flat_map(|l| l.accounts.iter())
-        .map(|(key, a)| (key.clone(), (a.last_sequence, a.head_hash.clone())))
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger_chain__heads(crate::nm_bridge::to(&ledger))
+    }))
 }
 
 /// Whether the journal head of a restore or an import is older than the last anchor of the audit

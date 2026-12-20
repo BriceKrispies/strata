@@ -30,6 +30,7 @@ mod model;
 mod de;
 mod text;
 mod debug;
+mod bridge;
 mod json;
 
 // ------------------------------------------------------------------------------------------------
@@ -50,6 +51,27 @@ struct Args {
     /// and nothing of theirs is written. NLDIR holds the dependency's generated `.nl` files (its
     /// Debug and JSON printers are called, not written again).
     with_crates: Vec<WithCrate>,
+    /// `--bridge-plan FILE`: write the swap plan (bridge.rs) instead of only the skeleton.
+    bridge_plan: Option<PathBuf>,
+    /// `--bridge-generate PLAN`: with `--emitted DIR`, write `--bridge-rs FILE` and the rewritten
+    /// sources of the crate's files into `--rewrite-into DIR`.
+    bridge_generate: Option<PathBuf>,
+    emitted: Option<PathBuf>,
+    bridge_rs: Option<PathBuf>,
+    rewrite_into: Option<PathBuf>,
+    /// The crate's `.nl` files (which definitions are filled and reach no hole).
+    nl_dir: Option<PathBuf>,
+}
+
+/// `strata-nl-skeleton --remove-items FILE LINE..`: removes from FILE, in place, the items whose name
+/// is on one of the lines (what a swap left unused, as the compiler's `dead_code` lint names it).
+fn remove_items_main(mut words: impl Iterator<Item = String>) -> ! {
+    let file = PathBuf::from(words.next().unwrap_or_else(|| die("--remove-items FILE LINE..")));
+    let lines: BTreeSet<usize> = words.map(|w| w.parse().unwrap_or_else(|_| die("a line number"))).collect();
+    let text = fs::read_to_string(&file).unwrap_or_else(|e| die(&format!("cannot read {}: {e}", file.display())));
+    let new = bridge::remove_items(&text, &lines).unwrap_or_else(|e| die(&format!("{}: {e}", file.display())));
+    fs::write(&file, new).unwrap();
+    std::process::exit(0)
 }
 
 #[derive(Clone)]
@@ -69,6 +91,7 @@ fn parse_args() -> Args {
     let mut instrument = None;
     let mut with_modules = Vec::new();
     let mut with_crates = Vec::new();
+    let (mut bridge_plan, mut bridge_generate, mut emitted, mut bridge_rs, mut rewrite_into, mut nl_dir) = (None, None, None, None, None, None);
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         let mut val = || it.next().unwrap_or_else(|| die(&format!("{a} needs a value")));
@@ -79,6 +102,12 @@ fn parse_args() -> Args {
             "--out" => out = Some(PathBuf::from(val())),
             "--crate-label" => label = Some(val()),
             "--instrument" => instrument = Some(PathBuf::from(val())),
+            "--bridge-plan" => bridge_plan = Some(PathBuf::from(val())),
+            "--bridge-generate" => bridge_generate = Some(PathBuf::from(val())),
+            "--emitted" => emitted = Some(PathBuf::from(val())),
+            "--bridge-rs" => bridge_rs = Some(PathBuf::from(val())),
+            "--rewrite-into" => rewrite_into = Some(PathBuf::from(val())),
+            "--nl-dir" => nl_dir = Some(PathBuf::from(val())),
             "--with-module" => {
                 let v = val();
                 let (path, file) = v.split_once('=').unwrap_or_else(|| die("--with-module takes CRATE::MODULE=FILE[@DEPENDENCY]"));
@@ -116,6 +145,12 @@ fn parse_args() -> Args {
         instrument,
         with_modules,
         with_crates,
+        bridge_plan,
+        bridge_generate,
+        emitted,
+        bridge_rs,
+        rewrite_into,
+        nl_dir,
     }
 }
 
@@ -309,6 +344,8 @@ fn collect_items(
     for item in items {
         match item {
             syn::Item::Mod(m) if is_cfg_test(&m.attrs) => {}
+            // The generated bridge to the crate's Noema emission (--bridge-generate) is not the crate's logic.
+            syn::Item::Mod(m) if m.ident == "nm_bridge" => {}
             syn::Item::Mod(m) => {
                 let name = m.ident.to_string();
                 let child = if rust_path.is_empty() { name.clone() } else { format!("{rust_path}::{name}") };
@@ -1270,6 +1307,14 @@ struct Def {
     /// The last path segment of each Rust parameter's type (references stripped), for resolving
     /// method calls on parameters; empty when not a plain path.
     rust_param_tys: Vec<String>,
+    /// The Rust signature (a function or method; none for a constant or a generated definition).
+    sig: Option<syn::Signature>,
+    /// A method's impl type, as Rust writes it.
+    self_rust: Option<syn::Type>,
+    /// `pub` (a free function, or an inherent method; a trait's method is public with its trait).
+    public: bool,
+    /// A method of a trait impl.
+    trait_impl: bool,
 }
 
 fn rust_param_tys(sig: &syn::Signature) -> Vec<String> {
@@ -1618,6 +1663,10 @@ fn lens_put(d: &Def, l: &Lens) -> Def {
         rust_name: format!("{}__put", d.rust_name),
         rust_params: vec![],
         rust_param_tys: vec![],
+        sig: None,
+        self_rust: None,
+        public: false,
+        trait_impl: false,
     }
 }
 
@@ -2258,6 +2307,9 @@ fn tarjan(n: usize, edges: &[Vec<usize>]) -> Vec<usize> {
 // main
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--remove-items") {
+        remove_items_main(std::env::args().skip(2));
+    }
     let args = parse_args();
     let spec = load_spec(&args.spec_dir);
     let mut modules = load_crate(&args.crate_dir);
@@ -2578,6 +2630,10 @@ fn main() {
                             rust_name: f.sig.ident.to_string(),
                             rust_params: rust_param_names(&f.sig),
                             rust_param_tys: rust_param_tys(&f.sig),
+                            sig: Some(f.sig.clone()),
+                            self_rust: None,
+                            public: matches!(f.vis, syn::Visibility::Public(_)),
+                            trait_impl: false,
                           });
                           if let Some(l) = lens {
                               let put = lens_put(defs.last().unwrap(), &l);
@@ -2628,6 +2684,10 @@ fn main() {
                             rust_name: ident.to_string(),
                             rust_params: vec![],
                             rust_param_tys: vec![],
+                            sig: None,
+                            self_rust: None,
+                            public: false,
+                            trait_impl: false,
                         });
                     }
                     Err(r) => push_refusal(&m.file, line_of(ident), id, kind, r),
@@ -2718,9 +2778,15 @@ fn main() {
                 };
                 // Methods: the impl's own, plus an extension trait's default methods it does not override.
                 let mut methods: Vec<(syn::Signature, Option<syn::Block>, Vec<syn::Attribute>)> = Vec::new();
+                let mut public_methods: BTreeSet<String> = BTreeSet::new();
                 for ii in &imp.items {
                     match ii {
-                        syn::ImplItem::Fn(f) => methods.push((f.sig.clone(), Some(f.block.clone()), f.attrs.clone())),
+                        syn::ImplItem::Fn(f) => {
+                            if matches!(f.vis, syn::Visibility::Public(_)) {
+                                public_methods.insert(f.sig.ident.to_string());
+                            }
+                            methods.push((f.sig.clone(), Some(f.block.clone()), f.attrs.clone()))
+                        }
                         syn::ImplItem::Const(c) => push_refusal(
                             &m.file,
                             line_of(&c.ident),
@@ -2799,6 +2865,10 @@ fn main() {
                                 rust_name: mname,
                                 rust_params: rust_param_names(&sig),
                                 rust_param_tys: rust_param_tys(&sig),
+                                public: public_methods.contains(&sig.ident.to_string()) || trait_name.is_some(),
+                                trait_impl: trait_name.is_some(),
+                                sig: Some(sig.clone()),
+                                self_rust: Some((*imp.self_ty).clone()),
                             });
                             if let Some(l) = lens {
                                 let put = lens_put(defs.last().unwrap(), &l);
@@ -3426,6 +3496,10 @@ fn main() {
     fs::write(out_dir.join("summary.json"), pretty(&summary)).unwrap();
     println!("{}", serde_json::to_string_pretty(&summary).unwrap());
 
+
+    if args.bridge_plan.is_some() || args.bridge_generate.is_some() {
+        run_bridge(&args, &defs, &edges, &modules, &ctx, &spec_files_for_debug);
+    }
     if let Some(dir) = &args.instrument {
         let ids: BTreeMap<(String, usize), String> =
             defs.iter()
@@ -3438,6 +3512,65 @@ fn main() {
         let report = serde_json::json!({ "instrumented": done, "skipped": skipped });
         fs::write(out_dir.join("instrument.json"), pretty(&report)).unwrap();
         eprintln!("instrumented {done} functions into {}; {} skipped (instrument.json)", dir.display(), skipped.len());
+    }
+}
+
+/// `--bridge-plan` and `--bridge-generate` (module bridge).
+fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module], ctx: &Ctx, spec_files: &[(String, String)]) {
+    let nl_dir = args.nl_dir.clone().unwrap_or_else(|| die("--nl-dir is required with the bridge"));
+    let mut nl_files: Vec<PathBuf> = fs::read_dir(&nl_dir)
+        .map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "nl")).collect())
+        .unwrap_or_default();
+    nl_files.sort();
+    let crate_texts: Vec<String> = nl_files.iter().map(|f| fs::read_to_string(f).unwrap_or_default()).collect();
+    let mut all_texts: Vec<String> = spec_files.iter().map(|(_, t)| t.clone()).collect();
+    all_texts.extend(crate_texts.iter().cloned());
+    let nl = bridge::nl_decls(&all_texts);
+    let core = args.crate_dir.parent().map(|p| p.join("model-core/src")).unwrap_or_default();
+    let rust = bridge::rust_decls(&core, modules, &|m: &str| ctx.module_id(m));
+    // The crate's non-generic type aliases (rule alias-expanded), by name.
+    let aliases: BTreeMap<String, syn::Type> =
+        ctx.aliases.iter().filter_map(|(n, v)| (v.len() == 1 && v[0].1.is_empty()).then(|| (n.clone(), v[0].2.clone()))).collect();
+    if let Some(out) = &args.bridge_plan {
+        let plan = bridge::plan(&bridge::PlanInput { defs, edges, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts });
+        fs::write(out, serde_json::to_string_pretty(&plan).unwrap() + "\n").unwrap();
+        eprintln!("bridge plan: {} exports, {} public functions stay Rust", plan.exports.len(), plan.kept.len());
+    }
+    if let Some(plan_path) = &args.bridge_generate {
+        let plan: serde_json::Value = serde_json::from_str(&fs::read_to_string(plan_path).unwrap_or_else(|e| die(&format!("cannot read the plan: {e}")))).unwrap();
+        let exports: Vec<bridge::Export> = plan["exports"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| bridge::Export {
+                id: e["id"].as_str().unwrap().into(),
+                name: e["name"].as_str().unwrap().into(),
+                rust: e["rust"].as_str().unwrap().into(),
+                file: e["file"].as_str().unwrap().into(),
+            })
+            .collect();
+        let dir = args.emitted.clone().unwrap_or_else(|| die("--emitted is required with --bridge-generate"));
+        let interface = fs::read_to_string(dir.join("interface.txt")).unwrap_or_else(|e| die(&format!("cannot read interface.txt: {e}")));
+        let mut crates: Vec<PathBuf> = fs::read_dir(&dir).map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path().join("src/lib.rs"))).filter(|p| p.exists()).collect()).unwrap_or_default();
+        crates.sort();
+        let emitted: Vec<String> = crates.iter().map(|p| fs::read_to_string(p).unwrap()).collect();
+        let text = bridge::generate(&bridge::GenInput { plan_exports: &exports, nl: &nl, rust: &rust, aliases: &aliases, interface: &interface, emitted: &emitted })
+            .unwrap_or_else(|e| die(&format!("bridge: {e}")));
+        fs::write(args.bridge_rs.clone().unwrap_or_else(|| die("--bridge-rs is required")), text).unwrap();
+        let into = args.rewrite_into.clone().unwrap_or_else(|| die("--rewrite-into is required"));
+        let by_id: BTreeMap<&str, &Def> = defs.iter().map(|d| (d.id.as_str(), d)).collect();
+        let mut by_file: BTreeMap<String, BTreeMap<usize, (&Def, String)>> = BTreeMap::new();
+        for e in &exports {
+            let d = by_id.get(e.id.as_str()).copied().unwrap_or_else(|| die(&format!("the plan names {}, which the crate no longer has", e.id)));
+            by_file.entry(d.file.clone()).or_default().insert(d.line, (d, e.name.clone()));
+        }
+        for (file, fns) in by_file {
+            let text = fs::read_to_string(args.crate_dir.join(&file)).unwrap();
+            let new = bridge::rewrite_file(&text, &fns).unwrap_or_else(|e| die(&format!("{file}: {e}")));
+            let target = into.join(&file);
+            fs::create_dir_all(target.parent().unwrap()).unwrap();
+            fs::write(target, new).unwrap();
+        }
     }
 }
 
@@ -3483,6 +3616,10 @@ mod tests {
             rust_name: "f".into(),
             rust_params: rust_param_names(&f.sig),
             rust_param_tys: rust_param_tys(&f.sig),
+            sig: Some(f.sig.clone()),
+            self_rust: None,
+            public: true,
+            trait_impl: false,
         }
     }
 
@@ -3562,7 +3699,12 @@ mod loop_tests {
 
     fn def(src: &str, params: &[(&str, &str)], ret: &str) -> Def {
         let f: syn::ItemFn = syn::parse_str(src).unwrap();
+        let sig = Some(f.sig.clone());
         Def {
+            sig,
+            self_rust: None,
+            public: true,
+            trait_impl: false,
             id: "m.f".into(),
             module: "m".into(),
             file: "m.rs".into(),

@@ -115,24 +115,13 @@ pub fn result_of(
     revision: StateRevision,
     replayed: bool,
 ) -> Option<TenantOperationResult> {
-    match output {
-        Output::Operation {
-            operation,
-            created,
-            changed,
-            deleted,
-            entries,
-        } => Some(TenantOperationResult {
-            operation: operation.clone(),
-            replayed,
-            created: created.clone(),
-            changed: changed.clone(),
-            deleted: deleted.clone(),
-            entries: entries.clone(),
-            revision,
-        }),
-        _ => None,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_operations__result_of(
+            crate::nm_bridge::to(output),
+            crate::nm_bridge::to(&revision),
+            crate::nm_bridge::to(&replayed),
+        )
+    }))
 }
 
 /// A refusal of `kind` whose failed check is `rule`, after the checks made so far.
@@ -268,14 +257,9 @@ impl PreflightBudget {
 /// Whether the operation's conditions read the clock or the principal. A row affordance computed
 /// from such a condition is individual to the viewer and is never stored as a shared copy.
 pub fn reads_individual(op: &TenantOperationDef) -> bool {
-    op.conditions
-        .iter()
-        .any(|condition| reads_individual_expr(&condition.expr))
-}
-
-fn reads_individual_expr(e: &Expr) -> bool {
-    matches!(e, Expr::Now | Expr::Principal | Expr::HasRole(_))
-        || children(e).into_iter().any(reads_individual_expr)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_operations__reads_individual(crate::nm_bridge::to(op))
+    }))
 }
 
 /// Whether an invocation that `row` supplies inputs for would be allowed, by stages 1 to 4 run

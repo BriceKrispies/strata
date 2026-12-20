@@ -19,11 +19,9 @@
 //! What happens to the run afterwards, and recording the decision once, is the automation
 //! worker's: the step record keeps the decision, so a second one finds the step decided.
 
-use crate::automation::automation_named;
-use crate::rules::{holds_any, roles_of};
-use crate::schema::{Grant, TenantSchema};
+use crate::schema::TenantSchema;
 use crate::state::{Principal, TenantState};
-use crate::types::{owner_role, PolicyId, PrincipalId, RoleId, Timestamp};
+use crate::types::{PolicyId, PrincipalId, RoleId, Timestamp};
 use std::collections::BTreeSet;
 
 /// The capability that approving a waiting step needs, besides the role the policy names.
@@ -47,41 +45,28 @@ pub enum Refusal {
 impl Refusal {
     /// The refusal as a sentence for the caller.
     pub fn describe(&self) -> String {
-        match self {
-            Refusal::NotAPerson => "only a signed-in person decides an approval".to_string(),
-            Refusal::MissingCapability => {
-                format!("deciding an approval needs the permission {WORKFLOW_APPROVE}")
-            }
-            Refusal::NotNamedByPolicy { roles } => {
-                let names: Vec<&str> = roles.iter().map(RoleId::as_str).collect();
-                format!(
-                    "the policy of this step names the role {}, which the caller does not hold",
-                    names.join(", ")
-                )
-            }
-            Refusal::SeparationOfDuties => {
-                "the person who started the run may not approve it".to_string()
-            }
-            Refusal::PastDeadline => {
-                "the deadline of this approval has passed; the step takes its refused branch"
-                    .to_string()
-            }
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_approvals__Refusal__describe(crate::nm_bridge::to(self))
+        }))
     }
 
     /// Whether the caller is refused for what they are (forbidden) and not for the state of the
     /// approval (a conflict).
     pub fn forbidden(&self) -> bool {
-        !matches!(self, Refusal::PastDeadline)
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_approvals__Refusal__forbidden(crate::nm_bridge::to(self))
+        }))
     }
 }
 
 /// The roles whose holders the policy names, or `None` when the schema holds no such policy.
 pub fn policy_roles(schema: &TenantSchema, policy: &PolicyId) -> Option<BTreeSet<RoleId>> {
-    schema
-        .policies
-        .get(policy)
-        .map(|def| BTreeSet::from([def.role.clone()]))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_approvals__policy_roles(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(policy),
+        )
+    }))
 }
 
 /// Decide whether `approver` may decide an approval that names `roles`, was started by
@@ -95,28 +80,14 @@ pub fn decide(
     deadline: Timestamp,
     now: Timestamp,
 ) -> Result<PrincipalId, Refusal> {
-    let Principal::User(who) = approver else {
-        return Err(Refusal::NotAPerson);
-    };
-    if automation_named(who).is_some() {
-        return Err(Refusal::NotAPerson);
-    }
-    let wanted = BTreeSet::from([Grant::Capability(WORKFLOW_APPROVE.to_string())]);
-    if !holds_any(tenant, approver, &wanted) {
-        return Err(Refusal::MissingCapability);
-    }
-    let held = roles_of(tenant, approver);
-    let owner = held.contains(&owner_role());
-    if !owner && held.is_disjoint(roles) {
-        return Err(Refusal::NotNamedByPolicy {
-            roles: roles.clone(),
-        });
-    }
-    if started_by == Some(who) {
-        return Err(Refusal::SeparationOfDuties);
-    }
-    if now > deadline {
-        return Err(Refusal::PastDeadline);
-    }
-    Ok(who.clone())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_approvals__decide(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(approver),
+            crate::nm_bridge::to(roles),
+            crate::nm_bridge::to(&started_by),
+            crate::nm_bridge::to(&deadline),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }

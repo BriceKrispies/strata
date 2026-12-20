@@ -26,10 +26,12 @@ pub const CODE: &str = "AppendOnly";
 
 /// Whether `object` is declared append-only in `schema`.
 pub fn is_append_only(schema: &TenantSchema, object: &ObjectTypeId) -> bool {
-    schema
-        .objects
-        .get(object)
-        .is_some_and(|def| def.append_only == Some(true))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_append_only__is_append_only(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(object),
+        )
+    }))
 }
 
 /// The object types of `schema` declared append-only.

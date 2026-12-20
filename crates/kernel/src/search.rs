@@ -119,10 +119,9 @@ pub fn indexed_fields(def: &ObjectTypeDef) -> BTreeSet<FieldId> {
 
 /// Whether `change` is one this module applies.
 pub fn is_search(change: &SchemaChange) -> bool {
-    matches!(
-        change,
-        SchemaChange::SetSearchable { .. } | SchemaChange::ClearSearchable { .. }
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_search__is_search(crate::nm_bridge::to(change))
+    }))
 }
 
 /// Apply [`SchemaChange::SetSearchable`] or [`SchemaChange::ClearSearchable`] to a working copy
@@ -251,13 +250,12 @@ pub fn field_tokens(value: &Value) -> Vec<String> {
 /// The index entries of a record: for each indexed field of its type that holds tokens, the
 /// field and its tokens, in field order. This is what a store writes in the commit of the record.
 pub fn entries_of(def: &ObjectTypeDef, record: &Record) -> Vec<(FieldId, Vec<String>)> {
-    indexed_fields(def)
-        .into_iter()
-        .filter_map(|field| {
-            let tokens = field_tokens(record.get(&field));
-            (!tokens.is_empty()).then_some((field, tokens))
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_search__entries_of(
+            crate::nm_bridge::to(def),
+            crate::nm_bridge::to(record),
+        )
+    }))
 }
 
 /// Whether every query token is the start of a token in `field_tokens`.
@@ -297,19 +295,16 @@ pub struct SearchCursor {
 impl SearchCursor {
     /// The cursor as the browser holds it: `<id>~<object type>`. Opaque to the client.
     pub fn encode(&self) -> String {
-        format!("{}~{}", self.id.0, self.object)
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_search__SearchCursor__encode(crate::nm_bridge::to(self))
+        }))
     }
 
     /// The cursor an [`SearchCursor::encode`] text stands for; `None` for any other text.
     pub fn decode(text: &str) -> Option<SearchCursor> {
-        let (id, object) = text.split_once('~')?;
-        if id.is_empty() || id.len() > 20 || !id.bytes().all(|b| b.is_ascii_digit()) {
-            return None;
-        }
-        Some(SearchCursor {
-            object: ObjectTypeId::new(object).ok()?,
-            id: RecordId(id.parse().ok()?),
-        })
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_search__SearchCursor__decode(crate::nm_bridge::to(text))
+        }))
     }
 }
 

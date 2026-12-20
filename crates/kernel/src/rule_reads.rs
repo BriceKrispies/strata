@@ -55,8 +55,14 @@ pub fn balance_need(
     unit: &str,
     scope: &str,
 ) -> Option<StateNeed> {
-    balance_account(tenant, principal, unit, scope)
-        .map(|account| StateNeed::Ledger(LedgerNeed::Account { account }))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_rule_reads__balance_need(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+        )
+    }))
 }
 
 /// The value of `balance(unit, scope)` for `principal` over the snapshot `lookup` reads (CMS-1547):

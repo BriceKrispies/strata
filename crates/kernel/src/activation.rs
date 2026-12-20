@@ -40,8 +40,7 @@ pub fn inactive_detail(def: &AutomationDef) -> String {
 
 /// The automation as activation defines it: the same definition with the state active.
 pub fn activated(def: &AutomationDef) -> AutomationDef {
-    AutomationDef {
-        state: Some(AutomationState::Active),
-        ..def.clone()
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_activation__activated(crate::nm_bridge::to(def))
+    }))
 }

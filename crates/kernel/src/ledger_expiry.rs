@@ -85,7 +85,12 @@ pub fn shift_periods(period: LedgerPeriod, start: Timestamp, n: i64) -> Timestam
 /// The instant the life of the bucket that starts at `start` ends: the start of the period that
 /// lies `periods` periods after it.
 pub fn life_end(expiry: &LedgerExpiry, start: Timestamp) -> Timestamp {
-    shift_periods(expiry.period, start, i64::from(expiry.periods))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger_expiry__life_end(
+            crate::nm_bridge::to(expiry),
+            crate::nm_bridge::to(&start),
+        )
+    }))
 }
 
 /// The start of the latest bucket whose life has ended at `at`: every bucket that starts at or

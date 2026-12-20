@@ -460,19 +460,10 @@ pub fn visible_operations(
     tenant: &TenantState,
     agent: &PrincipalId,
 ) -> Vec<(TenantOperationId, AgentPolicy)> {
-    if !admin_powers(&tenant.members, &tenant.schema, agent).is_empty() {
-        return Vec::new();
-    }
-    let who = Principal::User(agent.clone());
-    tenant
-        .schema
-        .operations
-        .iter()
-        .flatten()
-        .filter_map(|(id, op)| {
-            let policy = op.agent_policy.unwrap_or(AgentPolicy::Deny);
-            (policy != AgentPolicy::Deny && may_invoke(tenant, &who, op))
-                .then(|| (id.clone(), policy))
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_agents__visible_operations(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(agent),
+        )
+    }))
 }

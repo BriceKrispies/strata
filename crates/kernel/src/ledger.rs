@@ -35,7 +35,6 @@ use crate::intent::{
 };
 use crate::ledger_chain;
 use crate::ledger_expiry;
-use crate::ledger_policy;
 use crate::limits;
 use crate::rules::{holds_any, insufficient, Lookup};
 use crate::schema::{Grant, TenantSchema};
@@ -148,11 +147,9 @@ fn require(state: &State, need: LedgerNeed) -> Result<(), DomainError> {
 
 /// The declarations of a schema; an empty set when it declares nothing.
 pub fn declarations(schema: &TenantSchema) -> LedgerDeclarations {
-    schema.ledger.clone().unwrap_or_else(|| LedgerDeclarations {
-        units: Default::default(),
-        pools: Default::default(),
-        limits: Vec::new(),
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__declarations(crate::nm_bridge::to(schema))
+    }))
 }
 
 fn unit_declared(schema: &TenantSchema, unit: &LedgerUnit) -> bool {
@@ -477,7 +474,13 @@ pub fn post(
     request: &LedgerPostingRequest,
     ctx: &Context,
 ) -> Result<Posted, DomainError> {
-    post_after(state, &[], request, ctx)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__post(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(ctx),
+        )
+    }))
 }
 
 /// [`post`] after the operations `earlier` of the same change, so that a posting sees the
@@ -1022,7 +1025,13 @@ pub(crate) fn holds(tenant: &TenantState, principal: &Principal, name: &str) -> 
 /// ([`may_read`]) as a yes or no, for a subscription that tells a person of a posting only when
 /// they could read the account it was made in.
 pub fn may_read_account(tenant: &TenantState, principal: &Principal, owner: &LedgerOwner) -> bool {
-    may_read(tenant, principal, Some(owner)).is_ok()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__may_read_account(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(owner),
+        )
+    }))
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -1076,154 +1085,26 @@ pub fn empty_state() -> LedgerState {
 /// A ledger state that holds nothing is none at all, so a snapshot without accounts reads and
 /// hashes as one of a tenant that never posted.
 pub fn tidy_state(ledger: &mut Option<LedgerState>) {
-    if let Some(l) = ledger.as_mut() {
-        if l.limits.as_ref().is_some_and(Vec::is_empty) {
-            l.limits = None;
-        }
-    }
-    if ledger
-        .as_ref()
-        .is_some_and(|l| l.accounts.is_empty() && l.entries.is_empty() && l.limits.is_none())
-    {
-        *ledger = None;
-    }
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__tidy_state(crate::nm_bridge::to(ledger))
+    });
+    *ledger = crate::nm_bridge::of(&r);
 }
 
 // ------------------------------------------------------------------------------------------------
 // Partial snapshots
 
-/// The order of a ranked listing: balance as asked, then the owner ascending (an erased owner
-/// first), then the account id (LDG-1543).
-fn rank_order(
-    order: LedgerOrder,
-) -> impl Fn(&&LedgerAccount, &&LedgerAccount) -> std::cmp::Ordering {
-    move |a, b| {
-        let by_balance = match order {
-            LedgerOrder::GreatestFirst => b.balance.cmp(&a.balance),
-            LedgerOrder::LeastFirst => a.balance.cmp(&b.balance),
-        };
-        by_balance
-            .then_with(|| a.owner.cmp(&b.owner))
-            .then_with(|| a.account.cmp(&b.account))
-    }
-}
-
 /// Copy from a complete ledger `from` into `into` what `need` names. The memory store and tests
 /// build partial snapshots with it; the SQLite adapter answers the same needs with SQL.
 pub fn partial(from: &LedgerState, need: &LedgerNeed, into: &mut LedgerState) {
-    fn put_account(into: &mut LedgerState, account: &LedgerAccount) {
-        into.accounts
-            .insert(account_key(&account.account), account.clone());
-    }
-    fn put_entry(into: &mut LedgerState, entry: &LedgerEntry) {
-        let entries = into.entries.entry(account_key(&entry.account)).or_default();
-        if !entries.iter().any(|e| e.sequence == entry.sequence) {
-            entries.push(entry.clone());
-            entries.sort_by_key(|e| e.sequence);
-        }
-    }
-    fn put_limit(into: &mut LedgerState, limit: &LedgerLimit) {
-        let limits = into.limits.get_or_insert_with(Vec::new);
-        if !limits.contains(limit) {
-            limits.push(limit.clone());
-            limits.sort();
-        }
-    }
-    match need {
-        LedgerNeed::Account { account } => {
-            if let Some(found) = from.accounts.get(&account_key(account)) {
-                put_account(into, found);
-            }
-        }
-        LedgerNeed::EntryByKey { account, key } => {
-            if let Some(found) = from
-                .entries
-                .get(&account_key(account))
-                .and_then(|entries| entries.iter().find(|e| &e.idempotency_key == key))
-            {
-                put_entry(into, found);
-            }
-        }
-        LedgerNeed::Entries {
-            account,
-            after,
-            limit,
-        } => {
-            for entry in from
-                .entries
-                .get(&account_key(account))
-                .into_iter()
-                .flatten()
-                .filter(|e| after.is_none_or(|a| e.sequence > a))
-                .take(*limit as usize)
-            {
-                put_entry(into, entry);
-            }
-        }
-        LedgerNeed::Ranked {
-            unit,
-            scope,
-            order,
-            offset,
-            limit,
-        } => {
-            let mut matching: Vec<&LedgerAccount> = from
-                .accounts
-                .values()
-                .filter(|a| &a.unit == unit && a.scope == *scope)
-                .collect();
-            matching.sort_by(rank_order(*order));
-            for account in matching
-                .into_iter()
-                .take(*offset as usize + *limit as usize)
-            {
-                put_account(into, account);
-            }
-        }
-        LedgerNeed::UnitUsed { unit } => {
-            if let Some(found) = from.accounts.values().find(|a| &a.unit == unit) {
-                put_account(into, found);
-            }
-        }
-        LedgerNeed::PoolUsed { pool } => {
-            if let Some(found) = from
-                .accounts
-                .values()
-                .find(|a| matches!(&a.owner, Some(LedgerOwner::Pool { pool: p }) if p == pool))
-            {
-                put_account(into, found);
-            }
-        }
-        LedgerNeed::Limit { owner, unit, scope } => {
-            if let Some(found) = from
-                .limits
-                .iter()
-                .flatten()
-                .find(|l| is_account_limit(l, owner, unit, scope.as_str()))
-            {
-                put_limit(into, found);
-            }
-        }
-        LedgerNeed::Limits => {
-            for found in from.limits.iter().flatten() {
-                put_limit(into, found);
-            }
-        }
-        LedgerNeed::Expiring {
-            unit,
-            cutoff,
-            limit,
-        } => {
-            for account in ledger_expiry::due_accounts(
-                from.accounts.values(),
-                unit,
-                Timestamp(*cutoff),
-                *limit as usize,
-            ) {
-                put_account(into, account);
-            }
-        }
-    }
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__partial(
+            crate::nm_bridge::to(from),
+            crate::nm_bridge::to(need),
+            crate::nm_bridge::to(into),
+        )
+    });
+    *into = crate::nm_bridge::of(&r);
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -1241,27 +1122,14 @@ pub struct Anonymised {
 /// key, reason, number, time and balance (LDG-027, LDG-028, D-5012). Account ids stay as they
 /// were derived. The memory store calls it; the SQLite adapter does the same in SQL.
 pub fn anonymise(ledger: &mut LedgerState, principal: &PrincipalId) -> Anonymised {
-    let mut done = Anonymised::default();
-    for account in ledger.accounts.values_mut() {
-        if matches!(&account.owner, Some(LedgerOwner::Principal { principal: p }) if p == principal)
-        {
-            account.owner = None;
-            done.accounts += 1;
-        }
-    }
-    for entry in ledger.entries.values_mut().flatten() {
-        if entry.caused_by.as_ref() == Some(principal) {
-            entry.caused_by = None;
-            done.entries += 1;
-        }
-    }
-    // The limits of the accounts the principal owned name it too.
-    if let Some(limits) = ledger.limits.as_mut() {
-        limits.retain(|l| {
-            !matches!(&l.owner, Some(LedgerOwner::Principal { principal: p }) if p == principal)
-        });
-    }
-    done
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__anonymise(
+            crate::nm_bridge::to(ledger),
+            crate::nm_bridge::to(principal),
+        )
+    });
+    *ledger = crate::nm_bridge::of(&r.f_1);
+    crate::nm_bridge::of(&r.f_0)
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -1510,21 +1378,12 @@ pub fn pool_tree(
     schema: &TenantSchema,
     pool: &crate::types::LedgerPoolName,
 ) -> Vec<crate::types::LedgerPoolName> {
-    let Some(ledger) = schema.ledger.as_ref() else {
-        return vec![pool.clone()];
-    };
-    let mut out = vec![pool.clone()];
-    let mut next = 0;
-    while next < out.len() {
-        let at = out[next].clone();
-        for (name, decl) in &ledger.pools {
-            if decl.parent.as_ref() == Some(&at) && !out.contains(name) {
-                out.push(name.clone());
-            }
-        }
-        next += 1;
-    }
-    out
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__pool_tree(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(pool),
+        )
+    }))
 }
 
 /// The needs of [`read_tree_balance`]: the header of the account of each pool of the tree.
@@ -1534,14 +1393,14 @@ pub fn tree_needs(
     unit: &LedgerUnit,
     scope: &str,
 ) -> Vec<StateNeed> {
-    pool_tree(&tenant.schema, pool)
-        .into_iter()
-        .map(|pool| {
-            StateNeed::Ledger(LedgerNeed::Account {
-                account: account_id(&tenant.id, &LedgerOwner::Pool { pool }, unit, scope),
-            })
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__tree_needs(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(pool),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+        )
+    }))
 }
 
 /// The balance of the account of a pool as a parent (LDG-2910): the sum of its own entries and of
@@ -1557,59 +1416,15 @@ pub fn read_tree_balance(
     scope: &str,
     ctx: &Context,
 ) -> Result<LedgerBalance, DomainError> {
-    let tenant = tenant_of(state, ctx)?;
-    if !pool_declared(&tenant.schema, pool) {
-        return Err(refuse(
-            ErrorKind::UnknownRecord,
-            "ledger:unknown-owner",
-            format!("the tenant declares no ledger pool {pool}"),
-        ));
-    }
-    let mut total: i64 = 0;
-    let mut own = None;
-    let mut any = false;
-    for member in pool_tree(&tenant.schema, pool) {
-        let owner = LedgerOwner::Pool {
-            pool: member.clone(),
-        };
-        match read_balance(state, &owner, unit, scope, false, ctx) {
-            Ok(found) => {
-                any = true;
-                total = total.checked_add(found.balance.0).ok_or_else(|| {
-                    refuse(
-                        ErrorKind::InvalidIntent,
-                        "ledger:invalid-amount",
-                        "the balance of the tree is out of range",
-                    )
-                })?;
-                if &member == pool {
-                    own = Some(found);
-                }
-            }
-            Err(error)
-                if error
-                    .evidence
-                    .iter()
-                    .any(|c| c.rule == "ledger:unknown-account") => {}
-            Err(error) => return Err(error),
-        }
-    }
-    if !any {
-        return Err(no_account());
-    }
-    let account = account_id(
-        &tenant.id,
-        &LedgerOwner::Pool { pool: pool.clone() },
-        unit,
-        scope,
-    );
-    Ok(LedgerBalance {
-        account,
-        unit: unit.clone(),
-        balance: LedgerAmount(total),
-        last_sequence: own.map_or(0, |b| b.last_sequence),
-        scope: (!scope.is_empty()).then(|| scope_value(scope)),
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__read_tree_balance(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(pool),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(ctx),
+        )
+    }))
 }
 
 /// The problems of one limit against the declarations of `schema`: a unit or a pool that is not
@@ -1875,84 +1690,11 @@ fn accounts_of(tenant: &TenantState) -> impl Iterator<Item = &LedgerAccount> {
 // ------------------------------------------------------------------------------------------------
 // Reads (D-5011, D-6550 to D-6554)
 
-/// How a reader reaches the accounts it may read (D-6550, [`ledger_policy`]).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Reach {
-    /// Every account and every entry: a holder of `ledger-read` that no ledger policy bounds, or
-    /// the owner of an account reading it.
-    Everything,
-    /// What the policies of the reader's roles permit, account by account and entry by entry.
-    Policies,
-}
-
-/// Who may read the account of `owner`: a holder of `ledger-read` (the owner of the tenant holds
-/// it) any account, unless a policy over the ledger bounds its roles, in which case the policies
-/// decide; a principal with such a policy and no `ledger-read` reads what they permit; and a
-/// signed-in person, under `ledger-read-own`, an account the person owns (LDG-026, LDG-1540,
-/// LDG-1541). With `owner` unset the read is one over many accounts, which only a holder of the
-/// capability or of a policy makes.
-fn may_read(
-    tenant: &TenantState,
-    principal: &Principal,
-    owner: Option<&LedgerOwner>,
-) -> Result<Reach, DomainError> {
-    let bounded = ledger_policy::bounded(tenant, principal);
-    if holds(tenant, principal, LEDGER_READ) {
-        return Ok(if bounded {
-            Reach::Policies
-        } else {
-            Reach::Everything
-        });
-    }
-    if bounded {
-        return Ok(Reach::Policies);
-    }
-    if ledger_policy::owns(principal, owner) {
-        return Ok(Reach::Everything);
-    }
-    let rule = format!("permission:capability:{LEDGER_READ}");
-    Err(DomainError::new(
-        ErrorKind::Unauthorized,
-        format!("a read of the ledger needs {LEDGER_READ}"),
-    )
-    .with(vec![Check::fail(
-        rule,
-        format!("does not hold {LEDGER_READ}"),
-    )]))
-}
-
 /// The owner a read of one's own account names: the signed-in caller (CT-807, CT-808).
 pub fn own_owner(ctx: &Context) -> Result<LedgerOwner, DomainError> {
-    match &ctx.principal {
-        Principal::User(id) => Ok(LedgerOwner::Principal {
-            principal: id.clone(),
-        }),
-        _ => Err(DomainError::new(
-            ErrorKind::Unauthorized,
-            "a read of one's own ledger account needs a signed-in person",
-        )
-        .with(vec![Check::fail(
-            format!("permission:capability:{LEDGER_READ_OWN}"),
-            "no signed-in person",
-        )])),
-    }
-}
-
-fn unknown_unit(unit: &LedgerUnit) -> DomainError {
-    refuse(
-        ErrorKind::UnknownRecord,
-        "ledger:unknown-unit",
-        format!("the tenant declares no ledger unit {unit}"),
-    )
-}
-
-fn no_account() -> DomainError {
-    // CT-282: no account and an account the reader may read none of are not told apart.
-    refuse(
-        ErrorKind::UnknownRecord,
-        "ledger:unknown-account",
-        "no such ledger account",
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__own_owner(crate::nm_bridge::to(ctx))
+    }))
 }
 
 /// The needs of a read of one account's balance.
@@ -1962,9 +1704,14 @@ pub fn balance_needs(
     unit: &LedgerUnit,
     scope: &str,
 ) -> Vec<StateNeed> {
-    vec![StateNeed::Ledger(LedgerNeed::Account {
-        account: account_id(tenant, owner, unit, scope),
-    })]
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__balance_needs(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(owner),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+        )
+    }))
 }
 
 /// The balance of the account of `owner`, `unit` and `scope` (CT-282). With `own`, the read is
@@ -1978,38 +1725,16 @@ pub fn read_balance(
     own: bool,
     ctx: &Context,
 ) -> Result<LedgerBalance, DomainError> {
-    let tenant = tenant_of(state, ctx)?;
-    let reach = may_read(tenant, &ctx.principal, Some(owner))?;
-    if !unit_declared(&tenant.schema, unit) {
-        return Err(unknown_unit(unit));
-    }
-    // LDG-1540: under a ledger policy the account is read only when the policies permit it, and
-    // an account the reader may not read is not told apart from one that does not exist.
-    if reach == Reach::Policies
-        && !ledger_policy::account_permitted(
-            tenant,
-            &ctx.principal,
-            ctx.now,
-            Some(owner),
-            unit,
-            scope,
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__read_balance(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(owner),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(&own),
+            crate::nm_bridge::to(ctx),
         )
-    {
-        return Err(no_account());
-    }
-    let account = account_id(&tenant.id, owner, unit, scope);
-    require(state, LedgerNeed::Account { account })?;
-    match header(tenant, &account) {
-        Some(found) => Ok(balance_of(found)),
-        None if own => Ok(LedgerBalance {
-            account,
-            unit: unit.clone(),
-            balance: LedgerAmount(0),
-            last_sequence: 0,
-            scope: (!scope.is_empty()).then(|| scope_value(scope)),
-        }),
-        None => Err(no_account()),
-    }
+    }))
 }
 
 /// The page size of an entry listing that names none, and the largest it may name (CT-283).
@@ -2018,22 +1743,6 @@ pub const MAX_ENTRY_PAGE: u32 = 100;
 /// The page size of a ranked listing that names none, and the largest it may name (CT-809).
 pub const DEFAULT_RANK_PAGE: u32 = 20;
 pub const MAX_RANK_PAGE: u32 = 100;
-
-fn page(limit: Option<u32>, default: u32, max: u32) -> Result<u32, DomainError> {
-    match limit.unwrap_or(default) {
-        0 => Err(refuse(
-            ErrorKind::InvalidIntent,
-            "ledger:page",
-            "a page holds at least one item",
-        )),
-        n if n > max => Err(refuse(
-            ErrorKind::InvalidIntent,
-            "ledger:page",
-            format!("a page holds at most {max} items"),
-        )),
-        n => Ok(n),
-    }
-}
 
 /// The needs of a page of the entries of one account: its header, and one entry more than the
 /// page, to know whether another page follows.
@@ -2045,16 +1754,16 @@ pub fn entries_needs(
     after: Option<u64>,
     limit: Option<u32>,
 ) -> Result<Vec<StateNeed>, DomainError> {
-    let limit = page(limit, DEFAULT_ENTRY_PAGE, MAX_ENTRY_PAGE)?;
-    let account = account_id(tenant, owner, unit, scope);
-    Ok(vec![
-        StateNeed::Ledger(LedgerNeed::Account { account }),
-        StateNeed::Ledger(LedgerNeed::Entries {
-            account,
-            after,
-            limit: limit + 1,
-        }),
-    ])
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__entries_needs(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(owner),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(&after),
+            crate::nm_bridge::to(&limit),
+        )
+    }))
 }
 
 /// A page of the entries of one account, in the order of their numbers, and the number to pass
@@ -2070,61 +1779,18 @@ pub fn read_entries(
     own: bool,
     ctx: &Context,
 ) -> Result<(Vec<LedgerEntry>, Option<u64>), DomainError> {
-    let tenant = tenant_of(state, ctx)?;
-    let reach = may_read(tenant, &ctx.principal, Some(owner))?;
-    if !unit_declared(&tenant.schema, unit) {
-        return Err(unknown_unit(unit));
-    }
-    let limit = page(limit, DEFAULT_ENTRY_PAGE, MAX_ENTRY_PAGE)?;
-    let account = account_id(&tenant.id, owner, unit, scope);
-    require(state, LedgerNeed::Account { account })?;
-    if header(tenant, &account).is_none() {
-        return if own {
-            Ok((Vec::new(), None))
-        } else {
-            Err(no_account())
-        };
-    }
-    require(
-        state,
-        LedgerNeed::Entries {
-            account,
-            after,
-            limit: limit + 1,
-        },
-    )?;
-    let mut entries: Vec<LedgerEntry> = loaded_entries(tenant, &account)
-        .iter()
-        .filter(|e| after.is_none_or(|a| e.sequence > a))
-        .take(limit as usize + 1)
-        .cloned()
-        .collect();
-    let next = if entries.len() > limit as usize {
-        entries.truncate(limit as usize);
-        entries.last().map(|e| e.sequence)
-    } else {
-        None
-    };
-    // LDG-1540: under a ledger policy only the entries the policies permit are returned; a page
-    // may hold fewer than asked, and `next` still names where the walk goes on. A first page with
-    // none is not told apart from an account that does not exist.
-    if reach == Reach::Policies {
-        entries.retain(|entry| {
-            ledger_policy::entry_permitted_for(
-                tenant,
-                &ctx.principal,
-                ctx.now,
-                owner,
-                unit,
-                scope,
-                entry,
-            )
-        });
-        if entries.is_empty() && after.is_none() {
-            return Err(no_account());
-        }
-    }
-    Ok((entries, next))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__read_entries(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(owner),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(&after),
+            crate::nm_bridge::to(&limit),
+            crate::nm_bridge::to(&own),
+            crate::nm_bridge::to(ctx),
+        )
+    }))
 }
 
 /// The needs of a ranked listing (CT-809): the first `offset + limit + 1` accounts of the unit
@@ -2137,25 +1803,15 @@ pub fn ranked_needs(
     offset: u32,
     limit: Option<u32>,
 ) -> Result<Vec<StateNeed>, DomainError> {
-    let limit = page(limit, DEFAULT_RANK_PAGE, MAX_RANK_PAGE)?;
-    let examined = u64::from(offset) + u64::from(limit);
-    if examined > u64::from(limits::MAX_LEDGER_RANK_SCAN) {
-        return Err(refuse(
-            ErrorKind::LimitExceeded,
-            "ledger:scan-bound-exceeded",
-            format!(
-                "scan-bound-exceeded: the listing would examine {examined} accounts, more than {}",
-                limits::MAX_LEDGER_RANK_SCAN
-            ),
-        ));
-    }
-    Ok(vec![StateNeed::Ledger(LedgerNeed::Ranked {
-        unit: unit.clone(),
-        scope: scope_value(scope),
-        order,
-        offset,
-        limit: limit + 1,
-    })])
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__ranked_needs(
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(&order),
+            crate::nm_bridge::to(&offset),
+            crate::nm_bridge::to(&limit),
+        )
+    }))
 }
 
 /// A page of the accounts of a unit and scope in order of balance (CT-809, LDG-1543), and the
@@ -2180,186 +1836,37 @@ pub fn read_ranked(
     limit: Option<u32>,
     ctx: &Context,
 ) -> Result<(Vec<LedgerAccountRank>, Option<u32>), DomainError> {
-    let tenant = tenant_of(state, ctx)?;
-    let reach = may_read(tenant, &ctx.principal, None)?;
-    if !unit_declared(&tenant.schema, unit) {
-        return Err(unknown_unit(unit));
-    }
-    let need = ranked_needs(unit, scope, order, offset, limit)?;
-    let Some(StateNeed::Ledger(need)) = need.into_iter().next() else {
-        unreachable!("ranked_needs names one ledger need");
-    };
-    let limit = page(limit, DEFAULT_RANK_PAGE, MAX_RANK_PAGE)?;
-    if reach == Reach::Policies {
-        return read_ranked_filtered(state, tenant, unit, scope, order, offset, limit, ctx);
-    }
-    require(state, need)?;
-    let mut matching: Vec<&LedgerAccount> = accounts_of(tenant)
-        .filter(|a| &a.unit == unit && a.scope.as_str() == scope)
-        .collect();
-    matching.sort_by(rank_order(order));
-    let window: Vec<&LedgerAccount> = matching
-        .into_iter()
-        .skip(offset as usize)
-        .take(limit as usize + 1)
-        .collect();
-    let next = (window.len() > limit as usize).then(|| offset + limit);
-    let rows = window
-        .into_iter()
-        .take(limit as usize)
-        .filter_map(rank_row)
-        .collect();
-    Ok((rows, next))
-}
-
-/// The row of a ranked listing for an account; none when its owner was erased.
-fn rank_row(account: &LedgerAccount) -> Option<LedgerAccountRank> {
-    account.owner.clone().map(|owner| LedgerAccountRank {
-        owner,
-        scope: account.scope.clone(),
-        balance: account.balance,
-        last_sequence: account.last_sequence,
-    })
-}
-
-/// [`read_ranked`] for a reader that ledger policies bound: the walk of the accounts in rank
-/// order, each judged by the policies, until the page and one account more are found, the
-/// accounts are exhausted or the scan bound is reached.
-#[allow(clippy::too_many_arguments)]
-fn read_ranked_filtered(
-    state: &State,
-    tenant: &TenantState,
-    unit: &LedgerUnit,
-    scope: &str,
-    order: LedgerOrder,
-    offset: u32,
-    limit: u32,
-    ctx: &Context,
-) -> Result<(Vec<LedgerAccountRank>, Option<u32>), DomainError> {
-    let bound = u64::from(limits::MAX_LEDGER_RANK_SCAN);
-    let wanted = u64::from(offset) + u64::from(limit) + 1;
-    let mut window = wanted.min(bound);
-    loop {
-        require(
-            state,
-            LedgerNeed::Ranked {
-                unit: unit.clone(),
-                scope: scope_value(scope),
-                order,
-                offset: 0,
-                limit: window as u32,
-            },
-        )?;
-        let mut matching: Vec<&LedgerAccount> = accounts_of(tenant)
-            .filter(|a| &a.unit == unit && a.scope.as_str() == scope)
-            .collect();
-        matching.sort_by(rank_order(order));
-        let exhausted = (matching.len() as u64) < window;
-        let readable: Vec<&LedgerAccount> = matching
-            .into_iter()
-            .take(window as usize)
-            .filter(|a| {
-                ledger_policy::account_permitted(
-                    tenant,
-                    &ctx.principal,
-                    ctx.now,
-                    a.owner.as_ref(),
-                    &a.unit,
-                    a.scope.as_str(),
-                )
-            })
-            .collect();
-        if readable.len() as u64 >= wanted || exhausted {
-            let next = (readable.len() as u64 > u64::from(offset) + u64::from(limit))
-                .then(|| offset + limit);
-            let rows = readable
-                .into_iter()
-                .skip(offset as usize)
-                .take(limit as usize)
-                .filter_map(rank_row)
-                .collect();
-            return Ok((rows, next));
-        }
-        if window >= bound {
-            return Err(refuse(
-                ErrorKind::LimitExceeded,
-                "ledger:scan-bound-exceeded",
-                format!(
-                    "scan-bound-exceeded: the listing examined {bound} accounts and has not found a page the reader may read"
-                ),
-            ));
-        }
-        window = (window * 2).min(bound);
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__read_ranked(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(&order),
+            crate::nm_bridge::to(&offset),
+            crate::nm_bridge::to(&limit),
+            crate::nm_bridge::to(ctx),
+        )
+    }))
 }
 
 /// Every unit, pool and limit the tenant has declared (CT-810, LDG-1548), to a holder of
 /// `ledger-read`: the limits of units from the schema and those of single accounts from the
 /// ledger's storage (need [`LedgerNeed::Limits`]), in one sorted list.
 pub fn read_definitions(state: &State, ctx: &Context) -> Result<LedgerDefinitions, DomainError> {
-    let tenant = tenant_of(state, ctx)?;
-    may_read(tenant, &ctx.principal, None)?;
-    if !holds(tenant, &ctx.principal, LEDGER_READ) {
-        return Err(DomainError::new(
-            ErrorKind::Unauthorized,
-            format!("a read of the definitions needs {LEDGER_READ}"),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__read_definitions(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(ctx),
         )
-        .with(vec![Check::fail(
-            format!("permission:capability:{LEDGER_READ}"),
-            format!("does not hold {LEDGER_READ}"),
-        )]));
-    }
-    require(state, LedgerNeed::Limits)?;
-    let declared = declarations(&tenant.schema);
-    let mut all = declared.limits;
-    all.extend(
-        tenant
-            .ledger
-            .iter()
-            .flat_map(|ledger| ledger.limits.iter().flatten())
-            .cloned(),
-    );
-    all.sort();
-    Ok(LedgerDefinitions {
-        units: declared.units.keys().cloned().collect(),
-        pools: declared.pools.keys().cloned().collect(),
-        limits: all,
-    })
-}
-
-fn tenant_of<'a>(state: &'a State, ctx: &Context) -> Result<&'a TenantState, DomainError> {
-    let mismatch = || {
-        refuse(
-            ErrorKind::TenantMismatch,
-            "tenant:snapshot_matches_context",
-            "snapshot holds another tenant",
-        )
-    };
-    if state.tenant_id != ctx.tenant {
-        return Err(mismatch());
-    }
-    let tenant = state
-        .tenant
-        .as_deref()
-        .ok_or_else(|| refuse(ErrorKind::TenantNotFound, "tenant:exists", "no such tenant"))?;
-    if tenant.id != ctx.tenant {
-        return Err(mismatch());
-    }
-    Ok(tenant)
+    }))
 }
 
 /// The sum of the amounts of entries numbered 1, 2, 3 without a gap (CT-287, LDG-019,
 /// LDG-020): `Ok(sum)`, or `Err(n)` naming the first number that is missing or repeated.
 pub fn replayed_balance(entries: &[LedgerEntry]) -> Result<i64, u64> {
-    let mut sum: i64 = 0;
-    for (index, entry) in entries.iter().enumerate() {
-        let expected = index as u64 + 1;
-        if entry.sequence != expected {
-            return Err(expected);
-        }
-        sum = sum.checked_add(entry.amount.0).ok_or(expected)?;
-    }
-    Ok(sum)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__replayed_balance(crate::nm_bridge::to(entries))
+    }))
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -2384,25 +1891,13 @@ impl Replay {
     /// Feed entries in the order of their numbers. After a gap the sum is no longer extended, so
     /// that a gap is reported and not summed over (LDG-019).
     pub fn feed(&mut self, entries: &[LedgerEntry]) {
-        for entry in entries {
-            if self.gap.is_some() {
-                return;
-            }
-            let expected = self.last + 1;
-            if entry.sequence != expected {
-                self.gap = Some(expected);
-                return;
-            }
-            match self.sum.checked_add(entry.amount.0) {
-                Some(sum) => self.sum = sum,
-                None => {
-                    self.overflow = true;
-                    self.gap = Some(expected);
-                    return;
-                }
-            }
-            self.last = expected;
-        }
+        let r = crate::nm_bridge::call(|| {
+            nmk_app::nm_export_ledger__Replay__feed(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(entries),
+            )
+        });
+        *self = crate::nm_bridge::of(&r);
     }
 
     /// Whether the journal replays to `stored` with no gap, and the last number is `last_sequence`.
@@ -2414,35 +1909,32 @@ impl Replay {
 /// Who may verify a balance against its journal (CT-287): a holder of `ledger-read` that no ledger
 /// policy bounds, since the replay reads every entry of the account.
 pub fn verify_access(state: &State, ctx: &Context) -> Result<(), DomainError> {
-    let tenant = tenant_of(state, ctx)?;
-    match may_read(tenant, &ctx.principal, None)? {
-        Reach::Everything if holds(tenant, &ctx.principal, LEDGER_READ) => Ok(()),
-        _ => Err(DomainError::new(
-            ErrorKind::Unauthorized,
-            format!("verifying a balance needs {LEDGER_READ}, unbounded by a ledger policy"),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__verify_access(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(ctx),
         )
-        .with(vec![Check::fail(
-            format!("permission:capability:{LEDGER_READ}"),
-            format!("does not hold {LEDGER_READ} without a ledger policy"),
-        )])),
-    }
+    }))
 }
 
 /// The header of `account` in a snapshot that holds it (the need `Account`).
 pub fn header_of(state: &State, account: &LedgerAccountId) -> Option<LedgerAccount> {
-    state
-        .tenant
-        .as_deref()
-        .and_then(|tenant| header(tenant, account).cloned())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__header_of(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(account),
+        )
+    }))
 }
 
 /// The entries of `account` a snapshot holds, in order.
 pub fn entries_of(state: &State, account: &LedgerAccountId) -> Vec<LedgerEntry> {
-    state
-        .tenant
-        .as_deref()
-        .map(|tenant| loaded_entries(tenant, account).to_vec())
-        .unwrap_or_default()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__entries_of(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(account),
+        )
+    }))
 }
 
 /// Whether the principal is told of a posting to the account of `owner`, `unit` and `scope`: the
@@ -2459,11 +1951,14 @@ pub fn may_hear(
     unit: &LedgerUnit,
     scope: &str,
 ) -> bool {
-    match may_read(tenant, principal, Some(owner)) {
-        Ok(Reach::Everything) => true,
-        Ok(Reach::Policies) => {
-            ledger_policy::account_permitted(tenant, principal, now, Some(owner), unit, scope)
-        }
-        Err(_) => false,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__may_hear(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(owner),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+        )
+    }))
 }

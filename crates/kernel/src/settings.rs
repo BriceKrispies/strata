@@ -99,14 +99,9 @@ pub fn platform_definitions() -> Vec<SettingDef> {
 /// Every definition the tenant has, its own and the platform's that it does not shadow, in the
 /// order of the setting ids (WG-5600).
 pub fn all_definitions(schema: &TenantSchema) -> Vec<SettingDef> {
-    let mut defs: BTreeMap<SettingId, SettingDef> = BTreeMap::new();
-    for def in platform_definitions() {
-        defs.insert(def.id.clone(), def);
-    }
-    for def in schema.settings.iter().flat_map(|defs| defs.values()) {
-        defs.insert(def.id.clone(), def.clone());
-    }
-    defs.into_values().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__all_definitions(crate::nm_bridge::to(schema))
+    }))
 }
 
 /// The platform level of one setting as the control plane holds it: the value, absent once
@@ -124,13 +119,9 @@ pub type PlatformLevels = BTreeMap<SettingId, PlatformLevel>;
 /// flag, a whole number or text, and within the limits of a value (SET-021). Whether it is of the
 /// type of a tenant's definition is decided where the tenant's definition is read.
 pub fn platform_value_problem(value: &Value) -> Option<String> {
-    match value {
-        Value::Bool(_) | Value::Int(_) | Value::Str(_) => limits::value_problem(value),
-        other => Some(format!(
-            "a {} is not a value of a setting: a flag, a whole number or text is",
-            other.kind()
-        )),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__platform_value_problem(crate::nm_bridge::to(value))
+    }))
 }
 
 /// The place of a level from the least to the most specific.
@@ -152,11 +143,9 @@ pub fn is_open(def: &SettingDef, level: SettingLevel) -> bool {
 
 /// The levels of a definition that are open (SET-014).
 pub fn open_levels(def: &SettingDef) -> BTreeSet<SettingLevel> {
-    def.levels
-        .iter()
-        .copied()
-        .filter(|level| is_open(def, *level))
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__open_levels(crate::nm_bridge::to(def))
+    }))
 }
 
 /// Why a value is not a value of a setting type, or `None` when it is (D-5046, SET-021). The types
@@ -373,7 +362,12 @@ fn resolve_definition(
 
 /// Every setting of the tenant resolved for a principal, in the order of the setting ids.
 pub fn resolve_all(tenant: &TenantState, principal: &Principal) -> Vec<SettingResolution> {
-    resolve_all_with(tenant, principal, &PlatformLevels::new())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__resolve_all(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+        )
+    }))
 }
 
 /// [`resolve_all`] with the platform level the control plane holds (see [`resolve_with`]).
@@ -382,10 +376,13 @@ pub fn resolve_all_with(
     principal: &Principal,
     platform: &PlatformLevels,
 ) -> Vec<SettingResolution> {
-    all_definitions(&tenant.schema)
-        .into_iter()
-        .map(|def| resolve_definition(tenant, &def, principal, platform))
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__resolve_all_with(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(platform),
+        )
+    }))
 }
 
 /// The capability that writes at a level. The platform level has none: the control plane writes
@@ -405,16 +402,12 @@ pub fn write_capability(level: SettingLevel) -> Option<&'static str> {
 /// automation holds it here; a visitor or the system holds it only through a tenant role that names
 /// it, and the signed-in checks of the routes refuse a visitor before this is asked.
 pub fn may_read(tenant: &TenantState, principal: &Principal) -> bool {
-    let signed_in = match principal {
-        Principal::User(id) => crate::automation::automation_roles(&tenant.schema, id).is_none(),
-        _ => false,
-    };
-    signed_in
-        || holds_any(
-            tenant,
-            principal,
-            &BTreeSet::from([Grant::Capability(SETTING_READ.to_string())]),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__may_read(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
         )
+    }))
 }
 
 /// A setting as one principal may see it (WG-5600): its definition, the value the principal reads
@@ -438,49 +431,13 @@ pub fn views_for(
     principal: &Principal,
     platform: &PlatformLevels,
 ) -> Vec<SettingView> {
-    all_definitions(&tenant.schema)
-        .into_iter()
-        .map(|def| {
-            let writable = open_levels(&def)
-                .into_iter()
-                .filter(|level| {
-                    let signed_in = matches!(principal, Principal::User(_));
-                    // The person level is the signed-in person's own, and the platform's account-holder
-                    // role gives every signed-in person its capability (SET-033, see may_read).
-                    match level {
-                        SettingLevel::Person => signed_in,
-                        _ => {
-                            signed_in
-                                && write_capability(*level).is_some_and(|name| {
-                                    holds_any(
-                                        tenant,
-                                        principal,
-                                        &BTreeSet::from([Grant::Capability(name.to_string())]),
-                                    )
-                                })
-                        }
-                    }
-                })
-                .collect();
-            let tenant_revision =
-                override_of(tenant, &def.id, SettingLevel::Tenant, tenant.id.as_str())
-                    .map_or(0, |held| held.revision);
-            let person_revision = match principal {
-                Principal::User(caller) => {
-                    override_of(tenant, &def.id, SettingLevel::Person, caller.as_str())
-                        .map_or(0, |held| held.revision)
-                }
-                _ => 0,
-            };
-            SettingView {
-                resolution: resolve_definition(tenant, &def, principal, platform),
-                definition: def,
-                writable,
-                tenant_revision,
-                person_revision,
-            }
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__views_for(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(platform),
+        )
+    }))
 }
 
 /// The setting of a recipient, for the platform component that renders a message for them
@@ -493,7 +450,13 @@ pub fn resolve_for(
     person: &PrincipalId,
     setting: &SettingId,
 ) -> Result<SettingResolution, DomainError> {
-    resolve_for_with(tenant, person, setting, &PlatformLevels::new())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__resolve_for(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(person),
+            crate::nm_bridge::to(setting),
+        )
+    }))
 }
 
 /// [`resolve_for`] with the platform level the control plane holds (see [`resolve_with`]).
@@ -503,17 +466,14 @@ pub fn resolve_for_with(
     setting: &SettingId,
     platform: &PlatformLevels,
 ) -> Result<SettingResolution, DomainError> {
-    let known = tenant.members.contains_key(person)
-        || tenant
-            .schema
-            .all_teams()
-            .any(|team| team.members.contains(person));
-    if !known {
-        let message = format!("the tenant has no principal {person}");
-        return Err(DomainError::new(ErrorKind::UnknownObject, message.clone())
-            .with(vec![Check::fail("setting:recipient_is_a_person", message)]));
-    }
-    resolve_with(tenant, &Principal::User(person.clone()), setting, platform)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__resolve_for_with(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(person),
+            crate::nm_bridge::to(setting),
+            crate::nm_bridge::to(platform),
+        )
+    }))
 }
 
 /// Where the value of a setting comes from, as it refines the audience class of a read that
@@ -543,10 +503,9 @@ pub struct CopyDependency {
 impl CopyDependency {
     /// The part of a copy key this dependency makes: the setting and both revisions.
     pub fn key_part(&self) -> String {
-        format!(
-            "{}@{}.{}",
-            self.setting, self.platform_revision, self.tenant_revision
-        )
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_settings__CopyDependency__key_part(crate::nm_bridge::to(self))
+        }))
     }
 }
 
@@ -559,34 +518,21 @@ pub fn copy_dependencies(
     principal: &Principal,
     settings: &BTreeSet<SettingId>,
 ) -> Vec<CopyDependency> {
-    settings
-        .iter()
-        .filter_map(|setting| {
-            let def = definition(&tenant.schema, setting)?;
-            let found = resolve_definition(tenant, &def, principal, &PlatformLevels::new());
-            let refinement = match (found.source, principal, found.team) {
-                (SettingSource::Person, Principal::User(person), _) => {
-                    Refinement::Person(person.clone())
-                }
-                (SettingSource::Team, _, Some(team)) => Refinement::Team(team),
-                _ => Refinement::Shared,
-            };
-            Some(CopyDependency {
-                setting: setting.clone(),
-                platform_revision: found.platform_revision,
-                tenant_revision: found.tenant_revision,
-                refinement,
-            })
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__copy_dependencies(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(settings),
+        )
+    }))
 }
 
 /// Whether a copy with these dependencies may be shared between readers: it may unless a value
 /// comes from the override of a person (SET-052).
 pub fn shareable(dependencies: &[CopyDependency]) -> bool {
-    dependencies
-        .iter()
-        .all(|dependency| !matches!(dependency.refinement, Refinement::Person(_)))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_settings__shareable(crate::nm_bridge::to(dependencies))
+    }))
 }
 
 /// The problem with a setting a view argument names, or `None` when the tenant defines it

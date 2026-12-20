@@ -1,5 +1,7 @@
 store/*.db
 storedb/
-generated/
+generated/*
+# The Noema-emitted crates of a swapped crate are committed (noema/core/swap.py, docs/design/noema-swap-in.md).
+!generated/rust/
 
 __pycache__/

@@ -29,17 +29,12 @@
 //! the unit and once for every unit, so the checks, the owner's bypass and the evaluation of a
 //! condition are the ones every other resource has.
 
-use crate::rules::{authorize, roles_of, Subject};
 use crate::schema::{Action, PolicyDef, Resource, TenantSchema};
-use crate::state::{Principal, Record, TenantState};
+use crate::state::{Principal, TenantState};
 use crate::types::{
-    FieldDef, FieldId, FieldType, LedgerAccount, LedgerEntry, LedgerOwner, LedgerUnit,
-    ObjectTypeId, RecordId, Timestamp, Value,
+    FieldDef, FieldId, FieldType, LedgerAccount, LedgerEntry, LedgerOwner, LedgerUnit, Timestamp,
 };
 use std::collections::BTreeMap;
-
-/// The name of the record type a ledger account and entry stand for in a condition.
-const RECORD_TYPE: &str = "ledger";
 
 /// The fields a condition of a ledger policy may read, for the check of the schema.
 pub fn fields() -> BTreeMap<FieldId, FieldDef> {
@@ -107,86 +102,22 @@ pub fn policy_problems(
 /// Whether the policies of the roles of `principal` bound what it reads of the ledger: some
 /// policy over the ledger that permits `read` names a role it holds.
 pub fn bounded(tenant: &TenantState, principal: &Principal) -> bool {
-    let roles = roles_of(tenant, principal);
-    tenant.schema.policies.values().any(|policy| {
-        matches!(policy.resource, Resource::Ledger { .. })
-            && policy.actions.contains(&Action::Read)
-            && roles.contains(&policy.role)
-    })
-}
-
-fn text_or_null(text: Option<&str>) -> Value {
-    text.map_or(Value::Null, |t| Value::Str(t.to_string()))
-}
-
-/// The record a condition reads: the account, and the entry when there is one.
-fn record_of(
-    owner: Option<&LedgerOwner>,
-    unit: &LedgerUnit,
-    scope: &str,
-    entry: Option<&LedgerEntry>,
-) -> Record {
-    let field = |name: &str| FieldId::new(name).expect("a field name of the ledger is a valid id");
-    let (principal, pool) = match owner {
-        Some(LedgerOwner::Principal { principal }) => (Some(principal.as_str()), None),
-        Some(LedgerOwner::Pool { pool }) => (None, Some(pool.as_str())),
-        None => (None, None),
-    };
-    let mut fields = BTreeMap::from([
-        (field("owner"), text_or_null(principal)),
-        (field("pool"), text_or_null(pool)),
-        (field("unit"), Value::Str(unit.as_str().to_string())),
-        (field("scope"), Value::Str(scope.to_string())),
-    ]);
-    if let Some(entry) = entry {
-        fields.insert(field("amount"), Value::Int(entry.amount.0));
-        fields.insert(field("reason"), Value::Str(entry.reason.clone()));
-        fields.insert(
-            field("caused_by"),
-            text_or_null(entry.caused_by.as_ref().map(|p| p.as_str())),
-        );
-        fields.insert(field("at"), Value::Time(entry.at.0));
-    }
-    Record {
-        id: RecordId(0),
-        object: ObjectTypeId::new(RECORD_TYPE).expect("the ledger record type is a valid id"),
-        version: 0,
-        created_by: None,
-        created_at: Timestamp(0),
-        updated_at: Timestamp(0),
-        fields,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger_policy__bounded(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+        )
+    }))
 }
 
 /// Whether `principal` owns the account of `owner`.
 pub fn owns(principal: &Principal, owner: Option<&LedgerOwner>) -> bool {
-    matches!(
-        (principal, owner),
-        (Principal::User(id), Some(LedgerOwner::Principal { principal: owned })) if id == owned
-    )
-}
-
-/// Whether the policies permit `read` of the record, for the unit and for every unit.
-fn permitted(
-    tenant: &TenantState,
-    principal: &Principal,
-    now: Timestamp,
-    unit: &LedgerUnit,
-    record: &Record,
-) -> bool {
-    [Some(unit.clone()), None].into_iter().any(|named| {
-        authorize(
-            tenant,
-            &tenant.schema,
-            principal,
-            now,
-            Action::Read,
-            &Resource::Ledger { unit: named },
-            Subject::stored(record),
-            None,
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger_policy__owns(
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(&owner),
         )
-        .0
-    })
+    }))
 }
 
 /// Whether `principal` may read the account (its balance and its place in a ranking) under the
@@ -200,17 +131,16 @@ pub fn account_permitted(
     unit: &LedgerUnit,
     scope: &str,
 ) -> bool {
-    if owner.is_none() {
-        return false;
-    }
-    owns(principal, owner)
-        || permitted(
-            tenant,
-            principal,
-            now,
-            unit,
-            &record_of(owner, unit, scope, None),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger_policy__account_permitted(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(&owner),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
         )
+    }))
 }
 
 /// Whether `principal` may read one entry of the account under the policies of its roles.
@@ -221,15 +151,15 @@ pub fn entry_permitted(
     account: &LedgerAccount,
     entry: &LedgerEntry,
 ) -> bool {
-    let owner = account.owner.as_ref();
-    owns(principal, owner)
-        || permitted(
-            tenant,
-            principal,
-            now,
-            &account.unit,
-            &record_of(owner, &account.unit, account.scope.as_str(), Some(entry)),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger_policy__entry_permitted(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(account),
+            crate::nm_bridge::to(entry),
         )
+    }))
 }
 
 /// Whether `principal` may read any entry of an account of `owner`, `unit` and `scope` that has
@@ -244,12 +174,15 @@ pub fn entry_permitted_for(
     scope: &str,
     entry: &LedgerEntry,
 ) -> bool {
-    owns(principal, Some(owner))
-        || permitted(
-            tenant,
-            principal,
-            now,
-            unit,
-            &record_of(Some(owner), unit, scope, Some(entry)),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger_policy__entry_permitted_for(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(owner),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(entry),
         )
+    }))
 }

@@ -552,14 +552,13 @@ pub fn in_audience(tenant: &TenantState, decl: &SummaryDecl, principal: &Princip
 /// Whether a reader may see the state of a summary and recount it: only a reader it is served to,
 /// while its audience is eligible, so the reader may read every record the recount reads.
 pub fn may_see(tenant: &TenantState, key: &str, principal: &Principal) -> Result<(), String> {
-    let declared_here = declared(&tenant.schema);
-    let d = declared_here
-        .get(key)
-        .ok_or_else(|| format!("{key} is not a maintained summary"))?;
-    if !in_audience(tenant, d.decl, principal) {
-        return Err(format!("only the audience of {key} sees its state"));
-    }
-    eligibility(&tenant.schema, d).map_err(|why| format!("{key} is not served: {why}"))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_summary__may_see(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(key),
+            crate::nm_bridge::to(principal),
+        )
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -847,9 +846,12 @@ pub fn merge(state: &mut SummaryState, groups: &[SummaryGroup]) {
 /// Merge one group change into a stored group, for a store that keeps groups one row each:
 /// `None` when the group is left empty and is removed.
 pub fn merge_group(held: Option<&SummaryGroup>, change: &SummaryGroup) -> Option<SummaryGroup> {
-    let mut acc = held.map(Acc::of).unwrap_or_default();
-    acc.add(&Acc::of(change));
-    (!acc.is_zero()).then(|| acc.group(change.key.clone()))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_summary__merge_group(
+            crate::nm_bridge::to(&held),
+            crate::nm_bridge::to(change),
+        )
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1070,16 +1072,16 @@ impl<'a> Recount<'a> {
 
 /// Whether a maintained summary holds exactly the groups of a recount.
 pub fn same_groups(a: &SummaryState, b: &SummaryState) -> bool {
-    a.groups == b.groups
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_summary__same_groups(crate::nm_bridge::to(a), crate::nm_bridge::to(b))
+    }))
 }
 
 /// The groups on which two states differ, by group id, for a report of a failed recount.
 pub fn differences(a: &SummaryState, b: &SummaryState) -> Vec<String> {
-    let ids: BTreeSet<&String> = a.groups.keys().chain(b.groups.keys()).collect();
-    ids.into_iter()
-        .filter(|id| a.groups.get(*id) != b.groups.get(*id))
-        .cloned()
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_summary__differences(crate::nm_bridge::to(a), crate::nm_bridge::to(b))
+    }))
 }
 
 /// The change of a rebuild: the recount of the records as the commit leaves them replaces the

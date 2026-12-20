@@ -48,10 +48,9 @@ const MAX_TEXT: usize = 200;
 
 /// Whether `change` is one this module applies.
 pub fn is_ui_change(change: &SchemaChange) -> bool {
-    matches!(
-        change,
-        SchemaChange::DefineUiElement { .. } | SchemaChange::RemoveUiElement(_)
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ui__is_ui_change(crate::nm_bridge::to(change))
+    }))
 }
 
 /// The interface elements of a schema, by id; empty when it holds none.
@@ -470,19 +469,9 @@ pub fn display_applies(display: UiDisplayType, ty: &FieldType) -> bool {
 pub fn person_fields(
     schema: &TenantSchema,
 ) -> BTreeMap<crate::types::ObjectTypeId, BTreeSet<crate::types::FieldId>> {
-    let mut out: BTreeMap<_, BTreeSet<_>> = BTreeMap::new();
-    for (_, element) in elements(schema) {
-        if let UiElement::Presentation(presentation) = element {
-            for (field, shown) in &presentation.fields {
-                if shown.display == UiDisplayType::Person {
-                    out.entry(presentation.object.clone())
-                        .or_default()
-                        .insert(field.clone());
-                }
-            }
-        }
-    }
-    out
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ui__person_fields(crate::nm_bridge::to(schema))
+    }))
 }
 
 /// The presentation of an object type, when the tenant has one.

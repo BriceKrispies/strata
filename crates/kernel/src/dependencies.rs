@@ -386,11 +386,12 @@ impl DependencyGraph {
 
     /// The dependents that read the cell directly.
     pub fn readers_of(&self, cell: &Cell) -> BTreeSet<DependentId> {
-        self.reads
-            .iter()
-            .filter(|(_, r)| r.cells.contains(cell))
-            .map(|(id, _)| id.clone())
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_dependencies__DependencyGraph__readers_of(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(cell),
+            )
+        }))
     }
 }
 

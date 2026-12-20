@@ -37,7 +37,7 @@ use crate::dependencies::{
 };
 use crate::expr::{self, Env, Expr};
 use crate::schema::TenantSchemaExt;
-use crate::state::{Principal, Record, RecordExt};
+use crate::state::{Principal, Record};
 use crate::types::{
     FieldId, ObjectTypeId, RecordId, RoleId, SchemaChange, TenantSchema, Timestamp, Value, ValueExt,
 };
@@ -98,7 +98,14 @@ impl PinBook {
 
     /// Pin a dependent to given versions of given cells.
     pub fn pin_at(&mut self, dependent: DependentId, versions: BTreeMap<Cell, StructuralVersion>) {
-        self.pins.insert(dependent, versions);
+        let r = crate::nm_bridge::call(|| {
+            nmk_app::nm_export_evolution__PinBook__pin_at(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(&dependent),
+                crate::nm_bridge::to(&versions),
+            )
+        });
+        *self = crate::nm_bridge::of(&r);
     }
 
     /// Whether the dependent is pinned.
@@ -128,12 +135,9 @@ impl PinBook {
 /// reference have none (MIG-557). A rename and a move have one by construction (their dependents are
 /// rewritten, not projected); a retype has one only where [`check_left_inverse`] holds on the data.
 pub fn has_left_inverse(change: &SchemaChange) -> bool {
-    matches!(
-        change,
-        SchemaChange::RetypeField { .. }
-            | SchemaChange::RenameField { .. }
-            | SchemaChange::MoveField { .. }
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_evolution__has_left_inverse(crate::nm_bridge::to(change))
+    }))
 }
 
 /// Evaluate an expression of a retype on one value: the value is the field `value` of the record
@@ -201,36 +205,14 @@ pub fn project_record(
     record: &Record,
     now: Timestamp,
 ) -> Result<Record, String> {
-    let mut out = record.clone();
-    for ((object, field), (pinned, current)) in book.behind(dependent) {
-        if object != record.object {
-            continue;
-        }
-        let cell = (object, field.clone());
-        let mut value = record.get(&field).clone();
-        for version in (pinned..current).rev() {
-            let projection = book
-                .projections
-                .get(&(cell.clone(), version))
-                .ok_or_else(|| {
-                    format!(
-                        "{dependent}: no projection of {}.{} to version {version}",
-                        cell.0, cell.1
-                    )
-                })?;
-            if projection.window_ends.is_some_and(|end| end <= now) {
-                return Err(format!(
-                    "{dependent}: the deprecation window of {}.{} closed; the dependent is refused (MIG-598)",
-                    cell.0, cell.1
-                ));
-            }
-            value = recode(&projection.decode, &value, now)?;
-        }
-        if !value.is_null() {
-            out.fields.insert(field, value);
-        }
-    }
-    Ok(out)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_evolution__project_record(
+            crate::nm_bridge::to(book),
+            crate::nm_bridge::to(dependent),
+            crate::nm_bridge::to(record),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// The pins that are held when the deprecation window of the projection they read through has

@@ -1,0 +1,3482 @@
+{
+  "exports": [
+    {
+      "id": "strata.kernel.activation.activated",
+      "name": "activation__activated",
+      "rust": "activation::activated",
+      "file": "src/activation.rs"
+    },
+    {
+      "id": "strata.kernel.agents.visible_operations",
+      "name": "agents__visible_operations",
+      "rust": "agents::visible_operations",
+      "file": "src/agents.rs"
+    },
+    {
+      "id": "strata.kernel.append_only.is_append_only",
+      "name": "append_only__is_append_only",
+      "rust": "append_only::is_append_only",
+      "file": "src/append_only.rs"
+    },
+    {
+      "id": "strata.kernel.approvals.Refusal.describe",
+      "name": "approvals__Refusal__describe",
+      "rust": "approvals::Refusal::describe",
+      "file": "src/approvals.rs"
+    },
+    {
+      "id": "strata.kernel.approvals.Refusal.forbidden",
+      "name": "approvals__Refusal__forbidden",
+      "rust": "approvals::Refusal::forbidden",
+      "file": "src/approvals.rs"
+    },
+    {
+      "id": "strata.kernel.approvals.decide",
+      "name": "approvals__decide",
+      "rust": "approvals::decide",
+      "file": "src/approvals.rs"
+    },
+    {
+      "id": "strata.kernel.approvals.policy_roles",
+      "name": "approvals__policy_roles",
+      "rust": "approvals::policy_roles",
+      "file": "src/approvals.rs"
+    },
+    {
+      "id": "strata.kernel.audience.AudienceClass.is_shareable",
+      "name": "audience__AudienceClass__is_shareable",
+      "rust": "audience::AudienceClass::is_shareable",
+      "file": "src/audience.rs"
+    },
+    {
+      "id": "strata.kernel.audience.AudienceClass.key",
+      "name": "audience__AudienceClass__key",
+      "rust": "audience::AudienceClass::key",
+      "file": "src/audience.rs"
+    },
+    {
+      "id": "strata.kernel.composite.check_fields",
+      "name": "composite__check_fields",
+      "rust": "composite::check_fields",
+      "file": "src/composite.rs"
+    },
+    {
+      "id": "strata.kernel.composite.prefix_end",
+      "name": "composite__prefix_end",
+      "rust": "composite::prefix_end",
+      "file": "src/composite.rs"
+    },
+    {
+      "id": "strata.kernel.composite.string_prefix",
+      "name": "composite__string_prefix",
+      "rust": "composite::string_prefix",
+      "file": "src/composite.rs"
+    },
+    {
+      "id": "strata.kernel.dependencies.DependencyGraph.readers_of",
+      "name": "dependencies__DependencyGraph__readers_of",
+      "rust": "dependencies::DependencyGraph::readers_of",
+      "file": "src/dependencies.rs"
+    },
+    {
+      "id": "strata.kernel.erasure.erase_archived",
+      "name": "erasure__erase_archived",
+      "rust": "erasure::erase_archived",
+      "file": "src/erasure.rs"
+    },
+    {
+      "id": "strata.kernel.evolution.PinBook.pin_at",
+      "name": "evolution__PinBook__pin_at",
+      "rust": "evolution::PinBook::pin_at",
+      "file": "src/evolution.rs"
+    },
+    {
+      "id": "strata.kernel.evolution.has_left_inverse",
+      "name": "evolution__has_left_inverse",
+      "rust": "evolution::has_left_inverse",
+      "file": "src/evolution.rs"
+    },
+    {
+      "id": "strata.kernel.evolution.project_record",
+      "name": "evolution__project_record",
+      "rust": "evolution::project_record",
+      "file": "src/evolution.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.Replay.feed",
+      "name": "ledger__Replay__feed",
+      "rust": "ledger::Replay::feed",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.anonymise",
+      "name": "ledger__anonymise",
+      "rust": "ledger::anonymise",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.balance_needs",
+      "name": "ledger__balance_needs",
+      "rust": "ledger::balance_needs",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.declarations",
+      "name": "ledger__declarations",
+      "rust": "ledger::declarations",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.entries_needs",
+      "name": "ledger__entries_needs",
+      "rust": "ledger::entries_needs",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.entries_of",
+      "name": "ledger__entries_of",
+      "rust": "ledger::entries_of",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.header_of",
+      "name": "ledger__header_of",
+      "rust": "ledger::header_of",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.may_hear",
+      "name": "ledger__may_hear",
+      "rust": "ledger::may_hear",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.may_read_account",
+      "name": "ledger__may_read_account",
+      "rust": "ledger::may_read_account",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.own_owner",
+      "name": "ledger__own_owner",
+      "rust": "ledger::own_owner",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.partial",
+      "name": "ledger__partial",
+      "rust": "ledger::partial",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.pool_tree",
+      "name": "ledger__pool_tree",
+      "rust": "ledger::pool_tree",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.post",
+      "name": "ledger__post",
+      "rust": "ledger::post",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.ranked_needs",
+      "name": "ledger__ranked_needs",
+      "rust": "ledger::ranked_needs",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.read_balance",
+      "name": "ledger__read_balance",
+      "rust": "ledger::read_balance",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.read_definitions",
+      "name": "ledger__read_definitions",
+      "rust": "ledger::read_definitions",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.read_entries",
+      "name": "ledger__read_entries",
+      "rust": "ledger::read_entries",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.read_ranked",
+      "name": "ledger__read_ranked",
+      "rust": "ledger::read_ranked",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.read_tree_balance",
+      "name": "ledger__read_tree_balance",
+      "rust": "ledger::read_tree_balance",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.replayed_balance",
+      "name": "ledger__replayed_balance",
+      "rust": "ledger::replayed_balance",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.tidy_state",
+      "name": "ledger__tidy_state",
+      "rust": "ledger::tidy_state",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.tree_needs",
+      "name": "ledger__tree_needs",
+      "rust": "ledger::tree_needs",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.verify_access",
+      "name": "ledger__verify_access",
+      "rust": "ledger::verify_access",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger_chain.heads",
+      "name": "ledger_chain__heads",
+      "rust": "ledger_chain::heads",
+      "file": "src/ledger_chain.rs"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.life_end",
+      "name": "ledger_expiry__life_end",
+      "rust": "ledger_expiry::life_end",
+      "file": "src/ledger_expiry.rs"
+    },
+    {
+      "id": "strata.kernel.ledger_policy.account_permitted",
+      "name": "ledger_policy__account_permitted",
+      "rust": "ledger_policy::account_permitted",
+      "file": "src/ledger_policy.rs"
+    },
+    {
+      "id": "strata.kernel.ledger_policy.bounded",
+      "name": "ledger_policy__bounded",
+      "rust": "ledger_policy::bounded",
+      "file": "src/ledger_policy.rs"
+    },
+    {
+      "id": "strata.kernel.ledger_policy.entry_permitted",
+      "name": "ledger_policy__entry_permitted",
+      "rust": "ledger_policy::entry_permitted",
+      "file": "src/ledger_policy.rs"
+    },
+    {
+      "id": "strata.kernel.ledger_policy.entry_permitted_for",
+      "name": "ledger_policy__entry_permitted_for",
+      "rust": "ledger_policy::entry_permitted_for",
+      "file": "src/ledger_policy.rs"
+    },
+    {
+      "id": "strata.kernel.ledger_policy.owns",
+      "name": "ledger_policy__owns",
+      "rust": "ledger_policy::owns",
+      "file": "src/ledger_policy.rs"
+    },
+    {
+      "id": "strata.kernel.object_meta.is_object_meta",
+      "name": "object_meta__is_object_meta",
+      "rust": "object_meta::is_object_meta",
+      "file": "src/object_meta.rs"
+    },
+    {
+      "id": "strata.kernel.operations.reads_individual",
+      "name": "operations__reads_individual",
+      "rust": "operations::reads_individual",
+      "file": "src/operations.rs"
+    },
+    {
+      "id": "strata.kernel.operations.result_of",
+      "name": "operations__result_of",
+      "rust": "operations::result_of",
+      "file": "src/operations.rs"
+    },
+    {
+      "id": "strata.kernel.rewrite.new_cells",
+      "name": "rewrite__new_cells",
+      "rust": "rewrite::new_cells",
+      "file": "src/rewrite.rs"
+    },
+    {
+      "id": "strata.kernel.rule_reads.balance_need",
+      "name": "rule_reads__balance_need",
+      "rust": "rule_reads::balance_need",
+      "file": "src/rule_reads.rs"
+    },
+    {
+      "id": "strata.kernel.rules.held_capabilities",
+      "name": "rules__held_capabilities",
+      "rust": "rules::held_capabilities",
+      "file": "src/rules.rs"
+    },
+    {
+      "id": "strata.kernel.rules.owners_of",
+      "name": "rules__owners_of",
+      "rust": "rules::owners_of",
+      "file": "src/rules.rs"
+    },
+    {
+      "id": "strata.kernel.search.SearchCursor.decode",
+      "name": "search__SearchCursor__decode",
+      "rust": "search::SearchCursor::decode",
+      "file": "src/search.rs"
+    },
+    {
+      "id": "strata.kernel.search.SearchCursor.encode",
+      "name": "search__SearchCursor__encode",
+      "rust": "search::SearchCursor::encode",
+      "file": "src/search.rs"
+    },
+    {
+      "id": "strata.kernel.search.entries_of",
+      "name": "search__entries_of",
+      "rust": "search::entries_of",
+      "file": "src/search.rs"
+    },
+    {
+      "id": "strata.kernel.search.is_search",
+      "name": "search__is_search",
+      "rust": "search::is_search",
+      "file": "src/search.rs"
+    },
+    {
+      "id": "strata.kernel.segment_flow.restore_write",
+      "name": "segment_flow__restore_write",
+      "rust": "segment_flow::restore_write",
+      "file": "src/segment_flow.rs"
+    },
+    {
+      "id": "strata.kernel.segment_flow.subject_need",
+      "name": "segment_flow__subject_need",
+      "rust": "segment_flow::subject_need",
+      "file": "src/segment_flow.rs"
+    },
+    {
+      "id": "strata.kernel.segments.BatchScope.key",
+      "name": "segments__BatchScope__key",
+      "rust": "segments::BatchScope::key",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.Referencing.need",
+      "name": "segments__Referencing__need",
+      "rust": "segments::Referencing::need",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.catalog",
+      "name": "segments__SegmentTables__catalog",
+      "rust": "segments::SegmentTables::catalog",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.due",
+      "name": "segments__SegmentTables__due",
+      "rust": "segments::SegmentTables::due",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.members_after",
+      "name": "segments__SegmentTables__members_after",
+      "rust": "segments::SegmentTables::members_after",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.memberships_of",
+      "name": "segments__SegmentTables__memberships_of",
+      "rust": "segments::SegmentTables::memberships_of",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentWrite.is_empty",
+      "name": "segments__SegmentWrite__is_empty",
+      "rust": "segments::SegmentWrite::is_empty",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentWrite.merge",
+      "name": "segments__SegmentWrite__merge",
+      "rust": "segments::SegmentWrite::merge",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.after_map",
+      "name": "segments__after_map",
+      "rust": "segments::after_map",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.batch_current",
+      "name": "segments__batch_current",
+      "rust": "segments::batch_current",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.batch_load",
+      "name": "segments__batch_load",
+      "rust": "segments::batch_load",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.batch_targets",
+      "name": "segments__batch_targets",
+      "rust": "segments::batch_targets",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.derive_segment_id",
+      "name": "segments__derive_segment_id",
+      "rust": "segments::derive_segment_id",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.erase",
+      "name": "segments__erase",
+      "rust": "segments::erase",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.from_decl",
+      "name": "segments__from_decl",
+      "rust": "segments::from_decl",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.my_segments",
+      "name": "segments__my_segments",
+      "rust": "segments::my_segments",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.remove",
+      "name": "segments__remove",
+      "rust": "segments::remove",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.skip_refresh",
+      "name": "segments__skip_refresh",
+      "rust": "segments::skip_refresh",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.start_refresh",
+      "name": "segments__start_refresh",
+      "rust": "segments::start_refresh",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.settings.CopyDependency.key_part",
+      "name": "settings__CopyDependency__key_part",
+      "rust": "settings::CopyDependency::key_part",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.all_definitions",
+      "name": "settings__all_definitions",
+      "rust": "settings::all_definitions",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.copy_dependencies",
+      "name": "settings__copy_dependencies",
+      "rust": "settings::copy_dependencies",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.may_read",
+      "name": "settings__may_read",
+      "rust": "settings::may_read",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.open_levels",
+      "name": "settings__open_levels",
+      "rust": "settings::open_levels",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.platform_value_problem",
+      "name": "settings__platform_value_problem",
+      "rust": "settings::platform_value_problem",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.resolve_all",
+      "name": "settings__resolve_all",
+      "rust": "settings::resolve_all",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.resolve_all_with",
+      "name": "settings__resolve_all_with",
+      "rust": "settings::resolve_all_with",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.resolve_for",
+      "name": "settings__resolve_for",
+      "rust": "settings::resolve_for",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.resolve_for_with",
+      "name": "settings__resolve_for_with",
+      "rust": "settings::resolve_for_with",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.shareable",
+      "name": "settings__shareable",
+      "rust": "settings::shareable",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.settings.views_for",
+      "name": "settings__views_for",
+      "rust": "settings::views_for",
+      "file": "src/settings.rs"
+    },
+    {
+      "id": "strata.kernel.subject_export.export_archived",
+      "name": "subject_export__export_archived",
+      "rust": "subject_export::export_archived",
+      "file": "src/subject_export.rs"
+    },
+    {
+      "id": "strata.kernel.subject_export.export_needs",
+      "name": "subject_export__export_needs",
+      "rust": "subject_export::export_needs",
+      "file": "src/subject_export.rs"
+    },
+    {
+      "id": "strata.kernel.subject_export.export_page",
+      "name": "subject_export__export_page",
+      "rust": "subject_export::export_page",
+      "file": "src/subject_export.rs"
+    },
+    {
+      "id": "strata.kernel.subject_export.subjects_of",
+      "name": "subject_export__subjects_of",
+      "rust": "subject_export::subjects_of",
+      "file": "src/subject_export.rs"
+    },
+    {
+      "id": "strata.kernel.summary.differences",
+      "name": "summary__differences",
+      "rust": "summary::differences",
+      "file": "src/summary.rs"
+    },
+    {
+      "id": "strata.kernel.summary.may_see",
+      "name": "summary__may_see",
+      "rust": "summary::may_see",
+      "file": "src/summary.rs"
+    },
+    {
+      "id": "strata.kernel.summary.merge_group",
+      "name": "summary__merge_group",
+      "rust": "summary::merge_group",
+      "file": "src/summary.rs"
+    },
+    {
+      "id": "strata.kernel.summary.same_groups",
+      "name": "summary__same_groups",
+      "rust": "summary::same_groups",
+      "file": "src/summary.rs"
+    },
+    {
+      "id": "strata.kernel.templates.is_template_change",
+      "name": "templates__is_template_change",
+      "rust": "templates::is_template_change",
+      "file": "src/templates.rs"
+    },
+    {
+      "id": "strata.kernel.ui.is_ui_change",
+      "name": "ui__is_ui_change",
+      "rust": "ui::is_ui_change",
+      "file": "src/ui.rs"
+    },
+    {
+      "id": "strata.kernel.ui.person_fields",
+      "name": "ui__person_fields",
+      "rust": "ui::person_fields",
+      "file": "src/ui.rs"
+    },
+    {
+      "id": "strata.kernel.world.World.hash",
+      "name": "world__World__hash",
+      "rust": "world::World::hash",
+      "file": "src/world.rs"
+    },
+    {
+      "id": "strata.kernel.world.World.tenant_hash",
+      "name": "world__World__tenant_hash",
+      "rust": "world::World::tenant_hash",
+      "file": "src/world.rs"
+    }
+  ],
+  "kept": [
+    {
+      "id": "strata.kernel.activation.inactive_detail",
+      "rust": "activation::inactive_detail",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.activation.is_active",
+      "rust": "activation::is_active",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.activation.state_of",
+      "rust": "activation::state_of",
+      "class": "called-by-rust",
+      "reason": "activation::is_active stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.agents.admin_powers",
+      "rust": "agents::admin_powers",
+      "class": "called-by-rust",
+      "reason": "agents::recheck stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.agents.agent_named",
+      "rust": "agents::agent_named",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.agents.ceiling_problem",
+      "rust": "agents::ceiling_problem",
+      "class": "called-by-rust",
+      "reason": "agents::recheck stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.agents.gate",
+      "rust": "agents::gate",
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.agents.made_by",
+      "rust": "agents::made_by",
+      "class": "called-by-rust",
+      "reason": "transition::require_duties_apart stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.agents.policy_of",
+      "rust": "agents::policy_of",
+      "class": "called-by-rust",
+      "reason": "agents::gate stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.agents.recheck",
+      "rust": "agents::recheck",
+      "class": "called-by-rust",
+      "reason": "holds::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.aggregates.dependencies",
+      "rust": "aggregates::dependencies",
+      "class": "called-by-rust",
+      "reason": "summary::result_of stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.aggregates.needs",
+      "rust": "aggregates::needs",
+      "class": "called-by-rust",
+      "reason": "segments::overlay stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.aggregates.problems",
+      "rust": "aggregates::problems",
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.aggregates.row_lookup_problems",
+      "rust": "aggregates::row_lookup_problems",
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.aggregates.run",
+      "rust": "aggregates::run",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.aggregates.section_aggregate",
+      "rust": "aggregates::section_aggregate",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.append_only.declared",
+      "rust": "append_only::declared",
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.append_only.guard",
+      "rust": "append_only::guard",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.append_only.restore_refusal",
+      "rust": "append_only::restore_refusal",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.kernel.audience.audience_class",
+      "rust": "audience::audience_class",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.audience.class_of",
+      "rust": "audience::class_of",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.automation.automation_named",
+      "rust": "automation::automation_named",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.automation.automation_principal",
+      "rust": "automation::automation_principal",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.automation.automation_roles",
+      "rust": "automation::automation_roles",
+      "class": "called-by-rust",
+      "reason": "rules::roles_of stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.automation.reserved_prefix",
+      "rust": "automation::reserved_prefix",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.automation.reserved_problem",
+      "rust": "automation::reserved_problem",
+      "class": "called-by-rust",
+      "reason": "transition::refuse_reserved_principals stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.blocks.RenderError.display.fmt",
+      "rust": "blocks::RenderError::fmt",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.blocks.ValueType.as_str",
+      "rust": "blocks::ValueType::as_str",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.blocks.ValueType.parse",
+      "rust": "blocks::ValueType::parse",
+      "class": "called-by-rust",
+      "reason": "blocks::Walk::inline stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.blocks.allowed_href",
+      "rust": "blocks::allowed_href",
+      "class": "called-by-rust",
+      "reason": "blocks::Walk::inline stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.blocks.analyse",
+      "rust": "blocks::analyse",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.blocks.is_name",
+      "rust": "blocks::is_name",
+      "class": "called-by-rust",
+      "reason": "blocks::Walk::inline stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.blocks.render",
+      "rust": "blocks::render",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.bulk.BulkKind.name",
+      "rust": "bulk::BulkKind::name",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.bulk.batch_needs",
+      "rust": "bulk::batch_needs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.bulk.check_batch",
+      "rust": "bulk::check_batch",
+      "class": "called-by-rust",
+      "reason": "bulk::decide_batch stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.bulk.decide_batch",
+      "rust": "bulk::decide_batch",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.canon.canonical_json",
+      "rust": "canon::canonical_json",
+      "class": "generic",
+      "reason": "a generic function: Noema exports monomorphic instances"
+    },
+    {
+      "id": "strata.kernel.canon.hash_bytes",
+      "rust": "canon::hash_bytes",
+      "class": "called-by-rust",
+      "reason": "canon::hash_of stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.canon.hash_of",
+      "rust": "canon::hash_of",
+      "class": "generic",
+      "reason": "a generic function: Noema exports monomorphic instances"
+    },
+    {
+      "id": "strata.kernel.capabilities.apply_define",
+      "rust": "capabilities::apply_define",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.capabilities.apply_remove",
+      "rust": "capabilities::apply_remove",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.capabilities.declaration_problems",
+      "rust": "capabilities::declaration_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.capabilities.grant_problem",
+      "rust": "capabilities::grant_problem",
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.capabilities.is_declared",
+      "rust": "capabilities::is_declared",
+      "class": "called-by-rust",
+      "reason": "holds::approver_problem stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.capabilities.is_product_form",
+      "rust": "capabilities::is_product_form",
+      "class": "called-by-rust",
+      "reason": "holds::approver_problem stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.capabilities.namespace_of",
+      "rust": "capabilities::namespace_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.composite.fold",
+      "rust": "composite::fold",
+      "class": "called-by-rust",
+      "reason": "composite::component stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.composite.fold_char",
+      "rust": "composite::fold_char",
+      "class": "called-by-rust",
+      "reason": "composite::fold stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.composite.key",
+      "rust": "composite::key",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.computed.decide_refresh",
+      "rust": "computed::decide_refresh",
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.computed.dependents",
+      "rust": "computed::dependents",
+      "class": "called-by-rust",
+      "reason": "transition::needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.computed.problems",
+      "rust": "computed::problems",
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.computed.reads_now",
+      "rust": "computed::reads_now",
+      "class": "called-by-rust",
+      "reason": "computed::decide_refresh stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.computed.refer",
+      "rust": "computed::refer",
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.computed.store",
+      "rust": "computed::store",
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.computed.values",
+      "rust": "computed::values",
+      "class": "called-by-rust",
+      "reason": "triggers::fired stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.computed.writer_problems",
+      "rust": "computed::writer_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.computed.written",
+      "rust": "computed::written",
+      "class": "called-by-rust",
+      "reason": "transition::create_record stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.declared_types.DeclaredType.holds",
+      "rust": "declared_types::DeclaredType::holds",
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.declared_types.DeclaredType is not convertible"
+    },
+    {
+      "id": "strata.kernel.declared_types.TypeKind.as_str",
+      "rust": "declared_types::TypeKind::as_str",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.declared_types.lookup",
+      "rust": "declared_types::lookup",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.declared_types.names",
+      "rust": "declared_types::names",
+      "class": "called-by-rust",
+      "reason": "segments::analyze stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.declared_types.value_problem",
+      "rust": "declared_types::value_problem",
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.declared_types.DeclaredType is not convertible"
+    },
+    {
+      "id": "strata.kernel.definitions.all_steps",
+      "rust": "definitions::all_steps",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.definitions.any_event_params",
+      "rust": "definitions::any_event_params",
+      "class": "called-by-rust",
+      "reason": "definitions::automation_params stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.automation_params",
+      "rust": "definitions::automation_params",
+      "class": "called-by-rust",
+      "reason": "definitions::automation_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.automation_problems",
+      "rust": "definitions::automation_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.definitions.capability_reference_problem",
+      "rust": "definitions::capability_reference_problem",
+      "class": "called-by-rust",
+      "reason": "definitions::operation_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.event_params",
+      "rust": "definitions::event_params",
+      "class": "called-by-rust",
+      "reason": "definitions::trigger_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.expr_nodes",
+      "rust": "definitions::expr_nodes",
+      "class": "called-by-rust",
+      "reason": "segments::analyze stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.ledger_unit_reference",
+      "rust": "definitions::ledger_unit_reference",
+      "class": "called-by-rust",
+      "reason": "definitions::steps_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.operation_powers",
+      "rust": "definitions::operation_powers",
+      "class": "called-by-rust",
+      "reason": "transition::require_operation_powers stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.operation_problems",
+      "rust": "definitions::operation_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.definitions.posts_ledger_transaction",
+      "rust": "definitions::posts_ledger_transaction",
+      "class": "called-by-rust",
+      "reason": "holds::holds_ledger_transaction stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.reachable",
+      "rust": "definitions::reachable",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.definitions.schedule_reference",
+      "rust": "definitions::schedule_reference",
+      "class": "generic",
+      "reason": "a generic function: Noema exports monomorphic instances"
+    },
+    {
+      "id": "strata.kernel.definitions.segment_reference",
+      "rust": "definitions::segment_reference",
+      "class": "generic",
+      "reason": "a generic function: Noema exports monomorphic instances"
+    },
+    {
+      "id": "strata.kernel.definitions.setting_reference_problem",
+      "rust": "definitions::setting_reference_problem",
+      "class": "called-by-rust",
+      "reason": "definitions::event_reference_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.step_id",
+      "rust": "definitions::step_id",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.definitions.step_outputs",
+      "rust": "definitions::step_outputs",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.definitions.successors",
+      "rust": "definitions::successors",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.definitions.template_reference",
+      "rust": "definitions::template_reference",
+      "class": "called-by-rust",
+      "reason": "definitions::action_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.definitions.trigger_problems",
+      "rust": "definitions::trigger_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.definitions.unique_problems",
+      "rust": "definitions::unique_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.definitions.uniques",
+      "rust": "definitions::uniques",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.dependencies.ChangeClass.name",
+      "rust": "dependencies::ChangeClass::name",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.dependencies.DependencyGraph.of",
+      "rust": "dependencies::DependencyGraph::of",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.dependencies.DependentId.display.fmt",
+      "rust": "dependencies::DependentId::fmt",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.dependencies.classify",
+      "rust": "dependencies::classify",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.dependencies.footprint",
+      "rust": "dependencies::footprint",
+      "class": "called-by-rust",
+      "reason": "transition::assess_changes stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.dependencies.impact",
+      "rust": "dependencies::impact",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.dependencies.impact_between",
+      "rust": "dependencies::impact_between",
+      "class": "called-by-rust",
+      "reason": "transition::assess_changes stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.duties.conflicts",
+      "rust": "duties::conflicts",
+      "class": "called-by-rust",
+      "reason": "duties::made_by stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.duties.effective",
+      "rust": "duties::effective",
+      "class": "called-by-rust",
+      "reason": "transition::redeem_invitation stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.duties.is_separation_change",
+      "rust": "duties::is_separation_change",
+      "class": "called-by-rust",
+      "reason": "transition::require_definition_authority stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.duties.made_by",
+      "rust": "duties::made_by",
+      "class": "called-by-rust",
+      "reason": "transition::require_duties_apart stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.duties.problems",
+      "rust": "duties::problems",
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.editor_rules.readable_fields",
+      "rust": "editor_rules::readable_fields",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.editor_rules.record_rules",
+      "rust": "editor_rules::record_rules",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.erasure.decide",
+      "rust": "erasure::decide",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.erasure.needs",
+      "rust": "erasure::needs",
+      "class": "called-by-rust",
+      "reason": "transition::needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.evolution.PinBook.behind",
+      "rust": "evolution::PinBook::behind",
+      "class": "called-by-rust",
+      "reason": "evolution::expired_pins stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.evolution.PinBook.is_pinned",
+      "rust": "evolution::PinBook::is_pinned",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.evolution.PinBook.pin",
+      "rust": "evolution::PinBook::pin",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.evolution.PinBook.version",
+      "rust": "evolution::PinBook::version",
+      "class": "called-by-rust",
+      "reason": "evolution::switch_back stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.evolution.Touch.overlaps",
+      "rust": "evolution::Touch::overlaps",
+      "class": "called-by-rust",
+      "reason": "evolution::rebase stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.evolution.advance",
+      "rust": "evolution::advance",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.evolution.check_left_inverse",
+      "rust": "evolution::check_left_inverse",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.kernel.evolution.decide_breaking",
+      "rust": "evolution::decide_breaking",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.evolution.expired_pins",
+      "rust": "evolution::expired_pins",
+      "class": "called-by-rust",
+      "reason": "evolution::decide_breaking stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.evolution.footprints",
+      "rust": "evolution::footprints",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.evolution.rebase",
+      "rust": "evolution::rebase",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.evolution.recode",
+      "rust": "evolution::recode",
+      "class": "called-by-rust",
+      "reason": "evolution::switch_back stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.evolution.switch_back",
+      "rust": "evolution::switch_back",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.kernel.expr.Row.field",
+      "rust": "expr::Row::field",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.Row.system_attribute",
+      "rust": "expr::Row::system_attribute",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.Scopes.ancestor_of",
+      "rust": "expr::Scopes::ancestor_of",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.Scopes.follow",
+      "rust": "expr::Scopes::follow",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.Scopes.has_role",
+      "rust": "expr::Scopes::has_role",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.Scopes.now",
+      "rust": "expr::Scopes::now",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.Scopes.param",
+      "rust": "expr::Scopes::param",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.Scopes.principal",
+      "rust": "expr::Scopes::principal",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.Scopes.record",
+      "rust": "expr::Scopes::record",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.TypeEnv.ancestor_of",
+      "rust": "expr::TypeEnv::ancestor_of",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.TypeEnv.field_shape",
+      "rust": "expr::TypeEnv::field_shape",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.TypeEnv.follow",
+      "rust": "expr::TypeEnv::follow",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.TypeEnv.has_param",
+      "rust": "expr::TypeEnv::has_param",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.TypeEnv.has_role",
+      "rust": "expr::TypeEnv::has_role",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.expr.attribute",
+      "rust": "expr::attribute",
+      "class": "called-by-rust",
+      "reason": "rewrite::rewrite_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.expr.eval",
+      "rust": "expr::eval",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.expr.holds",
+      "rust": "expr::holds",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.expr.missing",
+      "rust": "expr::missing",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.holds.change_of",
+      "rust": "holds::change_of",
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.holds.intent_of",
+      "rust": "holds::intent_of",
+      "class": "called-by-rust",
+      "reason": "transition::refine_needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.holds.is_hold_change",
+      "rust": "holds::is_hold_change",
+      "class": "called-by-rust",
+      "reason": "transition::require_definition_authority stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.holds.needs_of",
+      "rust": "holds::needs_of",
+      "class": "called-by-rust",
+      "reason": "transition::refine_needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.holds.pending_for",
+      "rust": "holds::pending_for",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.holds.problems",
+      "rust": "holds::problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.holds.rule_holding",
+      "rust": "holds::rule_holding",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.intent.Check.fail",
+      "rust": "intent::Check::fail",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.intent.Check.pass",
+      "rust": "intent::Check::pass",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.intent.DomainError.describe",
+      "rust": "intent::DomainError::describe",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.intent.DomainError.new",
+      "rust": "intent::DomainError::new",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.intent.DomainError.with",
+      "rust": "intent::DomainError::with",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.intent.Intent.name",
+      "rust": "intent::Intent::name",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.ledger.Replay.agrees",
+      "rust": "ledger::Replay::agrees",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.ledger.account_id",
+      "rust": "ledger::account_id",
+      "class": "called-by-rust",
+      "reason": "operations::posting_needs_of stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.account_key",
+      "rust": "ledger::account_key",
+      "class": "called-by-rust",
+      "reason": "ledger::header stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.apply",
+      "rust": "ledger::apply",
+      "class": "called-by-rust",
+      "reason": "transition::apply_delta stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.apply_change",
+      "rust": "ledger::apply_change",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.ledger.check_removals",
+      "rust": "ledger::check_removals",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.decide_intent",
+      "rust": "ledger::decide_intent",
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.declaration_problems",
+      "rust": "ledger::declaration_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.ledger.empty_state",
+      "rust": "ledger::empty_state",
+      "class": "called-by-rust",
+      "reason": "ledger::apply stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.intent_needs",
+      "rust": "ledger::intent_needs",
+      "class": "called-by-rust",
+      "reason": "transition::refine_needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.is_ledger_change",
+      "rust": "ledger::is_ledger_change",
+      "class": "called-by-rust",
+      "reason": "transition::require_definition_authority stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.limit_ops",
+      "rust": "ledger::limit_ops",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.limits_of",
+      "rust": "ledger::limits_of",
+      "class": "called-by-rust",
+      "reason": "ledger::post_in stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.period_start",
+      "rust": "ledger::period_start",
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::cutoff stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.post_after",
+      "rust": "ledger::post_after",
+      "class": "called-by-rust",
+      "reason": "operations::Run::post_to_ledger stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.posting_needs",
+      "rust": "ledger::posting_needs",
+      "class": "called-by-rust",
+      "reason": "ledger_transaction::needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.reverse_after",
+      "rust": "ledger::reverse_after",
+      "class": "called-by-rust",
+      "reason": "operations::Run::reverse stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger.schema_change_needs",
+      "rust": "ledger::schema_change_needs",
+      "class": "called-by-rust",
+      "reason": "transition::needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_chain.anchor_refusal",
+      "rust": "ledger_chain::anchor_refusal",
+      "class": "type",
+      "reason": "result: the type strata.kernel.ledger_chain.Refusal is not read back"
+    },
+    {
+      "id": "strata.kernel.ledger_chain.check_journal",
+      "rust": "ledger_chain::check_journal",
+      "class": "type",
+      "reason": "result: the type strata.kernel.ledger_chain.Break is not read back"
+    },
+    {
+      "id": "strata.kernel.ledger_chain.check_state",
+      "rust": "ledger_chain::check_state",
+      "class": "type",
+      "reason": "result: the type strata.kernel.ledger_chain.Break is not read back"
+    },
+    {
+      "id": "strata.kernel.ledger_chain.entry_hash",
+      "rust": "ledger_chain::entry_hash",
+      "class": "called-by-rust",
+      "reason": "ledger_chain::check_journal stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_chain.genesis",
+      "rust": "ledger_chain::genesis",
+      "class": "called-by-rust",
+      "reason": "ledger_chain::check_journal stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_chain.previous_of",
+      "rust": "ledger_chain::previous_of",
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_chain.restore_refusal",
+      "rust": "ledger_chain::restore_refusal",
+      "class": "type",
+      "reason": "result: the type strata.kernel.ledger_chain.Refusal is not read back"
+    },
+    {
+      "id": "strata.kernel.ledger_chain.seal",
+      "rust": "ledger_chain::seal",
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.apply_entry",
+      "rust": "ledger_expiry::apply_entry",
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.cutoff",
+      "rust": "ledger_expiry::cutoff",
+      "class": "called-by-rust",
+      "reason": "transition::refine_needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.decide",
+      "rust": "ledger_expiry::decide",
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.due_accounts",
+      "rust": "ledger_expiry::due_accounts",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.expiry_key",
+      "rust": "ledger_expiry::expiry_key",
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.expiry_of",
+      "rust": "ledger_expiry::expiry_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.header_buckets",
+      "rust": "ledger_expiry::header_buckets",
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.may_expire",
+      "rust": "ledger_expiry::may_expire",
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.needs",
+      "rust": "ledger_expiry::needs",
+      "class": "called-by-rust",
+      "reason": "transition::refine_needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.oldest_bucket",
+      "rust": "ledger_expiry::oldest_bucket",
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::due_accounts stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.shift_periods",
+      "rust": "ledger_expiry::shift_periods",
+      "class": "called-by-rust",
+      "reason": "ledger_expiry::cutoff stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_policy.fields",
+      "rust": "ledger_policy::fields",
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_policy.policy_problems",
+      "rust": "ledger_policy::policy_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.ledger_transaction.approval_refusal",
+      "rust": "ledger_transaction::approval_refusal",
+      "class": "called-by-rust",
+      "reason": "holds::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_transaction.decide",
+      "rust": "ledger_transaction::decide",
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_transaction.leg_key",
+      "rust": "ledger_transaction::leg_key",
+      "class": "called-by-rust",
+      "reason": "ledger_transaction::leg_request stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_transaction.leg_request",
+      "rust": "ledger_transaction::leg_request",
+      "class": "called-by-rust",
+      "reason": "ledger_transaction::reverse_after stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_transaction.max_legs",
+      "rust": "ledger_transaction::max_legs",
+      "class": "called-by-rust",
+      "reason": "ledger_transaction::post_with stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_transaction.needs",
+      "rust": "ledger_transaction::needs",
+      "class": "called-by-rust",
+      "reason": "transition::refine_needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_transaction.post",
+      "rust": "ledger_transaction::post",
+      "class": "called-by-rust",
+      "reason": "operations::Run::post_transaction stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_transaction.reverse_after",
+      "rust": "ledger_transaction::reverse_after",
+      "class": "called-by-rust",
+      "reason": "operations::Run::reverse_transaction stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ledger_transaction.transaction_id",
+      "rust": "ledger_transaction::transaction_id",
+      "class": "called-by-rust",
+      "reason": "ledger_transaction::post_with stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.limits.encoded_len",
+      "rust": "limits::encoded_len",
+      "class": "called-by-rust",
+      "reason": "query_plan::keyable stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.limits.value_problem",
+      "rust": "limits::value_problem",
+      "class": "called-by-rust",
+      "reason": "operations::stage_inputs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.normalise.normalise_fields",
+      "rust": "normalise::normalise_fields",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.normalise.normalised",
+      "rust": "normalise::normalised",
+      "class": "called-by-rust",
+      "reason": "normalise::normalise_fields stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.object_meta.apply",
+      "rust": "object_meta::apply",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.object_meta.deleted_records",
+      "rust": "object_meta::deleted_records",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.object_meta.held_roles",
+      "rust": "object_meta::held_roles",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.object_meta.problems",
+      "rust": "object_meta::problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.object_meta.removal_needs",
+      "rust": "object_meta::removal_needs",
+      "class": "called-by-rust",
+      "reason": "transition::needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.object_meta.removals",
+      "rust": "object_meta::removals",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.operations.PreflightBudget.new",
+      "rust": "operations::PreflightBudget::new",
+      "class": "type",
+      "reason": "result: the type strata.kernel.operations.PreflightBudget is not read back"
+    },
+    {
+      "id": "strata.kernel.operations.PreflightBudget.remaining",
+      "rust": "operations::PreflightBudget::remaining",
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.operations.PreflightBudget is not convertible"
+    },
+    {
+      "id": "strata.kernel.operations.invoke",
+      "rust": "operations::invoke",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.operations.needs",
+      "rust": "operations::needs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.operations.operation_of",
+      "rust": "operations::operation_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.operations.posting_key",
+      "rust": "operations::posting_key",
+      "class": "called-by-rust",
+      "reason": "operations::Run::reverse stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.operations.preflight",
+      "rust": "operations::preflight",
+      "class": "type",
+      "reason": "parameter 7: the type strata.kernel.operations.PreflightBudget is not convertible"
+    },
+    {
+      "id": "strata.kernel.operations.reference_key",
+      "rust": "operations::reference_key",
+      "class": "called-by-rust",
+      "reason": "operations::Run::reverse_transaction stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.operations.refine_needs",
+      "rust": "operations::refine_needs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.operations.reversal_key",
+      "rust": "operations::reversal_key",
+      "class": "called-by-rust",
+      "reason": "operations::Run::reverse_transaction stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.operations.valid_key",
+      "rust": "operations::valid_key",
+      "class": "called-by-rust",
+      "reason": "operations::stage_invoker stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.products.apply",
+      "rust": "products::apply",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.products.exists",
+      "rust": "products::exists",
+      "class": "called-by-rust",
+      "reason": "holds::problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.products.foreign_change",
+      "rust": "products::foreign_change",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.products.get",
+      "rust": "products::get",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.products.is_product_change",
+      "rust": "products::is_product_change",
+      "class": "called-by-rust",
+      "reason": "transition::require_definition_authority stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.products.is_staging_role",
+      "rust": "products::is_staging_role",
+      "class": "called-by-rust",
+      "reason": "transition::change_member stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.products.ledger_limit_id",
+      "rust": "products::ledger_limit_id",
+      "class": "called-by-rust",
+      "reason": "products::touched stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.products.ledger_limit_ref",
+      "rust": "products::ledger_limit_ref",
+      "class": "called-by-rust",
+      "reason": "products::exists stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.products.list",
+      "rust": "products::list",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.products.owner_of",
+      "rust": "products::owner_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.products.problems",
+      "rust": "products::problems",
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.products.touched",
+      "rust": "products::touched",
+      "class": "called-by-rust",
+      "reason": "summary::maintain stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.query_plan.PlanOrder.descending",
+      "rust": "query_plan::PlanOrder::descending",
+      "class": "called-by-rust",
+      "reason": "query_plan::index_need stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.query_plan.QueryPlan.is_scan",
+      "rust": "query_plan::QueryPlan::is_scan",
+      "class": "called-by-rust",
+      "reason": "query_plan::scan_warnings stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.query_plan.chosen_plan",
+      "rust": "query_plan::chosen_plan",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.estimate",
+      "rust": "query_plan::estimate",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.explain_query",
+      "rust": "query_plan::explain_query",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.query_plan.field_stats",
+      "rust": "query_plan::field_stats",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.query_plan.field_stats_of",
+      "rust": "query_plan::field_stats_of",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.query_plan.for_query",
+      "rust": "query_plan::for_query",
+      "class": "called-by-rust",
+      "reason": "query_plan::query_stats stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.query_plan.index_cmp",
+      "rust": "query_plan::index_cmp",
+      "class": "called-by-rust",
+      "reason": "query_plan::pair_page stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.query_plan.index_page",
+      "rust": "query_plan::index_page",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.kernel.query_plan.index_pairs",
+      "rust": "query_plan::index_pairs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.is_after",
+      "rust": "query_plan::is_after",
+      "class": "called-by-rust",
+      "reason": "query_plan::pair_page stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.query_plan.order_value",
+      "rust": "query_plan::order_value",
+      "class": "called-by-rust",
+      "reason": "query_plan::plan_value stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.query_plan.pair_page",
+      "rust": "query_plan::pair_page",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.kernel.query_plan.plan_hint",
+      "rust": "query_plan::plan_hint",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.plan_name",
+      "rust": "query_plan::plan_name",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.plan_query",
+      "rust": "query_plan::plan_query",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.plan_value",
+      "rust": "query_plan::plan_value",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.plan_with_stats",
+      "rust": "query_plan::plan_with_stats",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.query_stats",
+      "rust": "query_plan::query_stats",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.query_plan.read_missing",
+      "rust": "query_plan::read_missing",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.read_missing_with_stats",
+      "rust": "query_plan::read_missing_with_stats",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.read_named_planned",
+      "rust": "query_plan::read_named_planned",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.scan_warnings",
+      "rust": "query_plan::scan_warnings",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.sound_plans",
+      "rust": "query_plan::sound_plans",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.query_plan.stat_key",
+      "rust": "query_plan::stat_key",
+      "class": "called-by-rust",
+      "reason": "query_plan::field_stats stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.query_plan.stat_values",
+      "rust": "query_plan::stat_values",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.query_plan.type_stats",
+      "rust": "query_plan::type_stats",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.query_plan.within",
+      "rust": "query_plan::within",
+      "class": "called-by-rust",
+      "reason": "query_plan::index_page stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.read.audience_needs",
+      "rust": "read::audience_needs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.read.read",
+      "rust": "read::read",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.read.read_needs",
+      "rust": "read::read_needs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.read.read_needs_with_stats",
+      "rust": "read::read_needs_with_stats",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.read.read_with_stats",
+      "rust": "read::read_with_stats",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.read.visible",
+      "rust": "read::visible",
+      "class": "called-by-rust",
+      "reason": "segments::count stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.read.visible_in",
+      "rust": "read::visible_in",
+      "class": "called-by-rust",
+      "reason": "triggers::unreadable stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.retention.cutoff",
+      "rust": "retention::cutoff",
+      "class": "called-by-rust",
+      "reason": "transition::refine_needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.retention.decide",
+      "rust": "retention::decide",
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.retention.due_need",
+      "rust": "retention::due_need",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.retention.due_page",
+      "rust": "retention::due_page",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.retention.ended",
+      "rust": "retention::ended",
+      "class": "called-by-rust",
+      "reason": "retention::due_page stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.retention.needs",
+      "rust": "retention::needs",
+      "class": "called-by-rust",
+      "reason": "transition::needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.retention.start_of",
+      "rust": "retention::start_of",
+      "class": "called-by-rust",
+      "reason": "retention::ended stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rewrite.carry_fields",
+      "rust": "rewrite::carry_fields",
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rewrite.cell_sub",
+      "rust": "rewrite::cell_sub",
+      "class": "called-by-rust",
+      "reason": "rewrite::Sub::var stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rewrite.check",
+      "rust": "rewrite::check",
+      "class": "called-by-rust",
+      "reason": "transition::require_conferrable stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rewrite.is_rewriting",
+      "rust": "rewrite::is_rewriting",
+      "class": "called-by-rust",
+      "reason": "rewrite::rewrite_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rewrite.moved_def",
+      "rust": "rewrite::moved_def",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rewrite.plan_moves",
+      "rust": "rewrite::plan_moves",
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rewrite.rewrite_schema",
+      "rust": "rewrite::rewrite_schema",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.rule_reads.balance",
+      "rust": "rule_reads::balance",
+      "class": "called-by-rust",
+      "reason": "triggers::event_params stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rule_reads.balance_account",
+      "rust": "rule_reads::balance_account",
+      "class": "called-by-rust",
+      "reason": "rule_reads::balance stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rule_reads.setting",
+      "rust": "rule_reads::setting",
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.Lookup.all_of",
+      "rust": "rules::Lookup::all_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.rules.Lookup.by_field",
+      "rust": "rules::Lookup::by_field",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.rules.Lookup.by_fields",
+      "rust": "rules::Lookup::by_fields",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.rules.Lookup.page_of",
+      "rust": "rules::Lookup::page_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.rules.Lookup.record",
+      "rust": "rules::Lookup::record",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.rules.Subject.stored",
+      "rust": "rules::Subject::stored",
+      "class": "type",
+      "reason": "result: the type strata.kernel.rules.Subject is not read back"
+    },
+    {
+      "id": "strata.kernel.rules.Validation.into_result",
+      "rust": "rules::Validation::into_result",
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.assigned_roles",
+      "rust": "rules::assigned_roles",
+      "class": "called-by-rust",
+      "reason": "transition::team_role stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.authorize",
+      "rust": "rules::authorize",
+      "class": "called-by-rust",
+      "reason": "transition::redeem_invitation stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.describe_role_power",
+      "rust": "rules::describe_role_power",
+      "class": "called-by-rust",
+      "reason": "transition::require_powers_held stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.effective_permissions",
+      "rust": "rules::effective_permissions",
+      "class": "called-by-rust",
+      "reason": "rules::authorize_needing stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.holds_any",
+      "rust": "rules::holds_any",
+      "class": "called-by-rust",
+      "reason": "transition::require_capability stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.holds_power",
+      "rust": "rules::holds_power",
+      "class": "called-by-rust",
+      "reason": "transition::require_operation_powers stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.holds_role_power",
+      "rust": "rules::holds_role_power",
+      "class": "called-by-rust",
+      "reason": "transition::require_powers_held stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.may_attempt",
+      "rust": "rules::may_attempt",
+      "class": "called-by-rust",
+      "reason": "transition::create_record stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.may_confer",
+      "rust": "rules::may_confer",
+      "class": "called-by-rust",
+      "reason": "transition::require_conferrable stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.missing_grants",
+      "rust": "rules::missing_grants",
+      "class": "called-by-rust",
+      "reason": "transition::require_operation_powers stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.powers_added",
+      "rust": "rules::powers_added",
+      "class": "called-by-rust",
+      "reason": "transition::require_powers_held stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.role_capabilities",
+      "rust": "rules::role_capabilities",
+      "class": "called-by-rust",
+      "reason": "duties::conflicts stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.roles_of",
+      "rust": "rules::roles_of",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.rules.validate_record",
+      "rust": "rules::validate_record",
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.schema.ObjectAction.action",
+      "rust": "schema::ObjectAction::action",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.ObjectAction.of",
+      "rust": "schema::ObjectAction::of",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.Permission.grants",
+      "rust": "schema::Permission::grants",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.all_invitations",
+      "rust": "schema::TenantSchema::all_invitations",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.all_teams",
+      "rust": "schema::TenantSchema::all_teams",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.genesis",
+      "rust": "schema::TenantSchema::genesis",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.grants_of",
+      "rust": "schema::TenantSchema::grants_of",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.invitation",
+      "rust": "schema::TenantSchema::invitation",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.invitation_mut",
+      "rust": "schema::TenantSchema::invitation_mut",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.problems",
+      "rust": "schema::TenantSchema::problems",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.put_invitation",
+      "rust": "schema::TenantSchema::put_invitation",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.put_team",
+      "rust": "schema::TenantSchema::put_team",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.referrers",
+      "rust": "schema::TenantSchema::referrers",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.set_role_permissions",
+      "rust": "schema::TenantSchema::set_role_permissions",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.team",
+      "rust": "schema::TenantSchema::team",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.TenantSchema.workflows_of",
+      "rust": "schema::TenantSchema::workflows_of",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.WorkflowDef.states",
+      "rust": "schema::WorkflowDef::states",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.schema.normalise_address",
+      "rust": "schema::normalise_address",
+      "class": "called-by-rust",
+      "reason": "transition::redeem_invitation stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.scoped.of",
+      "rust": "scoped::of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.scoped.predicate_problem",
+      "rust": "scoped::predicate_problem",
+      "class": "called-by-rust",
+      "reason": "transition::assign_scoped_role stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.scoped.problems",
+      "rust": "scoped::problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.scoped.without",
+      "rust": "scoped::without",
+      "class": "called-by-rust",
+      "reason": "transition::change_member stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.scoped.without_one",
+      "rust": "scoped::without_one",
+      "class": "called-by-rust",
+      "reason": "transition::revoke_scoped_role stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.search.apply",
+      "rust": "search::apply",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.search.candidates_in",
+      "rust": "search::candidates_in",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.kernel.search.decide",
+      "rust": "search::decide",
+      "class": "called-by-rust",
+      "reason": "search::decide_loaded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.search.field_tokens",
+      "rust": "search::field_tokens",
+      "class": "called-by-rust",
+      "reason": "search::matching_fields stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.search.indexed_fields",
+      "rust": "search::indexed_fields",
+      "class": "called-by-rust",
+      "reason": "search::plan stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.search.matching_fields",
+      "rust": "search::matching_fields",
+      "class": "called-by-rust",
+      "reason": "search::candidates_in stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.search.plan",
+      "rust": "search::plan",
+      "class": "called-by-rust",
+      "reason": "segments::targets stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.search.problems",
+      "rust": "search::problems",
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.search.run",
+      "rust": "search::run",
+      "class": "generic",
+      "reason": "a generic function: Noema exports monomorphic instances"
+    },
+    {
+      "id": "strata.kernel.search.text_like",
+      "rust": "search::text_like",
+      "class": "called-by-rust",
+      "reason": "search::problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.search.tokens_of",
+      "rust": "search::tokens_of",
+      "class": "called-by-rust",
+      "reason": "search::plan stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segment_flow.decide",
+      "rust": "segment_flow::decide",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segment_flow.event_params",
+      "rust": "segment_flow::event_params",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segment_flow.hop_of",
+      "rust": "segment_flow::hop_of",
+      "class": "called-by-rust",
+      "reason": "segment_flow::event_params stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segment_flow.matches",
+      "rust": "segment_flow::matches",
+      "class": "called-by-rust",
+      "reason": "operations::Run::find stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segment_flow.subject_of",
+      "rust": "segment_flow::subject_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.segments.Reads.field_names",
+      "rust": "segments::Reads::field_names",
+      "class": "called-by-rust",
+      "reason": "segments::test_predicate stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.Reads.objects",
+      "rust": "segments::Reads::objects",
+      "class": "called-by-rust",
+      "reason": "segments::definer_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.apply",
+      "rust": "segments::SegmentTables::apply",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.check",
+      "rust": "segments::SegmentTables::check",
+      "class": "called-by-rust",
+      "reason": "segments::SegmentTables::apply stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.events_after",
+      "rust": "segments::SegmentTables::events_after",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.rows",
+      "rust": "segments::SegmentTables::rows",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.analyze",
+      "rust": "segments::analyze",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.changes",
+      "rust": "segments::changes",
+      "class": "called-by-rust",
+      "reason": "transition::touched_objects stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.count",
+      "rust": "segments::count",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.count_plan",
+      "rust": "segments::count_plan",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.decide_targets",
+      "rust": "segments::decide_targets",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.decide_write",
+      "rust": "segments::decide_write",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.define",
+      "rust": "segments::define",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.definer_problems",
+      "rust": "segments::definer_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.draft",
+      "rust": "segments::draft",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.evaluate",
+      "rust": "segments::evaluate",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.evaluate_all",
+      "rust": "segments::evaluate_all",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.holds_capability",
+      "rust": "segments::holds_capability",
+      "class": "called-by-rust",
+      "reason": "segments::suspended stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.indexable",
+      "rust": "segments::indexable",
+      "class": "called-by-rust",
+      "reason": "segments::analyze stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.locate",
+      "rust": "segments::locate",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.segments.may_read_members",
+      "rust": "segments::may_read_members",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.member_visible",
+      "rust": "segments::member_visible",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.members_page",
+      "rust": "segments::members_page",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.needs_for",
+      "rust": "segments::needs_for",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.next_wake",
+      "rust": "segments::next_wake",
+      "class": "called-by-rust",
+      "reason": "segments::evaluate stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.overlay",
+      "rust": "segments::overlay",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.pairs",
+      "rust": "segments::pairs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.person_of",
+      "rust": "segments::person_of",
+      "class": "called-by-rust",
+      "reason": "segments::targets stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.plan_change",
+      "rust": "segments::plan_change",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.preview",
+      "rust": "segments::preview",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.principal_field_problems",
+      "rust": "segments::principal_field_problems",
+      "class": "called-by-rust",
+      "reason": "segments::schema_change_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.reads_of",
+      "rust": "segments::reads_of",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.record_needs",
+      "rust": "segments::record_needs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.schema_change_problems",
+      "rust": "segments::schema_change_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.segment_id_of",
+      "rust": "segments::segment_id_of",
+      "class": "called-by-rust",
+      "reason": "segments::draft stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.stamp",
+      "rust": "segments::stamp",
+      "class": "called-by-rust",
+      "reason": "segments::decide_write stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.segments.suspended",
+      "rust": "segments::suspended",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.targets",
+      "rust": "segments::targets",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.segments.test_predicate",
+      "rust": "segments::test_predicate",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.settings.allowed_problem",
+      "rust": "settings::allowed_problem",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.settings.apply_define",
+      "rust": "settings::apply_define",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.apply_op",
+      "rust": "settings::apply_op",
+      "class": "called-by-rust",
+      "reason": "operations::Run::write_setting stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.apply_remove",
+      "rust": "settings::apply_remove",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.definition",
+      "rust": "settings::definition",
+      "class": "called-by-rust",
+      "reason": "ledger::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.definition_problems",
+      "rust": "settings::definition_problems",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.settings.definition_problems_against",
+      "rust": "settings::definition_problems_against",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.settings.held_revision",
+      "rust": "settings::held_revision",
+      "class": "called-by-rust",
+      "reason": "operations::Run::write_setting stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.is_open",
+      "rust": "settings::is_open",
+      "class": "called-by-rust",
+      "reason": "definitions::setting_write_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.is_setting_change",
+      "rust": "settings::is_setting_change",
+      "class": "called-by-rust",
+      "reason": "transition::require_definition_authority stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.override_key",
+      "rust": "settings::override_key",
+      "class": "called-by-rust",
+      "reason": "settings::override_of stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.override_of",
+      "rust": "settings::override_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.settings.overrides_of",
+      "rust": "settings::overrides_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.settings.platform_definitions",
+      "rust": "settings::platform_definitions",
+      "class": "called-by-rust",
+      "reason": "settings::definition stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.rank",
+      "rust": "settings::rank",
+      "class": "called-by-rust",
+      "reason": "settings::is_open stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.resolve",
+      "rust": "settings::resolve",
+      "class": "called-by-rust",
+      "reason": "rule_reads::setting stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.resolve_with",
+      "rust": "settings::resolve_with",
+      "class": "called-by-rust",
+      "reason": "settings::resolve stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.schema_change_effects",
+      "rust": "settings::schema_change_effects",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.tenant_revision",
+      "rust": "settings::tenant_revision",
+      "class": "called-by-rust",
+      "reason": "settings::write_setting stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.type_problem",
+      "rust": "settings::type_problem",
+      "class": "called-by-rust",
+      "reason": "settings::definition_problems_against stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.view_argument_problem",
+      "rust": "settings::view_argument_problem",
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.settings.write_capability",
+      "rust": "settings::write_capability",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.settings.write_setting",
+      "rust": "settings::write_setting",
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.state.Coverage.covers",
+      "rust": "state::Coverage::covers",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.state.Record.get",
+      "rust": "state::Record::get",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.state.State.absent",
+      "rust": "state::State::absent",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.state.State.complete",
+      "rust": "state::State::complete",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.state.TenantState.record",
+      "rust": "state::TenantState::record",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.state.TenantState.record_count",
+      "rust": "state::TenantState::record_count",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.summary.Declared.key",
+      "rust": "summary::Declared::key",
+      "class": "called-by-rust",
+      "reason": "summary::contribute stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.Recount.add",
+      "rust": "summary::Recount::add",
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.summary.Recount is not convertible"
+    },
+    {
+      "id": "strata.kernel.summary.Recount.finish",
+      "rust": "summary::Recount::finish",
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.summary.Recount is not convertible"
+    },
+    {
+      "id": "strata.kernel.summary.Recount.new",
+      "rust": "summary::Recount::new",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.summary.Recount.object",
+      "rust": "summary::Recount::object",
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.summary.Recount is not convertible"
+    },
+    {
+      "id": "strata.kernel.summary.answer",
+      "rust": "summary::answer",
+      "class": "called-by-rust",
+      "reason": "summary_check::Verify::compare stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.apply",
+      "rust": "summary::apply",
+      "class": "called-by-rust",
+      "reason": "transition::apply_delta stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.bucket_start",
+      "rust": "summary::bucket_start",
+      "class": "called-by-rust",
+      "reason": "summary::group_keys stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.declared",
+      "rust": "summary::declared",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.summary.eligibility",
+      "rust": "summary::eligibility",
+      "class": "called-by-rust",
+      "reason": "summary::maintain stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.group_id",
+      "rust": "summary::group_id",
+      "class": "called-by-rust",
+      "reason": "summary::Recount::finish stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.group_keys",
+      "rust": "summary::group_keys",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.summary.in_audience",
+      "rust": "summary::in_audience",
+      "class": "called-by-rust",
+      "reason": "summary::plan stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.key",
+      "rust": "summary::key",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.maintain",
+      "rust": "summary::maintain",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.summary.merge",
+      "rust": "summary::merge",
+      "class": "called-by-rust",
+      "reason": "summary::apply stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.plan",
+      "rust": "summary::plan",
+      "class": "called-by-rust",
+      "reason": "segments::targets stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.rebuild_op",
+      "rust": "summary::rebuild_op",
+      "class": "called-by-rust",
+      "reason": "summary::maintain stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.schema_change_needs",
+      "rust": "summary::schema_change_needs",
+      "class": "called-by-rust",
+      "reason": "transition::needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.served_groups",
+      "rust": "summary::served_groups",
+      "class": "called-by-rust",
+      "reason": "summary_check::Verify::compare stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.served_key",
+      "rust": "summary::served_key",
+      "class": "called-by-rust",
+      "reason": "summary::plan stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary.value_of",
+      "rust": "summary::value_of",
+      "class": "called-by-rust",
+      "reason": "summary::result_of stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.summary_check.Verify.add",
+      "rust": "summary_check::Verify::add",
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.summary_check.Verify is not convertible"
+    },
+    {
+      "id": "strata.kernel.summary_check.Verify.compare",
+      "rust": "summary_check::Verify::compare",
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.summary_check.Verify is not convertible"
+    },
+    {
+      "id": "strata.kernel.summary_check.Verify.new",
+      "rust": "summary_check::Verify::new",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.templates.apply",
+      "rust": "templates::apply",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.templates.list",
+      "rust": "templates::list",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.templates.problems",
+      "rust": "templates::problems",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.templates.tokens",
+      "rust": "templates::tokens",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.transition.apply_delta",
+      "rust": "transition::apply_delta",
+      "class": "called-by-rust",
+      "reason": "world::World::step stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.transition.assess_changes",
+      "rust": "transition::assess_changes",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.transition.needs",
+      "rust": "transition::needs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.transition.plan_migration",
+      "rust": "transition::plan_migration",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.transition.refine_needs",
+      "rust": "transition::refine_needs",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.transition.transition",
+      "rust": "transition::transition",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.transition.transition_pinned",
+      "rust": "transition::transition_pinned",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    },
+    {
+      "id": "strata.kernel.triggers.after_decision",
+      "rust": "triggers::after_decision",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.triggers.event_params",
+      "rust": "triggers::event_params",
+      "class": "called-by-rust",
+      "reason": "triggers::decide stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.triggers.lost_authority",
+      "rust": "triggers::lost_authority",
+      "class": "called-by-rust",
+      "reason": "triggers::suspend_lost stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.triggers.matches",
+      "rust": "triggers::matches",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.triggers.stamp_definitions",
+      "rust": "triggers::stamp_definitions",
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.types.FieldType.admits",
+      "rust": "types::FieldType::admits",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.types.FieldType.name",
+      "rust": "types::FieldType::name",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.types.FieldType.ref_target",
+      "rust": "types::FieldType::ref_target",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.types.Value.as_str",
+      "rust": "types::Value::as_str",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.types.Value.is_null",
+      "rust": "types::Value::is_null",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.types.Value.kind",
+      "rust": "types::Value::kind",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.types.owner_role",
+      "rust": "types::owner_role",
+      "class": "called-by-rust",
+      "reason": "transition::require_owner_role_kept stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.types.public_role",
+      "rust": "types::public_role",
+      "class": "called-by-rust",
+      "reason": "transition::team_role stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.types.refs_in",
+      "rust": "types::refs_in",
+      "class": "called-by-rust",
+      "reason": "transition::field_needs stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ui.apply",
+      "rust": "ui::apply",
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ui.display_applies",
+      "rust": "ui::display_applies",
+      "class": "called-by-rust",
+      "reason": "ui::presentation_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ui.element",
+      "rust": "ui::element",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.ui.elements",
+      "rust": "ui::elements",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.ui.is_name",
+      "rust": "ui::is_name",
+      "class": "called-by-rust",
+      "reason": "ui::screen_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ui.presentation_of",
+      "rust": "ui::presentation_of",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.kernel.ui.problems",
+      "rust": "ui::problems",
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.ui.route_params",
+      "rust": "ui::route_params",
+      "class": "called-by-rust",
+      "reason": "ui::screen_problems stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.world.SnapshotSource.candidates",
+      "rust": "world::SnapshotSource::candidates",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.world.SnapshotSource.domain",
+      "rust": "world::SnapshotSource::domain",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.world.SnapshotSource.load",
+      "rust": "world::SnapshotSource::load",
+      "class": "trait-impl",
+      "reason": "a trait's method (called through the trait)"
+    },
+    {
+      "id": "strata.kernel.world.World.aggregate",
+      "rust": "world::World::aggregate",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.world.World.read",
+      "rust": "world::World::read",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.world.World.search",
+      "rust": "world::World::search",
+      "class": "planted",
+      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+    },
+    {
+      "id": "strata.kernel.world.World.state",
+      "rust": "world::World::state",
+      "class": "called-by-rust",
+      "reason": "world::World::step stays Rust and calls it"
+    },
+    {
+      "id": "strata.kernel.world.World.step",
+      "rust": "world::World::step",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+    }
+  ],
+  "types": {
+    "strata.kernel.ledger_chain.Break": "a reference inside a value read back (`& 'static str`)",
+    "strata.kernel.ledger_chain.Refusal": "a reference inside a value read back (`& 'static str`)",
+    "strata.kernel.operations.PreflightBudget": "the field `remaining` is private to its module",
+    "strata.kernel.rules.Subject": "a Rust type with a lifetime (it borrows)",
+    "strata.kernel.summary.Recount": "the field `d` is private to its module",
+    "strata.kernel.summary_check.Verify": "the field `query` is private to its module"
+  }
+}

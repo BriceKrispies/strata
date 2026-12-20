@@ -76,6 +76,8 @@ pub mod types;
 pub mod ui;
 pub mod world;
 
+mod nm_bridge;
+
 pub use expr::{CmpOp, Expr, Scope};
 pub use intent::*;
 pub use read::{

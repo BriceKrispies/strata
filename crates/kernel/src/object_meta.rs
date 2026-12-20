@@ -39,20 +39,9 @@ fn object<'a>(
 
 /// Whether `change` is one this module applies.
 pub fn is_object_meta(change: &SchemaChange) -> bool {
-    matches!(
-        change,
-        SchemaChange::SetRetention { .. }
-            | SchemaChange::ClearRetention { .. }
-            | SchemaChange::SetPublication { .. }
-            | SchemaChange::ClearPublication { .. }
-            | SchemaChange::SetLanguageField { .. }
-            | SchemaChange::ClearLanguageField { .. }
-            | SchemaChange::SetTranslationGroup { .. }
-            | SchemaChange::ClearTranslationGroup { .. }
-            | SchemaChange::SetAppendOnly { .. }
-            | SchemaChange::RemoveObject { .. }
-            | SchemaChange::RemoveRole(_)
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_object_meta__is_object_meta(crate::nm_bridge::to(change))
+    }))
 }
 
 /// Apply one change of this module to a working copy and describe it. Setting a declaration

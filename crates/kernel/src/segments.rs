@@ -49,7 +49,6 @@ use crate::types::{
     RecordId, RoleId, SchemaVersion, Scope, StateRevision, TenantId, Timestamp, Value,
 };
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 pub use strata_model_core::types::{
@@ -169,11 +168,9 @@ pub enum BatchScope {
 impl BatchScope {
     /// The key of the continuation within its segment: one continuation a scope.
     pub fn key(&self) -> String {
-        match self {
-            BatchScope::All => "all".to_string(),
-            BatchScope::Referencing { field, record } => format!("ref:{field}:{}", record.0),
-            BatchScope::Due => "due".to_string(),
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__BatchScope__key(crate::nm_bridge::to(self))
+        }))
     }
 }
 
@@ -293,36 +290,20 @@ pub struct SegmentWrite {
 
 impl SegmentWrite {
     pub fn is_empty(&self) -> bool {
-        self.events.is_empty()
-            && self.put_segments.is_empty()
-            && self.remove_segments.is_empty()
-            && self.memberships.is_empty()
-            && self.wakes.is_empty()
-            && self.clear_batches.is_empty()
-            && self.batches.is_empty()
-            && self.erased.is_empty()
-            && self.refresh_skipped.is_empty()
-            && self.published.is_none()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentWrite__is_empty(crate::nm_bridge::to(self))
+        }))
     }
 
     /// Both writes, as one.
     pub fn merge(&mut self, other: SegmentWrite) {
-        for (id, version) in other.expect {
-            self.expect.entry(id).or_insert(version);
-        }
-        self.seen.extend(other.seen);
-        self.events.extend(other.events);
-        self.put_segments.extend(other.put_segments);
-        self.remove_segments.extend(other.remove_segments);
-        self.memberships.extend(other.memberships);
-        self.wakes.extend(other.wakes);
-        self.clear_batches.extend(other.clear_batches);
-        self.batches.extend(other.batches);
-        self.erased.extend(other.erased);
-        self.refresh_skipped.extend(other.refresh_skipped);
-        if other.published.is_some() {
-            self.published = other.published;
-        }
+        let r = crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentWrite__merge(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(&other),
+            )
+        });
+        *self = crate::nm_bridge::of(&r);
     }
 }
 
@@ -357,7 +338,9 @@ pub struct WriteConflict(pub String);
 impl SegmentTables {
     /// The segments, in id order.
     pub fn catalog(&self) -> Vec<Segment> {
-        self.segments.values().cloned().collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentTables__catalog(crate::nm_bridge::to(self))
+        }))
     }
 
     /// The rows of `pairs`.
@@ -514,38 +497,36 @@ impl SegmentTables {
         after: Option<&PrincipalId>,
         limit: usize,
     ) -> Vec<Membership> {
-        self.memberships
-            .iter()
-            .filter(|((s, p), _)| *s == segment && after.is_none_or(|a| p > a))
-            .take(limit)
-            .map(|(_, m)| m.clone())
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentTables__members_after(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(&segment),
+                crate::nm_bridge::to(&after),
+                crate::nm_bridge::to(&limit),
+            )
+        }))
     }
 
     /// Every membership of one person.
     pub fn memberships_of(&self, person: &PrincipalId) -> Vec<Membership> {
-        self.memberships
-            .values()
-            .filter(|m| &m.person == person)
-            .cloned()
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentTables__memberships_of(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(person),
+            )
+        }))
     }
 
     /// The wake rows of one segment due at `at`, earliest first.
     pub fn due(&self, segment: SegmentId, at: Timestamp, limit: usize) -> Vec<Wake> {
-        let mut due: Vec<Wake> = self
-            .wakes
-            .iter()
-            .filter(|((s, _), when)| *s == segment && **when <= at)
-            .map(|((s, p), when)| Wake {
-                segment: *s,
-                person: p.clone(),
-                at: *when,
-            })
-            .collect();
-        due.sort_by(|a, b| (a.at, &a.person).cmp(&(b.at, &b.person)));
-        due.truncate(limit);
-        due
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentTables__due(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(&segment),
+                crate::nm_bridge::to(&at),
+                crate::nm_bridge::to(&limit),
+            )
+        }))
     }
 }
 
@@ -557,17 +538,12 @@ impl SegmentTables {
 /// install gives the same id every time (D-6582). A name-based identifier of the SHA-256 of both,
 /// with the version bits of version 8 and the variant bits of RFC 9562.
 pub fn derive_segment_id(tenant: &TenantId, key: &SegmentKey) -> SegmentId {
-    let mut hasher = Sha256::new();
-    hasher.update(b"strata-segment\0");
-    hasher.update(tenant.as_str().as_bytes());
-    hasher.update(b"\0");
-    hasher.update(key.0.as_bytes());
-    let digest = hasher.finalize();
-    let mut bytes = [0u8; 16];
-    bytes.copy_from_slice(&digest[..16]);
-    bytes[6] = (bytes[6] & 0x0f) | 0x80;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    segment_id_of(bytes)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__derive_segment_id(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(key),
+        )
+    }))
 }
 
 /// A segment-id from its sixteen bytes. The kernel has no uuid dependency of its own, so the id
@@ -1048,20 +1024,15 @@ pub fn from_decl(
     principal_field: Option<FieldId>,
     visible_to_members: bool,
 ) -> Result<Definition, String> {
-    let predicate = expr::parse(decl.predicate.as_str())?;
-    let principal_field = match principal_field {
-        Some(field) => field,
-        None => FieldId::new("principal").map_err(|e| e.to_string())?,
-    };
-    Ok(Definition {
-        id: derive_segment_id(tenant, key),
-        name: decl.name.clone(),
-        subject: decl.subject_type.clone(),
-        predicate,
-        refresh_seconds: decl.refresh_seconds,
-        principal_field,
-        visible_to_members,
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__from_decl(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(key),
+            crate::nm_bridge::to(decl),
+            crate::nm_bridge::to(&principal_field),
+            crate::nm_bridge::to(&visible_to_members),
+        )
+    }))
 }
 
 /// What [`define`] decided.
@@ -1337,18 +1308,14 @@ pub fn remove(
     id: SegmentId,
     ctx: &Context,
 ) -> Result<SegmentWrite, DomainError> {
-    let mut evidence = Vec::new();
-    require_capability(tenant, &ctx.principal, SEGMENTS_DEFINE, &mut evidence)?;
-    let Some(segment) = catalog.iter().find(|s| s.id == id) else {
-        return Err(DomainError::new(
-            ErrorKind::UnknownRecord,
-            format!("no segment {id}"),
-        ));
-    };
-    let mut write = SegmentWrite::default();
-    write.expect.insert(id, Some(segment.version));
-    write.remove_segments.push(id);
-    Ok(write)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__remove(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(&id),
+            crate::nm_bridge::to(ctx),
+        )
+    }))
 }
 
 /// The problems a schema change would give the segments of a tenant (SEG-006): a field a segment
@@ -1615,11 +1582,9 @@ impl Referencing {
     /// The need that names every referrer; a store answers it in record id order and may bound
     /// it to the first [`BATCH`] + 1.
     pub fn need(&self) -> StateNeed {
-        StateNeed::ByField {
-            object: self.object.clone(),
-            field: self.field.clone(),
-            value: Value::Ref(self.record),
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__Referencing__need(crate::nm_bridge::to(self))
+        }))
     }
 }
 
@@ -1982,13 +1947,9 @@ pub fn overlay(state: &State, changed: &[(Option<Arc<Record>>, Option<Arc<Record
 pub fn after_map(
     changed: &[(Option<Arc<Record>>, Option<Arc<Record>>)],
 ) -> BTreeMap<(ObjectTypeId, RecordId), Option<Arc<Record>>> {
-    changed
-        .iter()
-        .filter_map(|(before, after)| {
-            let any = after.as_ref().or(before.as_ref())?;
-            Some(((any.object.clone(), any.id), after.clone()))
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__after_map(crate::nm_bridge::to(changed))
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2220,33 +2181,23 @@ pub enum BatchLoad {
 /// Whether a batch is of the current version of its segment: a batch of a superseded version
 /// writes nothing (SEG-025).
 pub fn batch_current(catalog: &[Segment], batch: &Batch) -> bool {
-    catalog
-        .iter()
-        .any(|s| s.id == batch.segment && s.version == batch.version)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__batch_current(
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(batch),
+        )
+    }))
 }
 
 /// What a batch loads: one more than a batch, so that it knows whether another follows.
 pub fn batch_load(segment: &Segment, batch: &Batch, now: Timestamp) -> BatchLoad {
-    let limit = BATCH as u32 + 1;
-    match &batch.scope {
-        BatchScope::All => BatchLoad::Page {
-            object: segment.subject.clone(),
-            after: batch.after,
-            limit,
-        },
-        BatchScope::Referencing { field, record } => BatchLoad::Referencing {
-            object: segment.subject.clone(),
-            field: field.clone(),
-            record: *record,
-            after: batch.after,
-            limit,
-        },
-        BatchScope::Due => BatchLoad::Due {
-            segment: segment.id,
-            at: now,
-            limit,
-        },
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__batch_load(
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(batch),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// The persons of one batch (CT-297) from what [`batch_load`] loaded: at most [`BATCH`] subject
@@ -2260,61 +2211,15 @@ pub fn batch_targets(
     due: &[Wake],
     now: Timestamp,
 ) -> (Vec<Target>, BatchChange) {
-    let remove = BatchChange::Remove {
-        segment: batch.segment,
-        key: batch.scope.key(),
-    };
-    let Some(segment) = catalog
-        .iter()
-        .find(|s| s.id == batch.segment && s.version == batch.version)
-    else {
-        return (Vec::new(), remove);
-    };
-    let mut out = Vec::new();
-    match &batch.scope {
-        BatchScope::Due => {
-            for wake in due.iter().take(BATCH) {
-                out.push(Target {
-                    segment: segment.id,
-                    person: wake.person.clone(),
-                    locate: Locate::Principal,
-                });
-            }
-            // Due rows are rewritten by the decision, so the next batch starts from the top again.
-            let next = if due.len() > BATCH {
-                BatchChange::Put(Batch {
-                    at: now,
-                    ..batch.clone()
-                })
-            } else {
-                remove
-            };
-            (out, next)
-        }
-        BatchScope::All | BatchScope::Referencing { .. } => {
-            let mut last = None;
-            for record in records.iter().take(BATCH) {
-                last = Some(record.id);
-                if let Some(person) = person_of(record, &segment.principal_field) {
-                    out.push(Target {
-                        segment: segment.id,
-                        person,
-                        locate: Locate::Id(record.id),
-                    });
-                }
-            }
-            let next = if records.len() > BATCH {
-                BatchChange::Put(Batch {
-                    after: last,
-                    at: now,
-                    ..batch.clone()
-                })
-            } else {
-                remove
-            };
-            (out, next)
-        }
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__batch_targets(
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(batch),
+            crate::nm_bridge::to(records),
+            crate::nm_bridge::to(due),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// The continuation a refresh job starts at `now` (SEG-018, SEG-019, SEG-1545): every person for
@@ -2322,38 +2227,24 @@ pub fn batch_targets(
 /// one that is, and nothing for a predicate that does not read the time (SEG-020). A full
 /// refresh does not restart a continuation that already evaluates every person.
 pub fn start_refresh(segment: &Segment, pending: &[Batch], now: Timestamp) -> Option<Batch> {
-    if !segment.time_dependent {
-        return None;
-    }
-    let scope = if segment.indexable {
-        BatchScope::Due
-    } else {
-        BatchScope::All
-    };
-    let running = pending.iter().any(|b| {
-        b.segment == segment.id && b.version == segment.version && b.scope == BatchScope::All
-    });
-    if running {
-        return None;
-    }
-    Some(Batch {
-        segment: segment.id,
-        scope,
-        version: segment.version,
-        after: None,
-        reason: SegmentReason::Refresh,
-        hop: 0,
-        at: now,
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__start_refresh(
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(pending),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// What a refresh for which the daily job quota has no room writes: the time it was skipped, on
 /// the segment, and nothing else; no commit is refused for it (SEG-1544).
 pub fn skip_refresh(segment: &Segment, now: Timestamp) -> SegmentWrite {
-    SegmentWrite {
-        refresh_skipped: vec![(segment.id, now)],
-        ..SegmentWrite::default()
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__skip_refresh(
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// The erasure of a person (SEG-036 to SEG-038, D-5031): every membership of the person removed,
@@ -2367,33 +2258,15 @@ pub fn erase(
     sealed: &PrincipalId,
     occasion: &Occasion,
 ) -> (SegmentWrite, Vec<SegmentMembershipEvent>) {
-    let mut write = SegmentWrite::default();
-    let mut events = Vec::new();
-    for m in memberships.iter().filter(|m| &m.person == person) {
-        write.memberships.push(MembershipChange {
-            segment: m.segment,
-            person: person.clone(),
-            before: Some(m.clone()),
-            after: None,
-        });
-        events.push(SegmentMembershipEvent {
-            segment: m.segment,
-            person: sealed.clone(),
-            direction: SegmentDirection::Exited,
-            reason: SegmentReason::Erasure,
-            version: m.version,
-            revision: occasion.revision,
-            hop: occasion.hop + 1,
-        });
-    }
-    for w in wakes.iter().filter(|w| &w.person == person) {
-        write.wakes.push(WakeChange::Remove {
-            segment: w.segment,
-            person: person.clone(),
-        });
-    }
-    write.erased.push(person.clone());
-    (write, events)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__erase(
+            crate::nm_bridge::to(memberships),
+            crate::nm_bridge::to(wakes),
+            crate::nm_bridge::to(person),
+            crate::nm_bridge::to(sealed),
+            crate::nm_bridge::to(occasion),
+        )
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2637,26 +2510,13 @@ pub fn my_segments(
     caller: &Principal,
     memberships: &[Membership],
 ) -> Result<Vec<SegmentSummary>, DomainError> {
-    let Principal::User(person) = caller else {
-        return Err(DomainError::new(
-            ErrorKind::Unauthorized,
-            format!("{SEGMENTS_READ_OWN} is held by signed-in persons"),
-        ));
-    };
-    let mut out = Vec::new();
-    for m in memberships.iter().filter(|m| &m.person == person) {
-        if let Some(segment) = catalog
-            .iter()
-            .find(|s| s.id == m.segment && s.visible_to_members)
-        {
-            out.push(SegmentSummary {
-                segment: segment.id,
-                name: segment.name.clone(),
-                since: m.since,
-            });
-        }
-    }
-    Ok(out)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__my_segments(
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(caller),
+            crate::nm_bridge::to(memberships),
+        )
+    }))
 }
 
 /// A draft predicate as test and preview take it (CT-293, CT-815), checked as a definition is

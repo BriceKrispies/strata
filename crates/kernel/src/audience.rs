@@ -74,21 +74,18 @@ pub enum AudienceClass {
 impl AudienceClass {
     /// Whether a result may be shared between the readers of the class and stored for them.
     pub fn is_shareable(&self) -> bool {
-        !matches!(self, AudienceClass::Individual(_))
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_audience__AudienceClass__is_shareable(crate::nm_bridge::to(self))
+        }))
     }
 
     /// The class as the part of a copy key that names it, or `None` for a class that is not
     /// shared: nothing is stored under it. Two classes have the same key exactly when they are
     /// equal.
     pub fn key(&self) -> Option<String> {
-        match self {
-            AudienceClass::System => Some("system".to_string()),
-            AudienceClass::Roles(roles) => Some(format!(
-                "roles:{}",
-                serde_json::to_string(roles).unwrap_or_default()
-            )),
-            AudienceClass::Individual(_) => None,
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_audience__AudienceClass__key(crate::nm_bridge::to(self))
+        }))
     }
 }
 

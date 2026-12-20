@@ -60,18 +60,12 @@ pub fn is_rewriting(change: &SchemaChange) -> bool {
 /// The cells a rewriting change creates, which no dependent read before (Lean `newCells`). The
 /// target object type of a move is looked up in `schema`.
 pub fn new_cells(change: &SchemaChange, schema: &TenantSchema) -> Vec<Cell> {
-    match change {
-        SchemaChange::RenameField { object, to, .. } => vec![(object.clone(), to.clone())],
-        SchemaChange::MoveField {
-            object,
-            via,
-            to_field,
-            ..
-        } => reached(schema, object, via)
-            .map(|to| vec![(to, to_field.clone())])
-            .unwrap_or_default(),
-        _ => Vec::new(),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_rewrite__new_cells(
+            crate::nm_bridge::to(change),
+            crate::nm_bridge::to(schema),
+        )
+    }))
 }
 
 /// Where a read of a cell goes under the change (Lean `cellSub`): a renamed field is read under

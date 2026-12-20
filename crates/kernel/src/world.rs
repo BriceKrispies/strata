@@ -2,7 +2,6 @@
 //! one of these; it works from per-tenant snapshots loaded through the storage contract.
 
 use crate::aggregates;
-use crate::canon;
 use crate::intent::{Context, DomainError, Intent, ReadRequest, ReadResult, Transition};
 use crate::search::{self, Candidate, Probe, SearchRequest, SearchResult};
 use crate::state::{State, StateExt, TenantState, TenantStateExt};
@@ -66,12 +65,19 @@ impl World {
 
     /// Stable hash of the whole world.
     pub fn hash(&self) -> String {
-        canon::hash_of(self)
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_world__World__hash(crate::nm_bridge::to(self))
+        }))
     }
 
     /// Stable hash of one tenant, or of its absence.
     pub fn tenant_hash(&self, tenant: &TenantId) -> String {
-        canon::hash_of(&self.tenants.get(tenant))
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_world__World__tenant_hash(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(tenant),
+            )
+        }))
     }
 }
 

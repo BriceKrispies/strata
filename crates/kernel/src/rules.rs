@@ -164,15 +164,9 @@ pub fn assigned_roles(
 /// The principals who hold the `owner` role in effect, directly or through a team (ADM-1081,
 /// ADM-1624): what a path that disables an owner outside the kernel counts.
 pub fn owners_of(tenant: &TenantState) -> BTreeSet<PrincipalId> {
-    let mut candidates: BTreeSet<&PrincipalId> = tenant.members.keys().collect();
-    for team in tenant.schema.all_teams() {
-        candidates.extend(team.members.iter());
-    }
-    candidates
-        .into_iter()
-        .filter(|p| assigned_roles(&tenant.members, &tenant.schema, p).contains(&owner_role()))
-        .cloned()
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_rules__owners_of(crate::nm_bridge::to(tenant))
+    }))
 }
 
 /// The roles a principal holds in a tenant, directly or through a team. Everyone but the
@@ -475,10 +469,12 @@ pub fn role_capabilities(schema: &TenantSchema, role: &RoleId) -> BTreeSet<Strin
 /// capability is never held because of a role's name, only because a role names it. The owner
 /// holds what its own role names, like any role.
 pub fn held_capabilities(tenant: &TenantState, principal: &Principal) -> BTreeSet<String> {
-    roles_of(tenant, principal)
-        .iter()
-        .flat_map(|role| role_capabilities(&tenant.schema, role))
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_rules__held_capabilities(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+        )
+    }))
 }
 
 /// The records a policy condition may read.
