@@ -341,7 +341,10 @@ not change.
   so no operation is instantiated at it, and absent from its result), cannot change the result:
   every instantiation answers the same. The plan generates one companion definition
   (`strata.kernel.nm_inst.<export>`, the definition at `unit`; `swap.py` commits it before the
-  emission, since `noema-emit-app` exports no polymorphic definition) and the Rust passes `()`
+  emission). Finding: `noema-emit-app --export` of a polymorphic definition is not refused; it
+  instantiates the type variables silently (`segment_reference`'s second parameter comes out as
+  `u8`), which is sound only for a parametric definition. The companion makes the instance
+  explicit and the plan checks the parametricity; the emitter should refuse the silent case and the Rust passes `()`
   (`definitions::segment_reference`, `schedule_reference`).
 - **Per-instantiation dispatch (`NmInst`) is not built**: dispatching a generic Rust signature to
   one export per concrete type needs a bound on the type parameter (a trait the instantiations
@@ -350,3 +353,26 @@ not change.
   definition is specialised to `SnapshotSource`, and `strata-storage-api` implements `Source` for
   `StoreSource`). A dictionary-bounded parameter (`T: Ord`, which the skeleton passes as `cmp_t`)
   is refused the same way.
+
+### Findings of the borrowed and generic swap (WG-7259)
+
+- **Counts.** 208 of 578 public functions and methods swapped (189 before). Kept: called by Rust
+  that stays 302 (259), foreign trait 27, type 19 (18), held 14, borrowed result 5 (52), generic 1
+  (17), Noema type 1, rule 1. Of the 52 borrowed results, 13 swap, 33 are called by Rust that
+  stays, `declared_types::lookup` needs `DeclaredType` (private fields: class `type`), and 5 keep
+  a `borrowed:` reason (a slice result: `definitions::step_outputs`; a struct or map holding
+  borrows: `summary::declared`, `templates::list`, `summary::Recount::new`,
+  `summary_check::Verify::new`). Of the 17 generic functions, 4 swap, 12 are called by Rust that
+  stays (the parametric `segment_reference`/`schedule_reference` and the JSON-taking
+  `canon::hash_of`/`canonical_json` among them: their capabilities are built and unit-tested, and
+  a trial emission of the companion `strata.kernel.nm_inst.definitions__segment_reference`
+  committed and emitted), and `search::run` keeps its reason. The new swaps freed 2 more
+  (`query_plan::stat_key`, `field_stats_of`) whose only Rust callers they were.
+- **Nothing newly held.** `kernel_it` (350 tests, 2 new in `tests/bridge_resolution.rs`) runs in
+  49 to 55 s on the shared machine; the same binary before the change ran in 50 s in the same
+  session (the longest tests within noise: `every_sound_plan_and_every_statistics_choice_return_the_scan`
+  19.9 s against 17.5 s). `query_plan::field_stats`/`type_stats` reach `std.array.sort`, which
+  fails at 10001 records in the held scan; no test reaches them at that size.
+- **Struct results that hold borrows** (`TemplateEntry<'a>`, `Declared<'a>`) are the next
+  capability: resolve each reference field of the emitted record as a leaf (`templates::list`
+  would swap; `summary::declared` is called by Rust that stays).

@@ -5,8 +5,8 @@
 //! pairing at the crate's public boundary:
 //!
 //! - **Plan.** Which public functions and methods are swapped: those whose Noema definition is filled
-//!   and reaches no hole, whose Rust signature the bridge can convert (no generics, no closures, no
-//!   borrowed result), whose Rust reaches no planted defect (`planted-bugs`) that a planted Noema
+//!   and reaches no hole, whose Rust signature the bridge can convert (no closures; a borrowed result
+//!   or a generic parameter crosses as module `crossing` says, or names its reason), whose Rust reaches no planted defect (`planted-bugs`) that a planted Noema
 //!   definition does not carry, that is not held (`held.json`, a stopgap), and that no function
 //!   staying Rust calls (rule `boundary-at-the-edge`: Rust that stays Rust never calls into Noema, so a
 //!   value is converted only where a caller outside the crate hands it over). Every public function

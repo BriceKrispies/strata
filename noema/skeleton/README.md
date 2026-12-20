@@ -162,6 +162,15 @@ each Rust type with the Noema type this generator gave it:
   for every type instance of the emission's `interface.txt` (records by `.nl` field name, sums by
   constructor position; a greatest fixed point of the declared types that convert, per direction) and the
   swapped functions' new bodies.
+- Borrowed results and generic parameters (`src/crossing.rs`; `docs/design/noema-swap-in.md`,
+  "Borrowed results and generic parameters"): a borrowed result is read back owned and each
+  borrowed part resolved, by value, against the places (`NmPlaces`) of the arguments its lifetime
+  names, or, for `'static`, the text constants and literals its body names; `impl Into<String>`,
+  `AsRef<str>`, `ToString`, iterator parameters (collected), `T: Serialize` (its JSON tree) and type
+  parameters the Noema definition holds abstract (a companion instance at `unit`,
+  `<prefix>.nm_inst.<export>`, which `swap.py` commits) cross without dispatching on the type. The
+  plan writes each export's `cross`; what cannot cross keeps a precise reason (`borrowed: a slice
+  result`, `borrowed: a struct holding borrows`, a trait-bounded type parameter).
 - `--remove-items FILE LINE..`: removes the items the compiler reports unused after a swap.
 
 The module `nm_bridge` it writes into the crate is skipped when the crate is read.
