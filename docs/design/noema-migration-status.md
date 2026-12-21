@@ -142,3 +142,28 @@ Found since:
   now but about 60 us a character, the `query_plan` reads are 13 to 200 times slower, and
   `from_json` still overflows a 2 MiB thread. `transition` swaps when un-held, and then shows a
   translation defect (`dependencies.impact_between` does not stop its fixpoint early).
+
+## 2026-12-21: translation speed
+
+- Translation-level costs fixed (details, timings and checks in `docs/design/noema-swap-in.md`,
+  "Translation speed"): `dependencies.impact_between` now stops its fixpoint when a pass adds
+  nothing and works on a bound built once per transition (`bound_between`, `impact_over`): the
+  500-query and 500-policy limit tests drop from about 90 s to 2.3 s (held: 0.07 s, 0.19 s).
+  `query_plan.index_page`/`pair_page` sort with `std.array.sort` (they inserted into a set),
+  `Reader.index` pops a stream's front in O(1), `rules.Lookup.page_of` binary-searches the cursor,
+  `segments.evaluate_all` analyses the predicate once per segment, `composite.fold_char` decodes
+  its table entries with `u8`/`u32` primitives.
+- No hold is lifted: every held entry is still more than 3 times its held time (the query reads 35 s
+  to minutes against 0.3 to 20 s; `evaluate_all` 4.5 times; `fold_char` 13.8 s against 0.3 s). The
+  profiles now show only work the Rust does too, at the emitted code's per-operation cost; three
+  emitter costs are recorded for Noema (zero-initialised `case` locals that allocate, `__nm_konst`
+  hashing the constant's name, `Arc`'d sum values).
+- New checks: `noema/core/noema-rev` pins the Noema revision (`72c2f69a`) and every tool refuses
+  another build; `check.py` refuses a sort by insertion into a set; `noema/core/speed.py` is the
+  hold criterion as a gate (per-test times recorded in `noema/core/<crate>/test-times.json`);
+  `noema/core/check_impact.py` checks `impact_between` against a port of the Rust on graphs that
+  reach dependents (the recorded calls all reach nothing).
+- Pre-existing, not from this work: `projections_it`
+  `feed::the_consumer_copy_is_the_store_under_redelivery` fails with the minimal input
+  `[Profile(1), Snapshot, Erase(1), Restore, Pump, Profile(1)]` (a field read back `Null`), also at
+  main `6a0a38a`.

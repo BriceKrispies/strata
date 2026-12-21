@@ -533,3 +533,95 @@ only looked up, never iterated). It is breaking for hosts: emitted text is `Arc<
   quick check.
 - **Counts.** Kernel 208 of 578 (unchanged; 14 held), projections 5 of 20, protocol 3 of 11,
   storage-api 16 of 117, substrate 47 of 109 (1 held), verification 13 of 46 (was 12; 0 held).
+
+## Translation speed
+
+Some swapped functions were far slower than the Rust they replace. Part of that is the emitted code
+(built unoptimised, and its per-operation costs: see *Emitter costs found* below), which Noema's own
+work addresses; part was the translations themselves doing more work than the Rust. This section is
+the second part: each translation-level cost found by profiling (gdb stack samples of the kernel's test
+binary with the held entries un-held), its fix, and the check that now catches its class.
+
+### Fixes
+
+Times are single tests run alone (`--test-threads 1`) on the shared 4-core machine, debug build, the
+held entry swapped; "held" is the same test with the entry held (Rust).
+
+| Definition | Translation cost | Fix | Test: before, after (held) |
+| --- | --- | --- | --- |
+| `dependencies.impact_between` | Ran its fixpoint for `|bound| + 1` passes whatever happened, recomputed every dependent's shared uses on every pass, and looked each dependent of `before` up in `after` (`std.map.get`) for every change. Comparing two `DependentId`s costs about 60 zero-initialised locals in the emitted code. | Loops while a pass grows the set, as the Rust `loop`. Split into `bound_between` (the two graphs merged in one pass in id order, the shared cells, objects and uses intersected once, each use with its index) and `impact_over` (one footprint, by indices: no `DependentId` comparison but a binary search per touched entity). `transition.assess_changes` builds the bound once for all its changes, and builds the working graph once per adaptable change (it built it twice; the Rust once). | `limits::a_schema_of_500_named_queries_is_accepted_and_one_of_501_is_refused`: 92 s (earlier measurement), 2.3 s (0.07 s). The 500 policies test: 90 s, 2.3 s (0.19 s). |
+| `query_plan.index_page`, `pair_page` | Sorted the candidates by inserting them one by one into a set (`std.set.of_array` with a written comparator): quadratic, and it would drop candidates the comparator calls equal. | `std.array.sort` (a stable merge sort, as `sort_by`). | (with the next two) `query_plan::an_index_read_examines_at_most_1600_candidates_and_its_cursor_is_a_position`: 46.9 s, 35.5 s (0.30 s). |
+| `query_plan.Reader.index` | Took a stream's front by slicing the rest of its page (`arrSlice(B, 1, len - 1)`), a copy of up to a page of records per candidate, where the Rust pops a `VecDeque`. | The `Stream` type holds `head`, the index of the buffer's front: taking it is O(1). | as above |
+| `rules.Lookup.page_of` | Read every record of the type (`std.map.values`), filtered those after the cursor, then sliced: O(n) per page. | Binary search for the first id after the cursor in the map's entries, then slice the page: O(log n + page). | as above |
+| `segments.evaluate_all` | `evaluate` analysed the segment's predicate (`reads_of` -> `analyze`) for every record; the Rust does too, but there it costs microseconds. | `evaluate_reading` takes the reads; `evaluate_all` computes them once per segment. | `segments::incremental_membership_equals_a_fresh_evaluation_after_random_changes`: 88 s, 43 s (9.7 s): 4.5 times, still held. |
+| `composite.fold_char` | Decoded each probed table entry's six hex digits with `int` arithmetic over an allocated `std.array.range(0, 6)`. | Six unrolled digits with `u8`/`u32` primitives, compared as `u32`. | `composite::the_fold_is_the_simple_case_fold_of_unicode_16`: 26-28 s (earlier), 13.8 s (0.3 s). The rest is the emitted binary search: `int` indices (`Big`), the per-call constant-table lookup (`__nm_konst` hashes the constant's name), unoptimised. |
+
+Correctness: `check.py kernel` passes; `agree.py` passes for `impact_between`, `impact`,
+`assess_changes`, `evaluate`, `evaluate_all`, `fold_char` and `fold`. `Reader.index`, `read_named`
+and `read_named_with` cannot be replayed (`Lookup` has no `Debug`), and `index_page` and `pair_page`
+have no recorded calls: the query-plan fixes are checked by Strata's own tests only. **Every recorded call of `impact_between` and
+`assess_changes` reaches nothing (the result is the empty set)**, so the agreement check could not
+tell a right fixpoint from a wrong one: `noema/core/check_impact.py` compares the translation with a
+port of the Rust on 60 random graphs with chains and cycles of uses (32 reach a dependent; a seeded
+one-pass fixpoint fails 13 of them). With every hold lifted (an experiment, not committed), the
+whole `kernel_it` but `record_rules_differential` passes against the swapped crate, which runs these
+translations through Strata's own tests (`query_plan::*`, `dependencies::*`, `segments::*`,
+`composite::*`, `limits::*`).
+
+### What is left is the emitted code
+
+After the fixes, the stack samples of the held tests show only work the Rust does too, at the
+emitted code's cost per operation:
+
+- the query reads: the rule language's evaluation of each candidate's filter and read policy
+  (`expr.holds` -> `model_core.tenant_rule_language.eval`) and the `Debug` text `authorize_needing`
+  builds for its checks (as the Rust does);
+- `segments.evaluate_all`: the same evaluation of the segment predicate per record;
+- `transition`: spread over `apply_change`, `plan_migration` and `impact_over`.
+
+**Emitter costs found** (for Noema's emitter work; not changed here): (1) every local of every
+`case` alternative is zero-initialised at function entry, and the zero of a newtype over text
+allocates (`Arc::new(String::new())`): the derived `DependentId` comparison initialises about 60 such
+locals per call, the rule language's `eval` (27 constructors) more; this dominated `impact_between`
+until it stopped comparing ids. (2) `__nm_konst` hashes the constant's name on each use, so
+`fold_char` pays a `HashMap` lookup with string hashing per call. (3) Sum types sit behind an `Arc`, so
+each `std.Ordering` a comparison returns is an allocation.
+
+### Catching the class at design time
+
+- **`check.py` refuses a sort by insertion** (`SORT BY INSERTION`): `std.set.of_array` given a
+  comparator the translation writes. Test: `noema/core/test_check.py` (the old `index_page` is
+  refused).
+- **`noema/core/speed.py`, the hold criterion as a gate.** `speed.py <crate> --record` writes the
+  crate's per-test times with the committed swap (`noema/core/<crate>/test-times.json`); `speed.py
+  <crate>` runs the tests again and fails a test past 3 times its recorded time plus 1 s, and a binary
+  past the binary cap of `scripts/test-tiers.json`. To try a hold: record, remove the entry, swap,
+  run. A record is per machine; on a shared machine the floor absorbs the noise of short tests.
+  Tests: `noema/core/test_speed.py`. Not part of `npm run test:scripts` (the Python tests under
+  `noema/core` are run by hand, as before).
+- A static comparison of each definition's shape with its Rust (loops, collections) was not
+  built: the translation rules map Rust collections to sorted arrays, so most shapes differ by
+  design, and the defects above were each found in one profile. The timing gate catches the effect
+  whatever its shape.
+
+### The pinned Noema revision
+
+`swap.py` fell back silently to `../noema/.lake/build/bin`, where an old branch's build lived, and
+failed with dangling references that said nothing about the build. Now `noema/core/noema-rev` pins
+the Noema revision (master `72c2f69a`), and `check.noema_tool` (used by `check.py`, `agree.py`,
+`swap.py` and the other checks) refuses a `noema-lang` or `noema-emit-app` whose checkout is at
+another revision, has changed Lean sources, or was built before its sources last changed, naming
+the reason. Tests in `test_check.py`. Move the pin and re-run every swap together.
+
+### Gates and a pre-existing failure
+
+With the fixes (kernel 208 swapped, 14 held; storage-api and verification re-swapped, because
+their emissions repeat the changed kernel definitions): `swap.py <crate> --check` passes for all six
+crates; `check.py` passes for kernel, storage_api and verification; the kernel's tests pass
+(`kernel_it` 61.8 s, under its cap), and so do verification's (with `lake`), substrate's,
+storage-api's and protocol's. `projections_it`
+`feed::the_consumer_copy_is_the_store_under_redelivery` fails with the minimal input
+`[Profile(1), Snapshot, Erase(1), Restore, Pump, Profile(1)]`, `redeliver = []`: the consumer's copy
+reads the profile's `name` back as `Null` after an erase and restore. It fails the same way at main
+`6a0a38a`, so it predates this work; it is a defect to trace in the feed's erase/restore design,
+not recorded here as a regression seed.
