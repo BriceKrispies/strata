@@ -357,17 +357,14 @@ pub fn candidates_in<'a>(
     def: &ObjectTypeDef,
     probe: &Probe,
 ) -> Vec<Candidate> {
-    records
-        .filter(|record| probe.after.is_none_or(|after| record.id > after))
-        .filter_map(|record| {
-            let fields = matching_fields(def, record, &probe.fields, &probe.tokens);
-            (!fields.is_empty()).then_some(Candidate {
-                id: record.id,
-                fields,
-            })
-        })
-        .take(probe.limit as usize)
-        .collect()
+    let records: Vec<_> = records.into_iter().collect();
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_search__candidates_in(
+            crate::nm_bridge::to(&records),
+            crate::nm_bridge::to(def),
+            crate::nm_bridge::to(probe),
+        )
+    }))
 }
 
 fn refuse(message: impl Into<String>) -> DomainError {

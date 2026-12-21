@@ -1,5 +1,5 @@
-"""Tests for swap.py's handling of the root manifest: the emitted crates build optimised, like every
-dependency, but for the few UNOPTIMISED names with a reason."""
+"""Tests for swap.py: its handling of the root manifest (the emitted crates build optimised, like every
+dependency, but for the few UNOPTIMISED names with a reason), and its passes to a fixed point."""
 import pathlib
 import re
 import sys
@@ -61,6 +61,39 @@ class Profile(unittest.TestCase):
         star = re.search(r"^\[profile\.dev\.package\.\"\*\"\]\nopt-level = (\d)", manifest, re.M)
         self.assertIsNotNone(star)
         self.assertGreaterEqual(int(star.group(1)), 2)
+
+
+
+class FixedPoint(unittest.TestCase):
+    """swap.main repeats a pass until one changes nothing: a pass's cleanup can leave a function with no
+    Rust caller (World::search swapped left search::candidates_in uncalled), which the next pass swaps."""
+
+    def run_main(self, results, *args):
+        calls = []
+
+        def fake_pass(crate, nl, emit, check_only):
+            calls.append(check_only)
+            return results[len(calls) - 1] if len(calls) <= len(results) else ["x.rs"]
+
+        saved = swap.swap_pass, swap.tool
+        swap.swap_pass, swap.tool = fake_pass, (lambda *a: "noema")
+        try:
+            return swap.main(["kernel", *args]), calls
+        finally:
+            swap.swap_pass, swap.tool = saved
+
+    def test_passes_repeat_until_one_changes_nothing(self):
+        code, calls = self.run_main([["a.rs"], ["search.rs"], []])
+        self.assertEqual((code, calls), (0, [False, False, False]))
+
+    def test_a_swap_with_no_fixed_point_is_refused(self):
+        with self.assertRaises(SystemExit) as e:
+            self.run_main([])
+        self.assertIn("no fixed point", str(e.exception.code))
+
+    def test_check_is_one_pass_that_writes_nothing(self):
+        code, calls = self.run_main([["search.rs"]], "--check")
+        self.assertEqual((code, calls), (1, [True]))
 
 
 if __name__ == "__main__":

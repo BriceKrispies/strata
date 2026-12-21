@@ -844,6 +844,17 @@
       "file": "src/search.rs"
     },
     {
+      "id": "strata.kernel.search.candidates_in",
+      "name": "search__candidates_in",
+      "rust": "search::candidates_in",
+      "file": "src/search.rs",
+      "cross": {
+        "args": {
+          "0": "collect"
+        }
+      }
+    },
+    {
       "id": "strata.kernel.search.entries_of",
       "name": "search__entries_of",
       "rust": "search::entries_of",
@@ -2261,7 +2272,7 @@
       "id": "strata.kernel.intent.DomainError.new",
       "rust": "intent::DomainError::new",
       "class": "called-by-rust",
-      "reason": "search::run stays Rust and calls it"
+      "reason": "rules::insufficient stays Rust and calls it (used through rules::missing_error <- operations::Run::holds <- blocks::render)"
     },
     {
       "id": "strata.kernel.intent.Intent.name",
@@ -3164,16 +3175,10 @@
       "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
-      "id": "strata.kernel.search.candidates_in",
-      "rust": "search::candidates_in",
-      "class": "called-by-rust",
-      "reason": "world::SnapshotSource::candidates stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.search.decide",
       "rust": "search::decide",
       "class": "called-by-rust",
-      "reason": "search::decide_loaded stays Rust and calls it (used through search::run)"
+      "reason": "search::decide_loaded stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.kernel.search.field_tokens",
@@ -3197,19 +3202,13 @@
       "id": "strata.kernel.search.plan",
       "rust": "search::plan",
       "class": "called-by-rust",
-      "reason": "search::run stays Rust and calls it"
+      "reason": "search::run stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.kernel.search.problems",
       "rust": "search::problems",
       "class": "called-by-rust",
       "reason": "schema::TenantSchema::problems stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.search.run",
-      "rust": "search::run",
-      "class": "generic",
-      "reason": "`S: Source` (rule single-impl-bound): its Noema definition is specialised to the crate's one impl, but other crates may implement the trait and an unchanged signature offers no bound to dispatch on, so no export can answer for every `S`"
     },
     {
       "id": "strata.kernel.search.text_like",
@@ -3680,24 +3679,6 @@
       "reason": "ui::screen_problems stays Rust and calls it (used through ui::problems)"
     },
     {
-      "id": "strata.kernel.world.SnapshotSource.candidates",
-      "rust": "world::SnapshotSource::candidates",
-      "class": "type",
-      "reason": "parameter 1: the type strata.kernel.world.SnapshotSource is not convertible"
-    },
-    {
-      "id": "strata.kernel.world.SnapshotSource.domain",
-      "rust": "world::SnapshotSource::domain",
-      "class": "type",
-      "reason": "parameter 1: the type strata.kernel.world.SnapshotSource is not convertible"
-    },
-    {
-      "id": "strata.kernel.world.SnapshotSource.load",
-      "rust": "world::SnapshotSource::load",
-      "class": "type",
-      "reason": "parameter 1: the type strata.kernel.world.SnapshotSource is not convertible"
-    },
-    {
       "id": "strata.kernel.world.World.read",
       "rust": "world::World::read",
       "class": "held",
@@ -3723,8 +3704,7 @@
     "strata.kernel.operations.PreflightBudget": "the field `remaining` is private to its module",
     "strata.kernel.rules.Subject": "a Rust type with a lifetime (it borrows)",
     "strata.kernel.summary.Recount": "the field `d` is private to its module",
-    "strata.kernel.summary_check.Verify": "the field `query` is private to its module",
-    "strata.kernel.world.SnapshotSource": "the type is private to its module"
+    "strata.kernel.summary_check.Verify": "the field `query` is private to its module"
   },
   "planted": [
     {

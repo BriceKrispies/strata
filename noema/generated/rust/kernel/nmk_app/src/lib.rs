@@ -506,6 +506,10 @@ pub fn nm_export_search__SearchCursor__encode(mut a0: Tstrata_kernel_search_Sear
 return k_strata_kernel_search_SearchCursor_encode_8657b833(a0);
 }
 
+pub fn nm_export_search__candidates_in(mut a0: Arc<Vec<Tstrata_types_Record>>, mut a1: Tstrata_types_ObjectTypeDef, mut a2: Tstrata_kernel_search_Probe) -> Arc<Vec<Tstrata_kernel_search_Candidate>> {
+return k_strata_kernel_search_candidates_in_b331c903_u(a0, a1, a2);
+}
+
 pub fn nm_export_search__entries_of(mut a0: Tstrata_types_ObjectTypeDef, mut a1: Tstrata_types_Record) -> Arc<Vec<Tstd_Tuple2_98a2d717>> {
 return k_strata_kernel_search_entries_of_821c06e8_u(a0, a1);
 }

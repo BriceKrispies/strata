@@ -23,10 +23,11 @@
    unchanged); a marked function calls the planted emission while its switch is on. The rewritten files and the bridge are formatted with rustfmt.
 5. Without --check: removes what the swap left unused (the compiler's `dead_code` items, through the
    skeleton's `--remove-items`, and its `unused_imports` suggestions) until `cargo check` of the crate
-   reports no warning.
+   reports no warning. Removing Rust can leave a function with no Rust caller, which may then swap, so
+   steps 1 to 5 repeat until a pass changes nothing (a fixed point; refused after MAX_PASSES).
 
 --check writes nothing: it does steps 1 to 4 into a temporary directory from the committed sources
-and fails if any output differs from what is committed (the swap is idempotent on its own output).
+and fails if any output differs from what is committed (the swap is a fixed point of its own output).
 
 noema-lang and noema-emit-app come from --noema-lang/--emit, $NOEMA_LANG/$NOEMA_EMIT, or
 ../noema/.lake/build/bin beside the Strata checkout, and must be builds of the Noema revision pinned in
@@ -448,21 +449,22 @@ def clean(crate, skel):
     sys.exit("swap: unused items remain after 40 rounds")
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("crate", choices=sorted(CRATES))
-    ap.add_argument("--check", action="store_true", help="fail if the committed swap is stale; write nothing")
-    ap.add_argument("--noema-lang", dest="nl")
-    ap.add_argument("--emit")
-    args = ap.parse_args(argv)
-    nl = tool(args.nl, "NOEMA_LANG", "noema-lang")
-    emit = tool(args.emit, "NOEMA_EMIT", "noema-emit-app")
-    crate_dir = STRATA / CRATES[args.crate][0]
-    target = STRATA / "noema" / "generated" / "rust" / args.crate
+# A pass of the swap removes the Rust it left unused (clean), and that can leave a function with no Rust
+# caller, which rule boundary-at-the-edge then lets swap: World::search swapped made
+# world::SnapshotSource::candidates dead, and with it search::candidates_in swaps. The swap repeats until
+# a pass changes nothing, so its output is a fixed point and --check (one pass) agrees with it.
+MAX_PASSES = 8
+
+
+def swap_pass(crate, nl, emit, check_only):
+    """One pass: plan, emit, bridge and rewrite from the committed sources; the files that differ. With
+    check_only it writes nothing; otherwise it writes them and removes what the swap left unused."""
+    crate_dir = STRATA / CRATES[crate][0]
+    target = STRATA / "noema" / "generated" / "rust" / crate
     with tempfile.TemporaryDirectory() as td:
         scratch = pathlib.Path(td)
-        plan, emitted, bridge, rewritten = build(args.crate, nl, emit, scratch)
-        stale = [f"noema/generated/rust/{args.crate}/{p}" for p in same_tree(emitted, target)]
+        plan, emitted, bridge, rewritten = build(crate, nl, emit, scratch)
+        stale = [f"noema/generated/rust/{crate}/{p}" for p in same_tree(emitted, target)]
         bridge_at = crate_dir / "src" / "nm_bridge.rs"
         if not bridge_at.exists() or not filecmp.cmp(bridge, bridge_at, shallow=False):
             stale.append(str(bridge_at.relative_to(STRATA)))
@@ -477,17 +479,12 @@ def main(argv=None):
             if not filecmp.cmp(p, at, shallow=False):
                 stale.append(str(at.relative_to(STRATA)))
         manifest = STRATA / "Cargo.toml"
-        new_manifest = with_profile(manifest.read_text(), profile_block(args.crate, emitted))
+        new_manifest = with_profile(manifest.read_text(), profile_block(crate, emitted))
         if new_manifest != manifest.read_text():
             stale.append("Cargo.toml")
-        print(f"swap {args.crate}: {len(plan['exports'])} functions swapped, {len(plan['kept'])} public functions stay Rust")
-        if args.check:
-            if stale:
-                print("STALE: " + ", ".join(stale[:20]) + (" .." if len(stale) > 20 else ""))
-                print("run: python3 noema/core/swap.py " + args.crate)
-                return 1
-            print("PASS: the committed swap is current")
-            return 0
+        print(f"swap {crate}: {len(plan['exports'])} functions swapped, {len(plan['kept'])} public functions stay Rust")
+        if check_only or not stale:
+            return stale
         if target.exists():
             shutil.rmtree(target)
         shutil.copytree(emitted, target)
@@ -495,9 +492,33 @@ def main(argv=None):
         manifest.write_text(new_manifest)
         for p in sorted(rewritten.rglob("*.rs")):
             shutil.copyfile(p, crate_dir / p.relative_to(rewritten))
-        clean(args.crate, skeleton_bin())
+        clean(crate, skeleton_bin())
         print(f"written: {len(stale)} files changed")
-    return 0
+        return stale
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("crate", choices=sorted(CRATES))
+    ap.add_argument("--check", action="store_true", help="fail if the committed swap is stale; write nothing")
+    ap.add_argument("--noema-lang", dest="nl")
+    ap.add_argument("--emit")
+    args = ap.parse_args(argv)
+    nl = tool(args.nl, "NOEMA_LANG", "noema-lang")
+    emit = tool(args.emit, "NOEMA_EMIT", "noema-emit-app")
+    if args.check:
+        stale = swap_pass(args.crate, nl, emit, True)
+        if stale:
+            print("STALE: " + ", ".join(stale[:20]) + (" .." if len(stale) > 20 else ""))
+            print("run: python3 noema/core/swap.py " + args.crate)
+            return 1
+        print("PASS: the committed swap is current")
+        return 0
+    for _ in range(MAX_PASSES):
+        if not swap_pass(args.crate, nl, emit, False):
+            print(f"swap {args.crate}: a fixed point (a further pass changes nothing)")
+            return 0
+    sys.exit(f"swap {args.crate}: no fixed point after {MAX_PASSES} passes")
 
 
 if __name__ == "__main__":

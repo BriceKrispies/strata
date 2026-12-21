@@ -112,6 +112,7 @@ export nm_export_rules__held_capabilities = strata.kernel.rules.held_capabilitie
 export nm_export_rules__owners_of = strata.kernel.rules.owners_of
 export nm_export_search__SearchCursor__decode = strata.kernel.search.SearchCursor.decode
 export nm_export_search__SearchCursor__encode = strata.kernel.search.SearchCursor.encode
+export nm_export_search__candidates_in = strata.kernel.search.candidates_in
 export nm_export_search__entries_of = strata.kernel.search.entries_of
 export nm_export_search__is_search = strata.kernel.search.is_search
 export nm_export_segment_flow__decide = strata.kernel.segment_flow.decide
