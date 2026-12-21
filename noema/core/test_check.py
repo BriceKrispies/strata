@@ -115,3 +115,17 @@ class NoemaRevision(unittest.TestCase):
     def test_the_pin_is_one_full_commit_id(self):
         import re
         self.assertRegex(check.pinned_noema_rev(), re.compile(r"^[0-9a-f]{40}$"))
+
+
+class SortsByInsertion(unittest.TestCase):
+    def test_a_set_built_with_a_written_comparator_is_refused(self):
+        text = ("$page(Rs) := app(ref(std.set.elements, [adt(strata.types.Record, [])]), app(app(ref(std.set.of_array, "
+                "[adt(strata.types.Record, [])]), fn(_, A, adt(strata.types.Record, []), [], arrow(adt(strata.types.Record, []), "
+                "[], ordering), fn(_, B, adt(strata.types.Record, []), [], ordering, lit(unit)))), Rs)).\n")
+        found = check.sorts_by_insertion("query_plan.nl", text)
+        self.assertEqual(len(found), 1)
+        self.assertIn("std.array.sort", found[0])
+
+    def test_a_set_of_a_type_with_its_order_passes(self):
+        text = "$ids(Xs) := app(app(ref(std.set.of_array, [str]), cmp(str)), Xs).\n"
+        self.assertEqual(check.sorts_by_insertion("rules.nl", text), [])

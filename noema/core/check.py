@@ -207,6 +207,63 @@ def last_byte_slices(name, text):
     return found
 
 
+_SET_OF_ARRAY = "app(app(ref(std.set.of_array, "
+
+
+def _second_argument(line, at):
+    """The text of the second argument of the term `f(a, b, ..)` that starts at `at`."""
+    depth, quoted, start, args, i = 0, False, line.index("(", at) + 1, [], line.index("(", at) + 1
+    while i < len(line):
+        c = line[i]
+        if quoted:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                quoted = False
+        elif c == '"':
+            quoted = True
+        elif c in "([":
+            depth += 1
+        elif c in ")]":
+            if depth == 0:
+                args.append(line[start:i])
+                break
+            depth -= 1
+        elif c == "," and depth == 0:
+            args.append(line[start:i])
+            start = i + 1
+        i += 1
+    return args[1].strip() if len(args) > 1 else ""
+
+
+def _all(text, needle):
+    at = text.find(needle)
+    while at >= 0:
+        yield at
+        at = text.find(needle, at + 1)
+
+
+def sorts_by_insertion(name, text):
+    """Definitions that sort an array by building a set with a comparator they write
+    (`std.set.elements(std.set.of_array(fn(A, B) .., Xs))`).
+
+    `std.set.of_array` inserts one element at a time into a sorted array, so n elements cost n
+    binary searches and n insertions that move the elements after them: quadratic, where the Rust
+    `sort_by` it translates is O(n log n). It also drops elements its comparator calls equal, which
+    `sort_by` keeps. The query plan's `index_page` and `pair_page` sorted their candidates so, and an
+    index read of 2000 records took minutes (docs/design/noema-swap-in.md, "Translation speed").
+    Sort with `std.array.sort` (stable, like `sort_by`); a set built with `cmp(T)` is a set and is
+    not refused."""
+    found = []
+    for n, line in enumerate(text.splitlines(), 1):
+        # `app(app(ref(std.set.of_array, [T]), C), Xs)`: the inner `app` takes the comparator second.
+        if line.startswith("$") and any(_second_argument(line, at + 4).startswith("fn(")
+                                        for at in _all(line, _SET_OF_ARRAY)):
+            found.append(f"SORT BY INSERTION {name}:{n}: {line.split('(')[0]} sorts with std.set.of_array and a "
+                         "comparator it writes, which is quadratic and drops equal elements; use std.array.sort")
+    return found
+
+
 def dependency_files(crate):
     """The `.nl` files of the crates `crate` depends on (rule dependency-crate): each
     `--with-crate NAME=DIR=PREFIX=NLDIR` in `noema/core/<crate>/skeleton.args`, NLDIR relative to the
@@ -261,7 +318,7 @@ def main(argv=None):
     # A dependency's holes are its own crate's to fill.
     holes = [h for h in re.findall(r"([\w.]+) \[hole:([^\]]*)\]", out) if h[0].startswith(own_prefix(args.crate))]
     refused = [line for line in out.splitlines() if line.startswith("REFUSED")]
-    quoted = [q for f, text in zip(files, texts) if f in own_files for q in quoted_variables(f.name, text) + last_byte_slices(f.name, text)]
+    quoted = [q for f, text in zip(files, texts) if f in own_files for q in quoted_variables(f.name, text) + last_byte_slices(f.name, text) + sorts_by_insertion(f.name, text)]
     for line in quoted:
         print(line)
     for line in refused:
