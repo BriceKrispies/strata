@@ -7,7 +7,6 @@ use nmv_std_array::*;
 use nmv_std_char_cyc_1::*;
 use nmv_std_char_cyc_2::*;
 use nmv_std_char_cyc_3::*;
-use nmv_std_char_cyc_4::*;
 use nmv_std_cmp::*;
 use nmv_std_eq::*;
 use nmv_std_set::*;
@@ -576,7 +575,7 @@ t_390 = __nm_bdec(t_389);
 t_391 = __nm_cat(t_388, &*{t_390});
 t_392 = __nm_cat(t_391, &*{" "});
 t_393 = __nm_cat(t_392, &*{v_380});
-t_394 = __nm_seq(&*{v_381.clone()}, &*{""});
+t_394 = __nm_seq(&*{v_381.as_str()}, &*{""});
 if (t_394) != 0 {
 r_395 = __nm_t3776096e9733584b();
 } else {

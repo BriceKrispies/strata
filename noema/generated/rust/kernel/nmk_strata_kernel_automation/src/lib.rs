@@ -45,17 +45,17 @@ let mut t_5: Big;
 let mut t_6: Big;
 let mut t_7: u64;
 let mut t_8: Arc<String>;
-t_2 = __nm_bofu(((__nm_sblen(&*{x_0.clone()})) as u128));
-t_3 = __nm_bofu(((__nm_sblen(&*{a0.f_0.clone()})) as u128));
+t_2 = __nm_bofu(((__nm_sblen(&*{x_0.as_str()})) as u128));
+t_3 = __nm_bofu(((__nm_sblen(&*{a0.f_0.as_str()})) as u128));
 t_4 = __nm_bofu(((__nm_sblen(&*{x_0})) as u128));
 t_5 = __nm_bsub(t_3, t_4);
-t_6 = __nm_bofu(((__nm_sblen(&*{a0.f_0.clone()})) as u128));
+t_6 = __nm_bofu(((__nm_sblen(&*{a0.f_0.as_str()})) as u128));
 if (((__nm_blt(t_2.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), Big::S(0i64))) | (((__nm_blt(t_6.clone(), t_2.clone())) | (__nm_blt(__nm_bsub(t_6.clone(), t_2.clone()), t_5.clone())))))))) != 0 {
 __nm_fail("strata.kernel.automation.automation_named", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_7 = (((__nm_btos(t_2.clone())) as u64)).wrapping_add(((__nm_btos(t_5.clone())) as u64));
-if ((((((__nm_sbound(&*{a0.f_0.clone()}, ((__nm_btos(t_2.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.f_0.clone()}, t_7)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a0.f_0.as_str()}, ((__nm_btos(t_2.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.f_0.as_str()}, t_7)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.automation.automation_named", &*{"str.slice: not on character boundaries"});
 } else {
 }

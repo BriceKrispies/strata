@@ -6,7 +6,6 @@ use nmv_std::*;
 use nmv_std_array::*;
 use nmv_std_char_cyc_1::*;
 use nmv_std_char_cyc_2::*;
-use nmv_std_char_cyc_3::*;
 use nmv_std_cmp::*;
 use nmv_std_eq::*;
 use nmv_std_f64::*;
@@ -336,7 +335,7 @@ match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_19fb4d02::C0 => {
 let mut t_7: u8;
 let mut r_8: Tstd_Option_19fb4d02;
-t_7 = __nm_seq(&*{t_3.f_0.clone()}, &*{a0.clone()});
+t_7 = __nm_seq(&*{t_3.f_0.as_str()}, &*{a0.as_str()});
 if (t_7) != 0 {
 r_8 = Tstd_Option_19fb4d02 { v: Arc::new(__nm_Tstd_Option_19fb4d02::C1(t_3)) };
 } else {
@@ -381,7 +380,7 @@ break 'l_L_5;
 } else {
 }
 t_2 = t_0[__nm_ix(t_3)].clone();
-t_6 = __nm_bofu(((__nm_slen(&*{t_1.clone()})) as u128));
+t_6 = __nm_bofu(((__nm_slen(&*{t_1.as_str()})) as u128));
 t_7 = Big::S(0i64);
 t_8 = __nm_beq(t_6, t_7);
 if (t_8) != 0 {

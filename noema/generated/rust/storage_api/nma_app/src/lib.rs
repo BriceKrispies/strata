@@ -12,7 +12,6 @@ pub use nma_std_int::*;
 pub use nma_std_set::*;
 pub use nma_std_str_cyc_1::*;
 pub use nma_std_str_cyc_2::*;
-pub use nma_std_str_cyc_3::*;
 pub use nma_std_utf8::*;
 pub use nma_strata_kernel::*;
 pub use nma_strata_storage_api::*;

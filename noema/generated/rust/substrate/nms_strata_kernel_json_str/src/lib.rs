@@ -72,7 +72,7 @@ break 'l_L_4;
 } else {
 }
 t_1 = a0[__nm_ix(t_2)].clone();
-t_5 = __nm_seq(&*{t_0.clone()}, &*{""});
+t_5 = __nm_seq(&*{t_0.as_str()}, &*{""});
 if (t_5) != 0 {
 r_7 = t_1;
 } else {

@@ -7,7 +7,6 @@ use nms_std_array::*;
 use nms_std_char_cyc_1::*;
 use nms_std_char_cyc_2::*;
 use nms_std_char_cyc_3::*;
-use nms_std_char_cyc_4::*;
 use nms_std_cmp::*;
 use nms_std_eq::*;
 use nms_std_set::*;
@@ -70,68 +69,70 @@ pub fn __nm_zero() -> Self { Tstrata_kernel_settings_PlatformLevel { f_0: Tstd_O
 
 pub fn k_std_array_bsearch_be78482c_u(mut a0: Arc<dyn Fn(Tstrata_types_SettingId) -> Arc<dyn Fn(Tstrata_types_SettingId) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_8bd67f02) -> Tstrata_types_SettingId>, mut a2: Arc<Vec<Tstd_Tuple2_8bd67f02>>, mut a3: Tstrata_types_SettingId) -> Big {
 let mut t_0: Big;
-let mut t_1: Big;
-t_0 = Big::S(0i64);
-t_1 = __nm_bofu((((a2.len() as u64)) as u128));
-return k_std_array_bsearch_go_cbd8acdc_u(a0, a1, a2, a3, t_0, t_1);
+let mut t_1: i64;
+let mut t_2: i64;
+t_0 = __nm_bofu((((a2.len() as u64)) as u128));
+if (((__nm_blt(t_0.clone(), Big::S(-9223372036854775808i64))) | (__nm_blt(Big::S(9223372036854775807i64), t_0.clone())))) != 0 {
+__nm_fail("std.array.bsearch", &*{"i64 out of range"});
+} else {
+}
+t_1 = ((__nm_btos(t_0)) as i64);
+t_2 = k_std_array_bsearch_go_cbd8acdc_u(a0, a1, a2, a3, (0u64 as i64), t_1);
+return __nm_bofs(((t_2) as i128));
 }
 
-pub fn k_std_array_bsearch_go_cbd8acdc_u(mut a0: Arc<dyn Fn(Tstrata_types_SettingId) -> Arc<dyn Fn(Tstrata_types_SettingId) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_8bd67f02) -> Tstrata_types_SettingId>, mut a2: Arc<Vec<Tstd_Tuple2_8bd67f02>>, mut a3: Tstrata_types_SettingId, mut a4: Big, mut a5: Big) -> Big {
+pub fn k_std_array_bsearch_go_cbd8acdc_u(mut a0: Arc<dyn Fn(Tstrata_types_SettingId) -> Arc<dyn Fn(Tstrata_types_SettingId) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_8bd67f02) -> Tstrata_types_SettingId>, mut a2: Arc<Vec<Tstd_Tuple2_8bd67f02>>, mut a3: Tstrata_types_SettingId, mut a4: i64, mut a5: i64) -> i64 {
 'l_tail: loop {
 __nm_tick("std.array.bsearch_go");
 let mut t_0: u8;
-let mut r_14: Big;
-t_0 = __nm_ble(a5.clone(), a4.clone());
+let mut r_10: i64;
+t_0 = (((a5) <= (a4)) as u8);
 if (t_0) != 0 {
-let mut t_1: Big;
-let mut t_2: Big;
-t_1 = __nm_bneg(a4);
-t_2 = Big::S(1i64);
-r_14 = __nm_bsub(t_1, t_2);
+let mut t_1: i64;
+t_1 = ((0u64 as i64)).wrapping_sub(a4);
+r_10 = (t_1).wrapping_sub((1u64 as i64));
 } else {
-let mut t_3: Big;
-let mut t_4: Big;
-let mut x_5: Big;
-let mut t_6: Big;
-let mut t_7: Tstd_Tuple2_8bd67f02;
-let mut t_8: Tstrata_types_SettingId;
-let mut t_9: Arc<dyn Fn(Tstrata_types_SettingId) -> Tstd_Ordering>;
-let mut t_10: Tstd_Ordering;
-let mut r_13: Big;
+let mut t_2: i64;
+let mut x_3: i64;
+let mut t_4: Tstd_Tuple2_8bd67f02;
+let mut t_5: Tstrata_types_SettingId;
+let mut t_6: Arc<dyn Fn(Tstrata_types_SettingId) -> Tstd_Ordering>;
+let mut t_7: Tstd_Ordering;
+let mut r_9: i64;
 let mut tcp_a0: Arc<dyn Fn(Tstrata_types_SettingId) -> Arc<dyn Fn(Tstrata_types_SettingId) -> Tstd_Ordering>>;
 let mut tcp_a1: Arc<dyn Fn(Tstd_Tuple2_8bd67f02) -> Tstrata_types_SettingId>;
 let mut tcp_a2: Arc<Vec<Tstd_Tuple2_8bd67f02>>;
 let mut tcp_a3: Tstrata_types_SettingId;
-let mut tcp_a4: Big;
-let mut tcp_a5: Big;
-t_3 = __nm_badd(a4.clone(), a5.clone());
-t_4 = Big::S(2i64);
-if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
+let mut tcp_a4: i64;
+let mut tcp_a5: i64;
+t_2 = (a4).wrapping_add(a5);
+if (((((2u64 as i64)) == ((0u64 as i64))) as u8)) != 0 {
 __nm_fail("std.array.bsearch_go", &*{"division by zero"});
 } else {
 }
-x_5 = __nm_bediv(t_3, t_4);
-t_6 = __nm_bofu((((a2.len() as u64)) as u128));
-if (((__nm_blt(x_5.clone(), Big::S(0i64))) | (__nm_ble(t_6, x_5.clone())))) != 0 {
+if ((((((t_2) == ((9223372036854775808u64 as i64))) as u8)) & (((((2u64 as i64)) == ((18446744073709551615u64 as i64))) as u8)))) != 0 {
+__nm_fail("std.array.bsearch_go", &*{"signed division overflow"});
+} else {
+}
+x_3 = ((t_2) / ((2u64 as i64)));
+if (((((a2.len() as u64)) <= (((x_3) as u64))) as u8)) != 0 {
 __nm_fail("std.array.bsearch_go", &*{"array: out of bounds"});
 } else {
 }
-t_7 = a2[__nm_ix(((__nm_btos(x_5.clone())) as u64))].clone();
-t_8 = (&*(a1.clone()))(t_7);
-t_9 = (&*(a0.clone()))(t_8);
-t_10 = (&*(t_9))(a3.clone());
-{ let __nm_s = t_10;
+t_4 = a2[__nm_ix(((x_3) as u64))].clone();
+t_5 = (&*(a1.clone()))(t_4);
+t_6 = (&*(a0.clone()))(t_5);
+t_7 = (&*(t_6))(a3.clone());
+{ let __nm_s = t_7;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Ordering::C0 => {
-let mut t_11: Big;
-let mut t_12: Big;
-t_11 = Big::S(1i64);
-t_12 = __nm_badd(x_5, t_11);
+let mut t_8: i64;
+t_8 = (x_3).wrapping_add((1u64 as i64));
 tcp_a0 = a0;
 tcp_a1 = a1;
 tcp_a2 = a2;
 tcp_a3 = a3;
-tcp_a4 = t_12;
+tcp_a4 = t_8;
 tcp_a5 = a5;
 a0 = tcp_a0;
 a1 = tcp_a1;
@@ -142,7 +143,7 @@ a5 = tcp_a5;
 continue 'l_tail;
 }
 __nm_Tstd_Ordering::C1 => {
-r_13 = x_5;
+r_9 = x_3;
 }
 __nm_Tstd_Ordering::C2 => {
 tcp_a0 = a0;
@@ -150,7 +151,7 @@ tcp_a1 = a1;
 tcp_a2 = a2;
 tcp_a3 = a3;
 tcp_a4 = a4;
-tcp_a5 = x_5;
+tcp_a5 = x_3;
 a0 = tcp_a0;
 a1 = tcp_a1;
 a2 = tcp_a2;
@@ -164,9 +165,9 @@ __nm_trap();
 }
 }
 }
-r_14 = r_13;
+r_10 = r_9;
 }
-return r_14;
+return r_10;
 }
 }
 
@@ -993,7 +994,7 @@ return r_5;
 pub fn k_strata_kernel_settings_type_problem_e4ffa5bd_u(mut a0: Arc<String>, mut a1: Tstrata_types_Value) -> Tstd_Option_01f6520e {
 let mut t_0: u8;
 let mut r_99: Tstd_Option_01f6520e;
-t_0 = __nm_seq(&*{a0.clone()}, &*{"bool"});
+t_0 = __nm_seq(&*{a0.as_str()}, &*{"bool"});
 if (t_0) != 0 {
 let mut r_7: u8;
 let mut r_19: Tstd_Option_01f6520e;
@@ -1050,7 +1051,7 @@ r_99 = r_19;
 } else {
 let mut t_20: u8;
 let mut r_98: Tstd_Option_01f6520e;
-t_20 = __nm_seq(&*{a0.clone()}, &*{"i64"});
+t_20 = __nm_seq(&*{a0.as_str()}, &*{"i64"});
 if (t_20) != 0 {
 let mut r_27: u8;
 let mut r_39: Tstd_Option_01f6520e;
@@ -1107,7 +1108,7 @@ r_98 = r_39;
 } else {
 let mut t_40: u8;
 let mut r_97: Tstd_Option_01f6520e;
-t_40 = __nm_seq(&*{a0.clone()}, &*{"string"});
+t_40 = __nm_seq(&*{a0.as_str()}, &*{"string"});
 if (t_40) != 0 {
 let mut r_47: u8;
 let mut r_59: Tstd_Option_01f6520e;
@@ -1164,7 +1165,7 @@ r_97 = r_59;
 } else {
 let mut t_60: u8;
 let mut r_96: Tstd_Option_01f6520e;
-t_60 = __nm_seq(&*{a0.clone()}, &*{"timestamp"});
+t_60 = __nm_seq(&*{a0.as_str()}, &*{"timestamp"});
 if (t_60) != 0 {
 let mut r_67: u8;
 let mut r_79: Tstd_Option_01f6520e;
@@ -1307,7 +1308,7 @@ let mut t_4: Arc<String>;
 let mut t_5: Tstrata_types_Check;
 let mut t_6: Arc<Vec<Tstrata_types_Check>>;
 t_0 = __nm_cfff64f15c99268f9();
-t_1 = __nm_cat(__nm_t329b580e2c04af57(), &*{a0.f_0.clone()});
+t_1 = __nm_cat(__nm_t329b580e2c04af57(), &*{a0.f_0.as_str()});
 t_2 = k_strata_kernel_intent_DomainError_new_996df661_u(t_0, t_1);
 t_3 = k_strata_kernel_settings_unknown_setting_dde98487_kf0ae471c();
 t_4 = __nm_cat(__nm_t329b580e2c04af57(), &*{a0.f_0});
@@ -1325,7 +1326,7 @@ pub fn k_strata_kernel_settings_unknown_setting_dde98487_kf0ae471c() -> Arc<Vec<
 pub fn k_strata_kernel_settings_unknown_type_34f4eaeb(mut a0: Arc<String>) -> Arc<String> {
 let mut t_0: u8;
 let mut r_5: Arc<String>;
-t_0 = __nm_seq(&*{a0.clone()}, &*{"f64"});
+t_0 = __nm_seq(&*{a0.as_str()}, &*{"f64"});
 if (t_0) != 0 {
 r_5 = __nm_t431a9f8989153c4c();
 } else {

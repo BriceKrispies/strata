@@ -322,7 +322,7 @@ break 'l_L_23;
 } else {
 }
 t_20 = v_18[__nm_ix(t_21)].clone();
-t_24 = __nm_seq(&*{t_19.clone()}, &*{"("});
+t_24 = __nm_seq(&*{t_19.as_str()}, &*{"("});
 if (t_24) != 0 {
 let mut t_25: Arc<String>;
 t_25 = k_strata_fn_lang_print_cf1bc3af(t_20);
@@ -357,7 +357,7 @@ break 'l_L_34;
 } else {
 }
 t_31 = v_18[__nm_ix(t_32)].clone();
-t_35 = __nm_seq(&*{t_30.clone()}, &*{"("});
+t_35 = __nm_seq(&*{t_30.as_str()}, &*{"("});
 if (t_35) != 0 {
 let mut t_36: Arc<String>;
 t_36 = k_strata_fn_lang_print_cf1bc3af(t_31);
@@ -398,7 +398,7 @@ break 'l_L_46;
 } else {
 }
 t_43 = v_41[__nm_ix(t_44)].clone();
-t_47 = __nm_seq(&*{t_42.clone()}, &*{"("});
+t_47 = __nm_seq(&*{t_42.as_str()}, &*{"("});
 if (t_47) != 0 {
 let mut t_48: Arc<String>;
 t_48 = k_strata_fn_lang_print_cf1bc3af(t_43);
@@ -433,7 +433,7 @@ break 'l_L_57;
 } else {
 }
 t_54 = v_41[__nm_ix(t_55)].clone();
-t_58 = __nm_seq(&*{t_53.clone()}, &*{"("});
+t_58 = __nm_seq(&*{t_53.as_str()}, &*{"("});
 if (t_58) != 0 {
 let mut t_59: Arc<String>;
 t_59 = k_strata_fn_lang_print_cf1bc3af(t_54);
@@ -672,7 +672,7 @@ let mut t_6: u64;
 let mut t_7: u64;
 let mut t_41: Arc<String>;
 t_0 = Big::S(0i64);
-t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_1 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_2 = k_std_array_range_b5e8a0dd_u(t_0, t_1);
 t_3 = k_strata_fn_lang_print_quote_b6867799_k8ce3e43e();
 t_4 = t_3;
@@ -708,12 +708,12 @@ let mut t_30: u8;
 let mut r_37: Arc<String>;
 let mut t_38: Arc<String>;
 let mut t_39: Big;
-t_10 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_10 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 if (((__nm_blt(t_5.clone(), Big::S(0i64))) | (__nm_ble(t_10, t_5.clone())))) != 0 {
 __nm_fail("strata.fn.lang_print_quote", &*{"str.byteAt: index out of range"});
 } else {
 }
-t_11 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_5.clone())) as u64));
+t_11 = __nm_sbat(&*{a0.as_str()}, ((__nm_btos(t_5.clone())) as u64));
 x_12 = __nm_bofu(((t_11) as u128));
 t_13 = Big::S(128i64);
 t_14 = __nm_blt(x_12.clone(), t_13);
@@ -745,17 +745,17 @@ r_21 = r_20;
 x_22 = r_21;
 x_23 = k_std_str_char_at_1cb2f1fd_u(a0.clone(), t_5.clone());
 x_24 = __nm_bofu(((x_23) as u128));
-t_25 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_25 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 if (((__nm_blt(t_5.clone(), Big::S(0i64))) | (((__nm_blt(x_22.clone(), Big::S(0i64))) | (((__nm_blt(t_25.clone(), t_5.clone())) | (__nm_blt(__nm_bsub(t_25.clone(), t_5.clone()), x_22.clone())))))))) != 0 {
 __nm_fail("strata.fn.lang_print_quote", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_26 = (((__nm_btos(t_5.clone())) as u64)).wrapping_add(((__nm_btos(x_22.clone())) as u64));
-if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(t_5.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_26)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a0.as_str()}, ((__nm_btos(t_5.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.as_str()}, t_26)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.fn.lang_print_quote", &*{"str.slice: not on character boundaries"});
 } else {
 }
-x_27 = __nm_sslice(&*{a0.clone()}, ((__nm_btos(t_5.clone())) as u64), ((__nm_btos(x_22.clone())) as u64));
+x_27 = __nm_sslice(&*{a0.as_str()}, ((__nm_btos(t_5.clone())) as u64), ((__nm_btos(x_22.clone())) as u64));
 x_28 = __nm_bofu(((x_23) as u128));
 t_29 = Big::S(39i64);
 t_30 = __nm_beq(x_28.clone(), t_29);
@@ -897,7 +897,7 @@ break 'l_L_18;
 } else {
 }
 t_15 = v_13[__nm_ix(t_16)].clone();
-t_19 = __nm_seq(&*{t_14.clone()}, &*{"["});
+t_19 = __nm_seq(&*{t_14.as_str()}, &*{"["});
 if (t_19) != 0 {
 let mut t_20: Arc<String>;
 t_20 = k_strata_fn_lang_value_print_960ad84b(t_15);

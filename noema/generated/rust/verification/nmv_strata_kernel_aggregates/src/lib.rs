@@ -6,7 +6,6 @@ use nmv_std::*;
 use nmv_std_array::*;
 use nmv_std_char_cyc_1::*;
 use nmv_std_char_cyc_2::*;
-use nmv_std_char_cyc_3::*;
 use nmv_std_cmp::*;
 use nmv_std_eq::*;
 use nmv_std_f64::*;
@@ -112,9 +111,9 @@ let mut t_4: Arc<String>;
 let mut t_5: Arc<String>;
 let mut t_6: Arc<String>;
 t_2 = __nm_cat(a1.clone(), &*{": "});
-t_3 = __nm_cat(t_2, &*{a4.clone()});
+t_3 = __nm_cat(t_2, &*{a4.as_str()});
 t_4 = __nm_cat(t_3, &*{" "});
-t_5 = __nm_cat(t_4, &*{a5.f_0.clone()});
+t_5 = __nm_cat(t_4, &*{a5.f_0.as_str()});
 t_6 = __nm_cat(t_5, &*{" is not a declared field"});
 r_7 = { let mut __t = a0; let __v = t_6; __nm_push("strata.kernel.aggregates.named_field", &mut __t, __v); __t };
 }
@@ -941,7 +940,7 @@ let mut t_313: Arc<String>;
 t_305 = t_284.f_0.f_0.clone();
 t_306 = __nm_cat(__nm_td79b6f1757cf6cb1(), &*{t_305});
 t_307 = __nm_cat(t_306, &*{"."});
-t_308 = __nm_cat(t_307, &*{t_290.f_0.clone()});
+t_308 = __nm_cat(t_307, &*{t_290.f_0.as_str()});
 t_309 = __nm_cat(t_308, &*{": query "});
 t_310 = v_299.f_0.f_0;
 t_311 = __nm_cat(t_309, &*{t_310});
@@ -1161,7 +1160,7 @@ if (t_212) != 0 {
 let mut t_213: Arc<String>;
 let mut t_214: Arc<String>;
 t_213 = __nm_cat(x_71.clone(), &*{": the group fields are both "});
-t_214 = __nm_cat(t_213, &*{v_209.f_0.clone()});
+t_214 = __nm_cat(t_213, &*{v_209.f_0.as_str()});
 r_215 = { let mut __t = x_208; let __v = t_214; __nm_push("strata.kernel.aggregates.problems", &mut __t, __v); __t };
 } else {
 r_215 = x_208;
@@ -1457,7 +1456,7 @@ t_10 = __nm_cat(a1.clone(), &*{": query "});
 t_11 = a3.f_0.f_0.clone();
 t_12 = __nm_cat(t_10, &*{t_11});
 t_13 = __nm_cat(t_12, &*{" has no list parameter "});
-t_14 = __nm_cat(t_13, &*{a3.f_2.clone()});
+t_14 = __nm_cat(t_13, &*{a3.f_2.as_str()});
 t_15 = __nm_cat(t_14, &*{" for the rows"});
 r_16 = { let mut __t = a5; let __v = t_15; __nm_push("strata.kernel.aggregates.row_lookup_problems", &mut __t, __v); __t };
 }
@@ -1511,17 +1510,17 @@ t_28 = __nm_cat(a1.clone(), &*{": query "});
 t_29 = a3.f_0.f_0.clone();
 t_30 = __nm_cat(t_28, &*{t_29});
 t_31 = __nm_cat(t_30, &*{" has no parameter "});
-t_32 = __nm_cat(t_31, &*{t_22.f_0.clone()});
+t_32 = __nm_cat(t_31, &*{t_22.f_0.as_str()});
 r_33 = { let mut __t = t_21; let __v = t_32; __nm_push("strata.kernel.aggregates.row_lookup_problems", &mut __t, __v); __t };
 }
 x_34 = r_33;
-t_35 = __nm_seq(&*{t_22.f_0.clone()}, &*{a3.f_2.clone()});
+t_35 = __nm_seq(&*{t_22.f_0.as_str()}, &*{a3.f_2.as_str()});
 if (t_35) != 0 {
 let mut t_36: Arc<String>;
 let mut t_37: Arc<String>;
 let mut t_38: Arc<String>;
 t_36 = __nm_cat(a1.clone(), &*{": "});
-t_37 = __nm_cat(t_36, &*{a3.f_2.clone()});
+t_37 = __nm_cat(t_36, &*{a3.f_2.as_str()});
 t_38 = __nm_cat(t_37, &*{" is given the rows, not an argument"});
 r_39 = { let mut __t = x_34; let __v = t_38; __nm_push("strata.kernel.aggregates.row_lookup_problems", &mut __t, __v); __t };
 } else {

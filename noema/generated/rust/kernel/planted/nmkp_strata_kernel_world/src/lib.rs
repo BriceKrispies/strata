@@ -6,7 +6,6 @@ use nmkp_std::*;
 use nmkp_std_array::*;
 use nmkp_std_char_cyc_1::*;
 use nmkp_std_char_cyc_2::*;
-use nmkp_std_char_cyc_3::*;
 use nmkp_std_cmp::*;
 use nmkp_std_crypto::*;
 use nmkp_std_eq::*;
@@ -48,14 +47,12 @@ pub fn k_strata_kernel_world_World_aggregate_6bc9652f(mut a0: Tstrata_kernel_wor
 return { let __c0 = a0; (Arc::new(move |_a0: Tstrata_types_AggregateRequest| -> Arc<dyn Fn(Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24> { k_strata_kernel_world_World_aggregate_6bc9652f_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_AggregateRequest) -> Arc<dyn Fn(Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24>>) };
 }
 
-pub fn k_strata_kernel_world_World_aggregate_6bc9652f_l_0(mut cp_5: Tstrata_kernel_world_World, mut a0: Tstrata_types_AggregateRequest) -> Arc<dyn Fn(Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24> {
-return { let __c0 = cp_5; let __c1 = a0; (Arc::new(move |_a0: Tstrata_types_Context| -> Tstrata_types_Result_3a3c1d24 { k_strata_kernel_world_World_aggregate_6bc9652f_l_1(__c0.clone(), __c1.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24>) };
+pub fn k_strata_kernel_world_World_aggregate_6bc9652f_l_0(mut cp_4: Tstrata_kernel_world_World, mut a0: Tstrata_types_AggregateRequest) -> Arc<dyn Fn(Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24> {
+return { let __c0 = cp_4; let __c1 = a0; (Arc::new(move |_a0: Tstrata_types_Context| -> Tstrata_types_Result_3a3c1d24 { k_strata_kernel_world_World_aggregate_6bc9652f_l_1(__c0.clone(), __c1.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24>) };
 }
 
-pub fn k_strata_kernel_world_World_aggregate_6bc9652f_l_1(mut cp_2: Tstrata_kernel_world_World, mut cp_4: Tstrata_types_AggregateRequest, mut a0: Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24 {
-let mut t_3: Tstrata_types_State;
-t_3 = k_strata_kernel_world_World_state_187bb2af_u(cp_2, a0.f_0.clone());
-return k_strata_kernel_aggregates_run_aae142fb_u(t_3, cp_4, a0);
+pub fn k_strata_kernel_world_World_aggregate_6bc9652f_l_1(mut cp_2: Tstrata_kernel_world_World, mut cp_3: Tstrata_types_AggregateRequest, mut a0: Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24 {
+return k_strata_kernel_world_World_aggregate_6bc9652f_u(cp_2, cp_3, a0);
 }
 
 pub fn k_strata_kernel_world_World_aggregate_6bc9652f_u(mut a0: Tstrata_kernel_world_World, mut a1: Tstrata_types_AggregateRequest, mut a2: Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24 {

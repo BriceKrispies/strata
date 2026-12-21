@@ -7,7 +7,6 @@ pub use nms_std_array::*;
 pub use nms_std_char_cyc_1::*;
 pub use nms_std_char_cyc_2::*;
 pub use nms_std_char_cyc_3::*;
-pub use nms_std_char_cyc_4::*;
 pub use nms_std_cmp::*;
 pub use nms_std_crypto::*;
 pub use nms_std_eq::*;

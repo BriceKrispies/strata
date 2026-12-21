@@ -6,7 +6,6 @@ use nmkp_std::*;
 use nmkp_std_array::*;
 use nmkp_std_char_cyc_1::*;
 use nmkp_std_char_cyc_2::*;
-use nmkp_std_char_cyc_3::*;
 use nmkp_std_cmp::*;
 use nmkp_std_eq::*;
 use nmkp_std_f64::*;
@@ -87,11 +86,11 @@ __nm_trap();
 }
 if (r_199) != 0 {
 let mut t_200: Arc<String>;
-t_200 = __nm_cat(__nm_t9ef0d91e454cd8e5(), &*{v_196.f_0.clone()});
+t_200 = __nm_cat(__nm_t9ef0d91e454cd8e5(), &*{v_196.f_0.as_str()});
 r_202 = Tstrata_types_Result_bf59562b { v: Arc::new(__nm_Tstrata_types_Result_bf59562b::C0(t_200)) };
 } else {
 let mut t_201: Arc<String>;
-t_201 = __nm_cat(__nm_t9a15f0fff523dce8(), &*{v_196.f_0.clone()});
+t_201 = __nm_cat(__nm_t9a15f0fff523dce8(), &*{v_196.f_0.as_str()});
 r_202 = Tstrata_types_Result_bf59562b { v: Arc::new(__nm_Tstrata_types_Result_bf59562b::C1(t_201)) };
 }
 { let __nm_s = a0.f_16;
@@ -189,11 +188,11 @@ __nm_trap();
 }
 if (r_225) != 0 {
 let mut t_226: Arc<String>;
-t_226 = __nm_cat(__nm_t88248022c3a384c8(), &*{v_222.f_0.clone()});
+t_226 = __nm_cat(__nm_t88248022c3a384c8(), &*{v_222.f_0.as_str()});
 r_228 = Tstrata_types_Result_bf59562b { v: Arc::new(__nm_Tstrata_types_Result_bf59562b::C0(t_226)) };
 } else {
 let mut t_227: Arc<String>;
-t_227 = __nm_cat(__nm_t28f2848a94a7a70a(), &*{v_222.f_0.clone()});
+t_227 = __nm_cat(__nm_t28f2848a94a7a70a(), &*{v_222.f_0.as_str()});
 r_228 = Tstrata_types_Result_bf59562b { v: Arc::new(__nm_Tstrata_types_Result_bf59562b::C1(t_227)) };
 }
 { let __nm_s = a0.f_17;
@@ -240,7 +239,7 @@ let mut t_244: Tstd_Map_19a9c94d;
 let mut t_245: Tstd_Option_b7b7d024;
 let mut t_246: Tstrata_types_TenantSchema;
 v_238 = __f0.clone();
-t_239 = __nm_cat(__nm_t6b420d60562a73de(), &*{v_238.f_0.clone()});
+t_239 = __nm_cat(__nm_t6b420d60562a73de(), &*{v_238.f_0.as_str()});
 t_240 = Tstrata_types_Result_bf59562b { v: Arc::new(__nm_Tstrata_types_Result_bf59562b::C0(t_239)) };
 t_241 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 { let __nm_s = a0.f_18;
@@ -289,11 +288,11 @@ __nm_trap();
 }
 if (r_250) != 0 {
 let mut t_251: Arc<String>;
-t_251 = __nm_cat(__nm_t219732bcab8c3f1e(), &*{v_247.clone()});
+t_251 = __nm_cat(__nm_t219732bcab8c3f1e(), &*{v_247.as_str()});
 r_253 = Tstrata_types_Result_bf59562b { v: Arc::new(__nm_Tstrata_types_Result_bf59562b::C0(t_251)) };
 } else {
 let mut t_252: Arc<String>;
-t_252 = __nm_cat(__nm_t2960a3e445d356dc(), &*{v_247.clone()});
+t_252 = __nm_cat(__nm_t2960a3e445d356dc(), &*{v_247.as_str()});
 r_253 = Tstrata_types_Result_bf59562b { v: Arc::new(__nm_Tstrata_types_Result_bf59562b::C1(t_252)) };
 }
 { let __nm_s = a0.f_18;
@@ -350,7 +349,7 @@ let mut t_1: Big;
 let mut t_2: u8;
 let mut r_19: u8;
 t_0 = Big::S(64i64);
-t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_1 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_2 = __nm_blt(t_0, t_1);
 if (t_2) != 0 {
 r_19 = 0u8;
@@ -773,14 +772,14 @@ let mut r_56: Arc<Vec<Arc<String>>>;
 let mut t_57: Arc<String>;
 let mut t_58: Arc<String>;
 t_49 = t_35.f_1.f_0.clone();
-t_50 = __nm_seq(&*{t_35.f_0.clone()}, &*{t_49});
+t_50 = __nm_seq(&*{t_35.f_0.as_str()}, &*{t_49});
 t_51 = ((t_50) ^ (1u8));
 if (t_51) != 0 {
 let mut t_52: Arc<String>;
 let mut t_53: Arc<String>;
 let mut t_54: Arc<String>;
 let mut t_55: Arc<String>;
-t_52 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_52 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_53 = t_35.f_1.f_0;
 t_54 = __nm_cat(__nm_tb9b55c5295ad87a5(), &*{t_53});
 t_55 = __nm_cat(t_52, &*{t_54});
@@ -788,7 +787,7 @@ r_56 = { let mut __t = t_34; let __v = t_55; __nm_push("strata.kernel.templates.
 } else {
 r_56 = t_34;
 }
-t_57 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_57 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_58 = __nm_cat(t_57, &*{": the name is lower-case letters, digits and underscores, beginning with a letter"});
 r_67 = { let mut __t = r_56; let __v = t_58; __nm_push("strata.kernel.templates.problems", &mut __t, __v); __t };
 } else {
@@ -797,14 +796,14 @@ let mut t_60: u8;
 let mut t_61: u8;
 let mut r_66: Arc<Vec<Arc<String>>>;
 t_59 = t_35.f_1.f_0.clone();
-t_60 = __nm_seq(&*{t_35.f_0.clone()}, &*{t_59});
+t_60 = __nm_seq(&*{t_35.f_0.as_str()}, &*{t_59});
 t_61 = ((t_60) ^ (1u8));
 if (t_61) != 0 {
 let mut t_62: Arc<String>;
 let mut t_63: Arc<String>;
 let mut t_64: Arc<String>;
 let mut t_65: Arc<String>;
-t_62 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_62 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_63 = t_35.f_1.f_0;
 t_64 = __nm_cat(__nm_tb9b55c5295ad87a5(), &*{t_63});
 t_65 = __nm_cat(t_62, &*{t_64});
@@ -837,14 +836,14 @@ let mut r_79: Arc<Vec<Arc<String>>>;
 let mut t_80: Arc<String>;
 let mut t_81: Arc<String>;
 t_72 = t_35.f_1.f_0.clone();
-t_73 = __nm_seq(&*{t_35.f_0.clone()}, &*{t_72});
+t_73 = __nm_seq(&*{t_35.f_0.as_str()}, &*{t_72});
 t_74 = ((t_73) ^ (1u8));
 if (t_74) != 0 {
 let mut t_75: Arc<String>;
 let mut t_76: Arc<String>;
 let mut t_77: Arc<String>;
 let mut t_78: Arc<String>;
-t_75 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_75 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_76 = t_35.f_1.f_0;
 t_77 = __nm_cat(__nm_tb9b55c5295ad87a5(), &*{t_76});
 t_78 = __nm_cat(t_75, &*{t_77});
@@ -852,7 +851,7 @@ r_79 = { let mut __t = t_34; let __v = t_78; __nm_push("strata.kernel.templates.
 } else {
 r_79 = t_34;
 }
-t_80 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_80 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_81 = __nm_cat(t_80, &*{": the name is lower-case letters, digits and underscores, beginning with a letter"});
 r_90 = { let mut __t = r_79; let __v = t_81; __nm_push("strata.kernel.templates.problems", &mut __t, __v); __t };
 } else {
@@ -861,14 +860,14 @@ let mut t_83: u8;
 let mut t_84: u8;
 let mut r_89: Arc<Vec<Arc<String>>>;
 t_82 = t_35.f_1.f_0.clone();
-t_83 = __nm_seq(&*{t_35.f_0.clone()}, &*{t_82});
+t_83 = __nm_seq(&*{t_35.f_0.as_str()}, &*{t_82});
 t_84 = ((t_83) ^ (1u8));
 if (t_84) != 0 {
 let mut t_85: Arc<String>;
 let mut t_86: Arc<String>;
 let mut t_87: Arc<String>;
 let mut t_88: Arc<String>;
-t_85 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_85 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_86 = t_35.f_1.f_0;
 t_87 = __nm_cat(__nm_tb9b55c5295ad87a5(), &*{t_86});
 t_88 = __nm_cat(t_85, &*{t_87});
@@ -878,7 +877,7 @@ r_89 = t_34;
 }
 r_90 = r_89;
 }
-t_91 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_91 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_92 = __nm_cat(__nm_t2337380ca6577169(), &*{v_68});
 t_93 = __nm_cat(t_91, &*{t_92});
 r_94 = { let mut __t = r_90; let __v = t_93; __nm_push("strata.kernel.templates.problems", &mut __t, __v); __t };
@@ -923,14 +922,14 @@ let mut r_114: Arc<Vec<Arc<String>>>;
 let mut t_115: Arc<String>;
 let mut t_116: Arc<String>;
 t_107 = t_35.f_1.f_0.clone();
-t_108 = __nm_seq(&*{t_35.f_0.clone()}, &*{t_107});
+t_108 = __nm_seq(&*{t_35.f_0.as_str()}, &*{t_107});
 t_109 = ((t_108) ^ (1u8));
 if (t_109) != 0 {
 let mut t_110: Arc<String>;
 let mut t_111: Arc<String>;
 let mut t_112: Arc<String>;
 let mut t_113: Arc<String>;
-t_110 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_110 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_111 = t_35.f_1.f_0;
 t_112 = __nm_cat(__nm_tb9b55c5295ad87a5(), &*{t_111});
 t_113 = __nm_cat(t_110, &*{t_112});
@@ -947,7 +946,7 @@ let mut t_118: u8;
 let mut t_119: u8;
 let mut r_124: Arc<Vec<Arc<String>>>;
 t_117 = t_35.f_1.f_0.clone();
-t_118 = __nm_seq(&*{t_35.f_0.clone()}, &*{t_117});
+t_118 = __nm_seq(&*{t_35.f_0.as_str()}, &*{t_117});
 t_119 = ((t_118) ^ (1u8));
 if (t_119) != 0 {
 let mut t_120: Arc<String>;
@@ -987,14 +986,14 @@ let mut r_137: Arc<Vec<Arc<String>>>;
 let mut t_138: Arc<String>;
 let mut t_139: Arc<String>;
 t_130 = t_35.f_1.f_0.clone();
-t_131 = __nm_seq(&*{t_35.f_0.clone()}, &*{t_130});
+t_131 = __nm_seq(&*{t_35.f_0.as_str()}, &*{t_130});
 t_132 = ((t_131) ^ (1u8));
 if (t_132) != 0 {
 let mut t_133: Arc<String>;
 let mut t_134: Arc<String>;
 let mut t_135: Arc<String>;
 let mut t_136: Arc<String>;
-t_133 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_133 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_134 = t_35.f_1.f_0;
 t_135 = __nm_cat(__nm_tb9b55c5295ad87a5(), &*{t_134});
 t_136 = __nm_cat(t_133, &*{t_135});
@@ -1002,7 +1001,7 @@ r_137 = { let mut __t = t_34; let __v = t_136; __nm_push("strata.kernel.template
 } else {
 r_137 = t_34;
 }
-t_138 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_138 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_139 = __nm_cat(t_138, &*{": the name is lower-case letters, digits and underscores, beginning with a letter"});
 r_148 = { let mut __t = r_137; let __v = t_139; __nm_push("strata.kernel.templates.problems", &mut __t, __v); __t };
 } else {
@@ -1011,14 +1010,14 @@ let mut t_141: u8;
 let mut t_142: u8;
 let mut r_147: Arc<Vec<Arc<String>>>;
 t_140 = t_35.f_1.f_0.clone();
-t_141 = __nm_seq(&*{t_35.f_0.clone()}, &*{t_140});
+t_141 = __nm_seq(&*{t_35.f_0.as_str()}, &*{t_140});
 t_142 = ((t_141) ^ (1u8));
 if (t_142) != 0 {
 let mut t_143: Arc<String>;
 let mut t_144: Arc<String>;
 let mut t_145: Arc<String>;
 let mut t_146: Arc<String>;
-t_143 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.clone()});
+t_143 = __nm_cat(__nm_tf9a2250d97ac7e33(), &*{t_35.f_0.as_str()});
 t_144 = t_35.f_1.f_0;
 t_145 = __nm_cat(__nm_tb9b55c5295ad87a5(), &*{t_144});
 t_146 = __nm_cat(t_143, &*{t_145});
@@ -1480,7 +1479,7 @@ let mut t_7: Arc<String>;
 let mut t_8: Arc<String>;
 let mut t_9: Arc<String>;
 let mut t_10: Arc<String>;
-t_7 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.clone()});
+t_7 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.as_str()});
 t_8 = __nm_cat(a1.clone(), &*{t_7});
 t_9 = __nm_cat(__nm_tea547912a86acf91(), &*{a3.f_0});
 t_10 = __nm_cat(t_8, &*{t_9});
@@ -1488,7 +1487,7 @@ r_11 = { let mut __t = a6; let __v = t_10; __nm_push("strata.kernel.templates.te
 } else {
 r_11 = a6;
 }
-t_12 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.clone()});
+t_12 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.as_str()});
 t_13 = __nm_cat(a1.clone(), &*{t_12});
 t_14 = __nm_cat(t_13, &*{": the id is lower-case letters, digits and underscores, beginning with a letter"});
 r_22 = { let mut __t = r_11; let __v = t_14; __nm_push("strata.kernel.templates.template_problems", &mut __t, __v); __t };
@@ -1503,7 +1502,7 @@ let mut t_17: Arc<String>;
 let mut t_18: Arc<String>;
 let mut t_19: Arc<String>;
 let mut t_20: Arc<String>;
-t_17 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.clone()});
+t_17 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.as_str()});
 t_18 = __nm_cat(a1.clone(), &*{t_17});
 t_19 = __nm_cat(__nm_tea547912a86acf91(), &*{a3.f_0});
 t_20 = __nm_cat(t_18, &*{t_19});
@@ -1543,7 +1542,7 @@ let mut t_28: Arc<String>;
 let mut t_29: Arc<String>;
 let mut t_30: Arc<String>;
 let mut t_31: Arc<String>;
-t_28 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.clone()});
+t_28 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.as_str()});
 t_29 = __nm_cat(a1.clone(), &*{t_28});
 t_30 = __nm_cat(__nm_tea547912a86acf91(), &*{a3.f_0});
 t_31 = __nm_cat(t_29, &*{t_30});
@@ -1551,7 +1550,7 @@ r_32 = { let mut __t = a6; let __v = t_31; __nm_push("strata.kernel.templates.te
 } else {
 r_32 = a6;
 }
-t_33 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.clone()});
+t_33 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.as_str()});
 t_34 = __nm_cat(a1.clone(), &*{t_33});
 t_35 = __nm_cat(t_34, &*{": the id is lower-case letters, digits and underscores, beginning with a letter"});
 r_43 = { let mut __t = r_32; let __v = t_35; __nm_push("strata.kernel.templates.template_problems", &mut __t, __v); __t };
@@ -1566,7 +1565,7 @@ let mut t_38: Arc<String>;
 let mut t_39: Arc<String>;
 let mut t_40: Arc<String>;
 let mut t_41: Arc<String>;
-t_38 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.clone()});
+t_38 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.as_str()});
 t_39 = __nm_cat(a1.clone(), &*{t_38});
 t_40 = __nm_cat(__nm_tea547912a86acf91(), &*{a3.f_0});
 t_41 = __nm_cat(t_39, &*{t_40});
@@ -1576,7 +1575,7 @@ r_42 = a6;
 }
 r_43 = r_42;
 }
-t_44 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.clone()});
+t_44 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.as_str()});
 t_45 = __nm_cat(a1.clone(), &*{t_44});
 t_46 = __nm_cat(__nm_ta7ce2e9ba5625416(), &*{v_23});
 t_47 = __nm_cat(a4.f_0, &*{t_46});
@@ -1604,7 +1603,7 @@ break 'l_L_55;
 } else {
 }
 t_52 = x_0.f_0[__nm_ix(t_53)].clone();
-t_56 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.clone()});
+t_56 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.as_str()});
 t_57 = __nm_cat(a1.clone(), &*{t_56});
 t_58 = __nm_cat(__nm_t5b4b58ddc3900132(), &*{t_52});
 t_59 = __nm_cat(t_57, &*{t_58});
@@ -1649,7 +1648,7 @@ let mut t_70: Arc<String>;
 let mut t_71: Arc<String>;
 let mut t_72: Arc<String>;
 let mut t_73: Arc<String>;
-t_69 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.clone()});
+t_69 = __nm_cat(__nm_ta7a8b0483a5d94ed(), &*{a2.f_0.as_str()});
 t_70 = __nm_cat(a1.clone(), &*{t_69});
 t_71 = __nm_cat(t_61, &*{", which the tenant does not define"});
 t_72 = __nm_cat(__nm_t9ae3c0aa3af3cb0d(), &*{t_71});

@@ -15,7 +15,6 @@ nmv_std_array = { path = "../nmv_std_array" }
 nmv_std_char_cyc_1 = { path = "../nmv_std_char_cyc_1" }
 nmv_std_char_cyc_2 = { path = "../nmv_std_char_cyc_2" }
 nmv_std_char_cyc_3 = { path = "../nmv_std_char_cyc_3" }
-nmv_std_char_cyc_4 = { path = "../nmv_std_char_cyc_4" }
 nmv_std_cmp = { path = "../nmv_std_cmp" }
 nmv_std_eq = { path = "../nmv_std_eq" }
 nmv_std_set = { path = "../nmv_std_set" }

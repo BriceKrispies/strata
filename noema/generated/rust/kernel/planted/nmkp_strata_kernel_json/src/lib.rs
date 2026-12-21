@@ -640,7 +640,7 @@ let mut t_3: Arc<Vec<u8>>;
 let mut t_5: u64;
 let mut t_6: u64;
 t_0 = Big::S(0i64);
-t_1 = __nm_bofu(((__nm_sblen(&*{a1.clone()})) as u128));
+t_1 = __nm_bofu(((__nm_sblen(&*{a1.as_str()})) as u128));
 t_2 = k_std_array_range_b5e8a0dd_u(t_0, t_1);
 t_3 = a0;
 t_5 = 0u64;
@@ -657,12 +657,12 @@ break 'l_L_7;
 } else {
 }
 t_4 = t_2[__nm_ix(t_5)].clone();
-t_8 = __nm_bofu(((__nm_sblen(&*{a1.clone()})) as u128));
+t_8 = __nm_bofu(((__nm_sblen(&*{a1.as_str()})) as u128));
 if (((__nm_blt(t_4.clone(), Big::S(0i64))) | (__nm_ble(t_8, t_4.clone())))) != 0 {
 __nm_fail("strata.kernel.json.escape_to", &*{"str.byteAt: index out of range"});
 } else {
 }
-x_9 = __nm_sbat(&*{a1.clone()}, ((__nm_btos(t_4)) as u64));
+x_9 = __nm_sbat(&*{a1.as_str()}, ((__nm_btos(t_4)) as u64));
 t_10 = (((x_9) == (34u8)) as u8);
 if (t_10) != 0 {
 let mut t_11: Arc<Vec<u8>>;
@@ -1092,7 +1092,7 @@ break 'l_L_4;
 } else {
 }
 t_1 = a0[__nm_ix(t_2)].clone();
-t_5 = __nm_seq(&*{t_0.clone()}, &*{""});
+t_5 = __nm_seq(&*{t_0.as_str()}, &*{""});
 if (t_5) != 0 {
 r_7 = t_1;
 } else {

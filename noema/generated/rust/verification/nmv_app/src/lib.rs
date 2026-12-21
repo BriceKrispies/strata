@@ -7,7 +7,6 @@ pub use nmv_std_array::*;
 pub use nmv_std_char_cyc_1::*;
 pub use nmv_std_char_cyc_2::*;
 pub use nmv_std_char_cyc_3::*;
-pub use nmv_std_char_cyc_4::*;
 pub use nmv_std_cmp::*;
 pub use nmv_std_crypto::*;
 pub use nmv_std_eq::*;

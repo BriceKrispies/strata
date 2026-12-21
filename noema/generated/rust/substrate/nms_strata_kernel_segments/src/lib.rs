@@ -7,7 +7,6 @@ use nms_std_array::*;
 use nms_std_char_cyc_1::*;
 use nms_std_char_cyc_2::*;
 use nms_std_char_cyc_3::*;
-use nms_std_char_cyc_4::*;
 use nms_std_cmp::*;
 use nms_std_crypto::*;
 use nms_std_eq::*;
@@ -497,7 +496,7 @@ let mut t_72: Arc<String>;
 let mut t_73: Arc<String>;
 let mut t_74: Arc<String>;
 let mut t_75: Arc<Vec<Arc<String>>>;
-t_72 = __nm_cat(__nm_t65e27d27df0983a1(), &*{a1.f_0.clone()});
+t_72 = __nm_cat(__nm_t65e27d27df0983a1(), &*{a1.f_0.as_str()});
 t_73 = __nm_cat(t_72, &*{"."});
 t_74 = __nm_cat(t_73, &*{t_56});
 t_75 = { let mut __t = t_55.f_1; let __v = t_74; __nm_push("strata.kernel.segments.analyze", &mut __t, __v); __t };
@@ -756,7 +755,7 @@ let mut t_126: Arc<String>;
 let mut t_127: Arc<String>;
 let mut t_128: Arc<String>;
 let mut t_129: Arc<Vec<Arc<String>>>;
-t_126 = __nm_cat(__nm_t65e27d27df0983a1(), &*{v_106.f_0.clone()});
+t_126 = __nm_cat(__nm_t65e27d27df0983a1(), &*{v_106.f_0.as_str()});
 t_127 = __nm_cat(t_126, &*{"."});
 t_128 = __nm_cat(t_127, &*{t_116});
 t_129 = { let mut __t = t_115.f_1; let __v = t_128; __nm_push("strata.kernel.segments.analyze", &mut __t, __v); __t };
@@ -769,7 +768,7 @@ let mut t_132: Arc<String>;
 let mut t_133: Arc<String>;
 let mut t_134: Arc<String>;
 let mut t_135: Arc<Vec<Arc<String>>>;
-t_132 = __nm_cat(__nm_t65e27d27df0983a1(), &*{v_106.f_0.clone()});
+t_132 = __nm_cat(__nm_t65e27d27df0983a1(), &*{v_106.f_0.as_str()});
 t_133 = __nm_cat(t_132, &*{"."});
 t_134 = __nm_cat(t_133, &*{t_116});
 t_135 = { let mut __t = t_115.f_1; let __v = t_134; __nm_push("strata.kernel.segments.analyze", &mut __t, __v); __t };
@@ -1068,7 +1067,7 @@ let mut x_82: Arc<String>;
 let mut t_83: Tstrata_types_Uuid;
 t_0 = k_strata_kernel_segments_derive_segment_id_5a47b808_u_k85908dc7();
 x_1 = k_std_unicode_encode_7dd1ca56(t_0);
-t_2 = __nm_cat(__nm_tf04213134e2030ff(), &*{x_1.clone()});
+t_2 = __nm_cat(__nm_tf04213134e2030ff(), &*{x_1.as_str()});
 t_3 = __nm_cat(t_2, &*{a0.f_0});
 t_4 = __nm_cat(t_3, &*{x_1});
 t_5 = __nm_cat(t_4, &*{a1.f_0});
@@ -1150,72 +1149,72 @@ x_48 = t_24;
 x_49 = k_std_unicode_encode_7dd1ca56(x_48);
 t_50 = Big::S(0i64);
 t_51 = Big::S(8i64);
-t_52 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_52 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_50.clone(), Big::S(0i64))) | (((__nm_blt(t_51.clone(), Big::S(0i64))) | (((__nm_blt(t_52.clone(), t_50.clone())) | (__nm_blt(__nm_bsub(t_52.clone(), t_50.clone()), t_51.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_53 = (((__nm_btos(t_50.clone())) as u64)).wrapping_add(((__nm_btos(t_51.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_50.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_53)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_50.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_53)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_54 = __nm_sslice(&*{x_49.clone()}, ((__nm_btos(t_50)) as u64), ((__nm_btos(t_51)) as u64));
+t_54 = __nm_sslice(&*{x_49.as_str()}, ((__nm_btos(t_50)) as u64), ((__nm_btos(t_51)) as u64));
 t_55 = __nm_cat(t_54, &*{"-"});
 t_56 = Big::S(8i64);
 t_57 = Big::S(4i64);
-t_58 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_58 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_56.clone(), Big::S(0i64))) | (((__nm_blt(t_57.clone(), Big::S(0i64))) | (((__nm_blt(t_58.clone(), t_56.clone())) | (__nm_blt(__nm_bsub(t_58.clone(), t_56.clone()), t_57.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_59 = (((__nm_btos(t_56.clone())) as u64)).wrapping_add(((__nm_btos(t_57.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_56.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_59)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_56.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_59)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_60 = __nm_sslice(&*{x_49.clone()}, ((__nm_btos(t_56)) as u64), ((__nm_btos(t_57)) as u64));
+t_60 = __nm_sslice(&*{x_49.as_str()}, ((__nm_btos(t_56)) as u64), ((__nm_btos(t_57)) as u64));
 t_61 = __nm_cat(t_55, &*{t_60});
 t_62 = __nm_cat(t_61, &*{"-"});
 t_63 = Big::S(12i64);
 t_64 = Big::S(4i64);
-t_65 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_65 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_63.clone(), Big::S(0i64))) | (((__nm_blt(t_64.clone(), Big::S(0i64))) | (((__nm_blt(t_65.clone(), t_63.clone())) | (__nm_blt(__nm_bsub(t_65.clone(), t_63.clone()), t_64.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_66 = (((__nm_btos(t_63.clone())) as u64)).wrapping_add(((__nm_btos(t_64.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_63.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_66)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_63.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_66)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_67 = __nm_sslice(&*{x_49.clone()}, ((__nm_btos(t_63)) as u64), ((__nm_btos(t_64)) as u64));
+t_67 = __nm_sslice(&*{x_49.as_str()}, ((__nm_btos(t_63)) as u64), ((__nm_btos(t_64)) as u64));
 t_68 = __nm_cat(t_62, &*{t_67});
 t_69 = __nm_cat(t_68, &*{"-"});
 t_70 = Big::S(16i64);
 t_71 = Big::S(4i64);
-t_72 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_72 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_70.clone(), Big::S(0i64))) | (((__nm_blt(t_71.clone(), Big::S(0i64))) | (((__nm_blt(t_72.clone(), t_70.clone())) | (__nm_blt(__nm_bsub(t_72.clone(), t_70.clone()), t_71.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_73 = (((__nm_btos(t_70.clone())) as u64)).wrapping_add(((__nm_btos(t_71.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_70.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_73)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_70.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_73)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_74 = __nm_sslice(&*{x_49.clone()}, ((__nm_btos(t_70)) as u64), ((__nm_btos(t_71)) as u64));
+t_74 = __nm_sslice(&*{x_49.as_str()}, ((__nm_btos(t_70)) as u64), ((__nm_btos(t_71)) as u64));
 t_75 = __nm_cat(t_69, &*{t_74});
 t_76 = __nm_cat(t_75, &*{"-"});
 t_77 = Big::S(20i64);
 t_78 = Big::S(12i64);
-t_79 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_79 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_77.clone(), Big::S(0i64))) | (((__nm_blt(t_78.clone(), Big::S(0i64))) | (((__nm_blt(t_79.clone(), t_77.clone())) | (__nm_blt(__nm_bsub(t_79.clone(), t_77.clone()), t_78.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_80 = (((__nm_btos(t_77.clone())) as u64)).wrapping_add(((__nm_btos(t_78.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_77.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_80)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_77.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_80)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }
@@ -1844,7 +1843,7 @@ x_30 = v_29.f_0;
 t_31 = __nm_c947d714529e2378c();
 t_32 = __nm_cat(__nm_t108b92c986470008(), &*{a2.f_1});
 t_33 = __nm_cat(t_32, &*{" show what its predicate reads of "});
-t_34 = __nm_cat(t_33, &*{x_30.clone()});
+t_34 = __nm_cat(t_33, &*{x_30.as_str()});
 t_35 = __nm_cat(t_34, &*{", which the reader may not read in full"});
 t_36 = k_strata_kernel_intent_DomainError_new_996df661_u(t_31, t_35);
 t_37 = __nm_cat(__nm_t0bf40e7f8f914d04(), &*{x_30});
@@ -2350,7 +2349,7 @@ let mut t_3: Arc<String>;
 let mut t_4: Tstrata_types_Check;
 let mut t_5: Arc<Vec<Tstrata_types_Check>>;
 t_1 = k_strata_kernel_segments_require_capabilit_8ed3c02f_u_keb8d085b();
-t_2 = __nm_cat(__nm_td68e4e1d3e082c7b(), &*{a2.clone()});
+t_2 = __nm_cat(__nm_td68e4e1d3e082c7b(), &*{a2.as_str()});
 t_3 = __nm_cat(__nm_tceca383562981771(), &*{a2});
 t_4 = k_strata_kernel_intent_Check_pass_7f0fbc71_u(t_2, t_3);
 t_5 = { let mut __t = a3; let __v = t_4; __nm_push("strata.kernel.segments.require_capability", &mut __t, __v); __t };
@@ -2370,15 +2369,15 @@ let mut t_16: Arc<String>;
 let mut t_17: Tstrata_types_Check;
 let mut t_18: Arc<Vec<Tstrata_types_Check>>;
 t_6 = __nm_c947d714529e2378c();
-t_7 = __nm_cat(__nm_t4d9e824754946dcf(), &*{a2.clone()});
+t_7 = __nm_cat(__nm_t4d9e824754946dcf(), &*{a2.as_str()});
 t_8 = k_strata_kernel_intent_DomainError_new_996df661_u(t_6, t_7);
-t_9 = __nm_cat(__nm_td68e4e1d3e082c7b(), &*{a2.clone()});
-t_10 = __nm_cat(__nm_t7ccc4af310d9da2b(), &*{a2.clone()});
+t_9 = __nm_cat(__nm_td68e4e1d3e082c7b(), &*{a2.as_str()});
+t_10 = __nm_cat(__nm_t7ccc4af310d9da2b(), &*{a2.as_str()});
 t_11 = k_strata_kernel_intent_Check_fail_a37ca752_u(t_9, t_10);
 t_12 = { let mut __t = a3.clone(); let __v = t_11; __nm_push("strata.kernel.segments.require_capability", &mut __t, __v); __t };
 t_13 = k_strata_kernel_intent_DomainError_with_f1ef788b_u(t_8, t_12);
 t_14 = Tstrata_types_Result_bf6b37d9 { v: Arc::new(__nm_Tstrata_types_Result_bf6b37d9::C1(t_13)) };
-t_15 = __nm_cat(__nm_td68e4e1d3e082c7b(), &*{a2.clone()});
+t_15 = __nm_cat(__nm_td68e4e1d3e082c7b(), &*{a2.as_str()});
 t_16 = __nm_cat(__nm_t7ccc4af310d9da2b(), &*{a2});
 t_17 = k_strata_kernel_intent_Check_fail_a37ca752_u(t_15, t_16);
 t_18 = { let mut __t = a3; let __v = t_17; __nm_push("strata.kernel.segments.require_capability", &mut __t, __v); __t };

@@ -6,7 +6,6 @@ use nmv_std::*;
 use nmv_std_array::*;
 use nmv_std_char_cyc_1::*;
 use nmv_std_char_cyc_2::*;
-use nmv_std_char_cyc_3::*;
 use nmv_std_cmp::*;
 use nmv_std_eq::*;
 use nmv_std_set::*;
@@ -222,7 +221,7 @@ let mut t_14: u8;
 let mut r_17: Tstd_Map_53439446;
 v_12 = __f0;
 x_13 = k_strata_kernel_normalise_normalised_62985096_u(v_9, v_12.clone());
-t_14 = __nm_seq(&*{x_13.clone()}, &*{v_12});
+t_14 = __nm_seq(&*{x_13.as_str()}, &*{v_12});
 if (t_14) != 0 {
 r_17 = t_1;
 } else {

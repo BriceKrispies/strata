@@ -7,7 +7,6 @@ use nms_std_array::*;
 use nms_std_char_cyc_1::*;
 use nms_std_char_cyc_2::*;
 use nms_std_char_cyc_3::*;
-use nms_std_char_cyc_4::*;
 use nms_std_cmp::*;
 use nms_std_eq::*;
 use nms_std_set::*;
@@ -67,7 +66,7 @@ match &*__nm_s.v {
 __nm_Tstd_Option_ac72a09a::C0 => {
 let mut t_7: u8;
 let mut r_8: Tstd_Option_ac72a09a;
-t_7 = __nm_seq(&*{t_3.clone()}, &*{a0.clone()});
+t_7 = __nm_seq(&*{t_3.as_str()}, &*{a0.as_str()});
 if (t_7) != 0 {
 r_8 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_3)) };
 } else {
@@ -132,7 +131,7 @@ match &*__nm_s.v {
 __nm_Tstd_Option_ac72a09a::C0 => {
 let mut t_9: u8;
 let mut r_10: Tstd_Option_ac72a09a;
-t_9 = __nm_seq(&*{t_5.clone()}, &*{v_2.clone()});
+t_9 = __nm_seq(&*{t_5.as_str()}, &*{v_2.as_str()});
 if (t_9) != 0 {
 r_10 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_5)) };
 } else {

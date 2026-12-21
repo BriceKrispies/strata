@@ -6,7 +6,6 @@ use nmv_std::*;
 use nmv_std_array::*;
 use nmv_std_char_cyc_1::*;
 use nmv_std_char_cyc_2::*;
-use nmv_std_char_cyc_3::*;
 use nmv_std_cmp::*;
 use nmv_std_crypto::*;
 use nmv_std_eq::*;
@@ -74,7 +73,7 @@ let mut x_82: Arc<String>;
 let mut t_83: Tstrata_types_Uuid;
 t_0 = k_strata_kernel_segments_derive_segment_id_5a47b808_u_k85908dc7();
 x_1 = k_std_unicode_encode_7dd1ca56(t_0);
-t_2 = __nm_cat(__nm_tf04213134e2030ff(), &*{x_1.clone()});
+t_2 = __nm_cat(__nm_tf04213134e2030ff(), &*{x_1.as_str()});
 t_3 = __nm_cat(t_2, &*{a0.f_0});
 t_4 = __nm_cat(t_3, &*{x_1});
 t_5 = __nm_cat(t_4, &*{a1.f_0});
@@ -156,72 +155,72 @@ x_48 = t_24;
 x_49 = k_std_unicode_encode_7dd1ca56(x_48);
 t_50 = Big::S(0i64);
 t_51 = Big::S(8i64);
-t_52 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_52 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_50.clone(), Big::S(0i64))) | (((__nm_blt(t_51.clone(), Big::S(0i64))) | (((__nm_blt(t_52.clone(), t_50.clone())) | (__nm_blt(__nm_bsub(t_52.clone(), t_50.clone()), t_51.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_53 = (((__nm_btos(t_50.clone())) as u64)).wrapping_add(((__nm_btos(t_51.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_50.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_53)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_50.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_53)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_54 = __nm_sslice(&*{x_49.clone()}, ((__nm_btos(t_50)) as u64), ((__nm_btos(t_51)) as u64));
+t_54 = __nm_sslice(&*{x_49.as_str()}, ((__nm_btos(t_50)) as u64), ((__nm_btos(t_51)) as u64));
 t_55 = __nm_cat(t_54, &*{"-"});
 t_56 = Big::S(8i64);
 t_57 = Big::S(4i64);
-t_58 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_58 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_56.clone(), Big::S(0i64))) | (((__nm_blt(t_57.clone(), Big::S(0i64))) | (((__nm_blt(t_58.clone(), t_56.clone())) | (__nm_blt(__nm_bsub(t_58.clone(), t_56.clone()), t_57.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_59 = (((__nm_btos(t_56.clone())) as u64)).wrapping_add(((__nm_btos(t_57.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_56.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_59)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_56.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_59)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_60 = __nm_sslice(&*{x_49.clone()}, ((__nm_btos(t_56)) as u64), ((__nm_btos(t_57)) as u64));
+t_60 = __nm_sslice(&*{x_49.as_str()}, ((__nm_btos(t_56)) as u64), ((__nm_btos(t_57)) as u64));
 t_61 = __nm_cat(t_55, &*{t_60});
 t_62 = __nm_cat(t_61, &*{"-"});
 t_63 = Big::S(12i64);
 t_64 = Big::S(4i64);
-t_65 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_65 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_63.clone(), Big::S(0i64))) | (((__nm_blt(t_64.clone(), Big::S(0i64))) | (((__nm_blt(t_65.clone(), t_63.clone())) | (__nm_blt(__nm_bsub(t_65.clone(), t_63.clone()), t_64.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_66 = (((__nm_btos(t_63.clone())) as u64)).wrapping_add(((__nm_btos(t_64.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_63.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_66)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_63.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_66)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_67 = __nm_sslice(&*{x_49.clone()}, ((__nm_btos(t_63)) as u64), ((__nm_btos(t_64)) as u64));
+t_67 = __nm_sslice(&*{x_49.as_str()}, ((__nm_btos(t_63)) as u64), ((__nm_btos(t_64)) as u64));
 t_68 = __nm_cat(t_62, &*{t_67});
 t_69 = __nm_cat(t_68, &*{"-"});
 t_70 = Big::S(16i64);
 t_71 = Big::S(4i64);
-t_72 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_72 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_70.clone(), Big::S(0i64))) | (((__nm_blt(t_71.clone(), Big::S(0i64))) | (((__nm_blt(t_72.clone(), t_70.clone())) | (__nm_blt(__nm_bsub(t_72.clone(), t_70.clone()), t_71.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_73 = (((__nm_btos(t_70.clone())) as u64)).wrapping_add(((__nm_btos(t_71.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_70.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_73)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_70.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_73)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_74 = __nm_sslice(&*{x_49.clone()}, ((__nm_btos(t_70)) as u64), ((__nm_btos(t_71)) as u64));
+t_74 = __nm_sslice(&*{x_49.as_str()}, ((__nm_btos(t_70)) as u64), ((__nm_btos(t_71)) as u64));
 t_75 = __nm_cat(t_69, &*{t_74});
 t_76 = __nm_cat(t_75, &*{"-"});
 t_77 = Big::S(20i64);
 t_78 = Big::S(12i64);
-t_79 = __nm_bofu(((__nm_sblen(&*{x_49.clone()})) as u128));
+t_79 = __nm_bofu(((__nm_sblen(&*{x_49.as_str()})) as u128));
 if (((__nm_blt(t_77.clone(), Big::S(0i64))) | (((__nm_blt(t_78.clone(), Big::S(0i64))) | (((__nm_blt(t_79.clone(), t_77.clone())) | (__nm_blt(__nm_bsub(t_79.clone(), t_77.clone()), t_78.clone())))))))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_80 = (((__nm_btos(t_77.clone())) as u64)).wrapping_add(((__nm_btos(t_78.clone())) as u64));
-if ((((((__nm_sbound(&*{x_49.clone()}, ((__nm_btos(t_77.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.clone()}, t_80)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_49.as_str()}, ((__nm_btos(t_77.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_49.as_str()}, t_80)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{"str.slice: not on character boundaries"});
 } else {
 }

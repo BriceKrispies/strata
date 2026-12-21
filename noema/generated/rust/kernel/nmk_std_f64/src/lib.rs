@@ -1263,7 +1263,7 @@ let mut r_93: Arc<String>;
 let mut r_94: Arc<String>;
 t_22 = k_std_f64_ryu_b6e9f87e_u(x_3, x_7);
 x_23 = __nm_bdec(t_22.f_0);
-x_24 = __nm_bofu(((__nm_sblen(&*{x_23.clone()})) as u128));
+x_24 = __nm_bofu(((__nm_sblen(&*{x_23.as_str()})) as u128));
 t_25 = Big::S(1i64);
 t_26 = __nm_bsub(x_24.clone(), t_25);
 x_27 = __nm_badd(t_22.f_1, t_26);
@@ -1335,30 +1335,30 @@ let mut t_59: Arc<String>;
 t_45 = Big::S(0i64);
 t_46 = Big::S(1i64);
 t_47 = __nm_badd(x_27.clone(), t_46);
-t_48 = __nm_bofu(((__nm_sblen(&*{x_23.clone()})) as u128));
+t_48 = __nm_bofu(((__nm_sblen(&*{x_23.as_str()})) as u128));
 if (((__nm_blt(t_45.clone(), Big::S(0i64))) | (((__nm_blt(t_47.clone(), Big::S(0i64))) | (((__nm_blt(t_48.clone(), t_45.clone())) | (__nm_blt(__nm_bsub(t_48.clone(), t_45.clone()), t_47.clone())))))))) != 0 {
 __nm_fail("std.f64.to_text", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_49 = (((__nm_btos(t_45.clone())) as u64)).wrapping_add(((__nm_btos(t_47.clone())) as u64));
-if ((((((__nm_sbound(&*{x_23.clone()}, ((__nm_btos(t_45.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_23.clone()}, t_49)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_23.as_str()}, ((__nm_btos(t_45.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_23.as_str()}, t_49)) == (0u8)) as u8)))) != 0 {
 __nm_fail("std.f64.to_text", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_50 = __nm_sslice(&*{x_23.clone()}, ((__nm_btos(t_45)) as u64), ((__nm_btos(t_47)) as u64));
+t_50 = __nm_sslice(&*{x_23.as_str()}, ((__nm_btos(t_45)) as u64), ((__nm_btos(t_47)) as u64));
 t_51 = __nm_cat(t_50, &*{"."});
 t_52 = Big::S(1i64);
 t_53 = __nm_badd(x_27.clone(), t_52);
 t_54 = __nm_bsub(x_24, x_27);
 t_55 = Big::S(1i64);
 t_56 = __nm_bsub(t_54, t_55);
-t_57 = __nm_bofu(((__nm_sblen(&*{x_23.clone()})) as u128));
+t_57 = __nm_bofu(((__nm_sblen(&*{x_23.as_str()})) as u128));
 if (((__nm_blt(t_53.clone(), Big::S(0i64))) | (((__nm_blt(t_56.clone(), Big::S(0i64))) | (((__nm_blt(t_57.clone(), t_53.clone())) | (__nm_blt(__nm_bsub(t_57.clone(), t_53.clone()), t_56.clone())))))))) != 0 {
 __nm_fail("std.f64.to_text", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_58 = (((__nm_btos(t_53.clone())) as u64)).wrapping_add(((__nm_btos(t_56.clone())) as u64));
-if ((((((__nm_sbound(&*{x_23.clone()}, ((__nm_btos(t_53.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_23.clone()}, t_58)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_23.as_str()}, ((__nm_btos(t_53.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_23.as_str()}, t_58)) == (0u8)) as u8)))) != 0 {
 __nm_fail("std.f64.to_text", &*{"str.slice: not on character boundaries"});
 } else {
 }
@@ -1414,17 +1414,17 @@ let mut t_91: Arc<String>;
 let mut t_92: Arc<String>;
 t_70 = Big::S(0i64);
 t_71 = Big::S(1i64);
-t_72 = __nm_bofu(((__nm_sblen(&*{x_23.clone()})) as u128));
+t_72 = __nm_bofu(((__nm_sblen(&*{x_23.as_str()})) as u128));
 if (((__nm_blt(t_70.clone(), Big::S(0i64))) | (((__nm_blt(t_71.clone(), Big::S(0i64))) | (((__nm_blt(t_72.clone(), t_70.clone())) | (__nm_blt(__nm_bsub(t_72.clone(), t_70.clone()), t_71.clone())))))))) != 0 {
 __nm_fail("std.f64.to_text", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_73 = (((__nm_btos(t_70.clone())) as u64)).wrapping_add(((__nm_btos(t_71.clone())) as u64));
-if ((((((__nm_sbound(&*{x_23.clone()}, ((__nm_btos(t_70.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_23.clone()}, t_73)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_23.as_str()}, ((__nm_btos(t_70.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_23.as_str()}, t_73)) == (0u8)) as u8)))) != 0 {
 __nm_fail("std.f64.to_text", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_74 = __nm_sslice(&*{x_23.clone()}, ((__nm_btos(t_70)) as u64), ((__nm_btos(t_71)) as u64));
+t_74 = __nm_sslice(&*{x_23.as_str()}, ((__nm_btos(t_70)) as u64), ((__nm_btos(t_71)) as u64));
 t_75 = Big::S(1i64);
 t_76 = __nm_blt(t_75, x_24.clone());
 if (t_76) != 0 {
@@ -1437,13 +1437,13 @@ let mut t_82: Arc<String>;
 t_77 = Big::S(1i64);
 t_78 = Big::S(1i64);
 t_79 = __nm_bsub(x_24, t_78);
-t_80 = __nm_bofu(((__nm_sblen(&*{x_23.clone()})) as u128));
+t_80 = __nm_bofu(((__nm_sblen(&*{x_23.as_str()})) as u128));
 if (((__nm_blt(t_77.clone(), Big::S(0i64))) | (((__nm_blt(t_79.clone(), Big::S(0i64))) | (((__nm_blt(t_80.clone(), t_77.clone())) | (__nm_blt(__nm_bsub(t_80.clone(), t_77.clone()), t_79.clone())))))))) != 0 {
 __nm_fail("std.f64.to_text", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_81 = (((__nm_btos(t_77.clone())) as u64)).wrapping_add(((__nm_btos(t_79.clone())) as u64));
-if ((((((__nm_sbound(&*{x_23.clone()}, ((__nm_btos(t_77.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_23.clone()}, t_81)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_23.as_str()}, ((__nm_btos(t_77.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_23.as_str()}, t_81)) == (0u8)) as u8)))) != 0 {
 __nm_fail("std.f64.to_text", &*{"str.slice: not on character boundaries"});
 } else {
 }

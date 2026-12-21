@@ -64,7 +64,7 @@ let mut t_0: Big;
 let mut t_1: Big;
 let mut t_2: u8;
 let mut r_27: u8;
-t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_0 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_1 = Big::S(0i64);
 t_2 = __nm_beq(t_0, t_1);
 if (t_2) != 0 {
@@ -74,7 +74,7 @@ let mut t_3: Big;
 let mut t_4: Big;
 let mut t_5: u8;
 let mut r_26: u8;
-t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_3 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_4 = Big::S(64i64);
 t_5 = __nm_ble(t_3, t_4);
 if (t_5) != 0 {
@@ -154,7 +154,7 @@ let mut t_0: Big;
 let mut t_1: Big;
 let mut t_2: u8;
 let mut r_12: u8;
-t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_0 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_1 = Big::S(0i64);
 t_2 = __nm_beq(t_0, t_1);
 if (t_2) != 0 {
@@ -164,7 +164,7 @@ let mut t_3: Big;
 let mut t_4: Big;
 let mut t_5: u8;
 let mut r_11: u8;
-t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_3 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_4 = Big::S(128i64);
 t_5 = __nm_ble(t_3, t_4);
 if (t_5) != 0 {

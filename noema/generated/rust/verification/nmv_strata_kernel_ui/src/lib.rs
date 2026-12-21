@@ -6,7 +6,6 @@ use nmv_std::*;
 use nmv_std_array::*;
 use nmv_std_char_cyc_1::*;
 use nmv_std_char_cyc_2::*;
-use nmv_std_char_cyc_3::*;
 use nmv_std_cmp::*;
 use nmv_std_eq::*;
 use nmv_std_set::*;
@@ -75,7 +74,7 @@ let mut t_3: Arc<String>;
 let mut t_4: Arc<String>;
 let mut t_5: Arc<String>;
 t_3 = __nm_cat(x_0.clone(), &*{": is on "});
-t_4 = __nm_cat(t_3, &*{a2.f_0.clone()});
+t_4 = __nm_cat(t_3, &*{a2.f_0.as_str()});
 t_5 = __nm_cat(t_4, &*{", which is not a screen of the tenant"});
 r_7 = { let mut __t = a5; let __v = t_5; __nm_push("strata.kernel.ui.action_problems", &mut __t, __v); __t };
 }
@@ -118,7 +117,7 @@ let mut t_17: Arc<String>;
 let mut t_18: Arc<String>;
 let mut t_19: Arc<String>;
 t_17 = __nm_cat(x_0.clone(), &*{": invokes operation "});
-t_18 = __nm_cat(t_17, &*{x_15.clone()});
+t_18 = __nm_cat(t_17, &*{x_15.as_str()});
 t_19 = __nm_cat(t_18, &*{", which the tenant does not define"});
 r_21 = { let mut __t = x_14; let __v = t_19; __nm_push("strata.kernel.ui.action_problems", &mut __t, __v); __t };
 }
@@ -154,7 +153,7 @@ let mut v_26: Tstrata_types_UiForm;
 let mut t_27: u8;
 let mut r_28: Tstd_Option_f0cc04c6;
 v_26 = __f0;
-t_27 = __nm_seq(&*{v_26.f_0.clone()}, &*{a2.f_0.clone()});
+t_27 = __nm_seq(&*{v_26.f_0.as_str()}, &*{a2.f_0.as_str()});
 if (t_27) != 0 {
 r_28 = Tstd_Option_f0cc04c6 { v: Arc::new(__nm_Tstd_Option_f0cc04c6::C1(v_26)) };
 } else {
@@ -263,9 +262,9 @@ let mut t_66: Arc<String>;
 let mut t_67: Arc<String>;
 let mut t_68: Arc<String>;
 t_65 = __nm_cat(x_0.clone(), &*{": fills "});
-t_66 = __nm_cat(t_65, &*{t_57.f_0.clone()});
+t_66 = __nm_cat(t_65, &*{t_57.f_0.as_str()});
 t_67 = __nm_cat(t_66, &*{", which is not an input of operation "});
-t_68 = __nm_cat(t_67, &*{x_15.clone()});
+t_68 = __nm_cat(t_67, &*{x_15.as_str()});
 r_69 = { let mut __t = t_56; let __v = t_68; __nm_push("strata.kernel.ui.action_problems", &mut __t, __v); __t };
 } else {
 r_69 = t_56;
@@ -397,20 +396,20 @@ let mut r_84: u8;
 let mut r_90: Arc<Vec<Arc<String>>>;
 let mut r_148: Arc<Vec<Arc<String>>>;
 t_73 = Big::S(5i64);
-t_74 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.clone()})) as u128));
+t_74 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.as_str()})) as u128));
 t_75 = Big::S(5i64);
 t_76 = __nm_bsub(t_74, t_75);
-t_77 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.clone()})) as u128));
+t_77 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.as_str()})) as u128));
 if (((__nm_blt(t_73.clone(), Big::S(0i64))) | (((__nm_blt(t_76.clone(), Big::S(0i64))) | (((__nm_blt(t_77.clone(), t_73.clone())) | (__nm_blt(__nm_bsub(t_77.clone(), t_73.clone()), t_76.clone())))))))) != 0 {
 __nm_fail("strata.kernel.ui.action_problems", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_78 = (((__nm_btos(t_73.clone())) as u64)).wrapping_add(((__nm_btos(t_76.clone())) as u64));
-if ((((((__nm_sbound(&*{t_57.f_1.clone()}, ((__nm_btos(t_73.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{t_57.f_1.clone()}, t_78)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{t_57.f_1.as_str()}, ((__nm_btos(t_73.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{t_57.f_1.as_str()}, t_78)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.ui.action_problems", &*{"str.slice: not on character boundaries"});
 } else {
 }
-x_79 = __nm_sslice(&*{t_57.f_1.clone()}, ((__nm_btos(t_73)) as u64), ((__nm_btos(t_76)) as u64));
+x_79 = __nm_sslice(&*{t_57.f_1.as_str()}, ((__nm_btos(t_73)) as u64), ((__nm_btos(t_76)) as u64));
 { let __nm_s = x_31;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_f0cc04c6::C0 => {
@@ -464,20 +463,20 @@ let mut t_99: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Orderin
 let mut t_100: u8;
 let mut r_106: Arc<Vec<Arc<String>>>;
 t_92 = Big::S(6i64);
-t_93 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.clone()})) as u128));
+t_93 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.as_str()})) as u128));
 t_94 = Big::S(6i64);
 t_95 = __nm_bsub(t_93, t_94);
-t_96 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.clone()})) as u128));
+t_96 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.as_str()})) as u128));
 if (((__nm_blt(t_92.clone(), Big::S(0i64))) | (((__nm_blt(t_95.clone(), Big::S(0i64))) | (((__nm_blt(t_96.clone(), t_92.clone())) | (__nm_blt(__nm_bsub(t_96.clone(), t_92.clone()), t_95.clone())))))))) != 0 {
 __nm_fail("strata.kernel.ui.action_problems", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_97 = (((__nm_btos(t_92.clone())) as u64)).wrapping_add(((__nm_btos(t_95.clone())) as u64));
-if ((((((__nm_sbound(&*{t_57.f_1.clone()}, ((__nm_btos(t_92.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{t_57.f_1.clone()}, t_97)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{t_57.f_1.as_str()}, ((__nm_btos(t_92.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{t_57.f_1.as_str()}, t_97)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.ui.action_problems", &*{"str.slice: not on character boundaries"});
 } else {
 }
-x_98 = __nm_sslice(&*{t_57.f_1.clone()}, ((__nm_btos(t_92)) as u64), ((__nm_btos(t_95)) as u64));
+x_98 = __nm_sslice(&*{t_57.f_1.as_str()}, ((__nm_btos(t_92)) as u64), ((__nm_btos(t_95)) as u64));
 t_99 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_100 = k_std_set_has_d3ea80de_u(t_99, x_54, x_98);
 if (t_100) != 0 {
@@ -510,20 +509,20 @@ let mut t_113: u64;
 let mut x_114: Arc<String>;
 let mut r_140: Arc<Vec<Arc<String>>>;
 t_108 = Big::S(4i64);
-t_109 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.clone()})) as u128));
+t_109 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.as_str()})) as u128));
 t_110 = Big::S(4i64);
 t_111 = __nm_bsub(t_109, t_110);
-t_112 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.clone()})) as u128));
+t_112 = __nm_bofu(((__nm_sblen(&*{t_57.f_1.as_str()})) as u128));
 if (((__nm_blt(t_108.clone(), Big::S(0i64))) | (((__nm_blt(t_111.clone(), Big::S(0i64))) | (((__nm_blt(t_112.clone(), t_108.clone())) | (__nm_blt(__nm_bsub(t_112.clone(), t_108.clone()), t_111.clone())))))))) != 0 {
 __nm_fail("strata.kernel.ui.action_problems", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_113 = (((__nm_btos(t_108.clone())) as u64)).wrapping_add(((__nm_btos(t_111.clone())) as u64));
-if ((((((__nm_sbound(&*{t_57.f_1.clone()}, ((__nm_btos(t_108.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{t_57.f_1.clone()}, t_113)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{t_57.f_1.as_str()}, ((__nm_btos(t_108.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{t_57.f_1.as_str()}, t_113)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.ui.action_problems", &*{"str.slice: not on character boundaries"});
 } else {
 }
-x_114 = __nm_sslice(&*{t_57.f_1.clone()}, ((__nm_btos(t_108)) as u64), ((__nm_btos(t_111)) as u64));
+x_114 = __nm_sslice(&*{t_57.f_1.as_str()}, ((__nm_btos(t_108)) as u64), ((__nm_btos(t_111)) as u64));
 { let __nm_s = a2.f_4;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_ac72a09a::C0 => {
@@ -566,7 +565,7 @@ let mut t_130: u8;
 let mut t_131: u8;
 let mut r_138: Arc<Vec<Arc<String>>>;
 v_125 = __f0;
-t_126 = __nm_seq(&*{x_114.clone()}, &*{"id"});
+t_126 = __nm_seq(&*{x_114.as_str()}, &*{"id"});
 t_127 = ((t_126) ^ (1u8));
 t_128 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_129 = k_std_set_has_d3ea80de_u(t_128, v_125, x_114);
@@ -1070,7 +1069,7 @@ let mut x_89: Arc<Vec<Arc<String>>>;
 let mut t_90: Tstd_Option_ac72a09a;
 let mut r_94: Arc<Vec<Arc<String>>>;
 let mut x_95: Arc<Vec<Arc<String>>>;
-x_0 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.clone()});
+x_0 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.as_str()});
 x_1 = a2.f_1.f_0;
 t_2 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_3 = k_std_map_has_c9e11118_u(t_2, a3.clone(), a2.f_0.clone());
@@ -1095,7 +1094,7 @@ let mut t_11: Arc<String>;
 let mut t_12: Arc<String>;
 let mut t_13: Arc<String>;
 t_11 = __nm_cat(x_0.clone(), &*{": invokes operation "});
-t_12 = __nm_cat(t_11, &*{x_1.clone()});
+t_12 = __nm_cat(t_11, &*{x_1.as_str()});
 t_13 = __nm_cat(t_12, &*{", which the tenant does not define"});
 r_15 = { let mut __t = x_9; let __v = t_13; __nm_push("strata.kernel.ui.form_problems", &mut __t, __v); __t };
 }
@@ -1151,9 +1150,9 @@ let mut t_30: Arc<String>;
 let mut t_31: Arc<String>;
 let mut t_32: Arc<String>;
 let mut t_33: Arc<String>;
-t_30 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.clone()});
+t_30 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.as_str()});
 t_31 = __nm_cat(t_30, &*{", field "});
-t_32 = __nm_cat(t_31, &*{t_20.f_0.clone()});
+t_32 = __nm_cat(t_31, &*{t_20.f_0.as_str()});
 t_33 = __nm_cat(t_32, &*{": the name is not a name"});
 r_34 = { let mut __t = t_19.f_1; let __v = t_33; __nm_push("strata.kernel.ui.form_problems", &mut __t, __v); __t };
 } else {
@@ -1165,9 +1164,9 @@ let mut t_36: Arc<String>;
 let mut t_37: Arc<String>;
 let mut t_38: Arc<String>;
 let mut t_39: Arc<String>;
-t_36 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.clone()});
+t_36 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.as_str()});
 t_37 = __nm_cat(t_36, &*{", field "});
-t_38 = __nm_cat(t_37, &*{t_20.f_0.clone()});
+t_38 = __nm_cat(t_37, &*{t_20.f_0.as_str()});
 t_39 = __nm_cat(t_38, &*{": two fields have this name"});
 r_40 = { let mut __t = x_35; let __v = t_39; __nm_push("strata.kernel.ui.form_problems", &mut __t, __v); __t };
 } else {
@@ -1204,9 +1203,9 @@ let mut t_60: Arc<String>;
 let mut t_61: Arc<String>;
 let mut t_62: Arc<String>;
 v_57 = __f0;
-t_58 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.clone()});
+t_58 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.as_str()});
 t_59 = __nm_cat(t_58, &*{", field "});
-t_60 = __nm_cat(t_59, &*{t_20.f_0.clone()});
+t_60 = __nm_cat(t_59, &*{t_20.f_0.as_str()});
 t_61 = __nm_cat(t_60, &*{": its label "});
 t_62 = __nm_cat(t_61, &*{v_57});
 r_63 = { let mut __t = x_55; let __v = t_62; __nm_push("strata.kernel.ui.form_problems", &mut __t, __v); __t };
@@ -1240,7 +1239,7 @@ let mut t_67: Arc<String>;
 let mut t_68: Arc<String>;
 let mut t_69: Arc<String>;
 let mut t_70: Arc<String>;
-t_67 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.clone()});
+t_67 = __nm_cat(__nm_t725bc7d9adc09abf(), &*{a1.as_str()});
 t_68 = __nm_cat(t_67, &*{", field "});
 t_69 = __nm_cat(t_68, &*{t_20.f_0});
 t_70 = __nm_cat(t_69, &*{": a select or radio has choices"});
@@ -1408,7 +1407,7 @@ let mut t_1: Big;
 let mut t_2: u8;
 let mut r_18: u8;
 t_0 = Big::S(64i64);
-t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_1 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_2 = __nm_blt(t_0, t_1);
 if (t_2) != 0 {
 r_18 = 0u8;
@@ -1417,7 +1416,7 @@ let mut t_3: Big;
 let mut t_4: Big;
 let mut t_5: u8;
 let mut r_17: u8;
-t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_3 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_4 = Big::S(0i64);
 t_5 = __nm_beq(t_3, t_4);
 if (t_5) != 0 {
@@ -1961,9 +1960,9 @@ let mut t_19: Arc<String>;
 let mut t_20: Arc<String>;
 let mut t_21: Arc<String>;
 let mut t_22: Arc<String>;
-t_19 = __nm_cat(__nm_t6a8030def574caa1(), &*{x_0.clone()});
+t_19 = __nm_cat(__nm_t6a8030def574caa1(), &*{x_0.as_str()});
 t_20 = __nm_cat(t_19, &*{": "});
-t_21 = __nm_cat(t_20, &*{x_13.clone()});
+t_21 = __nm_cat(t_20, &*{x_13.as_str()});
 t_22 = __nm_cat(t_21, &*{" already has a presentation; an object type has one"});
 r_23 = { let mut __t = a4; let __v = t_22; __nm_push("strata.kernel.ui.presentation_problems", &mut __t, __v); __t };
 } else {
@@ -2095,7 +2094,7 @@ pub fn k_strata_kernel_ui_presentation_problems_578e7ff2_u_o2(mut x_56: Arc<Stri
 let mut t_59: u8;
 let mut r_97: Arc<Vec<Arc<String>>>;
 let mut r_111: Arc<Vec<Arc<String>>>;
-t_59 = __nm_seq(&*{x_56.clone()}, &*{"created_by"});
+t_59 = __nm_seq(&*{x_56.as_str()}, &*{"created_by"});
 if (t_59) != 0 {
 let mut t_60: Tstrata_types_UiDisplayType;
 let mut t_61: u8;
@@ -2131,8 +2130,8 @@ let mut t_72: u8;
 let mut t_73: u8;
 let mut t_74: u8;
 let mut r_96: Arc<Vec<Arc<String>>>;
-t_72 = __nm_seq(&*{x_56.clone()}, &*{"created_at"});
-t_73 = __nm_seq(&*{x_56.clone()}, &*{"updated_at"});
+t_72 = __nm_seq(&*{x_56.as_str()}, &*{"created_at"});
+t_73 = __nm_seq(&*{x_56.as_str()}, &*{"updated_at"});
 t_74 = ((t_72) | (t_73));
 if (t_74) != 0 {
 let mut t_75: Tstrata_types_UiDisplayType;
@@ -2345,21 +2344,21 @@ let mut t_9: Big;
 let mut t_10: u8;
 let mut r_12: Tstrata_types_Result_e190b6db;
 t_1 = Big::S(1i64);
-t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_2 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_3 = Big::S(1i64);
 t_4 = __nm_bsub(t_2, t_3);
-t_5 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_5 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 if (((__nm_blt(t_1.clone(), Big::S(0i64))) | (((__nm_blt(t_4.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), t_1.clone())) | (__nm_blt(__nm_bsub(t_5.clone(), t_1.clone()), t_4.clone())))))))) != 0 {
 __nm_fail("strata.kernel.ui.route_params", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_6 = (((__nm_btos(t_1.clone())) as u64)).wrapping_add(((__nm_btos(t_4.clone())) as u64));
-if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(t_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_6)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a0.as_str()}, ((__nm_btos(t_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.as_str()}, t_6)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.ui.route_params", &*{"str.slice: not on character boundaries"});
 } else {
 }
-x_7 = __nm_sslice(&*{a0.clone()}, ((__nm_btos(t_1)) as u64), ((__nm_btos(t_4)) as u64));
-t_8 = __nm_bofu(((__nm_sblen(&*{x_7.clone()})) as u128));
+x_7 = __nm_sslice(&*{a0.as_str()}, ((__nm_btos(t_1)) as u64), ((__nm_btos(t_4)) as u64));
+t_8 = __nm_bofu(((__nm_sblen(&*{x_7.as_str()})) as u128));
 t_9 = Big::S(0i64);
 t_10 = __nm_beq(t_8, t_9);
 if (t_10) != 0 {
@@ -2427,32 +2426,32 @@ let mut t_3: Big;
 let mut t_4: Big;
 let mut t_5: u64;
 t_3 = Big::S(0i64);
-t_4 = __nm_bofu(((__nm_sblen(&*{a1.clone()})) as u128));
+t_4 = __nm_bofu(((__nm_sblen(&*{a1.as_str()})) as u128));
 if (((__nm_blt(t_3.clone(), Big::S(0i64))) | (((__nm_blt(x_0.clone(), Big::S(0i64))) | (((__nm_blt(t_4.clone(), t_3.clone())) | (__nm_blt(__nm_bsub(t_4.clone(), t_3.clone()), x_0.clone())))))))) != 0 {
 __nm_fail("strata.kernel.ui.route_params/loop0", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_5 = (((__nm_btos(t_3.clone())) as u64)).wrapping_add(((__nm_btos(x_0.clone())) as u64));
-if ((((((__nm_sbound(&*{a1.clone()}, ((__nm_btos(t_3.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a1.clone()}, t_5)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a1.as_str()}, ((__nm_btos(t_3.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a1.as_str()}, t_5)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.ui.route_params/loop0", &*{"str.slice: not on character boundaries"});
 } else {
 }
-r_6 = __nm_sslice(&*{a1.clone()}, ((__nm_btos(t_3)) as u64), ((__nm_btos(x_0.clone())) as u64));
+r_6 = __nm_sslice(&*{a1.as_str()}, ((__nm_btos(t_3)) as u64), ((__nm_btos(x_0.clone())) as u64));
 }
 x_7 = r_6;
 t_8 = Big::S(1i64);
 t_9 = __nm_badd(x_0.clone(), t_8);
-t_10 = __nm_bofu(((__nm_sblen(&*{a1.clone()})) as u128));
+t_10 = __nm_bofu(((__nm_sblen(&*{a1.as_str()})) as u128));
 t_11 = __nm_bsub(t_10, x_0.clone());
 t_12 = Big::S(1i64);
 t_13 = __nm_bsub(t_11, t_12);
-t_14 = __nm_bofu(((__nm_sblen(&*{a1.clone()})) as u128));
+t_14 = __nm_bofu(((__nm_sblen(&*{a1.as_str()})) as u128));
 if (((__nm_blt(t_9.clone(), Big::S(0i64))) | (((__nm_blt(t_13.clone(), Big::S(0i64))) | (((__nm_blt(t_14.clone(), t_9.clone())) | (__nm_blt(__nm_bsub(t_14.clone(), t_9.clone()), t_13.clone())))))))) != 0 {
 __nm_fail("strata.kernel.ui.route_params/loop0", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_15 = (((__nm_btos(t_9.clone())) as u64)).wrapping_add(((__nm_btos(t_13.clone())) as u64));
-if ((((((__nm_sbound(&*{a1.clone()}, ((__nm_btos(t_9.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a1.clone()}, t_15)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a1.as_str()}, ((__nm_btos(t_9.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a1.as_str()}, t_15)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.ui.route_params/loop0", &*{"str.slice: not on character boundaries"});
 } else {
 }
@@ -2469,16 +2468,16 @@ let mut x_24: Arc<String>;
 let mut t_25: u8;
 let mut r_33: Tstrata_types_Result_e190b6db;
 t_18 = Big::S(1i64);
-t_19 = __nm_bofu(((__nm_sblen(&*{x_7.clone()})) as u128));
+t_19 = __nm_bofu(((__nm_sblen(&*{x_7.as_str()})) as u128));
 t_20 = Big::S(1i64);
 t_21 = __nm_bsub(t_19, t_20);
-t_22 = __nm_bofu(((__nm_sblen(&*{x_7.clone()})) as u128));
+t_22 = __nm_bofu(((__nm_sblen(&*{x_7.as_str()})) as u128));
 if (((__nm_blt(t_18.clone(), Big::S(0i64))) | (((__nm_blt(t_21.clone(), Big::S(0i64))) | (((__nm_blt(t_22.clone(), t_18.clone())) | (__nm_blt(__nm_bsub(t_22.clone(), t_18.clone()), t_21.clone())))))))) != 0 {
 __nm_fail("strata.kernel.ui.route_params/loop0", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_23 = (((__nm_btos(t_18.clone())) as u64)).wrapping_add(((__nm_btos(t_21.clone())) as u64));
-if ((((((__nm_sbound(&*{x_7.clone()}, ((__nm_btos(t_18.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_7.clone()}, t_23)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_7.as_str()}, ((__nm_btos(t_18.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_7.as_str()}, t_23)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.kernel.ui.route_params/loop0", &*{"str.slice: not on character boundaries"});
 } else {
 }
@@ -2511,7 +2510,7 @@ let mut t_36: u8;
 let mut r_45: u8;
 let mut r_52: Tstrata_types_Result_e190b6db;
 t_34 = Big::S(0i64);
-t_35 = __nm_bofu(((__nm_sblen(&*{x_7.clone()})) as u128));
+t_35 = __nm_bofu(((__nm_sblen(&*{x_7.as_str()})) as u128));
 t_36 = __nm_blt(t_34, t_35);
 if (t_36) != 0 {
 let mut t_44: Arc<dyn Fn(u32) -> u8>;
@@ -2750,7 +2749,7 @@ let mut t_48: Arc<Vec<Arc<String>>>;
 let mut t_50: u64;
 let mut t_51: u64;
 let mut x_59: Arc<Vec<Arc<String>>>;
-x_0 = __nm_cat(__nm_t01a4593dacf7b512(), &*{a1.clone()});
+x_0 = __nm_cat(__nm_t01a4593dacf7b512(), &*{a1.as_str()});
 x_1 = a2.f_0;
 x_2 = a2.f_1;
 x_3 = a2.f_2;
@@ -2795,7 +2794,7 @@ let mut t_21: Arc<String>;
 let mut t_22: Arc<String>;
 v_17 = __f0;
 t_18 = __nm_cat(x_0.clone(), &*{": answers "});
-t_19 = __nm_cat(t_18, &*{x_1.clone()});
+t_19 = __nm_cat(t_18, &*{x_1.as_str()});
 t_20 = __nm_cat(t_19, &*{", which screen "});
 t_21 = __nm_cat(t_20, &*{v_17});
 t_22 = __nm_cat(t_21, &*{" answers too"});
@@ -2827,7 +2826,7 @@ let mut t_32: u8;
 let mut r_39: Arc<Vec<Arc<String>>>;
 v_30 = __f0;
 x_31 = v_30.f_1;
-t_32 = __nm_seq(&*{x_31.clone()}, &*{x_1.clone()});
+t_32 = __nm_seq(&*{x_31.as_str()}, &*{x_1.as_str()});
 if (t_32) != 0 {
 r_39 = x_24;
 } else {

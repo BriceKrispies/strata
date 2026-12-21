@@ -7,7 +7,6 @@ use nmv_std_array::*;
 use nmv_std_char_cyc_1::*;
 use nmv_std_char_cyc_2::*;
 use nmv_std_char_cyc_3::*;
-use nmv_std_char_cyc_4::*;
 use nmv_std_cmp::*;
 use nmv_std_eq::*;
 use nmv_std_set::*;
@@ -3084,7 +3083,7 @@ r_25 = Tstd_Tuple2_6bb4b856 { f_0: __nm_tf61c44815e04a089(), f_1: t_0.f_1 };
 } else {
 let mut t_2: u8;
 let mut r_24: Tstd_Tuple2_6bb4b856;
-t_2 = __nm_seq(&*{a1.clone()}, &*{"int"});
+t_2 = __nm_seq(&*{a1.as_str()}, &*{"int"});
 if (t_2) != 0 {
 let mut t_3: Tstd_Tuple2_7557765a;
 let mut t_4: Big;
@@ -3098,7 +3097,7 @@ r_24 = Tstd_Tuple2_6bb4b856 { f_0: t_6, f_1: t_3.f_1 };
 } else {
 let mut t_7: u8;
 let mut r_23: Tstd_Tuple2_6bb4b856;
-t_7 = __nm_seq(&*{a1.clone()}, &*{"str"});
+t_7 = __nm_seq(&*{a1.as_str()}, &*{"str"});
 if (t_7) != 0 {
 let mut t_8: Tstd_Tuple2_6bb4b856;
 let mut t_9: Arc<String>;
@@ -3108,7 +3107,7 @@ r_23 = Tstd_Tuple2_6bb4b856 { f_0: t_9, f_1: t_8.f_1 };
 } else {
 let mut t_10: u8;
 let mut r_22: Tstd_Tuple2_6bb4b856;
-t_10 = __nm_seq(&*{a1.clone()}, &*{"bool"});
+t_10 = __nm_seq(&*{a1.as_str()}, &*{"bool"});
 if (t_10) != 0 {
 let mut t_11: Tstd_Tuple2_7557765a;
 let mut t_12: Big;
@@ -6955,8 +6954,8 @@ r_183 = Tstd_Tuple2_3af57891 { f_0: t_179, f_1: t_177.f_1 };
 } else {
 r_183 = k_strata_verification_lean_diff_in_merge_ce818bee_u_o14(t_177);
 }
-t_184 = __nm_seq(&*{t_174.f_0.clone()}, &*{"q_in_rank"});
-t_185 = __nm_seq(&*{t_174.f_0.clone()}, &*{"q_in_rank_on"});
+t_184 = __nm_seq(&*{t_174.f_0.as_str()}, &*{"q_in_rank"});
+t_185 = __nm_seq(&*{t_174.f_0.as_str()}, &*{"q_in_rank_on"});
 t_186 = ((t_184) | (t_185));
 if (t_186) != 0 {
 r_201 = k_strata_verification_lean_diff_in_merge_ce818bee_u_o15(t_34);
@@ -8383,7 +8382,7 @@ return r_108;
 pub fn k_strata_verification_lean_diff_invoke_val_10654ced_u(mut a0: Tstrata_verification_lean_diff_Lcg, mut a1: Arc<String>) -> Tstd_Tuple2_6bb4b856 {
 let mut t_0: u8;
 let mut r_83: Tstd_Tuple2_6bb4b856;
-t_0 = __nm_seq(&*{a1.clone()}, &*{"text"});
+t_0 = __nm_seq(&*{a1.as_str()}, &*{"text"});
 if (t_0) != 0 {
 r_83 = k_strata_verification_lean_diff_invoke_val_10654ced_u_o0(a0);
 } else {
@@ -8460,7 +8459,7 @@ pub fn k_strata_verification_lean_diff_invoke_val_10654ced_u_o1(mut a1: Arc<Stri
 let mut t_22: u8;
 let mut r_82: Tstd_Tuple2_6bb4b856;
 let mut r_83: Tstd_Tuple2_6bb4b856;
-t_22 = __nm_seq(&*{a1.clone()}, &*{"item"});
+t_22 = __nm_seq(&*{a1.as_str()}, &*{"item"});
 if (t_22) != 0 {
 let mut t_23: Tstd_Tuple2_7557765a;
 let mut t_24: u8;
@@ -9745,7 +9744,7 @@ let mut x_102: Tstd_Option_fe180200;
 let mut r_136: Arc<String>;
 let mut x_137: Arc<String>;
 let mut r_139: Arc<String>;
-x_6 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+x_6 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_7 = Big::S(0i64);
 t_8 = k_std_array_range_b5e8a0dd_u(t_7, x_6.clone());
 t_9 = k_strata_verification_lean_diff_ledger_rep_51e6493a_u_kd1eb7a53();
@@ -9764,12 +9763,12 @@ break 'l_L_14;
 } else {
 }
 t_11 = t_8[__nm_ix(t_12)].clone();
-t_15 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_15 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 if (((__nm_blt(t_11.clone(), Big::S(0i64))) | (__nm_ble(t_15, t_11.clone())))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_repeat", &*{"str.byteAt: index out of range"});
 } else {
 }
-t_16 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_11.clone())) as u64));
+t_16 = __nm_sbat(&*{a0.as_str()}, ((__nm_btos(t_11.clone())) as u64));
 t_17 = (((t_16) == (32u8)) as u8);
 if (t_17) != 0 {
 r_25 = k_strata_verification_lean_diff_ledger_rep_51e6493a_u_l_5_o0(t_11, t_10, a0.clone());
@@ -9780,17 +9779,17 @@ t_10 = r_25;
 t_12 = (t_12).wrapping_add(1u64);
 }
 t_26 = __nm_bsub(x_6, t_10.f_1.clone());
-t_27 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_27 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 if (((__nm_blt(t_10.f_1.clone(), Big::S(0i64))) | (((__nm_blt(t_26.clone(), Big::S(0i64))) | (((__nm_blt(t_27.clone(), t_10.f_1.clone())) | (__nm_blt(__nm_bsub(t_27.clone(), t_10.f_1.clone()), t_26.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_repeat", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_28 = (((__nm_btos(t_10.f_1.clone())) as u64)).wrapping_add(((__nm_btos(t_26.clone())) as u64));
-if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(t_10.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_28)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a0.as_str()}, ((__nm_btos(t_10.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.as_str()}, t_28)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_repeat", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_29 = __nm_sslice(&*{a0.clone()}, ((__nm_btos(t_10.f_1)) as u64), ((__nm_btos(t_26)) as u64));
+t_29 = __nm_sslice(&*{a0.as_str()}, ((__nm_btos(t_10.f_1)) as u64), ((__nm_btos(t_26)) as u64));
 x_30 = { let mut __t = t_10.f_0; let __v = t_29; __nm_push("strata.verification.lean_diff.ledger_repeat", &mut __t, __v); __t };
 t_31 = Big::S(2i64);
 t_32 = __nm_bofu((((x_30.len() as u64)) as u128));
@@ -9835,13 +9834,13 @@ let mut t_23: Big;
 let mut t_24: Big;
 let mut r_25: Tstd_Tuple2_809a89e4;
 t_18 = __nm_bsub(t_11.clone(), t_10.f_1.clone());
-t_19 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_19 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 if (((__nm_blt(t_10.f_1.clone(), Big::S(0i64))) | (((__nm_blt(t_18.clone(), Big::S(0i64))) | (((__nm_blt(t_19.clone(), t_10.f_1.clone())) | (__nm_blt(__nm_bsub(t_19.clone(), t_10.f_1.clone()), t_18.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_repeat", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_20 = (((__nm_btos(t_10.f_1.clone())) as u64)).wrapping_add(((__nm_btos(t_18.clone())) as u64));
-if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(t_10.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_20)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a0.as_str()}, ((__nm_btos(t_10.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.as_str()}, t_20)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_repeat", &*{"str.slice: not on character boundaries"});
 } else {
 }
@@ -9910,7 +9909,7 @@ __nm_fail("strata.verification.lean_diff.ledger_repeat", &*{"array: out of bound
 }
 t_46 = x_30[__nm_ix(((__nm_btos(t_44)) as u64))].clone();
 t_47 = Big::S(0i64);
-t_48 = __nm_bofu(((__nm_sblen(&*{t_46.clone()})) as u128));
+t_48 = __nm_bofu(((__nm_sblen(&*{t_46.as_str()})) as u128));
 if (((__nm_blt(t_47.clone(), Big::S(0i64))) | (__nm_ble(t_48, t_47.clone())))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_repeat", &*{"str.byteAt: index out of range"});
 } else {
@@ -9977,7 +9976,7 @@ __nm_fail("strata.verification.lean_diff.ledger_repeat", &*{"array: out of bound
 } else {
 }
 t_67 = x_30[__nm_ix(((__nm_btos(t_65)) as u64))].clone();
-t_68 = __nm_bofu(((__nm_sblen(&*{t_67.clone()})) as u128));
+t_68 = __nm_bofu(((__nm_sblen(&*{t_67.as_str()})) as u128));
 if (((__nm_blt(t_61.clone(), Big::S(0i64))) | (__nm_ble(t_68, t_61.clone())))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_repeat", &*{"str.byteAt: index out of range"});
 } else {
@@ -10828,7 +10827,7 @@ __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"array: out of bo
 } else {
 }
 x_9 = {cp_7}[__nm_ix(((__nm_btos(a0.clone())) as u64))].clone();
-x_10 = __nm_bofu(((__nm_sblen(&*{x_9.clone()})) as u128));
+x_10 = __nm_bofu(((__nm_sblen(&*{x_9.as_str()})) as u128));
 t_11 = Big::S(0i64);
 t_12 = k_std_array_range_b5e8a0dd_u(t_11, x_10.clone());
 t_13 = k_strata_verification_lean_diff_ledger_tx__97c8d372_u_kbbf1d6f9();
@@ -10847,12 +10846,12 @@ break 'l_L_18;
 } else {
 }
 t_15 = t_12[__nm_ix(t_16)].clone();
-t_19 = __nm_bofu(((__nm_sblen(&*{x_9.clone()})) as u128));
+t_19 = __nm_bofu(((__nm_sblen(&*{x_9.as_str()})) as u128));
 if (((__nm_blt(t_15.clone(), Big::S(0i64))) | (__nm_ble(t_19, t_15.clone())))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"str.byteAt: index out of range"});
 } else {
 }
-t_20 = __nm_sbat(&*{x_9.clone()}, ((__nm_btos(t_15.clone())) as u64));
+t_20 = __nm_sbat(&*{x_9.as_str()}, ((__nm_btos(t_15.clone())) as u64));
 t_21 = (((t_20) == (32u8)) as u8);
 if (t_21) != 0 {
 r_29 = k_strata_verification_lean_diff_ledger_tx__97c8d372_u_l_6_o0(t_15, t_14, x_9.clone());
@@ -10863,17 +10862,17 @@ t_14 = r_29;
 t_16 = (t_16).wrapping_add(1u64);
 }
 t_30 = __nm_bsub(x_10, t_14.f_1.clone());
-t_31 = __nm_bofu(((__nm_sblen(&*{x_9.clone()})) as u128));
+t_31 = __nm_bofu(((__nm_sblen(&*{x_9.as_str()})) as u128));
 if (((__nm_blt(t_14.f_1.clone(), Big::S(0i64))) | (((__nm_blt(t_30.clone(), Big::S(0i64))) | (((__nm_blt(t_31.clone(), t_14.f_1.clone())) | (__nm_blt(__nm_bsub(t_31.clone(), t_14.f_1.clone()), t_30.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_32 = (((__nm_btos(t_14.f_1.clone())) as u64)).wrapping_add(((__nm_btos(t_30.clone())) as u64));
-if ((((((__nm_sbound(&*{x_9.clone()}, ((__nm_btos(t_14.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_9.clone()}, t_32)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_9.as_str()}, ((__nm_btos(t_14.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_9.as_str()}, t_32)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_33 = __nm_sslice(&*{x_9.clone()}, ((__nm_btos(t_14.f_1)) as u64), ((__nm_btos(t_30)) as u64));
+t_33 = __nm_sslice(&*{x_9.as_str()}, ((__nm_btos(t_14.f_1)) as u64), ((__nm_btos(t_30)) as u64));
 x_34 = { let mut __t = t_14.f_0; let __v = t_33; __nm_push("strata.verification.lean_diff.ledger_tx_repeat", &mut __t, __v); __t };
 t_35 = Big::S(2i64);
 t_36 = __nm_bofu((((x_34.len() as u64)) as u128));
@@ -10921,13 +10920,13 @@ let mut t_27: Big;
 let mut t_28: Big;
 let mut r_29: Tstd_Tuple2_809a89e4;
 t_22 = __nm_bsub(t_15.clone(), t_14.f_1.clone());
-t_23 = __nm_bofu(((__nm_sblen(&*{x_9.clone()})) as u128));
+t_23 = __nm_bofu(((__nm_sblen(&*{x_9.as_str()})) as u128));
 if (((__nm_blt(t_14.f_1.clone(), Big::S(0i64))) | (((__nm_blt(t_22.clone(), Big::S(0i64))) | (((__nm_blt(t_23.clone(), t_14.f_1.clone())) | (__nm_blt(__nm_bsub(t_23.clone(), t_14.f_1.clone()), t_22.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_24 = (((__nm_btos(t_14.f_1.clone())) as u64)).wrapping_add(((__nm_btos(t_22.clone())) as u64));
-if ((((((__nm_sbound(&*{x_9.clone()}, ((__nm_btos(t_14.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_9.clone()}, t_24)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_9.as_str()}, ((__nm_btos(t_14.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_9.as_str()}, t_24)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"str.slice: not on character boundaries"});
 } else {
 }
@@ -10996,7 +10995,7 @@ __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"array: out of bo
 }
 t_50 = x_34[__nm_ix(((__nm_btos(t_48)) as u64))].clone();
 t_51 = Big::S(0i64);
-t_52 = __nm_bofu(((__nm_sblen(&*{t_50.clone()})) as u128));
+t_52 = __nm_bofu(((__nm_sblen(&*{t_50.as_str()})) as u128));
 if (((__nm_blt(t_51.clone(), Big::S(0i64))) | (__nm_ble(t_52, t_51.clone())))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"str.byteAt: index out of range"});
 } else {
@@ -11063,7 +11062,7 @@ __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"array: out of bo
 } else {
 }
 t_71 = x_34[__nm_ix(((__nm_btos(t_69)) as u64))].clone();
-t_72 = __nm_bofu(((__nm_sblen(&*{t_71.clone()})) as u128));
+t_72 = __nm_bofu(((__nm_sblen(&*{t_71.as_str()})) as u128));
 if (((__nm_blt(t_65.clone(), Big::S(0i64))) | (__nm_ble(t_72, t_65.clone())))) != 0 {
 __nm_fail("strata.verification.lean_diff.ledger_tx_repeat", &*{"str.byteAt: index out of range"});
 } else {
@@ -12875,7 +12874,7 @@ t_74 = ((t_71) & (t_73));
 t_75 = k_strata_verification_lean_diff_RESERVED_U_39317812(0u8);
 t_76 = (((x_32) < (t_75)) as u8);
 t_77 = ((t_74) & (t_76));
-t_78 = __nm_seq(&*{x_38.clone()}, &*{"s:_"});
+t_78 = __nm_seq(&*{x_38.as_str()}, &*{"s:_"});
 t_79 = ((t_78) ^ (1u8));
 t_80 = ((t_77) & (t_79));
 x_81 = ((x_11) | (t_80));
@@ -14430,8 +14429,8 @@ let mut t_0: u8;
 let mut t_1: u8;
 let mut t_2: u8;
 let mut r_33: Tstd_Tuple2_6bb4b856;
-t_0 = __nm_seq(&*{a1.clone()}, &*{"names"});
-t_1 = __nm_seq(&*{a1.clone()}, &*{"ranks"});
+t_0 = __nm_seq(&*{a1.as_str()}, &*{"names"});
+t_1 = __nm_seq(&*{a1.as_str()}, &*{"ranks"});
 t_2 = ((t_0) | (t_1));
 if (t_2) != 0 {
 let mut t_3: u8;
@@ -18526,7 +18525,7 @@ t_214 = __nm_bofu(((x_151) as u128));
 t_215 = __nm_bdec(t_214);
 t_216 = __nm_cat(__nm_t985b2ad6d0856ce7(), &*{t_215});
 t_217 = __nm_cat(t_216, &*{" "});
-t_218 = __nm_cat(t_217, &*{x_156.clone()});
+t_218 = __nm_cat(t_217, &*{x_156.as_str()});
 t_219 = __nm_cat(t_218, &*{" 20 1 - "});
 t_220 = t_158.f_0.f_0.clone();
 t_221 = __nm_cat(t_219, &*{t_220});
@@ -18812,13 +18811,13 @@ return Tstd_Tuple2_152e8e6e { f_0: t_15, f_1: t_12.f_1 };
 pub fn k_strata_verification_lean_diff_setting_su_ea41d46a_u(mut a0: Arc<String>, mut a1: Tstd_Option_dc91a3d8, mut a2: Tstrata_verification_lean_diff_Caller) -> Arc<String> {
 let mut t_0: u8;
 let mut r_10: Arc<String>;
-t_0 = __nm_seq(&*{a0.clone()}, &*{"tenant"});
+t_0 = __nm_seq(&*{a0.as_str()}, &*{"tenant"});
 if (t_0) != 0 {
 r_10 = __nm_tbe051deeedb51398();
 } else {
 let mut t_1: u8;
 let mut r_9: Arc<String>;
-t_1 = __nm_seq(&*{a0.clone()}, &*{"team"});
+t_1 = __nm_seq(&*{a0.as_str()}, &*{"team"});
 if (t_1) != 0 {
 let mut r_3: u64;
 let mut t_4: Big;
@@ -18943,7 +18942,7 @@ if (t_7) != 0 {
 let mut t_8: u8;
 let mut r_11: Arc<String>;
 let mut t_12: Tstd_Option_ac72a09a;
-t_8 = __nm_seq(&*{a1.clone()}, &*{"notify"});
+t_8 = __nm_seq(&*{a1.as_str()}, &*{"notify"});
 if (t_8) != 0 {
 r_11 = __nm_t4228db7741a52709();
 } else {
@@ -18965,31 +18964,31 @@ let mut r_24: Arc<Vec<Arc<String>>>;
 let mut x_25: Arc<Vec<Arc<String>>>;
 let mut t_26: Tstd_Tuple2_6bb4b856;
 let mut t_27: Tstd_Option_ac72a09a;
-t_13 = __nm_seq(&*{a1.clone()}, &*{"notify"});
+t_13 = __nm_seq(&*{a1.as_str()}, &*{"notify"});
 if (t_13) != 0 {
 r_24 = k_strata_verification_lean_diff_setting_va_e6767d51_u_k64db891e();
 } else {
 let mut t_14: u8;
 let mut r_23: Arc<Vec<Arc<String>>>;
-t_14 = __nm_seq(&*{a1.clone()}, &*{"density"});
+t_14 = __nm_seq(&*{a1.as_str()}, &*{"density"});
 if (t_14) != 0 {
 r_23 = k_strata_verification_lean_diff_setting_va_e6767d51_u_k34ffd597();
 } else {
 let mut t_15: u8;
 let mut r_22: Arc<Vec<Arc<String>>>;
-t_15 = __nm_seq(&*{a1.clone()}, &*{"label"});
+t_15 = __nm_seq(&*{a1.as_str()}, &*{"label"});
 if (t_15) != 0 {
 r_22 = k_strata_verification_lean_diff_setting_va_e6767d51_u_ka2a0c52a();
 } else {
 let mut t_16: u8;
 let mut r_21: Arc<Vec<Arc<String>>>;
-t_16 = __nm_seq(&*{a1.clone()}, &*{"banner"});
+t_16 = __nm_seq(&*{a1.as_str()}, &*{"banner"});
 if (t_16) != 0 {
 r_21 = k_strata_verification_lean_diff_setting_va_e6767d51_u_kd2e1a732();
 } else {
 let mut t_17: u8;
 let mut r_20: Arc<Vec<Arc<String>>>;
-t_17 = __nm_seq(&*{a1.clone()}, &*{"mode"});
+t_17 = __nm_seq(&*{a1.as_str()}, &*{"mode"});
 if (t_17) != 0 {
 r_20 = k_strata_verification_lean_diff_setting_va_e6767d51_u_ka0ec624e();
 } else {
@@ -19190,7 +19189,7 @@ r_46 = k_strata_verification_lean_diff_setting_wr_067246fb_u_o0(t_11.clone(), x_
 x_47 = r_46;
 t_48 = k_strata_verification_lean_diff_setting_na_981cad64(t_11.f_1);
 t_49 = k_strata_verification_lean_diff_setting_le_7cb6d118(t_48.f_1);
-t_50 = __nm_seq(&*{t_49.f_0.clone()}, &*{"team"});
+t_50 = __nm_seq(&*{t_49.f_0.as_str()}, &*{"team"});
 if (t_50) != 0 {
 let mut t_51: Tstd_Tuple2_7557765a;
 let mut t_52: u8;
@@ -19237,7 +19236,7 @@ r_66 = Tstd_Tuple2_cfa18f76 { f_0: r_65.f_0, f_1: r_65.f_1 };
 t_67 = __nm_bofu(((x_9) as u128));
 t_68 = __nm_bdec(t_67);
 t_69 = __nm_cat(t_68, &*{"/"});
-t_70 = __nm_cat(t_69, &*{t_48.f_0.clone()});
+t_70 = __nm_cat(t_69, &*{t_48.f_0.as_str()});
 t_71 = __nm_cat(t_70, &*{"/"});
 t_72 = k_strata_verification_lean_diff_setting_su_ea41d46a_u(t_49.f_0.clone(), r_66.f_0.clone(), x_47.clone());
 x_73 = __nm_cat(t_71, &*{t_72});
@@ -19258,7 +19257,7 @@ t_80 = k_strata_verification_lean_diff_setting_va_e6767d51_u(r_79.f_1, t_48.f_0.
 t_81 = __nm_bofu(((x_9) as u128));
 t_82 = __nm_bdec(t_81);
 t_83 = __nm_cat(t_82, &*{"/"});
-x_84 = __nm_cat(t_83, &*{t_48.f_0.clone()});
+x_84 = __nm_cat(t_83, &*{t_48.f_0.as_str()});
 t_85 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 x_86 = k_std_map_get_or_49313b25_u(t_85, a1.f_1.clone(), x_84.clone(), 0u64);
 x_87 = (x_86).wrapping_add(1u64);
@@ -21445,31 +21444,31 @@ let mut t_27: Big;
 let mut t_28: u64;
 let mut t_29: Arc<String>;
 t_16 = Big::S(0i64);
-t_17 = __nm_bofu(((__nm_sblen(&*{x_12.clone()})) as u128));
+t_17 = __nm_bofu(((__nm_sblen(&*{x_12.as_str()})) as u128));
 if (((__nm_blt(t_16.clone(), Big::S(0i64))) | (((__nm_blt(x_13.clone(), Big::S(0i64))) | (((__nm_blt(t_17.clone(), t_16.clone())) | (__nm_blt(__nm_bsub(t_17.clone(), t_16.clone()), x_13.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.verified_address", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_18 = (((__nm_btos(t_16.clone())) as u64)).wrapping_add(((__nm_btos(x_13.clone())) as u64));
-if ((((((__nm_sbound(&*{x_12.clone()}, ((__nm_btos(t_16.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_12.clone()}, t_18)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_12.as_str()}, ((__nm_btos(t_16.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_12.as_str()}, t_18)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.verified_address", &*{"str.slice: not on character boundaries"});
 } else {
 }
-t_19 = __nm_sslice(&*{x_12.clone()}, ((__nm_btos(t_16)) as u64), ((__nm_btos(x_13.clone())) as u64));
+t_19 = __nm_sslice(&*{x_12.as_str()}, ((__nm_btos(t_16)) as u64), ((__nm_btos(x_13.clone())) as u64));
 t_20 = __nm_cat(t_19, &*{"s:"});
 t_21 = Big::S(2i64);
 t_22 = __nm_badd(x_13.clone(), t_21);
-t_23 = __nm_bofu(((__nm_sblen(&*{x_12.clone()})) as u128));
+t_23 = __nm_bofu(((__nm_sblen(&*{x_12.as_str()})) as u128));
 t_24 = Big::S(2i64);
 t_25 = __nm_badd(x_13, t_24);
 t_26 = __nm_bsub(t_23, t_25);
-t_27 = __nm_bofu(((__nm_sblen(&*{x_12.clone()})) as u128));
+t_27 = __nm_bofu(((__nm_sblen(&*{x_12.as_str()})) as u128));
 if (((__nm_blt(t_22.clone(), Big::S(0i64))) | (((__nm_blt(t_26.clone(), Big::S(0i64))) | (((__nm_blt(t_27.clone(), t_22.clone())) | (__nm_blt(__nm_bsub(t_27.clone(), t_22.clone()), t_26.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.verified_address", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_28 = (((__nm_btos(t_22.clone())) as u64)).wrapping_add(((__nm_btos(t_26.clone())) as u64));
-if ((((((__nm_sbound(&*{x_12.clone()}, ((__nm_btos(t_22.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_12.clone()}, t_28)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_12.as_str()}, ((__nm_btos(t_22.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_12.as_str()}, t_28)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.verified_address", &*{"str.slice: not on character boundaries"});
 } else {
 }
@@ -21494,16 +21493,16 @@ let mut t_40: Arc<String>;
 let mut t_41: Arc<String>;
 let mut t_42: Tstd_Option_ac72a09a;
 t_33 = Big::S(2i64);
-t_34 = __nm_bofu(((__nm_sblen(&*{a1.clone()})) as u128));
+t_34 = __nm_bofu(((__nm_sblen(&*{a1.as_str()})) as u128));
 t_35 = Big::S(2i64);
 t_36 = __nm_bsub(t_34, t_35);
-t_37 = __nm_bofu(((__nm_sblen(&*{a1.clone()})) as u128));
+t_37 = __nm_bofu(((__nm_sblen(&*{a1.as_str()})) as u128));
 if (((__nm_blt(t_33.clone(), Big::S(0i64))) | (((__nm_blt(t_36.clone(), Big::S(0i64))) | (((__nm_blt(t_37.clone(), t_33.clone())) | (__nm_blt(__nm_bsub(t_37.clone(), t_33.clone()), t_36.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.verified_address", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_38 = (((__nm_btos(t_33.clone())) as u64)).wrapping_add(((__nm_btos(t_36.clone())) as u64));
-if ((((((__nm_sbound(&*{a1.clone()}, ((__nm_btos(t_33.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a1.clone()}, t_38)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a1.as_str()}, ((__nm_btos(t_33.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a1.as_str()}, t_38)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.verified_address", &*{"str.slice: not on character boundaries"});
 } else {
 }
@@ -21759,7 +21758,7 @@ x_43 = r_42;
 t_44 = k_strata_verification_lean_diff_with_curso_cd68cd61_u_kb0f2dd81();
 t_45 = k_strata_verification_lean_diff_with_curso_cd68cd61_u_k6eb44167();
 t_46 = k_strata_verification_lean_diff_with_curso_cd68cd61_u_k8cc416c5();
-t_47 = __nm_cat(__nm_t8c83c1da5e5d7a32(), &*{r_10.f_0.clone()});
+t_47 = __nm_cat(__nm_t8c83c1da5e5d7a32(), &*{r_10.f_0.as_str()});
 t_48 = { let mut __t = t_46; let __v = t_47; __nm_push("strata.verification.lean_diff.with_cursor_moves", &mut __t, __v); __t };
 t_49 = __nm_bofs(((x_19) as i128));
 t_50 = __nm_bdec(t_49);
@@ -23209,7 +23208,7 @@ break 'l_L_403;
 } else {
 }
 t_400 = t_396[__nm_ix(t_401)].clone();
-t_404 = __nm_seq(&*{t_400.clone()}, &*{"name"});
+t_404 = __nm_seq(&*{t_400.as_str()}, &*{"name"});
 if (t_404) != 0 {
 r_466 = k_strata_verification_lean_diff_with_reads_1675a30d_u_o8(t_399, r_364.clone());
 } else {
@@ -23413,20 +23412,20 @@ let mut t_299: Big;
 let mut t_300: Big;
 let mut t_301: u64;
 t_299 = Big::S(0i64);
-t_300 = __nm_bofu(((__nm_sblen(&*{x_295.clone()})) as u128));
+t_300 = __nm_bofu(((__nm_sblen(&*{x_295.as_str()})) as u128));
 if (((__nm_blt(t_299.clone(), Big::S(0i64))) | (((__nm_blt(x_296.clone(), Big::S(0i64))) | (((__nm_blt(t_300.clone(), t_299.clone())) | (__nm_blt(__nm_bsub(t_300.clone(), t_299.clone()), x_296.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.with_reads", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_301 = (((__nm_btos(t_299.clone())) as u64)).wrapping_add(((__nm_btos(x_296.clone())) as u64));
-if ((((((__nm_sbound(&*{x_295.clone()}, ((__nm_btos(t_299.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_295.clone()}, t_301)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{x_295.as_str()}, ((__nm_btos(t_299.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_295.as_str()}, t_301)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.with_reads", &*{"str.slice: not on character boundaries"});
 } else {
 }
 r_302 = __nm_sslice(&*{x_295}, ((__nm_btos(t_299)) as u64), ((__nm_btos(x_296)) as u64));
 }
 x_303 = r_302;
-x_304 = __nm_bofu(((__nm_sblen(&*{x_303.clone()})) as u128));
+x_304 = __nm_bofu(((__nm_sblen(&*{x_303.as_str()})) as u128));
 t_305 = Big::S(0i64);
 t_306 = __nm_blt(t_305, x_304.clone());
 if (t_306) != 0 {
@@ -23434,12 +23433,12 @@ let mut t_307: Big;
 let mut t_308: Big;
 let mut t_309: u8;
 t_307 = Big::S(0i64);
-t_308 = __nm_bofu(((__nm_sblen(&*{x_303.clone()})) as u128));
+t_308 = __nm_bofu(((__nm_sblen(&*{x_303.as_str()})) as u128));
 if (((__nm_blt(t_307.clone(), Big::S(0i64))) | (__nm_ble(t_308, t_307.clone())))) != 0 {
 __nm_fail("strata.verification.lean_diff.with_reads", &*{"str.byteAt: index out of range"});
 } else {
 }
-t_309 = __nm_sbat(&*{x_303.clone()}, ((__nm_btos(t_307)) as u64));
+t_309 = __nm_sbat(&*{x_303.as_str()}, ((__nm_btos(t_307)) as u64));
 r_311 = __nm_bofu(((t_309) as u128));
 } else {
 let mut t_310: Big;
@@ -23478,12 +23477,12 @@ break 'l_L_326;
 } else {
 }
 t_323 = t_320[__nm_ix(t_324)].clone();
-t_327 = __nm_bofu(((__nm_sblen(&*{x_303.clone()})) as u128));
+t_327 = __nm_bofu(((__nm_sblen(&*{x_303.as_str()})) as u128));
 if (((__nm_blt(t_323.clone(), Big::S(0i64))) | (__nm_ble(t_327, t_323.clone())))) != 0 {
 __nm_fail("strata.verification.lean_diff.with_reads", &*{"str.byteAt: index out of range"});
 } else {
 }
-t_328 = __nm_sbat(&*{x_303.clone()}, ((__nm_btos(t_323)) as u64));
+t_328 = __nm_sbat(&*{x_303.as_str()}, ((__nm_btos(t_323)) as u64));
 x_329 = __nm_bofu(((t_328) as u128));
 t_330 = Big::S(1i64);
 t_331 = __nm_bneg(t_330);
@@ -23658,7 +23657,7 @@ pub fn k_strata_verification_lean_diff_with_reads_1675a30d_u_o5(mut t_400: Arc<S
 let mut t_413: u8;
 let mut r_465: Tstd_Tuple2_15f49440;
 let mut r_466: Tstd_Tuple2_15f49440;
-t_413 = __nm_seq(&*{t_400.clone()}, &*{"lo"});
+t_413 = __nm_seq(&*{t_400.as_str()}, &*{"lo"});
 if (t_413) != 0 {
 let mut t_414: Tstd_Tuple2_7557765a;
 let mut t_415: i64;
@@ -23688,7 +23687,7 @@ r_465 = Tstd_Tuple2_15f49440 { f_0: t_414.f_1, f_1: t_421 };
 } else {
 let mut t_422: u8;
 let mut r_464: Tstd_Tuple2_15f49440;
-t_422 = __nm_seq(&*{t_400.clone()}, &*{"hi"});
+t_422 = __nm_seq(&*{t_400.as_str()}, &*{"hi"});
 if (t_422) != 0 {
 let mut t_423: Tstd_Tuple2_7557765a;
 let mut t_424: i64;
@@ -23712,7 +23711,7 @@ r_464 = Tstd_Tuple2_15f49440 { f_0: t_423.f_1, f_1: t_429 };
 } else {
 let mut t_430: u8;
 let mut r_463: Tstd_Tuple2_15f49440;
-t_430 = __nm_seq(&*{t_400.clone()}, &*{"names"});
+t_430 = __nm_seq(&*{t_400.as_str()}, &*{"names"});
 if (t_430) != 0 {
 let mut t_431: Tstd_Tuple2_6bb4b856;
 let mut t_432: Arc<String>;
@@ -23728,7 +23727,7 @@ r_463 = Tstd_Tuple2_15f49440 { f_0: t_431.f_1, f_1: t_435 };
 } else {
 let mut t_436: u8;
 let mut r_462: Tstd_Tuple2_15f49440;
-t_436 = __nm_seq(&*{t_400.clone()}, &*{"ranks"});
+t_436 = __nm_seq(&*{t_400.as_str()}, &*{"ranks"});
 if (t_436) != 0 {
 let mut t_437: Tstd_Tuple2_7557765a;
 let mut t_438: Tstd_Tuple2_7557765a;
@@ -23904,16 +23903,16 @@ let mut t_6: u64;
 let mut t_7: Arc<String>;
 let mut tcp_a0: Arc<String>;
 t_1 = Big::S(6i64);
-t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_2 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_3 = Big::S(6i64);
 t_4 = __nm_bsub(t_2, t_3);
-t_5 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_5 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 if (((__nm_blt(t_1.clone(), Big::S(0i64))) | (((__nm_blt(t_4.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), t_1.clone())) | (__nm_blt(__nm_bsub(t_5.clone(), t_1.clone()), t_4.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.with_reads/loop1", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_6 = (((__nm_btos(t_1.clone())) as u64)).wrapping_add(((__nm_btos(t_4.clone())) as u64));
-if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(t_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_6)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a0.as_str()}, ((__nm_btos(t_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.as_str()}, t_6)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.with_reads/loop1", &*{"str.slice: not on character boundaries"});
 } else {
 }
@@ -23944,16 +23943,16 @@ let mut t_6: u64;
 let mut t_7: Arc<String>;
 let mut tcp_a0: Arc<String>;
 t_1 = Big::S(2i64);
-t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_2 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 t_3 = Big::S(2i64);
 t_4 = __nm_bsub(t_2, t_3);
-t_5 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_5 = __nm_bofu(((__nm_sblen(&*{a0.as_str()})) as u128));
 if (((__nm_blt(t_1.clone(), Big::S(0i64))) | (((__nm_blt(t_4.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), t_1.clone())) | (__nm_blt(__nm_bsub(t_5.clone(), t_1.clone()), t_4.clone())))))))) != 0 {
 __nm_fail("strata.verification.lean_diff.with_reads/loop0", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_6 = (((__nm_btos(t_1.clone())) as u64)).wrapping_add(((__nm_btos(t_4.clone())) as u64));
-if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(t_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_6)) == (0u8)) as u8)))) != 0 {
+if ((((((__nm_sbound(&*{a0.as_str()}, ((__nm_btos(t_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.as_str()}, t_6)) == (0u8)) as u8)))) != 0 {
 __nm_fail("strata.verification.lean_diff.with_reads/loop0", &*{"str.slice: not on character boundaries"});
 } else {
 }

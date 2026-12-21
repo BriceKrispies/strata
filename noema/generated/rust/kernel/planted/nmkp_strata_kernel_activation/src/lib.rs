@@ -8,7 +8,6 @@ use nmkp_std_cmp::*;
 use nmkp_std_eq::*;
 use nmkp_std_set::*;
 use nmkp_strata_types_1::*;
-use nmkp_strata_types_2::*;
 
 pub fn k_strata_kernel_activation_inactive_detail_6fd0121a(mut a0: Tstrata_types_AutomationDef) -> Arc<String> {
 let mut x_0: Arc<String>;

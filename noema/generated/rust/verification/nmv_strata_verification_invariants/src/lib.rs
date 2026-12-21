@@ -6,7 +6,6 @@ use nmv_std::*;
 use nmv_std_array::*;
 use nmv_std_char_cyc_1::*;
 use nmv_std_char_cyc_2::*;
-use nmv_std_char_cyc_3::*;
 use nmv_std_cmp::*;
 use nmv_std_crypto::*;
 use nmv_std_eq::*;
@@ -612,7 +611,7 @@ let mut t_14: Arc<String>;
 let mut t_15: Arc<String>;
 t_13 = __nm_cat(__nm_tf654309a95458506(), &*{x_9});
 t_14 = __nm_cat(t_13, &*{" is stored under "});
-t_15 = __nm_cat(t_14, &*{x_7.clone()});
+t_15 = __nm_cat(t_14, &*{x_7.as_str()});
 r_16 = { let mut __t = t_2.f_1; let __v = t_15; __nm_push("strata.verification.invariants.check_world", &mut __t, __v); __t };
 } else {
 r_16 = t_2.f_1;
@@ -713,7 +712,7 @@ return __nm_seq(&*{a0.f_0}, &*{cp_34});
 pub fn k_strata_verification_invariants_check_wor_2be0ea66_l_37(mut cp_38: Arc<String>, mut cp_40: u8, mut cp_42: Arc<Vec<Arc<String>>>, mut cp_51: Big, mut a0: Tstrata_verification_invariants_InvariantResult) -> Tstrata_verification_invariants_InvariantResult {
 let mut t_39: u8;
 let mut r_53: Tstrata_verification_invariants_InvariantResult;
-t_39 = __nm_seq(&*{a0.f_0.clone()}, &*{cp_38});
+t_39 = __nm_seq(&*{a0.f_0.as_str()}, &*{cp_38});
 if (t_39) != 0 {
 let mut t_41: u8;
 let mut x_43: Arc<Vec<Arc<String>>>;

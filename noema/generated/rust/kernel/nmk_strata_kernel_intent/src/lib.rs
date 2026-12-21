@@ -6,7 +6,6 @@ use nmk_std::*;
 use nmk_std_array::*;
 use nmk_std_char_cyc_1::*;
 use nmk_std_char_cyc_2::*;
-use nmk_std_char_cyc_3::*;
 use nmk_std_cmp::*;
 use nmk_std_eq::*;
 use nmk_std_set::*;
@@ -51,7 +50,7 @@ return { let __c0 = a0; (Arc::new(move |_a0: Arc<Vec<Tstrata_types_Check>>| -> T
 }
 
 pub fn k_strata_kernel_intent_DomainError_with_f1ef788b_l_0(mut cp_1: Tstrata_types_DomainError, mut a0: Arc<Vec<Tstrata_types_Check>>) -> Tstrata_types_DomainError {
-return Tstrata_types_DomainError { f_0: cp_1.f_0, f_1: cp_1.f_1, f_2: a0, f_3: cp_1.f_3 };
+return k_strata_kernel_intent_DomainError_with_f1ef788b_u(cp_1, a0);
 }
 
 pub fn k_strata_kernel_intent_DomainError_with_f1ef788b_u(mut a0: Tstrata_types_DomainError, mut a1: Arc<Vec<Tstrata_types_Check>>) -> Tstrata_types_DomainError {

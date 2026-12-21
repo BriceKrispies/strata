@@ -8,7 +8,6 @@ use nmk_std_cmp::*;
 use nmk_std_eq::*;
 use nmk_std_set::*;
 use nmk_strata_types_1::*;
-use nmk_strata_types_2::*;
 
 pub fn k_strata_kernel_activation_activated_e6d5e91a(mut a0: Tstrata_types_AutomationDef) -> Tstrata_types_AutomationDef {
 let mut t_0: Tstd_Option_7689685b;
