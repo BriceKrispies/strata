@@ -8,3 +8,5 @@ cc bc645aeb6d934769968b1a4fd564c606b6bfac338d74e5cb7b53b3832ce5909e # shrinks to
 cc e4a7b370c4740f21a171667ea5f53a7a46f3a528c891a4d54cfa6bbd4f61b257 # shrinks to steps = [Profile(0), Profile(1), Snapshot, Erase(0), Pump, Restore], redeliver = []
 cc 0356e14aacb05f1603b97b74fe75b9468e79552e8d8619d687f99513a3bf5475 # shrinks to steps = [Snapshot, Profile(0), Restore, Profile(0)], redeliver = []
 cc 87483cd8e7a2131a625be6df7d0aad71138c76648e3d5bf20b3552c09ad0216c # shrinks to steps = [Snapshot, Pump, Restore, Profile(0), Pump, Restore], redeliver = []
+cc 5c3b44bb8157a9f8434d1abc1ae44bb89ea1872af0a8e50ed20e7906b1458c48 # shrinks to steps = [Profile(1), Snapshot, Erase(1), Restore, Pump, Profile(1)], redeliver = []
+cc d8485391c6fc2eb2c321d14a12b66b5d0a53ea0cddf73122b53ec63481a714fa # shrinks to steps = [Schema(4), Profile(1), Erase(1), Profile(0)], redeliver = []

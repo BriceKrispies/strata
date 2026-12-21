@@ -3,14 +3,17 @@
 //! idempotent sequences, the schema of each commit, replay into a projection, and a property test
 //! over random histories.
 
+use crate::common::hooked::Hooked;
 use crate::common::*;
 use proptest::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 use strata_kernel::testkit::*;
 use strata_kernel::*;
 use strata_projections::feed::*;
 use strata_projections::typed::Shape;
 use strata_projections::Mode;
+use strata_storage_api::sealed::{is_sealed, SealedStore};
 use strata_storage_api::Store;
 
 /// The notes tenant with a `profile` type whose `name` is personal to the principal named in
@@ -113,6 +116,13 @@ fn erase_one(who: &str) -> Intent {
 
 /// Erase `who` to the end, then destroy the subject key, as the backend's erasure does.
 fn erase_all(f: &mut Fixture, keys: &mut TestKeys, who: &str) -> i64 {
+    let at = erase_to_end(f, who);
+    keys.destroy(&format!("{T}:{who}"));
+    at
+}
+
+/// Commit the erasure of `who` to the end, without destroying the key.
+fn erase_to_end(f: &mut Fixture, who: &str) -> i64 {
     let mut resume: (Option<ObjectTypeId>, Option<RecordId>) = (None, None);
     loop {
         let (_, _, t) = f.step_as(
@@ -139,12 +149,16 @@ fn erase_all(f: &mut Fixture, keys: &mut TestKeys, who: &str) -> i64 {
         }
         resume = (next_object, next_after);
     }
-    keys.destroy(&format!("{T}:{who}"));
     f.now
 }
 
 /// Every record of the tenant as a consumer may read it: a personal value whose subject has no
 /// live key, or last written no later than an erasure of its subject the feed saw, reads as null.
+///
+/// A model for a store that holds personal values in the clear, so it cannot tell which key a
+/// value was written under: it holds only while no subject is given a new key after a restore
+/// brought back values sealed under a destroyed one (D-7727, PRV-2727). Histories that do that
+/// are checked through the sealed store, against [`opened_records`].
 fn readable_records(
     f: &Fixture,
     keys: &TestKeys,
@@ -185,6 +199,47 @@ fn readable_records(
             })
         })
         .collect()
+}
+
+/// Every record of the tenant as the sealed store opens it with the keys alive now: a personal
+/// cell it cannot open, because the key it was sealed under is destroyed, reads as null. The
+/// key a value was written under decides, not whether its subject has a key now (D-7727).
+fn opened_records(f: &Fixture) -> BTreeMap<(ObjectTypeId, u64), Record> {
+    let state = f.state();
+    state
+        .records
+        .iter()
+        .flat_map(|(o, m)| {
+            m.values().map(move |r| {
+                let mut r = Record::clone(r);
+                for v in r.fields.values_mut() {
+                    if is_sealed(v) {
+                        *v = Value::Null;
+                    }
+                }
+                ((o.clone(), r.id.0), r)
+            })
+        })
+        .collect()
+}
+
+/// [`personal_fixture`] in a memory store behind the sealed store, as every tenant's store is
+/// (PRV-358), with the store beneath the sealing.
+fn sealed_personal_fixture(keys: &SharedKeys) -> (Fixture, Arc<dyn Store>) {
+    let stored: Arc<dyn Store> = Arc::new(strata_storage_api::memory::MemoryStore::with_nonces(
+        Arc::new(strata_storage_api::SeededNonces::new(7)),
+    ));
+    let store = Hooked::new(Arc::new(SealedStore::new(
+        stored.clone(),
+        Arc::new(keys.clone()),
+    )));
+    let db = strata_projections::ProjectionDb::in_memory(tenant()).unwrap();
+    let mut now = 10_000;
+    setup_tenant(&store, &db, &mut now);
+    let mut f = Fixture { store, db, now };
+    let schema = personal_schema(&f.state().schema);
+    f.put_schema(schema);
+    (f, stored)
 }
 
 fn pump(f: &Fixture, keys: &mut TestKeys, sink: &mut MemorySink) -> Vec<FeedRow> {
@@ -674,14 +729,18 @@ proptest! {
     #![proptest_config(ProptestConfig { cases: 48, .. ProptestConfig::default() })]
 
     /// Random histories of writes, schema changes, erasures, snapshots, restores and pumps,
-    /// delivered with random redelivery: the consumer's copy is the store's records as a key
-    /// holder may read them, sequences only rise, each row carries the schema of its own commit,
-    /// no erased value survives its tombstone, and no value of a subject whose key was destroyed
-    /// is readable anywhere in the feed.
+    /// through the sealed store as a tenant's store is, delivered with random redelivery: the
+    /// consumer's copy is the store's records as a key holder may read them, sequences only rise,
+    /// each row carries the schema of its own commit, no erased value survives its tombstone, and
+    /// no value of a subject whose key was destroyed is readable anywhere in the feed, a value a
+    /// restore brought back included, after the subject was given a new key (D-7727, SCL-054).
     #[test]
     fn the_consumer_copy_is_the_store_under_redelivery(steps in prop::collection::vec(step(), 1..28), redeliver in prop::collection::vec(any::<u16>(), 0..8)) {
-        let mut f = personal_fixture();
-        let mut keys = TestKeys::default();
+        let mut keys = SharedKeys::default();
+        let (mut f, stored) = sealed_personal_fixture(&keys);
+        let pump = |f: &Fixture, keys: &mut SharedKeys, sink: &mut MemorySink| {
+            f.db.pump_feed_with(&f.store, stored.as_ref(), keys, sink, 10_000).unwrap()
+        };
         let mut sink = MemorySink::default();
         let mut snaps = Vec::new();
         let mut schemas = Schemas::new();
@@ -690,17 +749,14 @@ proptest! {
         // a commit row and sealed by a snapshot row; the consumer's plan is then checked row by
         // row (`check_labels`) rather than against the store.
         let mut plan_was_personal = false;
-        // Erasures the feed saw (subject, time) and their values. One a restore abandons before
-        // a pump is the sealed store's to keep erased (the test above): this memory store holds
-        // values in the clear.
+        // The values of the erasures the feed saw. One a restore abandons before a pump is kept
+        // erased by its destroyed key, which the model reads from the sealed store.
         let mut erased_values: Vec<String> = Vec::new();
-        let mut erased_at: BTreeMap<String, i64> = BTreeMap::new();
-        let mut pending: Vec<(String, i64, Vec<String>)> = Vec::new();
+        let mut pending: Vec<(i64, Vec<String>)> = Vec::new();
         let mut values: BTreeMap<u8, Vec<String>> = BTreeMap::new();
         let who = ["writer1", "writer2"];
-        let seen = |pending: &mut Vec<(String, i64, Vec<String>)>, values: &mut Vec<String>, at: &mut BTreeMap<String, i64>| {
-            for (s, t, n) in pending.drain(..) {
-                at.insert(s, t);
+        let seen = |pending: &mut Vec<(i64, Vec<String>)>, values: &mut Vec<String>| {
+            for (_, n) in pending.drain(..) {
                 values.extend(n);
             }
         };
@@ -711,7 +767,8 @@ proptest! {
                     let nm = format!("name-{k}-{}", f.now);
                     let plan = format!("plan-{}", f.now);
                     let personal = plan_is_personal(&f.state().schema);
-                    profile_planned(&mut f, &mut keys, who[k as usize], &nm, &plan);
+                    // The sealed store makes the subject's key on write.
+                    f.step_as(editor(), new_profile(who[k as usize], &nm, &plan));
                     let written = values.entry(k).or_default();
                     written.push(nm);
                     if personal {
@@ -727,15 +784,16 @@ proptest! {
                     if !live.is_empty() { let (o, id) = &live[i as usize % live.len()]; f.delete(o.as_str(), *id); }
                 }
                 Step::Erase(k) => {
-                    let at = erase_all(&mut f, &mut keys, who[k as usize]);
-                    pending.push((format!("{T}:{}", who[k as usize]), at, values.remove(&k).unwrap_or_default()));
+                    let at = erase_to_end(&mut f, who[k as usize]);
+                    keys.0.lock().unwrap().destroy(&format!("{T}:{}", who[k as usize]));
+                    pending.push((at, values.remove(&k).unwrap_or_default()));
                 }
                 Step::Snapshot => snaps.push((f.store.create_snapshot(&tenant(), "p", Timestamp(f.now)).unwrap().id, f.now)),
                 Step::Restore => {
                     if let Some((id, taken)) = snaps.last() {
                         let g = f.store.generation(&tenant()).unwrap();
                         f.store.restore_snapshot(&tenant(), *id, g.as_ref()).unwrap();
-                        pending.retain(|p| p.1 <= *taken);
+                        pending.retain(|p| p.0 <= *taken);
                         let head = f.state().revision.0;
                         schemas.retain(|r, _| *r <= head);
                     }
@@ -743,7 +801,7 @@ proptest! {
                 Step::Pump => {
                     let rows = pump(&f, &mut keys, &mut sink);
                     check_labels(&rows, &schemas)?;
-                    seen(&mut pending, &mut erased_values, &mut erased_at);
+                    seen(&mut pending, &mut erased_values);
                 }
                 Step::Schema(k) => {
                     plan_was_personal |= k == 4;
@@ -754,7 +812,7 @@ proptest! {
         }
         let rows = pump(&f, &mut keys, &mut sink);
         check_labels(&rows, &schemas)?;
-        seen(&mut pending, &mut erased_values, &mut erased_at);
+        seen(&mut pending, &mut erased_values);
         let all: Vec<FeedRow> = sink.batches.concat();
         for w in all.windows(2) {
             prop_assert!(w[0].seq < w[1].seq);
@@ -769,7 +827,7 @@ proptest! {
                 }
             }
         }
-        let (got, want) = (c.opened(&mut keys).unwrap(), readable_records(&f, &keys, &erased_at));
+        let (got, want) = (c.opened(&mut keys).unwrap(), opened_records(&f));
         if plan_was_personal {
             prop_assert_eq!(without_plan(got), without_plan(want));
         } else {
@@ -799,7 +857,85 @@ proptest! {
     }
 }
 
-/// Verifies: SCL-038
+/// Every sealed cell of `rows` is the feed's own, naming its subject: none is a token the store
+/// could not open (SCL-057).
+fn assert_no_dead_tokens(rows: &[FeedRow]) {
+    for r in rows {
+        if let FeedBody::Upsert { cells, .. } = &r.body {
+            for (name, c) in cells {
+                assert!(
+                    !is_sealed(&c.value) || c.subject.is_some(),
+                    "{name} of {:?} is a token the store could not open: {c:?}",
+                    r.seq
+                );
+            }
+        }
+    }
+}
+
+/// Verifies: SCL-057
+#[test]
+fn a_restored_value_sealed_under_a_destroyed_key_stays_erased_after_the_subject_is_keyed_again() {
+    // The shrunk history of the property test below: written, snapshotted, erased with its key
+    // destroyed, restored to the snapshot before the feed saw the erasure, pumped, and the subject
+    // written again under a new key.
+    let mut keys = SharedKeys::default();
+    let (mut f, stored) = sealed_personal_fixture(&keys);
+    let mut sink = MemorySink::default();
+    let mut pump = |f: &Fixture, keys: &mut SharedKeys| {
+        f.db.pump_feed_with(&f.store, stored.as_ref(), keys, &mut sink, 10_000)
+            .unwrap()
+    };
+    let (_, _, t) = f.step_as(editor(), new_profile("writer2", "Walt One", "basic"));
+    let old = created_id(&t);
+    let snap = f
+        .store
+        .create_snapshot(&tenant(), "p", Timestamp(f.now))
+        .unwrap();
+    erase_to_end(&mut f, "writer2");
+    keys.0.lock().unwrap().destroy(&format!("{T}:writer2"));
+    let g = f.store.generation(&tenant()).unwrap();
+    f.store
+        .restore_snapshot(&tenant(), snap.id, g.as_ref())
+        .unwrap();
+    let mut rows = pump(&f, &mut keys);
+    let (_, _, t) = f.step_as(editor(), new_profile("writer2", "Walt Two", "basic"));
+    let new = created_id(&t);
+    rows.extend(pump(&f, &mut keys));
+    assert_no_dead_tokens(&rows);
+    assert!(!text_of(&rows).contains("Walt One"));
+    let mut c = Consumer::default();
+    c.apply_all(&rows).unwrap();
+    let got = c.opened(&mut keys).unwrap();
+    // The key the value was sealed under decides, not whether the subject has a key now.
+    assert_eq!(got, opened_records(&f));
+    let name = |id: RecordId| got[&(object("profile"), id.0)].fields[&field("name")].clone();
+    assert_eq!(name(old), Value::Null);
+    assert_eq!(name(new), text("Walt Two"));
+}
+
+/// Verifies: SCL-057
+#[test]
+fn a_late_pump_publishes_a_value_the_store_cannot_open_empty() {
+    // The events of a write the feed had not published when the erasure destroyed the key: the
+    // store returns their personal cells as tokens it cannot open.
+    let mut keys = SharedKeys::default();
+    let (mut f, stored) = sealed_personal_fixture(&keys);
+    let mut sink = MemorySink::default();
+    f.step_as(editor(), new_profile("writer2", "Walt One", "basic"));
+    erase_to_end(&mut f, "writer2");
+    keys.0.lock().unwrap().destroy(&format!("{T}:writer2"));
+    f.step_as(editor(), new_profile("writer1", "Wanda One", "basic"));
+    let rows =
+        f.db.pump_feed_with(&f.store, stored.as_ref(), &mut keys, &mut sink, 10_000)
+            .unwrap();
+    assert_no_dead_tokens(&rows);
+    let mut c = Consumer::default();
+    c.apply_all(&rows).unwrap();
+    assert_eq!(c.opened(&mut keys).unwrap(), opened_records(&f));
+}
+
+/// Verifies: SCL-038, SCL-057
 #[test]
 fn an_erasure_a_restore_abandoned_unseen_stays_erased_through_the_sealed_store() {
     // The store seals personal fields under subject keys (PRV-358), as a tenant's store does.

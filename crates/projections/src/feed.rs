@@ -16,7 +16,8 @@
 //! **Erasure.** Personal cells are sealed under the subject's key and name the subject only by its
 //! blind hash (D-8711, PRV-358), so the erasure that destroys the key leaves nothing of the value
 //! readable in the sink, in a consumer, or in a snapshot re-emitted after a restore: a cell whose
-//! subject has no live key is published empty. The sink is append-only and need not be rewritten.
+//! subject has no live key, or that the store could not open because the key it was sealed under
+//! is destroyed, is published empty (SCL-057). The sink is append-only and need not be rewritten.
 //! An erasure commit is also a tombstone of its subject: a consumer removes the rows that carry
 //! the subject in a cell and whose sequence is below the tombstone's; the erased images of the
 //! same commit, and a subject created again later, order after it and survive.
@@ -378,9 +379,10 @@ fn note_erasures(
 /// The cells of a record. A personal value is sealed under its subject's key (D-8711, PRV-358)
 /// and the subject is named by its blind hash, never its id: once the key is destroyed nothing
 /// of the value is readable in any copy of the feed. A value is published empty when its subject
-/// has no live key, or when the record was last written no later than the subject's erasure: a
-/// late pump of pre-erasure events, or a snapshot after a restore, must not seal an erased value
-/// again under a key the subject was given since.
+/// has no live key, when the store could not open it (the key it was sealed under is destroyed,
+/// whatever key the subject has now), or when the record was last written no later than the
+/// subject's erasure: a late pump of pre-erasure events, or a snapshot after a restore, must not
+/// seal an erased value again under a key the subject was given since.
 fn cells(
     schema: &TenantSchema,
     r: &Record,
@@ -398,9 +400,11 @@ fn cells(
                 value: v.clone(),
                 subject: None,
             },
-            // Already a token: the store could not open it, so its key is gone.
+            // Still a token: the store could not open it, so a key it was sealed under is gone
+            // (a restore brings such values back, D-7727). Published empty like any erased value:
+            // the dead token, and the blind hashes it carries, never reach the sink (SCL-057).
             (Some(_), v) if is_sealed(v) => FeedCell {
-                value: v.clone(),
+                value: Value::Null,
                 subject: None,
             },
             (Some(p), v) => {
