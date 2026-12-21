@@ -32,11 +32,9 @@ pub fn fold(s: &str) -> String {
 
 /// The simple case fold of one character.
 pub fn fold_char(c: char) -> char {
-    let table = crate::case_fold::SIMPLE_CASE_FOLD;
-    match table.binary_search_by_key(&(c as u32), |(from, _)| *from) {
-        Ok(at) => char::from_u32(table[at].1).unwrap_or(c),
-        Err(_) => c,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_composite__fold_char(crate::nm_bridge::to(&c))
+    }))
 }
 
 /// The key of a tuple of values, or `None` when it is longer than the key limit after folding:

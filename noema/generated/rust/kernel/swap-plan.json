@@ -215,6 +215,12 @@
       "file": "src/composite.rs"
     },
     {
+      "id": "strata.kernel.composite.fold_char",
+      "name": "composite__fold_char",
+      "rust": "composite::fold_char",
+      "file": "src/composite.rs"
+    },
+    {
       "id": "strata.kernel.composite.key",
       "name": "composite__key",
       "rust": "composite::key",
@@ -1781,12 +1787,6 @@
       "rust": "capabilities::namespace_of",
       "class": "called-by-rust",
       "reason": "capabilities::grant_problem stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.composite.fold_char",
-      "rust": "composite::fold_char",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): each call from Rust costs about 2 us: composite::the_fold_is_the_simple_case_fold_of_unicode_16 (1.1 million calls) takes 2.2 to 2.5 s instead of 0.33 to 0.51 s held (5 to 7 times; 2.3 s against 0.33 s with Noema 7acec52e: PR #30's typed constant slot did not change it measurably). Its search is the Rust's (a binary search over the table with u32 indices); what is left is per call and per probe: the bridge's call (guards reset, catch_unwind), the constant slot (thread-local, RefCell, Arc clone), an Arc clone and drop of the table text for every probe (fold_hex takes the text by value), strByteAt's int bounds checks and a fuel tick per probe. composite::fold and key, which run it inside the emission, are swapped"
     },
     {
       "id": "strata.kernel.computed.decide_refresh",
@@ -3682,7 +3682,7 @@
       "id": "strata.kernel.world.World.read",
       "rust": "world::World::read",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): with it swapped (2026-12-21, Noema 25d81291, emitted crates at opt-level 2; the four other query entries lifted), query_plan::a_field_the_reader_may_not_read_does_not_show_through_rows_order_or_pages takes 17.9 s instead of 5.1 s held (3.5 times, the bound 3 times + 1 s); the rest of kernel_it passes the gate. Holding it keeps read::read and the reads it reaches in Rust (17 functions, rule boundary-at-the-edge). Stack samples (44): 20 in query_plan.index_page, 16 of them in std.array.sort's merge (Noema's std: a std.array.range of int positions allocated per merge, int index arithmetic, a slice copied at each level, two closure calls per comparison), 8 in rules.authorize_needing (the Debug text of its checks, as the Rust builds), 7 converting records into Noema where Strata's tests call index_page from Rust. Fixed on the way (translation): index_page looked each record's field up on every comparison (it now keys each record once, as pair_page does) and Reader.keyed returned its accumulator whole in the error arm of its fold, so the emitted code shared the keyed array and copied it on every push (limits::a_scan_over_more_than_the_scan_bound_is_refused_after_loading_one_record_past_it 3.6 s, now within its bound)"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): with it swapped and World::step held (2026-12-21, Noema 9c6fa897 (PR #31), emitted crates at opt-level 2, load about 1), query_plan::every_plan_returns_the_rows_of_a_scan_in_the_same_order_across_pages takes 10.0 to 13.9 s instead of 3.4 s held (3 to 4 times; the bound, 3 times + 1 s, is 11.2 s): it failed the gate in 2 of 5 runs (12.0 s, 13.9 s), so the entry is not reliably within the criterion; query_plan::a_field_the_reader_may_not_read_does_not_show_through_rows_order_or_pages takes 18.6 to 19.1 s instead of 7.0 s (2.7 times, within its bound; 17.9 s against 5.1 s with Noema 25d81291). With World::step also swapped both fail (23.9 to 26.4 s and 14.9 to 16.3 s). Holding it keeps read::read and the reads it reaches in Rust (rule boundary-at-the-edge). Cause, by the #30 stack samples (44; #31 did not change std.array.sort): 16 in query_plan.index_page's std.array.sort merge (Noema's std: a std.array.range of int positions allocated per merge, int index arithmetic, a slice copied at each level, two closure calls per comparison), 8 in rules.authorize_needing's Debug text (as the Rust builds), 7 converting records where Strata's tests call index_page from Rust. Fixed on the way (translation): index_page keyed each comparison, and Reader.keyed's fold returned its accumulator whole, so every push copied the keyed array"
     },
     {
       "id": "strata.kernel.world.World.state",
@@ -3694,7 +3694,7 @@
       "id": "strata.kernel.world.World.step",
       "rust": "world::World::step",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): with it swapped (2026-12-21, Noema 25d81291, emitted crates at opt-level 2, the shared machine loaded), record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses takes 62.6 to 65.1 s instead of 4.5 s (about 14 times; 70 s against 3.1 s with Noema 7acec52e; 600 drafts of up to 70000 characters). Stack samples (39): 22 in normalise.emoji_form (per character std.char.is_emoji and is_emoji_presentation, each std.unicode.range_find, a binary search with int indices over a table, in Noema's std) and 16 in std.str.nfc (nfc_full, compose_all) on text not yet in NFC; the Rust asks the same per character, of compiled tables. computed::a_write_that_would_recompute_too_many_referring_records_is_refused takes 1.6 to 2.5 s instead of 0.16 s: a swapped World::step converts the whole World, every tenant, into Noema and back at each step, where the Rust shares the tenants it does not touch by Arc. Holding World::step keeps transition, transition_pinned, plan_migration, operations::invoke, normalise::normalised and normalise_fields in Rust (rule boundary-at-the-edge: World::step and operations::invoke call each other). Translation costs fixed on the way: model_core.tenant_rule_language.is_emoji split every grapheme of the text and normalise.text_default_emoji looked up Emoji_Presentation for every character (130 s, then 78 s, then 70 s)"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): with it swapped (2026-12-21, Noema 9c6fa897 (PR #31), emitted crates at opt-level 2), record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses takes 32.9 to 37.4 s instead of 4.0 s held (8 to 9 times; 62.6 to 65.1 s against 4.5 s with Noema 25d81291, 70 s against 3.1 s with 7acec52e; 600 drafts of up to 70000 characters), and computed::a_write_that_would_recompute_too_many_referring_records_is_refused 1.96 to 2.84 s instead of 0.08 s (24 to 34 times). #31's machine-integer searches in std.char.is_emoji and is_emoji_presentation roughly halved the first; what is left, by the #30 stack samples (not re-sampled), is normalise.emoji_form's per-character table searches and std.str.nfc on text not yet in NFC, where the Rust asks compiled tables. The second grows with the tenants, not the work: a swapped World::step converts the whole World, every tenant, into Noema and back at each step, where the Rust shares the tenants it does not touch by Arc. Holding World::step keeps transition, transition_pinned, plan_migration, operations::invoke, normalise::normalised and normalise_fields in Rust (rule boundary-at-the-edge: World::step and operations::invoke call each other). Translation costs fixed on the way: model_core.tenant_rule_language.is_emoji split every grapheme of the text and normalise.text_default_emoji looked up Emoji_Presentation for every character (130 s, then 78 s, then 70 s)"
     }
   ],
   "types": {

@@ -43,4 +43,4 @@ nmk_strata_kernel_ui decls=51 bytes=105003 deps=nmk_std,nmk_std_array,nmk_std_ch
 nmk_strata_types_1 decls=1413 bytes=999664 deps=nmk_std,nmk_std_array,nmk_std_cmp,nmk_std_eq,nmk_std_set namespaces=std,std.array,std.cmp,std.eq,std.map,std.set,strata.kernel.aggregates,strata.kernel.debug,strata.kernel.json,strata.types
 nmk_strata_types_2 decls=1436 bytes=999603 deps=nmk_std,nmk_std_array,nmk_std_cmp,nmk_std_eq,nmk_std_set,nmk_strata_types_1 namespaces=std,std.array,std.cmp,std.eq,std.map,std.set,strata.kernel.debug,strata.kernel.json,strata.kernel.json.de,strata.kernel.json.str,strata.kernel.query_plan,strata.types
 nmk_strata_types_3 decls=8 bytes=23598 deps=nmk_std,nmk_std_array,nmk_std_cmp,nmk_std_eq,nmk_std_set,nmk_strata_types_1,nmk_strata_types_2 namespaces=std,std.array,strata.kernel.json,strata.types
-nmk_app decls=220 bytes=50925 deps= namespaces=
+nmk_app decls=221 bytes=51045 deps= namespaces=

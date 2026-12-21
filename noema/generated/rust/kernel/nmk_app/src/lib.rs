@@ -138,6 +138,10 @@ pub fn nm_export_composite__fold(mut a0: Arc<String>) -> Arc<String> {
 return k_strata_kernel_composite_fold_35332b8d(a0);
 }
 
+pub fn nm_export_composite__fold_char(mut a0: u32) -> u32 {
+return k_strata_kernel_composite_fold_char_f994ba0d(a0);
+}
+
 pub fn nm_export_composite__key(mut a0: Arc<Vec<Tstrata_types_Value>>) -> Tstd_Option_d710a7be {
 return k_strata_kernel_composite_key_b379e0fa(a0);
 }

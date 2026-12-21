@@ -21,6 +21,7 @@ export nm_export_bulk__check_batch = strata.kernel.bulk.check_batch
 export nm_export_bulk__decide_batch = strata.kernel.bulk.decide_batch
 export nm_export_composite__check_fields = strata.kernel.composite.check_fields
 export nm_export_composite__fold = strata.kernel.composite.fold
+export nm_export_composite__fold_char = strata.kernel.composite.fold_char
 export nm_export_composite__key = strata.kernel.composite.key
 export nm_export_composite__prefix_end = strata.kernel.composite.prefix_end
 export nm_export_composite__string_prefix = strata.kernel.composite.string_prefix
