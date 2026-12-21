@@ -1126,10 +1126,17 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
     }
     // A held function that Rust staying for another reason calls would stay Rust without its hold:
     // the hold is stale, and is refused by name like one that would not swap at all. Reached from the
-    // roots without passing through a held function.
+    // roots without passing through a held function. A root stays Rust for a reason of its own: a
+    // function kept only because Rust that stays calls it (`called-by-rust`) is no root, since that
+    // Rust may be the hold itself. Two held functions that call each other (`World::step` and
+    // `operations::invoke`) each kept the other in Rust, so each hold was refused as stale, yet
+    // without both holds both swapped (test `a_hold_in_a_cycle_is_not_stale`).
     let held_ix: BTreeSet<usize> = kept.iter().filter(|(_, (c, _))| c == "held").map(|(i, _)| *i).collect();
+    let derived = |i: &usize| kept.get(i).is_some_and(|(c, _)| c == "called-by-rust");
     let mut live: BTreeSet<usize> = (0..defs.len())
-        .filter(|i| !swap.contains(i) && !held_ix.contains(i) && own(&defs[*i]) && (defs[*i].public || defs[*i].trait_impl || !(defs[*i].kind == "fn" || defs[*i].kind == "method")))
+        .filter(|i| {
+            !swap.contains(i) && !held_ix.contains(i) && !derived(i) && own(&defs[*i]) && (defs[*i].public || defs[*i].trait_impl || !(defs[*i].kind == "fn" || defs[*i].kind == "method"))
+        })
         .collect();
     live.extend(inp.rust_callers.iter().flat_map(|(_, cs)| cs.iter().copied()).filter(|j| !swap.contains(j) && !held_ix.contains(j)));
     let mut queue: std::collections::VecDeque<usize> = live.iter().copied().collect();
@@ -2169,6 +2176,35 @@ mod tests {
         // Without the refused caller the hold is what keeps g in Rust.
         let p = plan(&PlanInput { defs: &defs, edges: &edges, rust_callers: &[], prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts: &[], planted: &[], held: &held }).unwrap();
         assert_eq!(p.kept.iter().map(|k| (k.rust.as_str(), k.class.as_str())).collect::<Vec<_>>(), [("m::g", "held")]);
+    }
+
+    /// A hold is stale only when Rust staying for a reason of its own calls it. Two public functions
+    /// that call each other (the kernel's `World::step` and `operations::invoke`): holding one keeps
+    /// the other in Rust by rule boundary-at-the-edge, and that derived Rust must not make the hold
+    /// itself look stale. Before the fix the check refused the hold, while removing it swapped both.
+    #[test]
+    fn a_hold_in_a_cycle_is_not_stale() {
+        let f = def_of("pub fn f(x: u8) -> u8 { x }", &["u8"], "u8");
+        let mut g = def_of("pub fn g(x: u8) -> u8 { x }", &["u8"], "u8");
+        g.id = "strata.kernel.m.g".into();
+        g.rust = "m::g".into();
+        let defs = vec![f, g];
+        // f calls g and g calls f.
+        let edges = vec![vec![1], vec![0]];
+        let texts = vec!["module strata.kernel.m.\ndef $f :: arrow(u8, [], u8).\n$f(X) := X.\ndef $g :: arrow(u8, [], u8).\n$g(X) := X.\n".to_string()];
+        let empty = BTreeMap::new();
+        let run = |held: &BTreeMap<String, String>| plan(&PlanInput { defs: &defs, edges: &edges, rust_callers: &[], prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts: &[], planted: &[], held });
+        assert_eq!(run(&BTreeMap::new()).unwrap().exports.len(), 2, "without a hold both swap");
+        let held = BTreeMap::from([("m::g".to_string(), "slow".to_string())]);
+        let p = run(&held).expect("holding one function of the cycle is not stale");
+        assert!(p.exports.is_empty());
+        let mut kept: Vec<(&str, &str)> = p.kept.iter().map(|k| (k.rust.as_str(), k.class.as_str())).collect();
+        kept.sort();
+        assert_eq!(kept, [("m::f", "called-by-rust"), ("m::g", "held")]);
+        // Holding both is accepted: neither is reached from Rust that stays for a reason of its own.
+        // (One would do; the check does not ask which.)
+        let both = BTreeMap::from([("m::g".to_string(), "slow".to_string()), ("m::f".to_string(), "slow".to_string())]);
+        assert_eq!(run(&both).unwrap().kept.iter().filter(|k| k.class == "held").count(), 2);
     }
 
     /// A dependency crate's type is named by its own crate's path, a module it reads by the crate it
