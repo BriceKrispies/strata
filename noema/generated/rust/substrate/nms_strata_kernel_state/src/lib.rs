@@ -3,6 +3,9 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
+use nms_std_cmp::*;
+use nms_std_eq::*;
+use nms_std_set::*;
 use nms_strata_types_1::*;
 use nms_strata_types_2::*;
 
@@ -99,14 +102,8 @@ return r_44;
 }
 
 pub fn k_strata_kernel_state_NULL_cf02bf33(mut a0: u8) -> Tstrata_types_Value {
-return k_strata_kernel_state_NULL_cf02bf33_ka4307a31();
+return __nm_c053eefea213274eb();
 }
-
-fn k_strata_kernel_state_NULL_cf02bf33_ka4307a31__nm_init() -> Tstrata_types_Value {
-return Tstrata_types_Value { v: Arc::new(__nm_Tstrata_types_Value::C0) };
-}
-
-pub fn k_strata_kernel_state_NULL_cf02bf33_ka4307a31() -> Tstrata_types_Value { __nm_konst(11623071936918532009u64, "k_strata_kernel_state_NULL_cf02bf33_ka4307a31", k_strata_kernel_state_NULL_cf02bf33_ka4307a31__nm_init) }
 
 pub fn k_strata_kernel_state_Record_get_4ef205d7_u(mut a0: Tstrata_types_Record, mut a1: Tstrata_types_FieldId) -> Tstrata_types_Value {
 let mut t_0: Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>;
@@ -141,7 +138,7 @@ t_1 = k_std_map_get_c0f25c9a_u(t_0, a0.f_7, a1);
 { let __nm_s = t_1;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_91f6afcc::C0 => {
-r_4 = k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33();
+r_4 = __nm_c2ad431bdd3230290();
 }
 __nm_Tstd_Option_91f6afcc::C1(__f0) => {
 let mut v_2: Tstd_Map_b6bfd7da;
@@ -158,9 +155,13 @@ __nm_trap();
 return r_4;
 }
 
-fn k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33__nm_init() -> Tstd_Option_f8e46209 {
-return Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) };
+struct __nm_Ks {
+__nm_c053eefea213274eb: std::cell::RefCell<Option<Tstrata_types_Value>>,
+__nm_c2ad431bdd3230290: std::cell::RefCell<Option<Tstd_Option_f8e46209>>,
 }
-
-pub fn k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33() -> Tstd_Option_f8e46209 { __nm_konst(11092958904949690357u64, "k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33", k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c053eefea213274eb: std::cell::RefCell::new(None), __nm_c2ad431bdd3230290: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_c053eefea213274eb() -> Tstrata_types_Value { __NM_KS.with(|k| __nm_kget(&k.__nm_c053eefea213274eb, || Tstrata_types_Value { v: Arc::new(__nm_Tstrata_types_Value::C0) })) }
+#[inline]
+fn __nm_c2ad431bdd3230290() -> Tstd_Option_f8e46209 { __NM_KS.with(|k| __nm_kget(&k.__nm_c2ad431bdd3230290, || Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) })) }
 

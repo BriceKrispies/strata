@@ -4,12 +4,13 @@ use std::sync::Arc;
 use nms_rt::*;
 
 pub fn k_strata_kernel_holds_HOLDS_DEFINE_1028fd36(mut a0: u8) -> Arc<String> {
-return k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da();
+return __nm_tfde5da11521ca5f4();
 }
 
-fn k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da__nm_init() -> Arc<String> {
-return Arc::new(String::from("holds-define"));
+struct __nm_Ks {
+__nm_tfde5da11521ca5f4: std::cell::RefCell<Option<Arc<String>>>,
 }
-
-pub fn k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da() -> Arc<String> { __nm_konst(16367758162981540371u64, "k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da", k_strata_kernel_holds_HOLDS_DEFINE_1028fd36_k22c318da__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_tfde5da11521ca5f4: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_tfde5da11521ca5f4() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tfde5da11521ca5f4, || Arc::new(String::from("holds-define")))) }
 

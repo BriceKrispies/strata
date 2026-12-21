@@ -11,5 +11,8 @@ path = "src/lib.rs"
 [dependencies]
 nms_rt = { path = "../nms_rt" }
 nms_std = { path = "../nms_std" }
+nms_std_cmp = { path = "../nms_std_cmp" }
+nms_std_eq = { path = "../nms_std_eq" }
+nms_std_set = { path = "../nms_std_set" }
 nms_strata_types_1 = { path = "../nms_strata_types_1" }
 nms_strata_types_2 = { path = "../nms_strata_types_2" }

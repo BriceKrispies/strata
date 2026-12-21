@@ -3,8 +3,18 @@
 use std::sync::Arc;
 use nma_rt::*;
 pub use nma_std::*;
-pub use nma_strata_kernel_1::*;
-pub use nma_strata_kernel_2::*;
+pub use nma_std_array::*;
+pub use nma_std_char::*;
+pub use nma_std_cmp::*;
+pub use nma_std_crypto::*;
+pub use nma_std_eq::*;
+pub use nma_std_int::*;
+pub use nma_std_set::*;
+pub use nma_std_str_cyc_1::*;
+pub use nma_std_str_cyc_2::*;
+pub use nma_std_str_cyc_3::*;
+pub use nma_std_utf8::*;
+pub use nma_strata_kernel::*;
 pub use nma_strata_storage_api::*;
 pub use nma_strata_types::*;
 

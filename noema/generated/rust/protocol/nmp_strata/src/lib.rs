@@ -20,7 +20,7 @@ pub struct Tstrata_protocol_api_ErrorCode { pub v: Arc<__nm_Tstrata_protocol_api
 
 impl Tstrata_protocol_api_ErrorCode {
 #[inline(never)]
-pub fn __nm_zero() -> Self { Tstrata_protocol_api_ErrorCode { v: Arc::new(__nm_Tstrata_protocol_api_ErrorCode::C0) } }
+pub fn __nm_zero() -> Self { __nm_c5c55d463f67a9f2f() }
 }
 
 pub fn k_strata_protocol_api_ErrorCode_status_27390d7d(mut a0: Tstrata_protocol_api_ErrorCode) -> u16 {
@@ -192,4 +192,11 @@ r_8 = 0u8;
 }
 return r_8;
 }
+
+struct __nm_Ks {
+__nm_c5c55d463f67a9f2f: std::cell::RefCell<Option<Tstrata_protocol_api_ErrorCode>>,
+}
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c5c55d463f67a9f2f: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_c5c55d463f67a9f2f() -> Tstrata_protocol_api_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c5c55d463f67a9f2f, || Tstrata_protocol_api_ErrorCode { v: Arc::new(__nm_Tstrata_protocol_api_ErrorCode::C0) })) }
 

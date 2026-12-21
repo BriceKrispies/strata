@@ -238,7 +238,7 @@ fn k_std_array_filter_f106dbf4_u_k52f893ad__nm_init() -> Arc<Vec<Arc<String>>> {
 return Arc::new(Vec::<Arc<String>>::new());
 }
 
-pub fn k_std_array_filter_f106dbf4_u_k52f893ad() -> Arc<Vec<Arc<String>>> { __nm_konst(16598193656770683188u64, "k_std_array_filter_f106dbf4_u_k52f893ad", k_std_array_filter_f106dbf4_u_k52f893ad__nm_init) }
+pub fn k_std_array_filter_f106dbf4_u_k52f893ad() -> Arc<Vec<Arc<String>>> { __NM_KS.with(|k| __nm_kget(&k.k_std_array_filter_f106dbf4_u_k52f893ad, k_std_array_filter_f106dbf4_u_k52f893ad__nm_init)) }
 
 pub fn k_std_array_insert_at_68fab886_u(mut a0: Arc<Vec<Big>>, mut a1: Big, mut a2: Big) -> Arc<Vec<Big>> {
 let mut t_0: Big;
@@ -252,7 +252,7 @@ let mut t_7: Arc<Vec<Big>>;
 t_0 = Big::S(0i64);
 t_1 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(t_0.clone(), Big::S(0i64))) | (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_1.clone(), t_0.clone())) | (__nm_blt(__nm_bsub(t_1.clone(), t_0.clone()), a1.clone())))))))) != 0 {
-__nm_fail("std.array.insert_at", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.array.insert_at", &*{"array: out of bounds"});
 } else {
 }
 t_2 = __nm_arr_slice("std.array.insert_at", a0.clone(), ((__nm_btos(t_0)) as u64), ((__nm_btos(a1.clone())) as u64));
@@ -261,7 +261,7 @@ t_4 = __nm_bofu((((a0.len() as u64)) as u128));
 t_5 = __nm_bsub(t_4, a1.clone());
 t_6 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), Big::S(0i64))) | (((__nm_blt(t_6.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_6.clone(), a1.clone()), t_5.clone())))))))) != 0 {
-__nm_fail("std.array.insert_at", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.array.insert_at", &*{"array: out of bounds"});
 } else {
 }
 t_7 = __nm_arr_slice("std.array.insert_at", a0, ((__nm_btos(a1)) as u64), ((__nm_btos(t_5)) as u64));
@@ -280,7 +280,7 @@ let mut t_7: Arc<Vec<Arc<String>>>;
 t_0 = Big::S(0i64);
 t_1 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(t_0.clone(), Big::S(0i64))) | (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_1.clone(), t_0.clone())) | (__nm_blt(__nm_bsub(t_1.clone(), t_0.clone()), a1.clone())))))))) != 0 {
-__nm_fail("std.array.insert_at", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.array.insert_at", &*{"array: out of bounds"});
 } else {
 }
 t_2 = __nm_arr_slice("std.array.insert_at", a0.clone(), ((__nm_btos(t_0)) as u64), ((__nm_btos(a1.clone())) as u64));
@@ -289,7 +289,7 @@ t_4 = __nm_bofu((((a0.len() as u64)) as u128));
 t_5 = __nm_bsub(t_4, a1.clone());
 t_6 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), Big::S(0i64))) | (((__nm_blt(t_6.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_6.clone(), a1.clone()), t_5.clone())))))))) != 0 {
-__nm_fail("std.array.insert_at", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.array.insert_at", &*{"array: out of bounds"});
 } else {
 }
 t_7 = __nm_arr_slice("std.array.insert_at", a0, ((__nm_btos(a1)) as u64), ((__nm_btos(t_5)) as u64));
@@ -313,11 +313,11 @@ let mut t_5: Arc<Vec<Big>>;
 let mut t_7: u64;
 let mut t_8: u64;
 if (__nm_blt(x_0.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.array.range", &*{Arc::new(String::from("array: negative length"))});
+__nm_fail("std.array.range", &*{"array: negative length"});
 } else {
 }
 if (__nm_blt(Big::S(1073741824i64), x_0.clone())) != 0 {
-__nm_fail("std.array.range", &*{Arc::new(String::from("alloc.size"))});
+__nm_fail("std.array.range", &*{"alloc.size"});
 } else {
 }
 t_3 = __nm_arr_make("std.array.range", ((__nm_btos(x_0)) as u64), 0u8);
@@ -349,7 +349,7 @@ fn k_std_array_range_b5e8a0dd_u_k4a77f26e__nm_init() -> Arc<Vec<Big>> {
 return Arc::new(Vec::<Big>::new());
 }
 
-pub fn k_std_array_range_b5e8a0dd_u_k4a77f26e() -> Arc<Vec<Big>> { __nm_konst(17327428293228462651u64, "k_std_array_range_b5e8a0dd_u_k4a77f26e", k_std_array_range_b5e8a0dd_u_k4a77f26e__nm_init) }
+pub fn k_std_array_range_b5e8a0dd_u_k4a77f26e() -> Arc<Vec<Big>> { __NM_KS.with(|k| __nm_kget(&k.k_std_array_range_b5e8a0dd_u_k4a77f26e, k_std_array_range_b5e8a0dd_u_k4a77f26e__nm_init)) }
 
 pub fn k_std_array_tabulate_29d1614a_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> Big>) -> Arc<Vec<Big>> {
 let mut t_0: Big;
@@ -388,7 +388,7 @@ fn k_std_array_tabulate_29d1614a_u_kd7f070d8__nm_init() -> Arc<Vec<Big>> {
 return Arc::new(Vec::<Big>::new());
 }
 
-pub fn k_std_array_tabulate_29d1614a_u_kd7f070d8() -> Arc<Vec<Big>> { __nm_konst(5290367757805861135u64, "k_std_array_tabulate_29d1614a_u_kd7f070d8", k_std_array_tabulate_29d1614a_u_kd7f070d8__nm_init) }
+pub fn k_std_array_tabulate_29d1614a_u_kd7f070d8() -> Arc<Vec<Big>> { __NM_KS.with(|k| __nm_kget(&k.k_std_array_tabulate_29d1614a_u_kd7f070d8, k_std_array_tabulate_29d1614a_u_kd7f070d8__nm_init)) }
 
 pub fn k_std_array_tabulate_bd59c5d5_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> u8>) -> Arc<Vec<u8>> {
 let mut t_0: Big;
@@ -427,7 +427,7 @@ fn k_std_array_tabulate_bd59c5d5_u_kc07c7b96__nm_init() -> Arc<Vec<u8>> {
 return Arc::new(Vec::<u8>::new());
 }
 
-pub fn k_std_array_tabulate_bd59c5d5_u_kc07c7b96() -> Arc<Vec<u8>> { __nm_konst(15956653816210833617u64, "k_std_array_tabulate_bd59c5d5_u_kc07c7b96", k_std_array_tabulate_bd59c5d5_u_kc07c7b96__nm_init) }
+pub fn k_std_array_tabulate_bd59c5d5_u_kc07c7b96() -> Arc<Vec<u8>> { __NM_KS.with(|k| __nm_kget(&k.k_std_array_tabulate_bd59c5d5_u_kc07c7b96, k_std_array_tabulate_bd59c5d5_u_kc07c7b96__nm_init)) }
 
 pub fn k_std_array_tabulate_c22c5a41_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> u32>) -> Arc<Vec<u32>> {
 let mut t_0: Big;
@@ -466,7 +466,7 @@ fn k_std_array_tabulate_c22c5a41_u_k83dbedd1__nm_init() -> Arc<Vec<u32>> {
 return Arc::new(Vec::<u32>::new());
 }
 
-pub fn k_std_array_tabulate_c22c5a41_u_k83dbedd1() -> Arc<Vec<u32>> { __nm_konst(17670226010277041461u64, "k_std_array_tabulate_c22c5a41_u_k83dbedd1", k_std_array_tabulate_c22c5a41_u_k83dbedd1__nm_init) }
+pub fn k_std_array_tabulate_c22c5a41_u_k83dbedd1() -> Arc<Vec<u32>> { __NM_KS.with(|k| __nm_kget(&k.k_std_array_tabulate_c22c5a41_u_k83dbedd1, k_std_array_tabulate_c22c5a41_u_k83dbedd1__nm_init)) }
 
 pub fn k_std_set_insert_28153eaf_u(mut a0: Arc<dyn Fn(Big) -> Arc<dyn Fn(Big) -> Tstd_Ordering>>, mut a1: Tstd_Set_faa657b3, mut a2: Big) -> Tstd_Set_faa657b3 {
 let mut t_1: Arc<dyn Fn(Big) -> Big>;
@@ -573,4 +573,13 @@ t_3 = (t_3).wrapping_add(1u64);
 }
 return t_1;
 }
+
+struct __nm_Ks {
+k_std_array_filter_f106dbf4_u_k52f893ad: std::cell::RefCell<Option<Arc<Vec<Arc<String>>>>>,
+k_std_array_range_b5e8a0dd_u_k4a77f26e: std::cell::RefCell<Option<Arc<Vec<Big>>>>,
+k_std_array_tabulate_29d1614a_u_kd7f070d8: std::cell::RefCell<Option<Arc<Vec<Big>>>>,
+k_std_array_tabulate_bd59c5d5_u_kc07c7b96: std::cell::RefCell<Option<Arc<Vec<u8>>>>,
+k_std_array_tabulate_c22c5a41_u_k83dbedd1: std::cell::RefCell<Option<Arc<Vec<u32>>>>,
+}
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { k_std_array_filter_f106dbf4_u_k52f893ad: std::cell::RefCell::new(None), k_std_array_range_b5e8a0dd_u_k4a77f26e: std::cell::RefCell::new(None), k_std_array_tabulate_29d1614a_u_kd7f070d8: std::cell::RefCell::new(None), k_std_array_tabulate_bd59c5d5_u_kc07c7b96: std::cell::RefCell::new(None), k_std_array_tabulate_c22c5a41_u_k83dbedd1: std::cell::RefCell::new(None), } }; }
 

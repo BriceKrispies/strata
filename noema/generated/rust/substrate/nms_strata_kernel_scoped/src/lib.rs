@@ -3,6 +3,9 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
+use nms_std_cmp::*;
+use nms_std_eq::*;
+use nms_std_set::*;
 use nms_strata_types_1::*;
 
 pub fn k_strata_kernel_scoped_of_8d431571_u(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_PrincipalId) -> Arc<Vec<Tstrata_types_ScopedRole>> {
@@ -31,9 +34,14 @@ fn k_strata_kernel_scoped_of_8d431571_u_k507a52e5__nm_init() -> Arc<Vec<Tstrata_
 return Arc::new(Vec::<Tstrata_types_ScopedRole>::new());
 }
 
-pub fn k_strata_kernel_scoped_of_8d431571_u_k507a52e5() -> Arc<Vec<Tstrata_types_ScopedRole>> { __nm_konst(5434474295337858672u64, "k_strata_kernel_scoped_of_8d431571_u_k507a52e5", k_strata_kernel_scoped_of_8d431571_u_k507a52e5__nm_init) }
+pub fn k_strata_kernel_scoped_of_8d431571_u_k507a52e5() -> Arc<Vec<Tstrata_types_ScopedRole>> { __NM_KS.with(|k| __nm_kget(&k.k_strata_kernel_scoped_of_8d431571_u_k507a52e5, k_strata_kernel_scoped_of_8d431571_u_k507a52e5__nm_init)) }
 
 pub fn k_strata_kernel_scoped_of_8d431571_u_l_1(mut cp_2: Tstrata_types_PrincipalId, mut a0: Tstrata_types_ScopedRole) -> u8 {
 return k_strata_types_PrincipalId_eq_f32e258b_u(a0.f_0, cp_2);
 }
+
+struct __nm_Ks {
+k_strata_kernel_scoped_of_8d431571_u_k507a52e5: std::cell::RefCell<Option<Arc<Vec<Tstrata_types_ScopedRole>>>>,
+}
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { k_strata_kernel_scoped_of_8d431571_u_k507a52e5: std::cell::RefCell::new(None), } }; }
 

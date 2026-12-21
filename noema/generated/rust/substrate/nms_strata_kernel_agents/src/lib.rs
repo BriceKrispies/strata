@@ -3,6 +3,17 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
+use nms_std_array::*;
+use nms_std_char_cyc_1::*;
+use nms_std_char_cyc_2::*;
+use nms_std_char_cyc_3::*;
+use nms_std_char_cyc_4::*;
+use nms_std_cmp::*;
+use nms_std_crypto::*;
+use nms_std_eq::*;
+use nms_std_int::*;
+use nms_std_set::*;
+use nms_std_utf8::*;
 use nms_strata_kernel_approvals::*;
 use nms_strata_kernel_automation::*;
 use nms_strata_kernel_debug_cyc::*;
@@ -67,17 +78,11 @@ fn k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d_k3af8f4f4__nm_init() -> Ar
 return Arc::new(Vec::<Arc<String>>::new());
 }
 
-pub fn k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d_k3af8f4f4() -> Arc<Vec<Arc<String>>> { __nm_konst(6027451208701783645u64, "k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d_k3af8f4f4", k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d_k3af8f4f4__nm_init) }
+pub fn k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d_k3af8f4f4() -> Arc<Vec<Arc<String>>> { __NM_KS.with(|k| __nm_kget(&k.k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d_k3af8f4f4, k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d_k3af8f4f4__nm_init)) }
 
 pub fn k_strata_kernel_agents_AGENT_APPROVE_16b40a8b(mut a0: u8) -> Arc<String> {
-return k_strata_kernel_agents_AGENT_APPROVE_16b40a8b_kd59079d7();
+return __nm_t33deacaf9b8309be();
 }
-
-fn k_strata_kernel_agents_AGENT_APPROVE_16b40a8b_kd59079d7__nm_init() -> Arc<String> {
-return Arc::new(String::from("agent-approve"));
-}
-
-pub fn k_strata_kernel_agents_AGENT_APPROVE_16b40a8b_kd59079d7() -> Arc<String> { __nm_konst(14377487970727300898u64, "k_strata_kernel_agents_AGENT_APPROVE_16b40a8b_kd59079d7", k_strata_kernel_agents_AGENT_APPROVE_16b40a8b_kd59079d7__nm_init) }
 
 pub fn k_strata_kernel_agents_admin_powers_9aa32daf_u(mut a0: Tstd_Map_b4c7e4e8, mut a1: Tstrata_types_TenantSchema, mut a2: Tstrata_types_PrincipalId) -> Tstd_Set_284063f7 {
 let mut x_0: Tstd_Set_a4e5261e;
@@ -86,13 +91,13 @@ let mut t_2: Arc<Vec<Tstrata_types_RoleId>>;
 let mut t_3: Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>;
 let mut t_4: Tstrata_types_RoleId;
 let mut t_5: u8;
-let mut r_9: Tstd_Set_284063f7;
-let mut t_10: Tstd_Set_284063f7;
+let mut r_8: Tstd_Set_284063f7;
+let mut t_9: Tstd_Set_284063f7;
+let mut t_11: u64;
 let mut t_12: u64;
-let mut t_13: u64;
-let mut t_31: Tstd_Set_284063f7;
-let mut t_33: u64;
-let mut t_34: u64;
+let mut t_29: Tstd_Set_284063f7;
+let mut t_31: u64;
+let mut t_32: u64;
 x_0 = k_strata_kernel_agents_roles_held_72ca4d00_u(a0, a1.clone(), a2);
 t_1 = k_std_map_values_8f64977d(a1.f_6.clone());
 t_2 = k_std_set_elements_7ed4fff1(x_0.clone());
@@ -102,156 +107,118 @@ t_5 = k_std_set_has_4580e789_u(t_3, x_0.clone(), t_4);
 if (t_5) != 0 {
 let mut t_6: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
 let mut t_7: Tstd_Set_284063f7;
-let mut t_8: Arc<String>;
 t_6 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_7 = k_std_set_empty_f00da84b();
-t_8 = k_strata_kernel_agents_admin_powers_9aa32daf_u_k8d892fe1();
-r_9 = k_std_set_insert_9d1a40e7_u(t_6, t_7, t_8);
+r_8 = k_std_set_insert_9d1a40e7_u(t_6, t_7, __nm_tf62b7c476818f567());
 } else {
-r_9 = k_std_set_empty_f00da84b();
+r_8 = k_std_set_empty_f00da84b();
 }
-t_10 = r_9;
-t_12 = 0u64;
-t_13 = (t_2.len() as u64);
-'l_L_14: loop {
+t_9 = r_8;
+t_11 = 0u64;
+t_12 = (t_2.len() as u64);
+'l_L_13: loop {
 __nm_tick("strata.kernel.agents.admin_powers");
-let mut t_11: Tstrata_types_RoleId;
-let mut t_15: Tstd_Set_284063f7;
-let mut t_16: Arc<Vec<Arc<String>>>;
-let mut t_17: Tstd_Set_284063f7;
+let mut t_10: Tstrata_types_RoleId;
+let mut t_14: Tstd_Set_284063f7;
+let mut t_15: Arc<Vec<Arc<String>>>;
+let mut t_16: Tstd_Set_284063f7;
+let mut t_18: u64;
 let mut t_19: u64;
-let mut t_20: u64;
-if ((((t_12) >= (t_13)) as u8)) != 0 {
-break 'l_L_14;
+if ((((t_11) >= (t_12)) as u8)) != 0 {
+break 'l_L_13;
 } else {
 }
-t_11 = t_2[__nm_ix(t_12)].clone();
-t_15 = k_strata_kernel_rules_role_capabilities_72752e36_u(a1.clone(), t_11);
-t_16 = k_std_set_elements_d9bfcab4(t_15);
-t_17 = t_10;
-t_19 = 0u64;
-t_20 = (t_16.len() as u64);
-'l_L_21: loop {
+t_10 = t_2[__nm_ix(t_11)].clone();
+t_14 = k_strata_kernel_rules_role_capabilities_72752e36_u(a1.clone(), t_10);
+t_15 = k_std_set_elements_d9bfcab4(t_14);
+t_16 = t_9;
+t_18 = 0u64;
+t_19 = (t_15.len() as u64);
+'l_L_20: loop {
 __nm_tick("strata.kernel.agents.admin_powers");
-let mut t_18: Arc<String>;
-let mut t_24: Arc<dyn Fn(Arc<String>) -> u8>;
-let mut t_25: Arc<Vec<Arc<String>>>;
-let mut t_26: u8;
-let mut r_30: Tstd_Set_284063f7;
-if ((((t_19) >= (t_20)) as u8)) != 0 {
-break 'l_L_21;
+let mut t_17: Arc<String>;
+let mut t_23: Arc<dyn Fn(Arc<String>) -> u8>;
+let mut t_24: Arc<Vec<Arc<String>>>;
+let mut t_25: u8;
+let mut r_28: Tstd_Set_284063f7;
+if ((((t_18) >= (t_19)) as u8)) != 0 {
+break 'l_L_20;
 } else {
 }
-t_18 = t_16[__nm_ix(t_19)].clone();
-t_24 = { let __c0 = t_18.clone(); (Arc::new(move |_a0: Arc<String>| -> u8 { k_strata_kernel_agents_admin_powers_9aa32daf_u_l_22(__c0.clone(), _a0) }) as Arc<dyn Fn(Arc<String>) -> u8>) };
-t_25 = k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d(0u8);
-t_26 = k_std_array_any_2cbde623_u(t_24, t_25);
-if (t_26) != 0 {
-let mut t_27: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
-let mut t_28: Arc<String>;
-let mut t_29: Arc<String>;
-t_27 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_28 = k_strata_kernel_agents_admin_powers_9aa32daf_u_k0f1bff1b();
-t_29 = __nm_cat(t_28, &*{t_18});
-r_30 = k_std_set_insert_9d1a40e7_u(t_27, t_17, t_29);
+t_17 = t_15[__nm_ix(t_18)].clone();
+t_23 = { let __c0 = t_17.clone(); (Arc::new(move |_a0: Arc<String>| -> u8 { k_strata_kernel_agents_admin_powers_9aa32daf_u_l_21(__c0.clone(), _a0) }) as Arc<dyn Fn(Arc<String>) -> u8>) };
+t_24 = k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d(0u8);
+t_25 = k_std_array_any_2cbde623_u(t_23, t_24);
+if (t_25) != 0 {
+let mut t_26: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_27: Arc<String>;
+t_26 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_27 = __nm_cat(__nm_t8a5ffd82d9816364(), &*{t_17});
+r_28 = k_std_set_insert_9d1a40e7_u(t_26, t_16, t_27);
 } else {
-r_30 = t_17;
+r_28 = t_16;
 }
-t_17 = r_30;
-t_19 = (t_19).wrapping_add(1u64);
+t_16 = r_28;
+t_18 = (t_18).wrapping_add(1u64);
 }
-t_10 = t_17;
-t_12 = (t_12).wrapping_add(1u64);
+t_9 = t_16;
+t_11 = (t_11).wrapping_add(1u64);
 }
-t_31 = t_10;
-t_33 = 0u64;
-t_34 = (t_1.len() as u64);
-'l_L_35: loop {
+t_29 = t_9;
+t_31 = 0u64;
+t_32 = (t_1.len() as u64);
+'l_L_33: loop {
 __nm_tick("strata.kernel.agents.admin_powers");
-let mut t_32: Tstrata_types_PolicyDef;
-let mut t_36: Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>;
-let mut t_37: u8;
-let mut t_38: Arc<dyn Fn(Tstrata_types_Action) -> Arc<dyn Fn(Tstrata_types_Action) -> Tstd_Ordering>>;
-let mut t_39: Tstrata_types_Action;
-let mut t_40: u8;
-let mut t_41: u8;
-let mut r_49: Tstd_Set_284063f7;
-if ((((t_33) >= (t_34)) as u8)) != 0 {
-break 'l_L_35;
+let mut t_30: Tstrata_types_PolicyDef;
+let mut t_34: Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>;
+let mut t_35: u8;
+let mut t_36: Arc<dyn Fn(Tstrata_types_Action) -> Arc<dyn Fn(Tstrata_types_Action) -> Tstd_Ordering>>;
+let mut t_37: Tstrata_types_Action;
+let mut t_38: u8;
+let mut t_39: u8;
+let mut r_45: Tstd_Set_284063f7;
+if ((((t_31) >= (t_32)) as u8)) != 0 {
+break 'l_L_33;
 } else {
 }
-t_32 = t_1[__nm_ix(t_33)].clone();
-t_36 = { (Arc::new(move |_a0: Tstrata_types_RoleId| -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering> { k_strata_types_RoleId_cmp_55fdfc22(_a0) }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>) };
-t_37 = k_std_set_has_4580e789_u(t_36, x_0.clone(), t_32.f_1);
-t_38 = { (Arc::new(move |_a0: Tstrata_types_Action| -> Arc<dyn Fn(Tstrata_types_Action) -> Tstd_Ordering> { k_strata_types_Action_cmp_12db9d19(_a0) }) as Arc<dyn Fn(Tstrata_types_Action) -> Arc<dyn Fn(Tstrata_types_Action) -> Tstd_Ordering>>) };
-t_39 = k_strata_kernel_agents_admin_powers_9aa32daf_u_k713f25f5();
-t_40 = k_std_set_has_996aac9e_u(t_38, t_32.f_3, t_39);
-t_41 = ((t_37) & (t_40));
-if (t_41) != 0 {
-let mut r_48: Tstd_Set_284063f7;
-{ let __nm_s = t_32.f_2;
+t_30 = t_1[__nm_ix(t_31)].clone();
+t_34 = { (Arc::new(move |_a0: Tstrata_types_RoleId| -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering> { k_strata_types_RoleId_cmp_55fdfc22(_a0) }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>) };
+t_35 = k_std_set_has_4580e789_u(t_34, x_0.clone(), t_30.f_1);
+t_36 = { (Arc::new(move |_a0: Tstrata_types_Action| -> Arc<dyn Fn(Tstrata_types_Action) -> Tstd_Ordering> { k_strata_types_Action_cmp_12db9d19(_a0) }) as Arc<dyn Fn(Tstrata_types_Action) -> Arc<dyn Fn(Tstrata_types_Action) -> Tstd_Ordering>>) };
+t_37 = __nm_c8d067e32915063b8();
+t_38 = k_std_set_has_996aac9e_u(t_36, t_30.f_3, t_37);
+t_39 = ((t_35) & (t_38));
+if (t_39) != 0 {
+let mut r_44: Tstd_Set_284063f7;
+{ let __nm_s = t_30.f_2;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Resource::C2 => {
-let mut t_43: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
-let mut t_44: Arc<String>;
-t_43 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_44 = k_strata_kernel_agents_admin_powers_9aa32daf_u_k9dc6733e();
-r_48 = k_std_set_insert_9d1a40e7_u(t_43, t_31, t_44);
+let mut t_41: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+t_41 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+r_44 = k_std_set_insert_9d1a40e7_u(t_41, t_29, __nm_t475b5314e5e55712());
 }
 __nm_Tstrata_types_Resource::C3 => {
-let mut t_45: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
-let mut t_46: Arc<String>;
-t_45 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_46 = k_strata_kernel_agents_admin_powers_9aa32daf_u_k6992cd98();
-r_48 = k_std_set_insert_9d1a40e7_u(t_45, t_31, t_46);
+let mut t_42: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+t_42 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+r_44 = k_std_set_insert_9d1a40e7_u(t_42, t_29, __nm_t3e511fe5dab1147c());
 }
 _ => {
-r_48 = t_31;
+r_44 = t_29;
 }
 }
 }
-r_49 = r_48;
+r_45 = r_44;
 } else {
-r_49 = t_31;
+r_45 = t_29;
 }
-t_31 = r_49;
-t_33 = (t_33).wrapping_add(1u64);
+t_29 = r_45;
+t_31 = (t_31).wrapping_add(1u64);
 }
-return t_31;
-}
-
-fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k0f1bff1b__nm_init() -> Arc<String> {
-return Arc::new(String::from("capability "));
+return t_29;
 }
 
-pub fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k0f1bff1b() -> Arc<String> { __nm_konst(10393615774847714526u64, "k_strata_kernel_agents_admin_powers_9aa32daf_u_k0f1bff1b", k_strata_kernel_agents_admin_powers_9aa32daf_u_k0f1bff1b__nm_init) }
-
-fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k6992cd98__nm_init() -> Arc<String> {
-return Arc::new(String::from("manage members"));
-}
-
-pub fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k6992cd98() -> Arc<String> { __nm_konst(2425940670241885892u64, "k_strata_kernel_agents_admin_powers_9aa32daf_u_k6992cd98", k_strata_kernel_agents_admin_powers_9aa32daf_u_k6992cd98__nm_init) }
-
-fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k713f25f5__nm_init() -> Tstrata_types_Action {
-return Tstrata_types_Action { v: Arc::new(__nm_Tstrata_types_Action::C4) };
-}
-
-pub fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k713f25f5() -> Tstrata_types_Action { __nm_konst(9778014194588104905u64, "k_strata_kernel_agents_admin_powers_9aa32daf_u_k713f25f5", k_strata_kernel_agents_admin_powers_9aa32daf_u_k713f25f5__nm_init) }
-
-fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k8d892fe1__nm_init() -> Arc<String> {
-return Arc::new(String::from("the owner role"));
-}
-
-pub fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k8d892fe1() -> Arc<String> { __nm_konst(6974745352344074507u64, "k_strata_kernel_agents_admin_powers_9aa32daf_u_k8d892fe1", k_strata_kernel_agents_admin_powers_9aa32daf_u_k8d892fe1__nm_init) }
-
-fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k9dc6733e__nm_init() -> Arc<String> {
-return Arc::new(String::from("manage the schema"));
-}
-
-pub fn k_strata_kernel_agents_admin_powers_9aa32daf_u_k9dc6733e() -> Arc<String> { __nm_konst(4001595606990266993u64, "k_strata_kernel_agents_admin_powers_9aa32daf_u_k9dc6733e", k_strata_kernel_agents_admin_powers_9aa32daf_u_k9dc6733e__nm_init) }
-
-pub fn k_strata_kernel_agents_admin_powers_9aa32daf_u_l_22(mut cp_23: Arc<String>, mut a0: Arc<String>) -> u8 {
-return __nm_seq(&*{a0}, &*{cp_23});
+pub fn k_strata_kernel_agents_admin_powers_9aa32daf_u_l_21(mut cp_22: Arc<String>, mut a0: Arc<String>) -> u8 {
+return __nm_seq(&*{a0}, &*{cp_22});
 }
 
 pub fn k_strata_kernel_agents_may_invoke_d72525f1_u(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_TenantOperationDef) -> u8 {
@@ -357,7 +324,7 @@ t_13 = t_9.f_1.f_7.clone();
 { let __nm_s = t_13;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_f2a84d40::C0 => {
-r_15 = k_strata_kernel_agents_visible_operations_713587f8_u_kbb7eaeaa();
+r_15 = __nm_c2b8ecf17c007b687();
 }
 __nm_Tstd_Option_f2a84d40::C1(__f0) => {
 let mut v_14: Tstrata_types_AgentPolicy;
@@ -370,7 +337,7 @@ __nm_trap();
 }
 }
 x_16 = r_15;
-t_17 = k_strata_kernel_agents_visible_operations_713587f8_u_kbb7eaeaa();
+t_17 = __nm_c2b8ecf17c007b687();
 t_18 = k_strata_types_AgentPolicy_eq_8cc71127_u(x_16.clone(), t_17);
 t_19 = ((t_18) ^ (1u8));
 t_20 = Tstrata_types_Principal { v: Arc::new(__nm_Tstrata_types_Principal::C2(a1.clone())) };
@@ -398,15 +365,36 @@ r_26 = r_25;
 return r_26;
 }
 
-fn k_strata_kernel_agents_visible_operations_713587f8_u_kbb7eaeaa__nm_init() -> Tstrata_types_AgentPolicy {
-return Tstrata_types_AgentPolicy { v: Arc::new(__nm_Tstrata_types_AgentPolicy::C3) };
-}
-
-pub fn k_strata_kernel_agents_visible_operations_713587f8_u_kbb7eaeaa() -> Tstrata_types_AgentPolicy { __nm_konst(1845183718914752783u64, "k_strata_kernel_agents_visible_operations_713587f8_u_kbb7eaeaa", k_strata_kernel_agents_visible_operations_713587f8_u_kbb7eaeaa__nm_init) }
-
 fn k_strata_kernel_agents_visible_operations_713587f8_u_kc9b2b8ab__nm_init() -> Arc<Vec<Tstd_Tuple2_075b27df>> {
 return Arc::new(Vec::<Tstd_Tuple2_075b27df>::new());
 }
 
-pub fn k_strata_kernel_agents_visible_operations_713587f8_u_kc9b2b8ab() -> Arc<Vec<Tstd_Tuple2_075b27df>> { __nm_konst(2368371342341633847u64, "k_strata_kernel_agents_visible_operations_713587f8_u_kc9b2b8ab", k_strata_kernel_agents_visible_operations_713587f8_u_kc9b2b8ab__nm_init) }
+pub fn k_strata_kernel_agents_visible_operations_713587f8_u_kc9b2b8ab() -> Arc<Vec<Tstd_Tuple2_075b27df>> { __NM_KS.with(|k| __nm_kget(&k.k_strata_kernel_agents_visible_operations_713587f8_u_kc9b2b8ab, k_strata_kernel_agents_visible_operations_713587f8_u_kc9b2b8ab__nm_init)) }
+
+struct __nm_Ks {
+__nm_c2b8ecf17c007b687: std::cell::RefCell<Option<Tstrata_types_AgentPolicy>>,
+__nm_c8d067e32915063b8: std::cell::RefCell<Option<Tstrata_types_Action>>,
+__nm_t33deacaf9b8309be: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t3e511fe5dab1147c: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t475b5314e5e55712: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t8a5ffd82d9816364: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tf62b7c476818f567: std::cell::RefCell<Option<Arc<String>>>,
+k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d_k3af8f4f4: std::cell::RefCell<Option<Arc<Vec<Arc<String>>>>>,
+k_strata_kernel_agents_visible_operations_713587f8_u_kc9b2b8ab: std::cell::RefCell<Option<Arc<Vec<Tstd_Tuple2_075b27df>>>>,
+}
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c2b8ecf17c007b687: std::cell::RefCell::new(None), __nm_c8d067e32915063b8: std::cell::RefCell::new(None), __nm_t33deacaf9b8309be: std::cell::RefCell::new(None), __nm_t3e511fe5dab1147c: std::cell::RefCell::new(None), __nm_t475b5314e5e55712: std::cell::RefCell::new(None), __nm_t8a5ffd82d9816364: std::cell::RefCell::new(None), __nm_tf62b7c476818f567: std::cell::RefCell::new(None), k_strata_kernel_agents_ADMIN_CAPABILITIES_5e73627d_k3af8f4f4: std::cell::RefCell::new(None), k_strata_kernel_agents_visible_operations_713587f8_u_kc9b2b8ab: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_c2b8ecf17c007b687() -> Tstrata_types_AgentPolicy { __NM_KS.with(|k| __nm_kget(&k.__nm_c2b8ecf17c007b687, || Tstrata_types_AgentPolicy { v: Arc::new(__nm_Tstrata_types_AgentPolicy::C3) })) }
+#[inline]
+fn __nm_c8d067e32915063b8() -> Tstrata_types_Action { __NM_KS.with(|k| __nm_kget(&k.__nm_c8d067e32915063b8, || Tstrata_types_Action { v: Arc::new(__nm_Tstrata_types_Action::C4) })) }
+#[inline]
+fn __nm_t33deacaf9b8309be() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t33deacaf9b8309be, || Arc::new(String::from("agent-approve")))) }
+#[inline]
+fn __nm_t3e511fe5dab1147c() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t3e511fe5dab1147c, || Arc::new(String::from("manage members")))) }
+#[inline]
+fn __nm_t475b5314e5e55712() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t475b5314e5e55712, || Arc::new(String::from("manage the schema")))) }
+#[inline]
+fn __nm_t8a5ffd82d9816364() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t8a5ffd82d9816364, || Arc::new(String::from("capability ")))) }
+#[inline]
+fn __nm_tf62b7c476818f567() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tf62b7c476818f567, || Arc::new(String::from("the owner role")))) }
 

@@ -1,6 +1,7 @@
 # The Noema revision Strata's translations are checked, agreed and emitted with (check.py, agree.py,
-# swap.py): its master after PR #29 (emitted Rust split into functions rustc optimises in reasonable
-# time; #28: std.str.nfc/nfd/is_nfc return already-normalised text unchanged). The committed emissions
-# under noema/generated/rust/ are this revision's output. A script refuses noema-lang or noema-emit-app
-# built from any other revision (check.noema_tool). Move the pin and re-run every swap together.
-7acec52e06c39d4cb32098921fd65177814ef554
+# swap.py): its master after PR #30 (constants, fieldless constructors and text literals in typed
+# per-thread slots of the emitted Rust; #29: emitted Rust split into functions rustc optimises in
+# reasonable time; #28: std.str.nfc/nfd/is_nfc return already-normalised text unchanged). The committed
+# emissions under noema/generated/rust/ are this revision's output. A script refuses noema-lang or
+# noema-emit-app built from any other revision (check.noema_tool). Move the pin and re-run every swap together.
+25d81291e027def3f6c9bd90fcbdd994434ab5aa

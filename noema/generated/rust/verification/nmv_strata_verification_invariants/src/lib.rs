@@ -4,7 +4,9 @@ use std::sync::Arc;
 use nmv_rt::*;
 use nmv_std::*;
 use nmv_std_array::*;
-use nmv_std_char_cyc::*;
+use nmv_std_char_cyc_1::*;
+use nmv_std_char_cyc_2::*;
+use nmv_std_char_cyc_3::*;
 use nmv_std_cmp::*;
 use nmv_std_crypto::*;
 use nmv_std_eq::*;
@@ -19,8 +21,6 @@ use nmv_strata_kernel_agents_cyc_1::*;
 use nmv_strata_kernel_agents_cyc_2::*;
 use nmv_strata_kernel_agents_cyc_3::*;
 use nmv_strata_kernel_agents_cyc_4::*;
-use nmv_strata_kernel_agents_cyc_5::*;
-use nmv_strata_kernel_agents_cyc_6::*;
 use nmv_strata_kernel_aggregates::*;
 use nmv_strata_kernel_append_only::*;
 use nmv_strata_kernel_approvals::*;
@@ -28,8 +28,7 @@ use nmv_strata_kernel_automation::*;
 use nmv_strata_kernel_blocks::*;
 use nmv_strata_kernel_canon::*;
 use nmv_strata_kernel_capabilities::*;
-use nmv_strata_kernel_debug_cyc_1::*;
-use nmv_strata_kernel_debug_cyc_2::*;
+use nmv_strata_kernel_debug_cyc::*;
 use nmv_strata_kernel_declared_types::*;
 use nmv_strata_kernel_intent::*;
 use nmv_strata_kernel_json::*;
@@ -112,48 +111,34 @@ let mut t_3: Tstd_Tuple5_53b93f5a;
 let mut t_4: Tstd_Tuple5_53b93f5a;
 let mut t_6: u64;
 let mut t_7: u64;
-let mut x_128: Tstd_Tuple5_53b93f5a;
-let mut t_132: Arc<dyn Fn(Tstd_Set_a4e5261e) -> u8>;
-let mut t_133: Arc<Vec<Tstd_Set_a4e5261e>>;
-let mut t_134: u8;
-let mut t_135: u8;
-let mut r_136: Arc<Vec<Arc<String>>>;
-let mut x_137: Arc<Vec<Arc<String>>>;
-let mut t_138: Arc<Vec<Tstd_Tuple2_2e9cfd43>>;
-let mut t_139: Arc<Vec<Arc<String>>>;
-let mut t_141: u64;
-let mut t_142: u64;
-let mut x_166: Arc<Vec<Arc<String>>>;
-let mut t_167: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_168: Arc<String>;
-let mut t_169: Arc<String>;
-let mut t_170: Arc<Vec<Arc<String>>>;
-let mut t_171: Tstrata_verification_invariants_InvariantResult;
-let mut t_172: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_173: Arc<String>;
-let mut t_174: Arc<String>;
-let mut t_175: Tstrata_verification_invariants_InvariantResult;
-let mut t_176: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_177: Arc<String>;
-let mut t_178: Arc<String>;
-let mut t_179: Tstrata_verification_invariants_InvariantResult;
-let mut t_180: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_181: Arc<String>;
-let mut t_182: Arc<String>;
-let mut t_183: Tstrata_verification_invariants_InvariantResult;
-let mut t_184: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_185: Arc<String>;
-let mut t_186: Arc<String>;
-let mut t_187: Tstrata_verification_invariants_InvariantResult;
-let mut t_188: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_189: Arc<String>;
-let mut t_190: Arc<String>;
-let mut t_191: Tstrata_verification_invariants_InvariantResult;
-let mut t_192: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_193: Arc<String>;
-let mut t_194: Arc<String>;
-let mut t_195: Tstrata_verification_invariants_InvariantResult;
-t_0 = k_strata_verification_invariants_check_ten_4d769c2c_kff32adf3();
+let mut x_110: Tstd_Tuple5_53b93f5a;
+let mut t_114: Arc<dyn Fn(Tstd_Set_a4e5261e) -> u8>;
+let mut t_115: Arc<Vec<Tstd_Set_a4e5261e>>;
+let mut t_116: u8;
+let mut t_117: u8;
+let mut r_118: Arc<Vec<Arc<String>>>;
+let mut x_119: Arc<Vec<Arc<String>>>;
+let mut t_120: Arc<Vec<Tstd_Tuple2_2e9cfd43>>;
+let mut t_121: Arc<Vec<Arc<String>>>;
+let mut t_123: u64;
+let mut t_124: u64;
+let mut x_146: Arc<Vec<Arc<String>>>;
+let mut t_147: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_148: Arc<Vec<Arc<String>>>;
+let mut t_149: Tstrata_verification_invariants_InvariantResult;
+let mut t_150: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_151: Tstrata_verification_invariants_InvariantResult;
+let mut t_152: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_153: Tstrata_verification_invariants_InvariantResult;
+let mut t_154: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_155: Tstrata_verification_invariants_InvariantResult;
+let mut t_156: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_157: Tstrata_verification_invariants_InvariantResult;
+let mut t_158: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_159: Tstrata_verification_invariants_InvariantResult;
+let mut t_160: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_161: Tstrata_verification_invariants_InvariantResult;
+t_0 = __nm_cbd20a4116759aed0();
 x_1 = Tstrata_kernel_rules_Lookup { f_0: a0.clone(), f_1: t_0 };
 t_2 = k_std_map_entries_0156a372(a0.f_7.clone());
 t_3 = k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3();
@@ -166,7 +151,7 @@ let mut t_5: Tstd_Tuple2_f2b70a2f;
 let mut t_9: Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>;
 let mut t_10: Tstd_Map_8000f1a8;
 let mut t_11: Tstd_Option_c840c1c2;
-let mut r_127: Tstd_Tuple5_53b93f5a;
+let mut r_109: Tstd_Tuple5_53b93f5a;
 if ((((t_6) >= (t_7)) as u8)) != 0 {
 break 'l_L_8;
 } else {
@@ -183,275 +168,147 @@ let mut t_13: Arc<String>;
 let mut t_14: Arc<String>;
 let mut t_15: Arc<String>;
 let mut t_16: Arc<String>;
-let mut t_17: Arc<String>;
-let mut t_18: Arc<Vec<Arc<String>>>;
+let mut t_17: Arc<Vec<Arc<String>>>;
 t_12 = k_std_map_size_83c467e1(t_5.f_1);
 t_13 = __nm_bdec(t_12);
-t_14 = k_strata_verification_invariants_check_ten_4d769c2c_k70ee8c50();
-t_15 = __nm_cat(t_13, &*{t_14});
-t_16 = t_5.f_0.f_0;
-t_17 = __nm_cat(t_15, &*{t_16});
-t_18 = { let mut __t = t_4.f_4; let __v = t_17; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-r_127 = Tstd_Tuple5_53b93f5a { f_0: t_4.f_0, f_1: t_4.f_1, f_2: t_4.f_2, f_3: t_4.f_3, f_4: t_18 };
+t_14 = __nm_cat(t_13, &*{" record(s) of undefined object type "});
+t_15 = t_5.f_0.f_0;
+t_16 = __nm_cat(t_14, &*{t_15});
+t_17 = { let mut __t = t_4.f_4; let __v = t_16; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+r_109 = Tstd_Tuple5_53b93f5a { f_0: t_4.f_0, f_1: t_4.f_1, f_2: t_4.f_2, f_3: t_4.f_3, f_4: t_17 };
 }
 __nm_Tstd_Option_c840c1c2::C1(__f0) => {
-let mut v_19: Tstrata_types_ObjectTypeDef;
-v_19 = __f0;
-r_127 = k_strata_verification_invariants_check_ten_4d769c2c_o0(t_5, t_4, a0.clone(), x_1.clone(), v_19);
+let mut v_18: Tstrata_types_ObjectTypeDef;
+v_18 = __f0;
+r_109 = k_strata_verification_invariants_check_ten_4d769c2c_o0(t_5, t_4, a0.clone(), x_1.clone(), v_18);
 }
 _ => {
 __nm_trap();
 }
 }
 }
-t_4 = r_127;
+t_4 = r_109;
 t_6 = (t_6).wrapping_add(1u64);
 }
-x_128 = t_4;
-t_132 = { (Arc::new(move |_a0: Tstd_Set_a4e5261e| -> u8 { k_strata_verification_invariants_check_ten_4d769c2c_l_129(_a0) }) as Arc<dyn Fn(Tstd_Set_a4e5261e) -> u8>) };
-t_133 = k_std_map_values_87b83d1c(a0.f_6.clone());
-t_134 = k_std_array_any_bc66c06f_u(t_132, t_133);
-t_135 = ((t_134) ^ (1u8));
-if (t_135) != 0 {
-r_136 = k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71();
+x_110 = t_4;
+t_114 = { (Arc::new(move |_a0: Tstd_Set_a4e5261e| -> u8 { k_strata_verification_invariants_check_ten_4d769c2c_l_111(_a0) }) as Arc<dyn Fn(Tstd_Set_a4e5261e) -> u8>) };
+t_115 = k_std_map_values_87b83d1c(a0.f_6.clone());
+t_116 = k_std_array_any_bc66c06f_u(t_114, t_115);
+t_117 = ((t_116) ^ (1u8));
+if (t_117) != 0 {
+r_118 = k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71();
 } else {
-r_136 = k_strata_verification_invariants_check_ten_4d769c2c_k688448b3();
+r_118 = k_strata_verification_invariants_check_ten_4d769c2c_k688448b3();
 }
-x_137 = r_136;
-t_138 = k_std_map_entries_120b7e2e(a0.f_6);
-t_139 = x_137;
-t_141 = 0u64;
-t_142 = (t_138.len() as u64);
-'l_L_143: loop {
+x_119 = r_118;
+t_120 = k_std_map_entries_120b7e2e(a0.f_6);
+t_121 = x_119;
+t_123 = 0u64;
+t_124 = (t_120.len() as u64);
+'l_L_125: loop {
 __nm_tick("strata.verification.invariants.check_tenant");
-let mut t_140: Tstd_Tuple2_2e9cfd43;
-let mut x_144: Arc<String>;
-let mut t_145: Big;
-let mut t_146: Big;
-let mut t_147: u8;
-let mut r_150: Arc<Vec<Arc<String>>>;
-let mut x_151: Arc<Vec<Arc<String>>>;
-let mut t_152: Arc<Vec<Tstrata_types_RoleId>>;
-let mut t_153: Arc<Vec<Arc<String>>>;
-let mut t_155: u64;
-let mut t_156: u64;
-if ((((t_141) >= (t_142)) as u8)) != 0 {
-break 'l_L_143;
+let mut t_122: Tstd_Tuple2_2e9cfd43;
+let mut x_126: Arc<String>;
+let mut t_127: Big;
+let mut t_128: Big;
+let mut t_129: u8;
+let mut r_131: Arc<Vec<Arc<String>>>;
+let mut x_132: Arc<Vec<Arc<String>>>;
+let mut t_133: Arc<Vec<Tstrata_types_RoleId>>;
+let mut t_134: Arc<Vec<Arc<String>>>;
+let mut t_136: u64;
+let mut t_137: u64;
+if ((((t_123) >= (t_124)) as u8)) != 0 {
+break 'l_L_125;
 } else {
 }
-t_140 = t_138[__nm_ix(t_141)].clone();
-x_144 = t_140.f_0.f_0;
-t_145 = k_std_set_size_906a4d9b(t_140.f_1.clone());
-t_146 = Big::S(0i64);
-t_147 = __nm_beq(t_145, t_146);
-if (t_147) != 0 {
-let mut t_148: Arc<String>;
-let mut t_149: Arc<String>;
-t_148 = k_strata_verification_invariants_check_ten_4d769c2c_ke63f985a();
-t_149 = __nm_cat(x_144.clone(), &*{t_148});
-r_150 = { let mut __t = t_139; let __v = t_149; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+t_122 = t_120[__nm_ix(t_123)].clone();
+x_126 = t_122.f_0.f_0;
+t_127 = k_std_set_size_906a4d9b(t_122.f_1.clone());
+t_128 = Big::S(0i64);
+t_129 = __nm_beq(t_127, t_128);
+if (t_129) != 0 {
+let mut t_130: Arc<String>;
+t_130 = __nm_cat(x_126.clone(), &*{" is a member with no role"});
+r_131 = { let mut __t = t_121; let __v = t_130; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
 } else {
-r_150 = t_139;
+r_131 = t_121;
 }
-x_151 = r_150;
-t_152 = k_std_set_elements_7ed4fff1(t_140.f_1);
-t_153 = x_151;
-t_155 = 0u64;
-t_156 = (t_152.len() as u64);
-'l_L_157: loop {
+x_132 = r_131;
+t_133 = k_std_set_elements_7ed4fff1(t_122.f_1);
+t_134 = x_132;
+t_136 = 0u64;
+t_137 = (t_133.len() as u64);
+'l_L_138: loop {
 __nm_tick("strata.verification.invariants.check_tenant");
-let mut t_154: Tstrata_types_RoleId;
-let mut t_158: Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>;
-let mut t_159: Tstd_Map_d57eb5a3;
-let mut t_160: u8;
-let mut t_161: u8;
-let mut r_165: Arc<Vec<Arc<String>>>;
-if ((((t_155) >= (t_156)) as u8)) != 0 {
-break 'l_L_157;
+let mut t_135: Tstrata_types_RoleId;
+let mut t_139: Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>;
+let mut t_140: Tstd_Map_d57eb5a3;
+let mut t_141: u8;
+let mut t_142: u8;
+let mut r_145: Arc<Vec<Arc<String>>>;
+if ((((t_136) >= (t_137)) as u8)) != 0 {
+break 'l_L_138;
 } else {
 }
-t_154 = t_152[__nm_ix(t_155)].clone();
-t_158 = { (Arc::new(move |_a0: Tstrata_types_RoleId| -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering> { k_strata_types_RoleId_cmp_55fdfc22(_a0) }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>) };
-t_159 = a0.f_5.f_2.clone();
-t_160 = k_std_map_has_17017063_u(t_158, t_159, t_154.clone());
-t_161 = ((t_160) ^ (1u8));
-if (t_161) != 0 {
-let mut t_162: Arc<String>;
-let mut t_163: Arc<String>;
-let mut t_164: Arc<String>;
-t_162 = k_strata_verification_invariants_check_ten_4d769c2c_k4c93d03e();
-t_163 = __nm_cat(x_144.clone(), &*{t_162});
-t_164 = __nm_cat(t_163, &*{t_154.f_0});
-r_165 = { let mut __t = t_153; let __v = t_164; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+t_135 = t_133[__nm_ix(t_136)].clone();
+t_139 = { (Arc::new(move |_a0: Tstrata_types_RoleId| -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering> { k_strata_types_RoleId_cmp_55fdfc22(_a0) }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>) };
+t_140 = a0.f_5.f_2.clone();
+t_141 = k_std_map_has_17017063_u(t_139, t_140, t_135.clone());
+t_142 = ((t_141) ^ (1u8));
+if (t_142) != 0 {
+let mut t_143: Arc<String>;
+let mut t_144: Arc<String>;
+t_143 = __nm_cat(x_126.clone(), &*{" holds undefined role "});
+t_144 = __nm_cat(t_143, &*{t_135.f_0});
+r_145 = { let mut __t = t_134; let __v = t_144; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
 } else {
-r_165 = t_153;
+r_145 = t_134;
 }
-t_153 = r_165;
-t_155 = (t_155).wrapping_add(1u64);
+t_134 = r_145;
+t_136 = (t_136).wrapping_add(1u64);
 }
-t_139 = t_153;
-t_141 = (t_141).wrapping_add(1u64);
+t_121 = t_134;
+t_123 = (t_123).wrapping_add(1u64);
 }
-x_166 = t_139;
-t_167 = k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21();
-t_168 = k_strata_verification_invariants_check_ten_4d769c2c_k3b16ed9e();
-t_169 = k_strata_verification_invariants_check_ten_4d769c2c_kb415410e();
-t_170 = k_strata_kernel_schema_TenantSchema_proble_9329b14f(a0.f_5);
-t_171 = k_strata_verification_invariants_result_b7e9dc69_u(t_168, t_169, t_170);
-t_172 = { let mut __t = t_167; let __v = t_171; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-t_173 = k_strata_verification_invariants_check_ten_4d769c2c_kc0b10688();
-t_174 = k_strata_verification_invariants_check_ten_4d769c2c_ke6f7bcf1();
-t_175 = k_strata_verification_invariants_result_b7e9dc69_u(t_173, t_174, x_128.f_0);
-t_176 = { let mut __t = t_172; let __v = t_175; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-t_177 = k_strata_verification_invariants_check_ten_4d769c2c_k8bf4b88c();
-t_178 = k_strata_verification_invariants_check_ten_4d769c2c_k1fdf557f();
-t_179 = k_strata_verification_invariants_result_b7e9dc69_u(t_177, t_178, x_128.f_1);
-t_180 = { let mut __t = t_176; let __v = t_179; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-t_181 = k_strata_verification_invariants_check_ten_4d769c2c_k74f69838();
-t_182 = k_strata_verification_invariants_check_ten_4d769c2c_k2c3a274a();
-t_183 = k_strata_verification_invariants_result_b7e9dc69_u(t_181, t_182, x_128.f_2);
-t_184 = { let mut __t = t_180; let __v = t_183; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-t_185 = k_strata_verification_invariants_check_ten_4d769c2c_k99a95684();
-t_186 = k_strata_verification_invariants_check_ten_4d769c2c_kbc08190c();
-t_187 = k_strata_verification_invariants_result_b7e9dc69_u(t_185, t_186, x_128.f_3);
-t_188 = { let mut __t = t_184; let __v = t_187; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-t_189 = k_strata_verification_invariants_check_ten_4d769c2c_k4d57580e();
-t_190 = k_strata_verification_invariants_check_ten_4d769c2c_k570d743d();
-t_191 = k_strata_verification_invariants_result_b7e9dc69_u(t_189, t_190, x_128.f_4);
-t_192 = { let mut __t = t_188; let __v = t_191; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-t_193 = k_strata_verification_invariants_check_ten_4d769c2c_k9fefa656();
-t_194 = k_strata_verification_invariants_check_ten_4d769c2c_ka4c10d35();
-t_195 = k_strata_verification_invariants_result_b7e9dc69_u(t_193, t_194, x_166);
-return { let mut __t = t_192; let __v = t_195; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+x_146 = t_121;
+t_147 = k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21();
+t_148 = k_strata_kernel_schema_TenantSchema_proble_9329b14f(a0.f_5);
+t_149 = k_strata_verification_invariants_result_b7e9dc69_u(__nm_t9f24bf71ccaa1101(), __nm_t9e6128447fbd239d(), t_148);
+t_150 = { let mut __t = t_147; let __v = t_149; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+t_151 = k_strata_verification_invariants_result_b7e9dc69_u(__nm_t4f9e0b36de842d07(), __nm_t435be0717f51e0c8(), x_110.f_0);
+t_152 = { let mut __t = t_150; let __v = t_151; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+t_153 = k_strata_verification_invariants_result_b7e9dc69_u(__nm_te22559ca71399b8f(), __nm_t0739c691837476fc(), x_110.f_1);
+t_154 = { let mut __t = t_152; let __v = t_153; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+t_155 = k_strata_verification_invariants_result_b7e9dc69_u(__nm_t627e710a9741a130(), __nm_tb1722781a8a58647(), x_110.f_2);
+t_156 = { let mut __t = t_154; let __v = t_155; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+t_157 = k_strata_verification_invariants_result_b7e9dc69_u(__nm_tbc7b84007eabbf70(), __nm_t56e716b706c99fe2(), x_110.f_3);
+t_158 = { let mut __t = t_156; let __v = t_157; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+t_159 = k_strata_verification_invariants_result_b7e9dc69_u(__nm_tb5811df5f3fef317(), __nm_teed3e11bad0f0502(), x_110.f_4);
+t_160 = { let mut __t = t_158; let __v = t_159; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+t_161 = k_strata_verification_invariants_result_b7e9dc69_u(__nm_t92e820615df0b02c(), __nm_t266498f90678b906(), x_146);
+return { let mut __t = t_160; let __v = t_161; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
 }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k02a9f70c__nm_init() -> Arc<String> {
-return Arc::new(String::from(")"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k02a9f70c() -> Arc<String> { __nm_konst(4167776229867142614u64, "k_strata_verification_invariants_check_ten_4d769c2c_k02a9f70c", k_strata_verification_invariants_check_ten_4d769c2c_k02a9f70c__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k12291157__nm_init() -> Arc<String> {
-return Arc::new(String::from(" has an id the counter has not reached ("));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k12291157() -> Arc<String> { __nm_konst(13543888084379884768u64, "k_strata_verification_invariants_check_ten_4d769c2c_k12291157", k_strata_verification_invariants_check_ten_4d769c2c_k12291157__nm_init) }
 
 fn k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71__nm_init() -> Arc<Vec<Arc<String>>> {
 let mut t_0: Arc<Vec<Arc<String>>>;
 t_0 = Arc::new(Vec::<Arc<String>>::new());
-return { let mut __t = t_0; let __v = Arc::new(String::from("the tenant has no owner")); __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+return { let mut __t = t_0; let __v = __nm_tada33abf183c639b(); __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
 }
 
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71() -> Arc<Vec<Arc<String>>> { __nm_konst(18004659768049171215u64, "k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71", k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k1fdf557f__nm_init() -> Arc<String> {
-return Arc::new(String::from("No two records share a value in a unique field"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k1fdf557f() -> Arc<String> { __nm_konst(2005412770551058459u64, "k_strata_verification_invariants_check_ten_4d769c2c_k1fdf557f", k_strata_verification_invariants_check_ten_4d769c2c_k1fdf557f__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k2c3a274a__nm_init() -> Arc<String> {
-return Arc::new(String::from("Every reference points at a record that exists"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k2c3a274a() -> Arc<String> { __nm_konst(4469583640699359928u64, "k_strata_verification_invariants_check_ten_4d769c2c_k2c3a274a", k_strata_verification_invariants_check_ten_4d769c2c_k2c3a274a__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k3b16ed9e__nm_init() -> Arc<String> {
-return Arc::new(String::from("schema_consistent"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k3b16ed9e() -> Arc<String> { __nm_konst(16021679372319240170u64, "k_strata_verification_invariants_check_ten_4d769c2c_k3b16ed9e", k_strata_verification_invariants_check_ten_4d769c2c_k3b16ed9e__nm_init) }
+pub fn k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71() -> Arc<Vec<Arc<String>>> { __NM_KS.with(|k| __nm_kget(&k.k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71, k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71__nm_init)) }
 
 fn k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21__nm_init() -> Arc<Vec<Tstrata_verification_invariants_InvariantResult>> {
 return Arc::new(Vec::<Tstrata_verification_invariants_InvariantResult>::new());
 }
 
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21() -> Arc<Vec<Tstrata_verification_invariants_InvariantResult>> { __nm_konst(12845664515426491845u64, "k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21", k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k4a6caa1c__nm_init() -> Tstrata_types_ErrorKind {
-return Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C15) };
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k4a6caa1c() -> Tstrata_types_ErrorKind { __nm_konst(17625415549739132799u64, "k_strata_verification_invariants_check_ten_4d769c2c_k4a6caa1c", k_strata_verification_invariants_check_ten_4d769c2c_k4a6caa1c__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k4c93d03e__nm_init() -> Arc<String> {
-return Arc::new(String::from(" holds undefined role "));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k4c93d03e() -> Arc<String> { __nm_konst(16475024836997219521u64, "k_strata_verification_invariants_check_ten_4d769c2c_k4c93d03e", k_strata_verification_invariants_check_ten_4d769c2c_k4c93d03e__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k4d57580e__nm_init() -> Arc<String> {
-return Arc::new(String::from("records_placed"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k4d57580e() -> Arc<String> { __nm_konst(16629229730666647614u64, "k_strata_verification_invariants_check_ten_4d769c2c_k4d57580e", k_strata_verification_invariants_check_ten_4d769c2c_k4d57580e__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k4d8d7ee6__nm_init() -> Tstrata_types_ErrorKind {
-return Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C13) };
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k4d8d7ee6() -> Tstrata_types_ErrorKind { __nm_konst(4335704454816441522u64, "k_strata_verification_invariants_check_ten_4d769c2c_k4d8d7ee6", k_strata_verification_invariants_check_ten_4d769c2c_k4d8d7ee6__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k570d743d__nm_init() -> Arc<String> {
-return Arc::new(String::from("Every record is stored under its own object type and id, below the id counter"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k570d743d() -> Arc<String> { __nm_konst(13269200999810813322u64, "k_strata_verification_invariants_check_ten_4d769c2c_k570d743d", k_strata_verification_invariants_check_ten_4d769c2c_k570d743d__nm_init) }
+pub fn k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21() -> Arc<Vec<Tstrata_verification_invariants_InvariantResult>> { __NM_KS.with(|k| __nm_kget(&k.k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21, k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21__nm_init)) }
 
 fn k_strata_verification_invariants_check_ten_4d769c2c_k688448b3__nm_init() -> Arc<Vec<Arc<String>>> {
 return Arc::new(Vec::<Arc<String>>::new());
 }
 
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k688448b3() -> Arc<Vec<Arc<String>>> { __nm_konst(17247939079642873759u64, "k_strata_verification_invariants_check_ten_4d769c2c_k688448b3", k_strata_verification_invariants_check_ten_4d769c2c_k688448b3__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k70ee8c50__nm_init() -> Arc<String> {
-return Arc::new(String::from(" record(s) of undefined object type "));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k70ee8c50() -> Arc<String> { __nm_konst(1486549699543348748u64, "k_strata_verification_invariants_check_ten_4d769c2c_k70ee8c50", k_strata_verification_invariants_check_ten_4d769c2c_k70ee8c50__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k74f69838__nm_init() -> Arc<String> {
-return Arc::new(String::from("references_resolve"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k74f69838() -> Arc<String> { __nm_konst(2188865413977475938u64, "k_strata_verification_invariants_check_ten_4d769c2c_k74f69838", k_strata_verification_invariants_check_ten_4d769c2c_k74f69838__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k775d84eb__nm_init() -> Arc<String> {
-return Arc::new(String::from(" ("));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k775d84eb() -> Arc<String> { __nm_konst(15726015747658889793u64, "k_strata_verification_invariants_check_ten_4d769c2c_k775d84eb", k_strata_verification_invariants_check_ten_4d769c2c_k775d84eb__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k82394543__nm_init() -> Arc<String> {
-return Arc::new(String::from(": "));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k82394543() -> Arc<String> { __nm_konst(15964090537664486711u64, "k_strata_verification_invariants_check_ten_4d769c2c_k82394543", k_strata_verification_invariants_check_ten_4d769c2c_k82394543__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k8bf4b88c__nm_init() -> Arc<String> {
-return Arc::new(String::from("unique_fields"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k8bf4b88c() -> Arc<String> { __nm_konst(8334593058399190773u64, "k_strata_verification_invariants_check_ten_4d769c2c_k8bf4b88c", k_strata_verification_invariants_check_ten_4d769c2c_k8bf4b88c__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k99a95684__nm_init() -> Arc<String> {
-return Arc::new(String::from("workflow_states"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k99a95684() -> Arc<String> { __nm_konst(8834963688085973718u64, "k_strata_verification_invariants_check_ten_4d769c2c_k99a95684", k_strata_verification_invariants_check_ten_4d769c2c_k99a95684__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_k9fefa656__nm_init() -> Arc<String> {
-return Arc::new(String::from("membership"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_k9fefa656() -> Arc<String> { __nm_konst(17958810574219625219u64, "k_strata_verification_invariants_check_ten_4d769c2c_k9fefa656", k_strata_verification_invariants_check_ten_4d769c2c_k9fefa656__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_ka4c10d35__nm_init() -> Arc<String> {
-return Arc::new(String::from("The tenant has an owner and every member holds only defined roles"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_ka4c10d35() -> Arc<String> { __nm_konst(5224850775226186061u64, "k_strata_verification_invariants_check_ten_4d769c2c_ka4c10d35", k_strata_verification_invariants_check_ten_4d769c2c_ka4c10d35__nm_init) }
+pub fn k_strata_verification_invariants_check_ten_4d769c2c_k688448b3() -> Arc<Vec<Arc<String>>> { __NM_KS.with(|k| __nm_kget(&k.k_strata_verification_invariants_check_ten_4d769c2c_k688448b3, k_strata_verification_invariants_check_ten_4d769c2c_k688448b3__nm_init)) }
 
 fn k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3__nm_init() -> Tstd_Tuple5_53b93f5a {
 let mut t_0: Arc<Vec<Arc<String>>>;
@@ -467,267 +324,178 @@ t_4 = Arc::new(Vec::<Arc<String>>::new());
 return Tstd_Tuple5_53b93f5a { f_0: t_0, f_1: t_1, f_2: t_2, f_3: t_3, f_4: t_4 };
 }
 
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3() -> Tstd_Tuple5_53b93f5a { __nm_konst(11119108403903063765u64, "k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3", k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3__nm_init) }
+pub fn k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3() -> Tstd_Tuple5_53b93f5a { __NM_KS.with(|k| __nm_kget(&k.k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3, k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3__nm_init)) }
 
-fn k_strata_verification_invariants_check_ten_4d769c2c_kb415410e__nm_init() -> Arc<String> {
-return Arc::new(String::from("The schema refers only to things it defines"));
+pub fn k_strata_verification_invariants_check_ten_4d769c2c_l_111(mut a0: Tstd_Set_a4e5261e) -> u8 {
+let mut t_112: Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>;
+let mut t_113: Tstrata_types_RoleId;
+t_112 = { (Arc::new(move |_a0: Tstrata_types_RoleId| -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering> { k_strata_types_RoleId_cmp_55fdfc22(_a0) }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>) };
+t_113 = k_strata_kernel_types_owner_role_01c29659(0u8);
+return k_std_set_has_4580e789_u(t_112, a0, t_113);
 }
 
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_kb415410e() -> Arc<String> { __nm_konst(15435787016273322160u64, "k_strata_verification_invariants_check_ten_4d769c2c_kb415410e", k_strata_verification_invariants_check_ten_4d769c2c_kb415410e__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_kb5098448__nm_init() -> Tstd_Option_f8e46209 {
-return Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) };
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_kb5098448() -> Tstd_Option_f8e46209 { __nm_konst(16469955145290121171u64, "k_strata_verification_invariants_check_ten_4d769c2c_kb5098448", k_strata_verification_invariants_check_ten_4d769c2c_kb5098448__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_kb9128a8b__nm_init() -> Tstrata_types_ErrorKind {
-return Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C12) };
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_kb9128a8b() -> Tstrata_types_ErrorKind { __nm_konst(4840894087810240457u64, "k_strata_verification_invariants_check_ten_4d769c2c_kb9128a8b", k_strata_verification_invariants_check_ten_4d769c2c_kb9128a8b__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_kbc08190c__nm_init() -> Arc<String> {
-return Arc::new(String::from("Every workflow field holds one of its workflow's states"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_kbc08190c() -> Arc<String> { __nm_konst(12076068333564619556u64, "k_strata_verification_invariants_check_ten_4d769c2c_kbc08190c", k_strata_verification_invariants_check_ten_4d769c2c_kbc08190c__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_kbe1ca70c__nm_init() -> Arc<String> {
-return Arc::new(String::from("/"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_kbe1ca70c() -> Arc<String> { __nm_konst(2653531530529077676u64, "k_strata_verification_invariants_check_ten_4d769c2c_kbe1ca70c", k_strata_verification_invariants_check_ten_4d769c2c_kbe1ca70c__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_kc0b10688__nm_init() -> Arc<String> {
-return Arc::new(String::from("records_conform"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_kc0b10688() -> Arc<String> { __nm_konst(17764080946279874281u64, "k_strata_verification_invariants_check_ten_4d769c2c_kc0b10688", k_strata_verification_invariants_check_ten_4d769c2c_kc0b10688__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_kd8a53eae__nm_init() -> Tstrata_types_Principal {
-return Tstrata_types_Principal { v: Arc::new(__nm_Tstrata_types_Principal::C0) };
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_kd8a53eae() -> Tstrata_types_Principal { __nm_konst(17419802027261131971u64, "k_strata_verification_invariants_check_ten_4d769c2c_kd8a53eae", k_strata_verification_invariants_check_ten_4d769c2c_kd8a53eae__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_ke63f985a__nm_init() -> Arc<String> {
-return Arc::new(String::from(" is a member with no role"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_ke63f985a() -> Arc<String> { __nm_konst(2366439547488806450u64, "k_strata_verification_invariants_check_ten_4d769c2c_ke63f985a", k_strata_verification_invariants_check_ten_4d769c2c_ke63f985a__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_ke6f7bcf1__nm_init() -> Arc<String> {
-return Arc::new(String::from("Every record has only known fields, of the right type, with required fields present and every constraint satisfied"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_ke6f7bcf1() -> Arc<String> { __nm_konst(43524945081536450u64, "k_strata_verification_invariants_check_ten_4d769c2c_ke6f7bcf1", k_strata_verification_invariants_check_ten_4d769c2c_ke6f7bcf1__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_kefb84a99__nm_init() -> Arc<String> {
-return Arc::new(String::from(" is stored under the wrong key"));
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_kefb84a99() -> Arc<String> { __nm_konst(11696742000322310897u64, "k_strata_verification_invariants_check_ten_4d769c2c_kefb84a99", k_strata_verification_invariants_check_ten_4d769c2c_kefb84a99__nm_init) }
-
-fn k_strata_verification_invariants_check_ten_4d769c2c_kff32adf3__nm_init() -> Tstrata_types_Coverage {
-return Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) };
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_kff32adf3() -> Tstrata_types_Coverage { __nm_konst(10704773417631968175u64, "k_strata_verification_invariants_check_ten_4d769c2c_kff32adf3", k_strata_verification_invariants_check_ten_4d769c2c_kff32adf3__nm_init) }
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_l_129(mut a0: Tstd_Set_a4e5261e) -> u8 {
-let mut t_130: Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>;
-let mut t_131: Tstrata_types_RoleId;
-t_130 = { (Arc::new(move |_a0: Tstrata_types_RoleId| -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering> { k_strata_types_RoleId_cmp_55fdfc22(_a0) }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Arc<dyn Fn(Tstrata_types_RoleId) -> Tstd_Ordering>>) };
-t_131 = k_strata_kernel_types_owner_role_01c29659(0u8);
-return k_std_set_has_4580e789_u(t_130, a0, t_131);
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_o0(mut t_5: Tstd_Tuple2_f2b70a2f, mut t_4: Tstd_Tuple5_53b93f5a, mut a0: Tstrata_types_TenantState, mut x_1: Tstrata_kernel_rules_Lookup, mut v_19: Tstrata_types_ObjectTypeDef) -> Tstd_Tuple5_53b93f5a {
-let mut t_20: Arc<Vec<Tstd_Tuple2_6f32a235>>;
-let mut t_21: Tstd_Tuple5_53b93f5a;
+pub fn k_strata_verification_invariants_check_ten_4d769c2c_o0(mut t_5: Tstd_Tuple2_f2b70a2f, mut t_4: Tstd_Tuple5_53b93f5a, mut a0: Tstrata_types_TenantState, mut x_1: Tstrata_kernel_rules_Lookup, mut v_18: Tstrata_types_ObjectTypeDef) -> Tstd_Tuple5_53b93f5a {
+let mut t_19: Arc<Vec<Tstd_Tuple2_6f32a235>>;
+let mut t_20: Tstd_Tuple5_53b93f5a;
+let mut t_22: u64;
 let mut t_23: u64;
-let mut t_24: u64;
-let mut r_127: Tstd_Tuple5_53b93f5a;
-t_20 = k_std_map_entries_3e431efe(t_5.f_1);
-t_21 = t_4;
-t_23 = 0u64;
-t_24 = (t_20.len() as u64);
-'l_L_25: loop {
+let mut r_109: Tstd_Tuple5_53b93f5a;
+t_19 = k_std_map_entries_3e431efe(t_5.f_1);
+t_20 = t_4;
+t_22 = 0u64;
+t_23 = (t_19.len() as u64);
+'l_L_24: loop {
 __nm_tick("strata.verification.invariants.check_tenant");
-let mut t_22: Tstd_Tuple2_6f32a235;
-let mut x_26: Arc<String>;
-let mut x_27: u64;
-let mut t_28: Big;
-let mut x_29: Arc<String>;
-let mut t_30: Arc<String>;
-let mut t_31: Arc<String>;
-let mut x_32: Arc<String>;
-let mut t_33: Tstrata_types_RecordId;
-let mut t_34: u8;
+let mut t_21: Tstd_Tuple2_6f32a235;
+let mut x_25: Arc<String>;
+let mut x_26: u64;
+let mut t_27: Big;
+let mut x_28: Arc<String>;
+let mut t_29: Arc<String>;
+let mut x_30: Arc<String>;
+let mut t_31: Tstrata_types_RecordId;
+let mut t_32: u8;
+let mut t_33: u8;
+let mut t_34: Tstrata_types_ObjectTypeId;
 let mut t_35: u8;
-let mut t_36: Tstrata_types_ObjectTypeId;
+let mut t_36: u8;
 let mut t_37: u8;
-let mut t_38: u8;
-let mut t_39: u8;
-let mut r_43: Tstd_Tuple5_53b93f5a;
-let mut x_44: Tstd_Tuple5_53b93f5a;
-let mut t_45: u8;
-let mut t_46: u8;
-let mut r_55: Tstd_Tuple5_53b93f5a;
-let mut x_56: Tstd_Tuple5_53b93f5a;
-let mut t_57: Tstd_Option_f8e46209;
-let mut t_58: Tstrata_types_Principal;
-let mut t_59: Tstrata_types_Timestamp;
-let mut x_60: Tstrata_types_Result_bdeb424f;
-let mut r_126: Tstd_Tuple5_53b93f5a;
-if ((((t_23) >= (t_24)) as u8)) != 0 {
-break 'l_L_25;
+let mut r_40: Tstd_Tuple5_53b93f5a;
+let mut x_41: Tstd_Tuple5_53b93f5a;
+let mut t_42: u8;
+let mut t_43: u8;
+let mut r_50: Tstd_Tuple5_53b93f5a;
+let mut x_51: Tstd_Tuple5_53b93f5a;
+let mut t_52: Tstd_Option_f8e46209;
+let mut t_53: Tstrata_types_Principal;
+let mut t_54: Tstrata_types_Timestamp;
+let mut x_55: Tstrata_types_Result_bdeb424f;
+let mut r_108: Tstd_Tuple5_53b93f5a;
+if ((((t_22) >= (t_23)) as u8)) != 0 {
+break 'l_L_24;
 } else {
 }
-t_22 = t_20[__nm_ix(t_23)].clone();
-x_26 = t_5.f_0.f_0.clone();
-x_27 = t_22.f_0.f_0.clone();
-t_28 = __nm_bofu(((x_27) as u128));
-x_29 = __nm_bdec(t_28);
-t_30 = k_strata_verification_invariants_check_ten_4d769c2c_kbe1ca70c();
-t_31 = __nm_cat(x_26, &*{t_30});
-x_32 = __nm_cat(t_31, &*{x_29});
-t_33 = t_22.f_1.f_0.clone();
-t_34 = k_strata_types_RecordId_eq_5262f089_u(t_33, t_22.f_0);
-t_35 = ((t_34) ^ (1u8));
-t_36 = t_22.f_1.f_1.clone();
-t_37 = k_strata_types_ObjectTypeId_eq_ee014195_u(t_36, t_5.f_0.clone());
-t_38 = ((t_37) ^ (1u8));
-t_39 = ((t_35) | (t_38));
-if (t_39) != 0 {
-let mut t_40: Arc<String>;
-let mut t_41: Arc<String>;
-let mut t_42: Arc<Vec<Arc<String>>>;
-t_40 = k_strata_verification_invariants_check_ten_4d769c2c_kefb84a99();
-t_41 = __nm_cat(x_32.clone(), &*{t_40});
-t_42 = { let mut __t = t_21.f_4; let __v = t_41; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-r_43 = Tstd_Tuple5_53b93f5a { f_0: t_21.f_0, f_1: t_21.f_1, f_2: t_21.f_2, f_3: t_21.f_3, f_4: t_42 };
+t_21 = t_19[__nm_ix(t_22)].clone();
+x_25 = t_5.f_0.f_0.clone();
+x_26 = t_21.f_0.f_0.clone();
+t_27 = __nm_bofu(((x_26) as u128));
+x_28 = __nm_bdec(t_27);
+t_29 = __nm_cat(x_25, &*{"/"});
+x_30 = __nm_cat(t_29, &*{x_28});
+t_31 = t_21.f_1.f_0.clone();
+t_32 = k_strata_types_RecordId_eq_5262f089_u(t_31, t_21.f_0);
+t_33 = ((t_32) ^ (1u8));
+t_34 = t_21.f_1.f_1.clone();
+t_35 = k_strata_types_ObjectTypeId_eq_ee014195_u(t_34, t_5.f_0.clone());
+t_36 = ((t_35) ^ (1u8));
+t_37 = ((t_33) | (t_36));
+if (t_37) != 0 {
+let mut t_38: Arc<String>;
+let mut t_39: Arc<Vec<Arc<String>>>;
+t_38 = __nm_cat(x_30.clone(), &*{" is stored under the wrong key"});
+t_39 = { let mut __t = t_20.f_4; let __v = t_38; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+r_40 = Tstd_Tuple5_53b93f5a { f_0: t_20.f_0, f_1: t_20.f_1, f_2: t_20.f_2, f_3: t_20.f_3, f_4: t_39 };
 } else {
-r_43 = Tstd_Tuple5_53b93f5a { f_0: t_21.f_0, f_1: t_21.f_1, f_2: t_21.f_2, f_3: t_21.f_3, f_4: t_21.f_4 };
+r_40 = Tstd_Tuple5_53b93f5a { f_0: t_20.f_0, f_1: t_20.f_1, f_2: t_20.f_2, f_3: t_20.f_3, f_4: t_20.f_4 };
 }
-x_44 = r_43;
-t_45 = (((x_27) < (a0.f_3.clone())) as u8);
-t_46 = ((t_45) ^ (1u8));
-if (t_46) != 0 {
+x_41 = r_40;
+t_42 = (((x_26) < (a0.f_3.clone())) as u8);
+t_43 = ((t_42) ^ (1u8));
+if (t_43) != 0 {
+let mut t_44: Arc<String>;
+let mut t_45: Big;
+let mut t_46: Arc<String>;
 let mut t_47: Arc<String>;
 let mut t_48: Arc<String>;
-let mut t_49: Big;
-let mut t_50: Arc<String>;
-let mut t_51: Arc<String>;
-let mut t_52: Arc<String>;
-let mut t_53: Arc<String>;
-let mut t_54: Arc<Vec<Arc<String>>>;
-t_47 = k_strata_verification_invariants_check_ten_4d769c2c_k12291157();
-t_48 = __nm_cat(x_32.clone(), &*{t_47});
-t_49 = __nm_bofu(((a0.f_3.clone()) as u128));
-t_50 = __nm_bdec(t_49);
-t_51 = __nm_cat(t_48, &*{t_50});
-t_52 = k_strata_verification_invariants_check_ten_4d769c2c_k02a9f70c();
-t_53 = __nm_cat(t_51, &*{t_52});
-t_54 = { let mut __t = x_44.f_4; let __v = t_53; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-r_55 = Tstd_Tuple5_53b93f5a { f_0: x_44.f_0, f_1: x_44.f_1, f_2: x_44.f_2, f_3: x_44.f_3, f_4: t_54 };
+let mut t_49: Arc<Vec<Arc<String>>>;
+t_44 = __nm_cat(x_30.clone(), &*{" has an id the counter has not reached ("});
+t_45 = __nm_bofu(((a0.f_3.clone()) as u128));
+t_46 = __nm_bdec(t_45);
+t_47 = __nm_cat(t_44, &*{t_46});
+t_48 = __nm_cat(t_47, &*{")"});
+t_49 = { let mut __t = x_41.f_4; let __v = t_48; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+r_50 = Tstd_Tuple5_53b93f5a { f_0: x_41.f_0, f_1: x_41.f_1, f_2: x_41.f_2, f_3: x_41.f_3, f_4: t_49 };
 } else {
-r_55 = Tstd_Tuple5_53b93f5a { f_0: x_44.f_0, f_1: x_44.f_1, f_2: x_44.f_2, f_3: x_44.f_3, f_4: x_44.f_4 };
+r_50 = Tstd_Tuple5_53b93f5a { f_0: x_41.f_0, f_1: x_41.f_1, f_2: x_41.f_2, f_3: x_41.f_3, f_4: x_41.f_4 };
 }
-x_56 = r_55;
-t_57 = k_strata_verification_invariants_check_ten_4d769c2c_kb5098448();
-t_58 = k_strata_verification_invariants_check_ten_4d769c2c_kd8a53eae();
-t_59 = t_22.f_1.f_5.clone();
-x_60 = k_strata_kernel_rules_validate_record_0aafab07_u(x_1.clone(), a0.f_5.clone(), v_19.clone(), t_22.f_1, t_57, t_58, t_59);
-{ let __nm_s = x_60;
+x_51 = r_50;
+t_52 = __nm_c2ad431bdd3230290();
+t_53 = __nm_c77900374458a0d90();
+t_54 = t_21.f_1.f_5.clone();
+x_55 = k_strata_kernel_rules_validate_record_0aafab07_u(x_1.clone(), a0.f_5.clone(), v_18.clone(), t_21.f_1, t_52, t_53, t_54);
+{ let __nm_s = x_55;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_bdeb424f::C0(__f0) => {
-let mut v_61: Tstrata_kernel_rules_Validation;
-v_61 = __f0;
-r_126 = k_strata_verification_invariants_check_ten_4d769c2c_o1(x_56, v_61, x_32);
-}
-__nm_Tstrata_types_Result_bdeb424f::C1(__f0) => {
-let mut v_120: Tstrata_types_DomainError;
-let mut t_121: Arc<String>;
-let mut t_122: Arc<String>;
-let mut t_123: Arc<String>;
-let mut t_124: Arc<String>;
-let mut t_125: Arc<Vec<Arc<String>>>;
-v_120 = __f0;
-t_121 = k_strata_verification_invariants_check_ten_4d769c2c_k82394543();
-t_122 = __nm_cat(x_32, &*{t_121});
-t_123 = k_strata_kernel_intent_DomainError_describ_6f64c79e(v_120);
-t_124 = __nm_cat(t_122, &*{t_123});
-t_125 = { let mut __t = x_56.f_0; let __v = t_124; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-r_126 = Tstd_Tuple5_53b93f5a { f_0: t_125, f_1: x_56.f_1, f_2: x_56.f_2, f_3: x_56.f_3, f_4: x_56.f_4 };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-t_21 = r_126;
-t_23 = (t_23).wrapping_add(1u64);
-}
-r_127 = t_21;
-return r_127;
-}
-
-pub fn k_strata_verification_invariants_check_ten_4d769c2c_o1(mut x_56: Tstd_Tuple5_53b93f5a, mut v_61: Tstrata_kernel_rules_Validation, mut x_32: Arc<String>) -> Tstd_Tuple5_53b93f5a {
-let mut t_62: Tstd_Tuple5_53b93f5a;
-let mut t_64: u64;
-let mut t_65: u64;
-let mut r_126: Tstd_Tuple5_53b93f5a;
-t_62 = x_56;
-t_64 = 0u64;
-t_65 = (v_61.f_1.len() as u64);
-'l_L_66: loop {
+let mut v_56: Tstrata_kernel_rules_Validation;
+let mut t_57: Tstd_Tuple5_53b93f5a;
+let mut t_59: u64;
+let mut t_60: u64;
+v_56 = __f0;
+t_57 = x_51;
+t_59 = 0u64;
+t_60 = (v_56.f_1.len() as u64);
+'l_L_61: loop {
 __nm_tick("strata.verification.invariants.check_tenant");
-let mut t_63: Tstrata_kernel_rules_Failure;
-let mut t_67: Tstrata_types_ErrorKind;
-let mut t_68: u8;
-let mut r_119: Tstd_Tuple5_53b93f5a;
-if ((((t_64) >= (t_65)) as u8)) != 0 {
-break 'l_L_66;
+let mut t_58: Tstrata_kernel_rules_Failure;
+let mut t_62: Tstrata_types_ErrorKind;
+let mut t_63: u8;
+let mut r_102: Tstd_Tuple5_53b93f5a;
+if ((((t_59) >= (t_60)) as u8)) != 0 {
+break 'l_L_61;
 } else {
 }
-t_63 = v_61.f_1[__nm_ix(t_64)].clone();
-t_67 = k_strata_verification_invariants_check_ten_4d769c2c_kb9128a8b();
-t_68 = k_strata_types_ErrorKind_eq_2f326402_u(t_63.f_1.clone(), t_67);
-if (t_68) != 0 {
+t_58 = v_56.f_1[__nm_ix(t_59)].clone();
+t_62 = __nm_c0f2ba9c12fb64e54();
+t_63 = k_strata_types_ErrorKind_eq_2f326402_u(t_58.f_1.clone(), t_62);
+if (t_63) != 0 {
+let mut t_64: Arc<String>;
+let mut t_65: Arc<String>;
+let mut t_66: Arc<String>;
+let mut t_67: Arc<String>;
+let mut t_68: Arc<String>;
 let mut t_69: Arc<String>;
 let mut t_70: Arc<String>;
-let mut t_71: Arc<String>;
-let mut t_72: Arc<String>;
-let mut t_73: Arc<String>;
+let mut t_71: Arc<Vec<Arc<String>>>;
+t_64 = __nm_cat(x_30.clone(), &*{": "});
+t_65 = t_58.f_0.f_0.clone();
+t_66 = __nm_cat(t_64, &*{t_65});
+t_67 = __nm_cat(t_66, &*{" ("});
+t_68 = t_58.f_0.f_2;
+t_69 = __nm_cat(t_67, &*{t_68});
+t_70 = __nm_cat(t_69, &*{")"});
+t_71 = { let mut __t = t_57.f_1; let __v = t_70; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+r_102 = Tstd_Tuple5_53b93f5a { f_0: t_57.f_0, f_1: t_71, f_2: t_57.f_2, f_3: t_57.f_3, f_4: t_57.f_4 };
+} else {
+let mut t_72: Tstrata_types_ErrorKind;
+let mut t_73: u8;
+let mut r_101: Tstd_Tuple5_53b93f5a;
+t_72 = __nm_cdc05058dfd2a35f1();
+t_73 = k_strata_types_ErrorKind_eq_2f326402_u(t_58.f_1.clone(), t_72);
+if (t_73) != 0 {
 let mut t_74: Arc<String>;
 let mut t_75: Arc<String>;
 let mut t_76: Arc<String>;
 let mut t_77: Arc<String>;
 let mut t_78: Arc<String>;
-let mut t_79: Arc<Vec<Arc<String>>>;
-t_69 = k_strata_verification_invariants_check_ten_4d769c2c_k82394543();
-t_70 = __nm_cat(x_32.clone(), &*{t_69});
-t_71 = t_63.f_0.f_0.clone();
-t_72 = __nm_cat(t_70, &*{t_71});
-t_73 = k_strata_verification_invariants_check_ten_4d769c2c_k775d84eb();
-t_74 = __nm_cat(t_72, &*{t_73});
-t_75 = t_63.f_0.f_2;
+let mut t_79: Arc<String>;
+let mut t_80: Arc<String>;
+let mut t_81: Arc<Vec<Arc<String>>>;
+t_74 = __nm_cat(x_30.clone(), &*{": "});
+t_75 = t_58.f_0.f_0.clone();
 t_76 = __nm_cat(t_74, &*{t_75});
-t_77 = k_strata_verification_invariants_check_ten_4d769c2c_k02a9f70c();
-t_78 = __nm_cat(t_76, &*{t_77});
-t_79 = { let mut __t = t_62.f_1; let __v = t_78; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-r_119 = Tstd_Tuple5_53b93f5a { f_0: t_62.f_0, f_1: t_79, f_2: t_62.f_2, f_3: t_62.f_3, f_4: t_62.f_4 };
+t_77 = __nm_cat(t_76, &*{" ("});
+t_78 = t_58.f_0.f_2;
+t_79 = __nm_cat(t_77, &*{t_78});
+t_80 = __nm_cat(t_79, &*{")"});
+t_81 = { let mut __t = t_57.f_2; let __v = t_80; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+r_101 = Tstd_Tuple5_53b93f5a { f_0: t_57.f_0, f_1: t_57.f_1, f_2: t_81, f_3: t_57.f_3, f_4: t_57.f_4 };
 } else {
-let mut t_80: Tstrata_types_ErrorKind;
-let mut t_81: u8;
-let mut r_118: Tstd_Tuple5_53b93f5a;
-t_80 = k_strata_verification_invariants_check_ten_4d769c2c_k4d8d7ee6();
-t_81 = k_strata_types_ErrorKind_eq_2f326402_u(t_63.f_1.clone(), t_80);
-if (t_81) != 0 {
-let mut t_82: Arc<String>;
-let mut t_83: Arc<String>;
+let mut t_82: Tstrata_types_ErrorKind;
+let mut t_83: u8;
+let mut r_100: Tstd_Tuple5_53b93f5a;
+t_82 = __nm_c7f3188641c83acb5();
+t_83 = k_strata_types_ErrorKind_eq_2f326402_u(t_58.f_1, t_82);
+if (t_83) != 0 {
 let mut t_84: Arc<String>;
 let mut t_85: Arc<String>;
 let mut t_86: Arc<String>;
@@ -735,84 +503,67 @@ let mut t_87: Arc<String>;
 let mut t_88: Arc<String>;
 let mut t_89: Arc<String>;
 let mut t_90: Arc<String>;
-let mut t_91: Arc<String>;
-let mut t_92: Arc<Vec<Arc<String>>>;
-t_82 = k_strata_verification_invariants_check_ten_4d769c2c_k82394543();
-t_83 = __nm_cat(x_32.clone(), &*{t_82});
-t_84 = t_63.f_0.f_0.clone();
-t_85 = __nm_cat(t_83, &*{t_84});
-t_86 = k_strata_verification_invariants_check_ten_4d769c2c_k775d84eb();
-t_87 = __nm_cat(t_85, &*{t_86});
-t_88 = t_63.f_0.f_2;
+let mut t_91: Arc<Vec<Arc<String>>>;
+t_84 = __nm_cat(x_30.clone(), &*{": "});
+t_85 = t_58.f_0.f_0.clone();
+t_86 = __nm_cat(t_84, &*{t_85});
+t_87 = __nm_cat(t_86, &*{" ("});
+t_88 = t_58.f_0.f_2;
 t_89 = __nm_cat(t_87, &*{t_88});
-t_90 = k_strata_verification_invariants_check_ten_4d769c2c_k02a9f70c();
-t_91 = __nm_cat(t_89, &*{t_90});
-t_92 = { let mut __t = t_62.f_2; let __v = t_91; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-r_118 = Tstd_Tuple5_53b93f5a { f_0: t_62.f_0, f_1: t_62.f_1, f_2: t_92, f_3: t_62.f_3, f_4: t_62.f_4 };
+t_90 = __nm_cat(t_89, &*{")"});
+t_91 = { let mut __t = t_57.f_3; let __v = t_90; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+r_100 = Tstd_Tuple5_53b93f5a { f_0: t_57.f_0, f_1: t_57.f_1, f_2: t_57.f_2, f_3: t_91, f_4: t_57.f_4 };
 } else {
-let mut t_93: Tstrata_types_ErrorKind;
-let mut t_94: u8;
-let mut r_117: Tstd_Tuple5_53b93f5a;
-t_93 = k_strata_verification_invariants_check_ten_4d769c2c_k4a6caa1c();
-t_94 = k_strata_types_ErrorKind_eq_2f326402_u(t_63.f_1, t_93);
-if (t_94) != 0 {
+let mut t_92: Arc<String>;
+let mut t_93: Arc<String>;
+let mut t_94: Arc<String>;
 let mut t_95: Arc<String>;
 let mut t_96: Arc<String>;
 let mut t_97: Arc<String>;
 let mut t_98: Arc<String>;
-let mut t_99: Arc<String>;
-let mut t_100: Arc<String>;
-let mut t_101: Arc<String>;
-let mut t_102: Arc<String>;
-let mut t_103: Arc<String>;
+let mut t_99: Arc<Vec<Arc<String>>>;
+t_92 = __nm_cat(x_30.clone(), &*{": "});
+t_93 = t_58.f_0.f_0.clone();
+t_94 = __nm_cat(t_92, &*{t_93});
+t_95 = __nm_cat(t_94, &*{" ("});
+t_96 = t_58.f_0.f_2;
+t_97 = __nm_cat(t_95, &*{t_96});
+t_98 = __nm_cat(t_97, &*{")"});
+t_99 = { let mut __t = t_57.f_0; let __v = t_98; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+r_100 = Tstd_Tuple5_53b93f5a { f_0: t_99, f_1: t_57.f_1, f_2: t_57.f_2, f_3: t_57.f_3, f_4: t_57.f_4 };
+}
+r_101 = r_100;
+}
+r_102 = r_101;
+}
+t_57 = r_102;
+t_59 = (t_59).wrapping_add(1u64);
+}
+r_108 = t_57;
+}
+__nm_Tstrata_types_Result_bdeb424f::C1(__f0) => {
+let mut v_103: Tstrata_types_DomainError;
 let mut t_104: Arc<String>;
-let mut t_105: Arc<Vec<Arc<String>>>;
-t_95 = k_strata_verification_invariants_check_ten_4d769c2c_k82394543();
-t_96 = __nm_cat(x_32.clone(), &*{t_95});
-t_97 = t_63.f_0.f_0.clone();
-t_98 = __nm_cat(t_96, &*{t_97});
-t_99 = k_strata_verification_invariants_check_ten_4d769c2c_k775d84eb();
-t_100 = __nm_cat(t_98, &*{t_99});
-t_101 = t_63.f_0.f_2;
-t_102 = __nm_cat(t_100, &*{t_101});
-t_103 = k_strata_verification_invariants_check_ten_4d769c2c_k02a9f70c();
-t_104 = __nm_cat(t_102, &*{t_103});
-t_105 = { let mut __t = t_62.f_3; let __v = t_104; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-r_117 = Tstd_Tuple5_53b93f5a { f_0: t_62.f_0, f_1: t_62.f_1, f_2: t_62.f_2, f_3: t_105, f_4: t_62.f_4 };
-} else {
+let mut t_105: Arc<String>;
 let mut t_106: Arc<String>;
-let mut t_107: Arc<String>;
-let mut t_108: Arc<String>;
-let mut t_109: Arc<String>;
-let mut t_110: Arc<String>;
-let mut t_111: Arc<String>;
-let mut t_112: Arc<String>;
-let mut t_113: Arc<String>;
-let mut t_114: Arc<String>;
-let mut t_115: Arc<String>;
-let mut t_116: Arc<Vec<Arc<String>>>;
-t_106 = k_strata_verification_invariants_check_ten_4d769c2c_k82394543();
-t_107 = __nm_cat(x_32.clone(), &*{t_106});
-t_108 = t_63.f_0.f_0.clone();
-t_109 = __nm_cat(t_107, &*{t_108});
-t_110 = k_strata_verification_invariants_check_ten_4d769c2c_k775d84eb();
-t_111 = __nm_cat(t_109, &*{t_110});
-t_112 = t_63.f_0.f_2;
-t_113 = __nm_cat(t_111, &*{t_112});
-t_114 = k_strata_verification_invariants_check_ten_4d769c2c_k02a9f70c();
-t_115 = __nm_cat(t_113, &*{t_114});
-t_116 = { let mut __t = t_62.f_0; let __v = t_115; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
-r_117 = Tstd_Tuple5_53b93f5a { f_0: t_116, f_1: t_62.f_1, f_2: t_62.f_2, f_3: t_62.f_3, f_4: t_62.f_4 };
+let mut t_107: Arc<Vec<Arc<String>>>;
+v_103 = __f0;
+t_104 = __nm_cat(x_30, &*{": "});
+t_105 = k_strata_kernel_intent_DomainError_describ_6f64c79e(v_103);
+t_106 = __nm_cat(t_104, &*{t_105});
+t_107 = { let mut __t = x_51.f_0; let __v = t_106; __nm_push("strata.verification.invariants.check_tenant", &mut __t, __v); __t };
+r_108 = Tstd_Tuple5_53b93f5a { f_0: t_107, f_1: x_51.f_1, f_2: x_51.f_2, f_3: x_51.f_3, f_4: x_51.f_4 };
 }
-r_118 = r_117;
+_ => {
+__nm_trap();
 }
-r_119 = r_118;
 }
-t_62 = r_119;
-t_64 = (t_64).wrapping_add(1u64);
 }
-r_126 = t_62;
-return r_126;
+t_20 = r_108;
+t_22 = (t_22).wrapping_add(1u64);
+}
+r_109 = t_20;
+return r_109;
 }
 
 pub fn k_strata_verification_invariants_check_wor_2be0ea66(mut a0: Tstrata_kernel_world_World) -> Arc<Vec<Tstrata_verification_invariants_InvariantResult>> {
@@ -821,10 +572,8 @@ let mut t_1: Tstd_Tuple2_25b0533c;
 let mut t_2: Tstd_Tuple2_25b0533c;
 let mut t_4: u64;
 let mut t_5: u64;
-let mut x_65: Tstd_Tuple2_25b0533c;
-let mut t_66: Arc<String>;
-let mut t_67: Arc<String>;
-let mut t_68: Tstrata_verification_invariants_InvariantResult;
+let mut x_62: Tstd_Tuple2_25b0533c;
+let mut t_63: Tstrata_verification_invariants_InvariantResult;
 t_0 = k_std_map_entries_304afdd2(a0.f_0);
 t_1 = k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804();
 t_2 = t_1;
@@ -839,13 +588,13 @@ let mut x_9: Arc<String>;
 let mut t_10: Tstrata_types_TenantId;
 let mut t_11: u8;
 let mut t_12: u8;
-let mut r_18: Arc<Vec<Arc<String>>>;
-let mut x_19: Arc<Vec<Arc<String>>>;
-let mut t_20: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_21: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_23: u64;
-let mut t_24: u64;
-let mut x_64: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut r_16: Arc<Vec<Arc<String>>>;
+let mut x_17: Arc<Vec<Arc<String>>>;
+let mut t_18: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_19: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_21: u64;
+let mut t_22: u64;
+let mut x_61: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
 if ((((t_4) >= (t_5)) as u8)) != 0 {
 break 'l_L_6;
 } else {
@@ -861,90 +610,84 @@ if (t_12) != 0 {
 let mut t_13: Arc<String>;
 let mut t_14: Arc<String>;
 let mut t_15: Arc<String>;
-let mut t_16: Arc<String>;
-let mut t_17: Arc<String>;
-t_13 = k_strata_verification_invariants_check_wor_2be0ea66_k3f302d3b();
-t_14 = __nm_cat(t_13, &*{x_9});
-t_15 = k_strata_verification_invariants_check_wor_2be0ea66_k4e3fbe28();
-t_16 = __nm_cat(t_14, &*{t_15});
-t_17 = __nm_cat(t_16, &*{x_7.clone()});
-r_18 = { let mut __t = t_2.f_1; let __v = t_17; __nm_push("strata.verification.invariants.check_world", &mut __t, __v); __t };
+t_13 = __nm_cat(__nm_tf654309a95458506(), &*{x_9});
+t_14 = __nm_cat(t_13, &*{" is stored under "});
+t_15 = __nm_cat(t_14, &*{x_7.clone()});
+r_16 = { let mut __t = t_2.f_1; let __v = t_15; __nm_push("strata.verification.invariants.check_world", &mut __t, __v); __t };
 } else {
-r_18 = t_2.f_1;
+r_16 = t_2.f_1;
 }
-x_19 = r_18;
-t_20 = k_strata_verification_invariants_check_ten_4d769c2c(t_3.f_1);
-t_21 = t_2.f_0;
-t_23 = 0u64;
-t_24 = (t_20.len() as u64);
-'l_L_25: loop {
+x_17 = r_16;
+t_18 = k_strata_verification_invariants_check_ten_4d769c2c(t_3.f_1);
+t_19 = t_2.f_0;
+t_21 = 0u64;
+t_22 = (t_18.len() as u64);
+'l_L_23: loop {
 __nm_tick("strata.verification.invariants.check_world");
-let mut t_22: Tstrata_verification_invariants_InvariantResult;
-let mut t_30: Arc<dyn Fn(Arc<String>) -> Arc<String>>;
-let mut t_31: Arc<Vec<Arc<String>>>;
-let mut t_32: u64;
-let mut t_33: u64;
-let mut x_35: Arc<Vec<Arc<String>>>;
-let mut t_38: Arc<dyn Fn(Tstrata_verification_invariants_InvariantResult) -> u8>;
-let mut x_39: u8;
-let mut r_63: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-if ((((t_23) >= (t_24)) as u8)) != 0 {
-break 'l_L_25;
+let mut t_20: Tstrata_verification_invariants_InvariantResult;
+let mut t_27: Arc<dyn Fn(Arc<String>) -> Arc<String>>;
+let mut t_28: Arc<Vec<Arc<String>>>;
+let mut t_29: u64;
+let mut t_30: u64;
+let mut x_32: Arc<Vec<Arc<String>>>;
+let mut t_35: Arc<dyn Fn(Tstrata_verification_invariants_InvariantResult) -> u8>;
+let mut x_36: u8;
+let mut r_60: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+if ((((t_21) >= (t_22)) as u8)) != 0 {
+break 'l_L_23;
 } else {
 }
-t_22 = t_20[__nm_ix(t_23)].clone();
-t_30 = { let __c0 = x_7.clone(); (Arc::new(move |_a0: Arc<String>| -> Arc<String> { k_strata_verification_invariants_check_wor_2be0ea66_l_26(__c0.clone(), _a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<String>>) };
-t_31 = Arc::new(Vec::<Arc<String>>::new());
-t_32 = 0u64;
-t_33 = (t_22.f_3.len() as u64);
-'l_L_34: loop {
+t_20 = t_18[__nm_ix(t_21)].clone();
+t_27 = { let __c0 = x_7.clone(); (Arc::new(move |_a0: Arc<String>| -> Arc<String> { k_strata_verification_invariants_check_wor_2be0ea66_l_24(__c0.clone(), _a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<String>>) };
+t_28 = Arc::new(Vec::<Arc<String>>::new());
+t_29 = 0u64;
+t_30 = (t_20.f_3.len() as u64);
+'l_L_31: loop {
 __nm_tick("strata.verification.invariants.check_world");
-if ((((t_32) >= (t_33)) as u8)) != 0 {
-break 'l_L_34;
+if ((((t_29) >= (t_30)) as u8)) != 0 {
+break 'l_L_31;
 } else {
 }
-{ let __v = (&*(t_30.clone()))(t_22.f_3[__nm_ix(t_32)].clone()); __nm_push("strata.verification.invariants.check_world", &mut t_31, __v); }
-t_32 = (t_32).wrapping_add(1u64);
+{ let __v = (&*(t_27.clone()))(t_20.f_3[__nm_ix(t_29)].clone()); __nm_push("strata.verification.invariants.check_world", &mut t_28, __v); }
+t_29 = (t_29).wrapping_add(1u64);
 }
-x_35 = t_31;
-t_38 = { let __c0 = t_22.f_0.clone(); (Arc::new(move |_a0: Tstrata_verification_invariants_InvariantResult| -> u8 { k_strata_verification_invariants_check_wor_2be0ea66_l_36(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstrata_verification_invariants_InvariantResult) -> u8>) };
-x_39 = k_std_array_any_03769a73_u(t_38, t_21.clone());
-if (x_39) != 0 {
-let mut t_57: Arc<dyn Fn(Tstrata_verification_invariants_InvariantResult) -> Tstrata_verification_invariants_InvariantResult>;
-let mut t_58: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
-let mut t_59: u64;
-let mut t_60: u64;
-t_57 = { let __c0 = t_22.f_0; let __c1 = t_22.f_2; let __c2 = x_35; let __c3 = t_22.f_4; (Arc::new(move |_a0: Tstrata_verification_invariants_InvariantResult| -> Tstrata_verification_invariants_InvariantResult { k_strata_verification_invariants_check_wor_2be0ea66_l_40(__c0.clone(), __c1.clone(), __c2.clone(), __c3.clone(), _a0) }) as Arc<dyn Fn(Tstrata_verification_invariants_InvariantResult) -> Tstrata_verification_invariants_InvariantResult>) };
-t_58 = Arc::new(Vec::<Tstrata_verification_invariants_InvariantResult>::new());
-t_59 = 0u64;
-t_60 = (t_21.len() as u64);
-'l_L_61: loop {
+x_32 = t_28;
+t_35 = { let __c0 = t_20.f_0.clone(); (Arc::new(move |_a0: Tstrata_verification_invariants_InvariantResult| -> u8 { k_strata_verification_invariants_check_wor_2be0ea66_l_33(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstrata_verification_invariants_InvariantResult) -> u8>) };
+x_36 = k_std_array_any_03769a73_u(t_35, t_19.clone());
+if (x_36) != 0 {
+let mut t_54: Arc<dyn Fn(Tstrata_verification_invariants_InvariantResult) -> Tstrata_verification_invariants_InvariantResult>;
+let mut t_55: Arc<Vec<Tstrata_verification_invariants_InvariantResult>>;
+let mut t_56: u64;
+let mut t_57: u64;
+t_54 = { let __c0 = t_20.f_0; let __c1 = t_20.f_2; let __c2 = x_32; let __c3 = t_20.f_4; (Arc::new(move |_a0: Tstrata_verification_invariants_InvariantResult| -> Tstrata_verification_invariants_InvariantResult { k_strata_verification_invariants_check_wor_2be0ea66_l_37(__c0.clone(), __c1.clone(), __c2.clone(), __c3.clone(), _a0) }) as Arc<dyn Fn(Tstrata_verification_invariants_InvariantResult) -> Tstrata_verification_invariants_InvariantResult>) };
+t_55 = Arc::new(Vec::<Tstrata_verification_invariants_InvariantResult>::new());
+t_56 = 0u64;
+t_57 = (t_19.len() as u64);
+'l_L_58: loop {
 __nm_tick("strata.verification.invariants.check_world");
-if ((((t_59) >= (t_60)) as u8)) != 0 {
-break 'l_L_61;
+if ((((t_56) >= (t_57)) as u8)) != 0 {
+break 'l_L_58;
 } else {
 }
-{ let __v = (&*(t_57.clone()))(t_21[__nm_ix(t_59)].clone()); __nm_push("strata.verification.invariants.check_world", &mut t_58, __v); }
-t_59 = (t_59).wrapping_add(1u64);
+{ let __v = (&*(t_54.clone()))(t_19[__nm_ix(t_56)].clone()); __nm_push("strata.verification.invariants.check_world", &mut t_55, __v); }
+t_56 = (t_56).wrapping_add(1u64);
 }
-r_63 = t_58;
+r_60 = t_55;
 } else {
-let mut t_62: Tstrata_verification_invariants_InvariantResult;
-t_62 = Tstrata_verification_invariants_InvariantResult { f_0: t_22.f_0, f_1: t_22.f_1, f_2: t_22.f_2, f_3: x_35, f_4: t_22.f_4, f_5: t_22.f_5 };
-r_63 = { let mut __t = t_21; let __v = t_62; __nm_push("strata.verification.invariants.check_world", &mut __t, __v); __t };
+let mut t_59: Tstrata_verification_invariants_InvariantResult;
+t_59 = Tstrata_verification_invariants_InvariantResult { f_0: t_20.f_0, f_1: t_20.f_1, f_2: t_20.f_2, f_3: x_32, f_4: t_20.f_4, f_5: t_20.f_5 };
+r_60 = { let mut __t = t_19; let __v = t_59; __nm_push("strata.verification.invariants.check_world", &mut __t, __v); __t };
 }
-t_21 = r_63;
-t_23 = (t_23).wrapping_add(1u64);
+t_19 = r_60;
+t_21 = (t_21).wrapping_add(1u64);
 }
-x_64 = t_21;
-t_2 = Tstd_Tuple2_25b0533c { f_0: x_64, f_1: x_19 };
+x_61 = t_19;
+t_2 = Tstd_Tuple2_25b0533c { f_0: x_61, f_1: x_17 };
 t_4 = (t_4).wrapping_add(1u64);
 }
-x_65 = t_2;
-t_66 = k_strata_verification_invariants_check_wor_2be0ea66_kd4b94be5();
-t_67 = k_strata_verification_invariants_check_wor_2be0ea66_ke1453cc5();
-t_68 = k_strata_verification_invariants_result_b7e9dc69_u(t_66, t_67, x_65.f_1);
-return { let mut __t = x_65.f_0; let __v = t_68; __nm_push("strata.verification.invariants.check_world", &mut __t, __v); __t };
+x_62 = t_2;
+t_63 = k_strata_verification_invariants_result_b7e9dc69_u(__nm_t994e2c96b52da809(), __nm_t2926d71a1354aa2f(), x_62.f_1);
+return { let mut __t = x_62.f_0; let __v = t_63; __nm_push("strata.verification.invariants.check_world", &mut __t, __v); __t };
 }
 
 fn k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804__nm_init() -> Tstd_Tuple2_25b0533c {
@@ -955,88 +698,56 @@ t_1 = Arc::new(Vec::<Arc<String>>::new());
 return Tstd_Tuple2_25b0533c { f_0: t_0, f_1: t_1 };
 }
 
-pub fn k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804() -> Tstd_Tuple2_25b0533c { __nm_konst(11913455082041836434u64, "k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804", k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804__nm_init) }
+pub fn k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804() -> Tstd_Tuple2_25b0533c { __NM_KS.with(|k| __nm_kget(&k.k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804, k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804__nm_init)) }
 
-fn k_strata_verification_invariants_check_wor_2be0ea66_k20d8bd50__nm_init() -> Arc<String> {
-return Arc::new(String::from(": "));
+pub fn k_strata_verification_invariants_check_wor_2be0ea66_l_24(mut cp_25: Arc<String>, mut a0: Arc<String>) -> Arc<String> {
+let mut t_26: Arc<String>;
+t_26 = __nm_cat(cp_25, &*{": "});
+return __nm_cat(t_26, &*{a0});
 }
 
-pub fn k_strata_verification_invariants_check_wor_2be0ea66_k20d8bd50() -> Arc<String> { __nm_konst(12178220441109880873u64, "k_strata_verification_invariants_check_wor_2be0ea66_k20d8bd50", k_strata_verification_invariants_check_wor_2be0ea66_k20d8bd50__nm_init) }
-
-fn k_strata_verification_invariants_check_wor_2be0ea66_k3f302d3b__nm_init() -> Arc<String> {
-return Arc::new(String::from("tenant "));
+pub fn k_strata_verification_invariants_check_wor_2be0ea66_l_33(mut cp_34: Arc<String>, mut a0: Tstrata_verification_invariants_InvariantResult) -> u8 {
+return __nm_seq(&*{a0.f_0}, &*{cp_34});
 }
 
-pub fn k_strata_verification_invariants_check_wor_2be0ea66_k3f302d3b() -> Arc<String> { __nm_konst(17579807083621891464u64, "k_strata_verification_invariants_check_wor_2be0ea66_k3f302d3b", k_strata_verification_invariants_check_wor_2be0ea66_k3f302d3b__nm_init) }
-
-fn k_strata_verification_invariants_check_wor_2be0ea66_k4e3fbe28__nm_init() -> Arc<String> {
-return Arc::new(String::from(" is stored under "));
-}
-
-pub fn k_strata_verification_invariants_check_wor_2be0ea66_k4e3fbe28() -> Arc<String> { __nm_konst(10491706549931659304u64, "k_strata_verification_invariants_check_wor_2be0ea66_k4e3fbe28", k_strata_verification_invariants_check_wor_2be0ea66_k4e3fbe28__nm_init) }
-
-fn k_strata_verification_invariants_check_wor_2be0ea66_kd4b94be5__nm_init() -> Arc<String> {
-return Arc::new(String::from("tenant_ownership"));
-}
-
-pub fn k_strata_verification_invariants_check_wor_2be0ea66_kd4b94be5() -> Arc<String> { __nm_konst(6314130550502143298u64, "k_strata_verification_invariants_check_wor_2be0ea66_kd4b94be5", k_strata_verification_invariants_check_wor_2be0ea66_kd4b94be5__nm_init) }
-
-fn k_strata_verification_invariants_check_wor_2be0ea66_ke1453cc5__nm_init() -> Arc<String> {
-return Arc::new(String::from("Every tenant's state is stored under that tenant's id"));
-}
-
-pub fn k_strata_verification_invariants_check_wor_2be0ea66_ke1453cc5() -> Arc<String> { __nm_konst(11527494799351131374u64, "k_strata_verification_invariants_check_wor_2be0ea66_ke1453cc5", k_strata_verification_invariants_check_wor_2be0ea66_ke1453cc5__nm_init) }
-
-pub fn k_strata_verification_invariants_check_wor_2be0ea66_l_26(mut cp_27: Arc<String>, mut a0: Arc<String>) -> Arc<String> {
-let mut t_28: Arc<String>;
-let mut t_29: Arc<String>;
-t_28 = k_strata_verification_invariants_check_wor_2be0ea66_k20d8bd50();
-t_29 = __nm_cat(cp_27, &*{t_28});
-return __nm_cat(t_29, &*{a0});
-}
-
-pub fn k_strata_verification_invariants_check_wor_2be0ea66_l_36(mut cp_37: Arc<String>, mut a0: Tstrata_verification_invariants_InvariantResult) -> u8 {
-return __nm_seq(&*{a0.f_0}, &*{cp_37});
-}
-
-pub fn k_strata_verification_invariants_check_wor_2be0ea66_l_40(mut cp_41: Arc<String>, mut cp_43: u8, mut cp_45: Arc<Vec<Arc<String>>>, mut cp_54: Big, mut a0: Tstrata_verification_invariants_InvariantResult) -> Tstrata_verification_invariants_InvariantResult {
-let mut t_42: u8;
-let mut r_56: Tstrata_verification_invariants_InvariantResult;
-t_42 = __nm_seq(&*{a0.f_0.clone()}, &*{cp_41});
-if (t_42) != 0 {
-let mut t_44: u8;
-let mut x_46: Arc<Vec<Arc<String>>>;
-let mut t_47: Big;
-let mut t_48: Big;
+pub fn k_strata_verification_invariants_check_wor_2be0ea66_l_37(mut cp_38: Arc<String>, mut cp_40: u8, mut cp_42: Arc<Vec<Arc<String>>>, mut cp_51: Big, mut a0: Tstrata_verification_invariants_InvariantResult) -> Tstrata_verification_invariants_InvariantResult {
+let mut t_39: u8;
+let mut r_53: Tstrata_verification_invariants_InvariantResult;
+t_39 = __nm_seq(&*{a0.f_0.clone()}, &*{cp_38});
+if (t_39) != 0 {
+let mut t_41: u8;
+let mut x_43: Arc<Vec<Arc<String>>>;
+let mut t_44: Big;
+let mut t_45: Big;
+let mut t_46: Big;
+let mut t_47: u8;
+let mut r_48: Big;
 let mut t_49: Big;
-let mut t_50: u8;
-let mut r_51: Big;
+let mut t_50: Arc<Vec<Arc<String>>>;
 let mut t_52: Big;
-let mut t_53: Arc<Vec<Arc<String>>>;
-let mut t_55: Big;
-t_44 = ((a0.f_2) & (cp_43));
-x_46 = k_std_array_concat_2da9cacc_u(a0.f_3, cp_45);
-t_47 = Big::S(0i64);
-t_48 = __nm_bofu((((x_46.len() as u64)) as u128));
-t_49 = Big::S(20i64);
-t_50 = __nm_blt(t_48, t_49);
-if (t_50) != 0 {
-r_51 = __nm_bofu((((x_46.len() as u64)) as u128));
+t_41 = ((a0.f_2) & (cp_40));
+x_43 = k_std_array_concat_2da9cacc_u(a0.f_3, cp_42);
+t_44 = Big::S(0i64);
+t_45 = __nm_bofu((((x_43.len() as u64)) as u128));
+t_46 = Big::S(20i64);
+t_47 = __nm_blt(t_45, t_46);
+if (t_47) != 0 {
+r_48 = __nm_bofu((((x_43.len() as u64)) as u128));
 } else {
-r_51 = Big::S(20i64);
+r_48 = Big::S(20i64);
 }
-t_52 = __nm_bofu((((x_46.len() as u64)) as u128));
-if (((__nm_blt(t_47.clone(), Big::S(0i64))) | (((__nm_blt(r_51.clone(), Big::S(0i64))) | (((__nm_blt(t_52.clone(), t_47.clone())) | (__nm_blt(__nm_bsub(t_52.clone(), t_47.clone()), r_51.clone())))))))) != 0 {
-__nm_fail("strata.verification.invariants.check_world", &*{Arc::new(String::from("array: out of bounds"))});
+t_49 = __nm_bofu((((x_43.len() as u64)) as u128));
+if (((__nm_blt(t_44.clone(), Big::S(0i64))) | (((__nm_blt(r_48.clone(), Big::S(0i64))) | (((__nm_blt(t_49.clone(), t_44.clone())) | (__nm_blt(__nm_bsub(t_49.clone(), t_44.clone()), r_48.clone())))))))) != 0 {
+__nm_fail("strata.verification.invariants.check_world", &*{"array: out of bounds"});
 } else {
 }
-t_53 = __nm_arr_slice("strata.verification.invariants.check_world", x_46, ((__nm_btos(t_47)) as u64), ((__nm_btos(r_51)) as u64));
-t_55 = __nm_badd(a0.f_4, cp_54);
-r_56 = Tstrata_verification_invariants_InvariantResult { f_0: a0.f_0, f_1: a0.f_1, f_2: t_44, f_3: t_53, f_4: t_55, f_5: a0.f_5 };
+t_50 = __nm_arr_slice("strata.verification.invariants.check_world", x_43, ((__nm_btos(t_44)) as u64), ((__nm_btos(r_48)) as u64));
+t_52 = __nm_badd(a0.f_4, cp_51);
+r_53 = Tstrata_verification_invariants_InvariantResult { f_0: a0.f_0, f_1: a0.f_1, f_2: t_41, f_3: t_50, f_4: t_52, f_5: a0.f_5 };
 } else {
-r_56 = a0;
+r_53 = a0;
 }
-return r_56;
+return r_53;
 }
 
 pub fn k_strata_verification_invariants_result_b7e9dc69_u(mut a0: Arc<String>, mut a1: Arc<String>, mut a2: Arc<Vec<Arc<String>>>) -> Tstrata_verification_invariants_InvariantResult {
@@ -1063,17 +774,95 @@ r_6 = Big::S(20i64);
 }
 t_7 = __nm_bofu((((a2.len() as u64)) as u128));
 if (((__nm_blt(t_3.clone(), Big::S(0i64))) | (((__nm_blt(r_6.clone(), Big::S(0i64))) | (((__nm_blt(t_7.clone(), t_3.clone())) | (__nm_blt(__nm_bsub(t_7.clone(), t_3.clone()), r_6.clone())))))))) != 0 {
-__nm_fail("strata.verification.invariants.result", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("strata.verification.invariants.result", &*{"array: out of bounds"});
 } else {
 }
 t_8 = __nm_arr_slice("strata.verification.invariants.result", a2, ((__nm_btos(t_3)) as u64), ((__nm_btos(r_6)) as u64));
-t_9 = k_strata_verification_invariants_result_b7e9dc69_u_kb37dcd1e();
+t_9 = __nm_c486e747ae589d275();
 return Tstrata_verification_invariants_InvariantResult { f_0: a0, f_1: a1, f_2: t_2, f_3: t_8, f_4: x_0, f_5: t_9 };
 }
 
-fn k_strata_verification_invariants_result_b7e9dc69_u_kb37dcd1e__nm_init() -> Tstrata_verification_evidence_Class {
-return Tstrata_verification_evidence_Class { v: Arc::new(__nm_Tstrata_verification_evidence_Class::C1) };
+struct __nm_Ks {
+__nm_c0f2ba9c12fb64e54: std::cell::RefCell<Option<Tstrata_types_ErrorKind>>,
+__nm_c2ad431bdd3230290: std::cell::RefCell<Option<Tstd_Option_f8e46209>>,
+__nm_c486e747ae589d275: std::cell::RefCell<Option<Tstrata_verification_evidence_Class>>,
+__nm_c77900374458a0d90: std::cell::RefCell<Option<Tstrata_types_Principal>>,
+__nm_c7f3188641c83acb5: std::cell::RefCell<Option<Tstrata_types_ErrorKind>>,
+__nm_cbd20a4116759aed0: std::cell::RefCell<Option<Tstrata_types_Coverage>>,
+__nm_cdc05058dfd2a35f1: std::cell::RefCell<Option<Tstrata_types_ErrorKind>>,
+__nm_t0739c691837476fc: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t266498f90678b906: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t2926d71a1354aa2f: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t435be0717f51e0c8: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t4f9e0b36de842d07: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t56e716b706c99fe2: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t627e710a9741a130: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t92e820615df0b02c: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t994e2c96b52da809: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t9e6128447fbd239d: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t9f24bf71ccaa1101: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tada33abf183c639b: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tb1722781a8a58647: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tb5811df5f3fef317: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tbc7b84007eabbf70: std::cell::RefCell<Option<Arc<String>>>,
+__nm_te22559ca71399b8f: std::cell::RefCell<Option<Arc<String>>>,
+__nm_teed3e11bad0f0502: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tf654309a95458506: std::cell::RefCell<Option<Arc<String>>>,
+k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71: std::cell::RefCell<Option<Arc<Vec<Arc<String>>>>>,
+k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21: std::cell::RefCell<Option<Arc<Vec<Tstrata_verification_invariants_InvariantResult>>>>,
+k_strata_verification_invariants_check_ten_4d769c2c_k688448b3: std::cell::RefCell<Option<Arc<Vec<Arc<String>>>>>,
+k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3: std::cell::RefCell<Option<Tstd_Tuple5_53b93f5a>>,
+k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804: std::cell::RefCell<Option<Tstd_Tuple2_25b0533c>>,
 }
-
-pub fn k_strata_verification_invariants_result_b7e9dc69_u_kb37dcd1e() -> Tstrata_verification_evidence_Class { __nm_konst(16611308363262032705u64, "k_strata_verification_invariants_result_b7e9dc69_u_kb37dcd1e", k_strata_verification_invariants_result_b7e9dc69_u_kb37dcd1e__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c0f2ba9c12fb64e54: std::cell::RefCell::new(None), __nm_c2ad431bdd3230290: std::cell::RefCell::new(None), __nm_c486e747ae589d275: std::cell::RefCell::new(None), __nm_c77900374458a0d90: std::cell::RefCell::new(None), __nm_c7f3188641c83acb5: std::cell::RefCell::new(None), __nm_cbd20a4116759aed0: std::cell::RefCell::new(None), __nm_cdc05058dfd2a35f1: std::cell::RefCell::new(None), __nm_t0739c691837476fc: std::cell::RefCell::new(None), __nm_t266498f90678b906: std::cell::RefCell::new(None), __nm_t2926d71a1354aa2f: std::cell::RefCell::new(None), __nm_t435be0717f51e0c8: std::cell::RefCell::new(None), __nm_t4f9e0b36de842d07: std::cell::RefCell::new(None), __nm_t56e716b706c99fe2: std::cell::RefCell::new(None), __nm_t627e710a9741a130: std::cell::RefCell::new(None), __nm_t92e820615df0b02c: std::cell::RefCell::new(None), __nm_t994e2c96b52da809: std::cell::RefCell::new(None), __nm_t9e6128447fbd239d: std::cell::RefCell::new(None), __nm_t9f24bf71ccaa1101: std::cell::RefCell::new(None), __nm_tada33abf183c639b: std::cell::RefCell::new(None), __nm_tb1722781a8a58647: std::cell::RefCell::new(None), __nm_tb5811df5f3fef317: std::cell::RefCell::new(None), __nm_tbc7b84007eabbf70: std::cell::RefCell::new(None), __nm_te22559ca71399b8f: std::cell::RefCell::new(None), __nm_teed3e11bad0f0502: std::cell::RefCell::new(None), __nm_tf654309a95458506: std::cell::RefCell::new(None), k_strata_verification_invariants_check_ten_4d769c2c_k145a5f71: std::cell::RefCell::new(None), k_strata_verification_invariants_check_ten_4d769c2c_k4868ea21: std::cell::RefCell::new(None), k_strata_verification_invariants_check_ten_4d769c2c_k688448b3: std::cell::RefCell::new(None), k_strata_verification_invariants_check_ten_4d769c2c_ka50873c3: std::cell::RefCell::new(None), k_strata_verification_invariants_check_wor_2be0ea66_k17aa9804: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_c0f2ba9c12fb64e54() -> Tstrata_types_ErrorKind { __NM_KS.with(|k| __nm_kget(&k.__nm_c0f2ba9c12fb64e54, || Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C12) })) }
+#[inline]
+fn __nm_c2ad431bdd3230290() -> Tstd_Option_f8e46209 { __NM_KS.with(|k| __nm_kget(&k.__nm_c2ad431bdd3230290, || Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) })) }
+#[inline]
+fn __nm_c486e747ae589d275() -> Tstrata_verification_evidence_Class { __NM_KS.with(|k| __nm_kget(&k.__nm_c486e747ae589d275, || Tstrata_verification_evidence_Class { v: Arc::new(__nm_Tstrata_verification_evidence_Class::C1) })) }
+#[inline]
+fn __nm_c77900374458a0d90() -> Tstrata_types_Principal { __NM_KS.with(|k| __nm_kget(&k.__nm_c77900374458a0d90, || Tstrata_types_Principal { v: Arc::new(__nm_Tstrata_types_Principal::C0) })) }
+#[inline]
+fn __nm_c7f3188641c83acb5() -> Tstrata_types_ErrorKind { __NM_KS.with(|k| __nm_kget(&k.__nm_c7f3188641c83acb5, || Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C15) })) }
+#[inline]
+fn __nm_cbd20a4116759aed0() -> Tstrata_types_Coverage { __NM_KS.with(|k| __nm_kget(&k.__nm_cbd20a4116759aed0, || Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) })) }
+#[inline]
+fn __nm_cdc05058dfd2a35f1() -> Tstrata_types_ErrorKind { __NM_KS.with(|k| __nm_kget(&k.__nm_cdc05058dfd2a35f1, || Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C13) })) }
+#[inline]
+fn __nm_t0739c691837476fc() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t0739c691837476fc, || Arc::new(String::from("No two records share a value in a unique field")))) }
+#[inline]
+fn __nm_t266498f90678b906() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t266498f90678b906, || Arc::new(String::from("The tenant has an owner and every member holds only defined roles")))) }
+#[inline]
+fn __nm_t2926d71a1354aa2f() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t2926d71a1354aa2f, || Arc::new(String::from("Every tenant's state is stored under that tenant's id")))) }
+#[inline]
+fn __nm_t435be0717f51e0c8() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t435be0717f51e0c8, || Arc::new(String::from("Every record has only known fields, of the right type, with required fields present and every constraint satisfied")))) }
+#[inline]
+fn __nm_t4f9e0b36de842d07() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t4f9e0b36de842d07, || Arc::new(String::from("records_conform")))) }
+#[inline]
+fn __nm_t56e716b706c99fe2() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t56e716b706c99fe2, || Arc::new(String::from("Every workflow field holds one of its workflow's states")))) }
+#[inline]
+fn __nm_t627e710a9741a130() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t627e710a9741a130, || Arc::new(String::from("references_resolve")))) }
+#[inline]
+fn __nm_t92e820615df0b02c() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t92e820615df0b02c, || Arc::new(String::from("membership")))) }
+#[inline]
+fn __nm_t994e2c96b52da809() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t994e2c96b52da809, || Arc::new(String::from("tenant_ownership")))) }
+#[inline]
+fn __nm_t9e6128447fbd239d() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t9e6128447fbd239d, || Arc::new(String::from("The schema refers only to things it defines")))) }
+#[inline]
+fn __nm_t9f24bf71ccaa1101() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t9f24bf71ccaa1101, || Arc::new(String::from("schema_consistent")))) }
+#[inline]
+fn __nm_tada33abf183c639b() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tada33abf183c639b, || Arc::new(String::from("the tenant has no owner")))) }
+#[inline]
+fn __nm_tb1722781a8a58647() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tb1722781a8a58647, || Arc::new(String::from("Every reference points at a record that exists")))) }
+#[inline]
+fn __nm_tb5811df5f3fef317() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tb5811df5f3fef317, || Arc::new(String::from("records_placed")))) }
+#[inline]
+fn __nm_tbc7b84007eabbf70() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tbc7b84007eabbf70, || Arc::new(String::from("workflow_states")))) }
+#[inline]
+fn __nm_te22559ca71399b8f() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_te22559ca71399b8f, || Arc::new(String::from("unique_fields")))) }
+#[inline]
+fn __nm_teed3e11bad0f0502() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_teed3e11bad0f0502, || Arc::new(String::from("Every record is stored under its own object type and id, below the id counter")))) }
+#[inline]
+fn __nm_tf654309a95458506() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tf654309a95458506, || Arc::new(String::from("tenant ")))) }
 

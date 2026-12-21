@@ -4,7 +4,7 @@ use std::sync::Arc;
 use nmkp_rt::*;
 use nmkp_std::*;
 use nmkp_std_array::*;
-use nmkp_std_char_cyc::*;
+use nmkp_std_char_cyc_1::*;
 use nmkp_std_cmp::*;
 use nmkp_std_f64::*;
 use nmkp_std_int::*;
@@ -182,7 +182,7 @@ pub struct Tstd_json_ErrorCode { pub v: Arc<__nm_Tstd_json_ErrorCode> }
 
 impl Tstd_json_ErrorCode {
 #[inline(never)]
-pub fn __nm_zero() -> Self { Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C0) } }
+pub fn __nm_zero() -> Self { __nm_ca86123be6381f630() }
 }
 
 #[derive(Clone)]
@@ -213,7 +213,7 @@ pub struct Tstd_json_Value { pub v: Arc<__nm_Tstd_json_Value> }
 
 impl Tstd_json_Value {
 #[inline(never)]
-pub fn __nm_zero() -> Self { Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C0) } }
+pub fn __nm_zero() -> Self { __nm_cb54c1fa0bab6a21c() }
 }
 
 pub fn k_std_array_bsearch_e0338539_u(mut a0: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>>, mut a2: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>, mut a3: Arc<String>) -> Big {
@@ -255,13 +255,13 @@ let mut tcp_a5: Big;
 t_3 = __nm_badd(a4.clone(), a5.clone());
 t_4 = Big::S(2i64);
 if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.array.bsearch_go", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.array.bsearch_go", &*{"division by zero"});
 } else {
 }
 x_5 = __nm_bediv(t_3, t_4);
 t_6 = __nm_bofu((((a2.len() as u64)) as u128));
 if (((__nm_blt(x_5.clone(), Big::S(0i64))) | (__nm_ble(t_6, x_5.clone())))) != 0 {
-__nm_fail("std.array.bsearch_go", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.array.bsearch_go", &*{"array: out of bounds"});
 } else {
 }
 t_7 = a2[__nm_ix(((__nm_btos(x_5.clone())) as u64))].clone();
@@ -351,7 +351,7 @@ let mut t_7: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
 t_0 = Big::S(0i64);
 t_1 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(t_0.clone(), Big::S(0i64))) | (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_1.clone(), t_0.clone())) | (__nm_blt(__nm_bsub(t_1.clone(), t_0.clone()), a1.clone())))))))) != 0 {
-__nm_fail("std.array.insert_at", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.array.insert_at", &*{"array: out of bounds"});
 } else {
 }
 t_2 = __nm_arr_slice("std.array.insert_at", a0.clone(), ((__nm_btos(t_0)) as u64), ((__nm_btos(a1.clone())) as u64));
@@ -360,7 +360,7 @@ t_4 = __nm_bofu((((a0.len() as u64)) as u128));
 t_5 = __nm_bsub(t_4, a1.clone());
 t_6 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), Big::S(0i64))) | (((__nm_blt(t_6.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_6.clone(), a1.clone()), t_5.clone())))))))) != 0 {
-__nm_fail("std.array.insert_at", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.array.insert_at", &*{"array: out of bounds"});
 } else {
 }
 t_7 = __nm_arr_slice("std.array.insert_at", a0, ((__nm_btos(a1)) as u64), ((__nm_btos(t_5)) as u64));
@@ -535,37 +535,13 @@ return r_73;
 }
 }
 
-fn k_std_json_array_439c3237_u_k2341f3d7__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C0) };
-}
-
-pub fn k_std_json_array_439c3237_u_k2341f3d7() -> Tstd_json_ErrorCode { __nm_konst(10523430409526101842u64, "k_std_json_array_439c3237_u_k2341f3d7", k_std_json_array_439c3237_u_k2341f3d7__nm_init) }
-
-fn k_std_json_array_439c3237_u_k3e4d2248__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C15) };
-}
-
-pub fn k_std_json_array_439c3237_u_k3e4d2248() -> Tstd_json_ErrorCode { __nm_konst(11035223053096955055u64, "k_std_json_array_439c3237_u_k3e4d2248", k_std_json_array_439c3237_u_k3e4d2248__nm_init) }
-
-fn k_std_json_array_439c3237_u_k9ed8b269__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C5) };
-}
-
-pub fn k_std_json_array_439c3237_u_k9ed8b269() -> Tstd_json_ErrorCode { __nm_konst(8362131110236058989u64, "k_std_json_array_439c3237_u_k9ed8b269", k_std_json_array_439c3237_u_k9ed8b269__nm_init) }
-
-fn k_std_json_array_439c3237_u_kf23d3ed1__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) };
-}
-
-pub fn k_std_json_array_439c3237_u_kf23d3ed1() -> Tstd_json_ErrorCode { __nm_konst(13379565238141566037u64, "k_std_json_array_439c3237_u_kf23d3ed1", k_std_json_array_439c3237_u_kf23d3ed1__nm_init) }
-
 pub fn k_std_json_array_439c3237_u_o0(mut a0: Arc<String>, mut x_0: Big) -> Big {
 let mut t_3: Big;
 let mut t_4: u8;
 let mut r_5: Big;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_3, x_0.clone())))) != 0 {
-__nm_fail("std.json.array", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.array", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_4 = __nm_sbat(&*{a0}, ((__nm_btos(x_0)) as u64));
@@ -582,7 +558,7 @@ let mut t_13: u8;
 let mut r_14: Big;
 let mut t_15: Tstd_Tuple2_b04ef307;
 let mut r_73: Tstd_Result_59df9e99;
-t_9 = k_std_json_array_439c3237_u_k2341f3d7();
+t_9 = __nm_ca86123be6381f630();
 t_10 = Big::S(1i64);
 x_11 = __nm_badd(x_0, t_10);
 t_12 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -617,7 +593,7 @@ let mut t_35: u8;
 let mut r_36: Big;
 t_34 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_31.clone(), Big::S(0i64))) | (__nm_ble(t_34, x_31.clone())))) != 0 {
-__nm_fail("std.json.array", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.array", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_35 = __nm_sbat(&*{a0}, ((__nm_btos(x_31)) as u64));
@@ -634,7 +610,7 @@ let mut t_44: u8;
 let mut r_45: Big;
 let mut t_46: Tstd_Tuple2_b04ef307;
 let mut r_62: Tstd_Result_59df9e99;
-t_40 = k_std_json_array_439c3237_u_kf23d3ed1();
+t_40 = __nm_c60eabf53c4a93ab6();
 t_41 = Big::S(1i64);
 x_42 = __nm_badd(x_31, t_41);
 t_43 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -658,7 +634,7 @@ let mut t_53: u8;
 let mut r_54: Big;
 let mut t_55: Tstd_Tuple2_b04ef307;
 let mut r_61: Tstd_Result_59df9e99;
-t_49 = k_std_json_array_439c3237_u_k3e4d2248();
+t_49 = __nm_c9684d1aba36630e9();
 t_50 = Big::S(1i64);
 x_51 = __nm_badd(x_31, t_50);
 t_52 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -682,7 +658,7 @@ let mut t_67: u8;
 let mut r_68: Big;
 let mut t_69: Tstd_Tuple2_b04ef307;
 let mut r_70: Tstd_Result_59df9e99;
-t_63 = k_std_json_array_439c3237_u_k9ed8b269();
+t_63 = __nm_c43af068ab898bc04();
 t_64 = Big::S(1i64);
 x_65 = __nm_badd(x_0, t_64);
 t_66 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -722,7 +698,7 @@ t_1 = Big::S(1i64);
 t_2 = __nm_badd(a1.clone(), t_1);
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_3, a1.clone())))) != 0 {
-__nm_fail("std.json.count_nl", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.count_nl", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_4 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a1)) as u64));
@@ -768,7 +744,7 @@ let mut t_2: Big;
 let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a6.clone(), Big::S(0i64))) | (__nm_ble(t_2, a6.clone())))) != 0 {
-__nm_fail("std.json.decimal_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.decimal_go", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_3 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a6.clone())) as u64));
@@ -844,23 +820,11 @@ return r_71;
 }
 }
 
-fn k_std_json_decimal_go_f107a97b_u_k3f363875__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C10) };
-}
-
-pub fn k_std_json_decimal_go_f107a97b_u_k3f363875() -> Tstd_json_ErrorCode { __nm_konst(7104956270877935388u64, "k_std_json_decimal_go_f107a97b_u_k3f363875", k_std_json_decimal_go_f107a97b_u_k3f363875__nm_init) }
-
-fn k_std_json_decimal_go_f107a97b_u_k41f6b59c__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) };
-}
-
-pub fn k_std_json_decimal_go_f107a97b_u_k41f6b59c() -> Tstd_json_ErrorCode { __nm_konst(11007596191383516314u64, "k_std_json_decimal_go_f107a97b_u_k41f6b59c", k_std_json_decimal_go_f107a97b_u_k41f6b59c__nm_init) }
-
 fn k_std_json_decimal_go_f107a97b_u_kcfa05336__nm_init() -> Big {
 return __nm_blit("18446744073709551615");
 }
 
-pub fn k_std_json_decimal_go_f107a97b_u_kcfa05336() -> Big { __nm_konst(15914149274468665483u64, "k_std_json_decimal_go_f107a97b_u_kcfa05336", k_std_json_decimal_go_f107a97b_u_kcfa05336__nm_init) }
+pub fn k_std_json_decimal_go_f107a97b_u_kcfa05336() -> Big { __NM_KS.with(|k| __nm_kget(&k.k_std_json_decimal_go_f107a97b_u_kcfa05336, k_std_json_decimal_go_f107a97b_u_kcfa05336__nm_init)) }
 
 pub fn k_std_json_decimal_go_f107a97b_u_o0(mut a0: Arc<String>, mut a6: Big, mut a4: Big, mut a5: Big, mut a1: Big, mut a2: u8, mut a3: Big) -> Tstd_Result_4103ea99 {
 let mut x_17: Big;
@@ -881,7 +845,7 @@ let mut t_20: Big;
 let mut t_21: u8;
 t_20 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_17.clone(), Big::S(0i64))) | (__nm_ble(t_20, x_17.clone())))) != 0 {
-__nm_fail("std.json.decimal_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.decimal_go", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_21 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_17.clone())) as u64));
@@ -935,7 +899,7 @@ let mut t_44: Big;
 let mut t_45: u8;
 let mut r_46: Big;
 let mut t_47: Tstd_Tuple2_b04ef307;
-t_41 = k_std_json_decimal_go_f107a97b_u_k3f363875();
+t_41 = __nm_cebbaee30ecad58ee();
 t_42 = Big::S(1i64);
 x_43 = __nm_badd(a6, t_42);
 t_44 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -955,7 +919,7 @@ let mut t_51: Big;
 let mut t_52: u8;
 let mut r_53: Big;
 let mut t_54: Tstd_Tuple2_b04ef307;
-t_48 = k_std_json_decimal_go_f107a97b_u_k41f6b59c();
+t_48 = __nm_c60eabf53c4a93ab6();
 t_49 = Big::S(1i64);
 x_50 = __nm_badd(a6, t_49);
 t_51 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -985,7 +949,7 @@ let mut t_58: Big;
 let mut t_59: u8;
 t_58 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a6.clone(), Big::S(0i64))) | (__nm_ble(t_58, a6.clone())))) != 0 {
-__nm_fail("std.json.decimal_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.decimal_go", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_59 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a6.clone())) as u64));
@@ -1043,61 +1007,61 @@ let mut r_0: Arc<String>;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_json_ErrorCode::C0 => {
-r_0 = k_std_json_error_message_7ec923db_k19b115cf();
+r_0 = __nm_t672afe1f5f7a22b5();
 }
 __nm_Tstd_json_ErrorCode::C1 => {
-r_0 = k_std_json_error_message_7ec923db_k62a9e8a6();
+r_0 = __nm_ta5cce011a1c8ae2d();
 }
 __nm_Tstd_json_ErrorCode::C2 => {
-r_0 = k_std_json_error_message_7ec923db_kb681cc88();
+r_0 = __nm_t749d41367419f8d7();
 }
 __nm_Tstd_json_ErrorCode::C3 => {
-r_0 = k_std_json_error_message_7ec923db_k75641695();
+r_0 = __nm_t1a39ba153fd75148();
 }
 __nm_Tstd_json_ErrorCode::C4 => {
-r_0 = k_std_json_error_message_7ec923db_k957c8b11();
+r_0 = __nm_tcd0eded86efa026e();
 }
 __nm_Tstd_json_ErrorCode::C5 => {
-r_0 = k_std_json_error_message_7ec923db_k60cd48c4();
+r_0 = __nm_t2a3c50f1283c1af4();
 }
 __nm_Tstd_json_ErrorCode::C6 => {
-r_0 = k_std_json_error_message_7ec923db_ka950eb3e();
+r_0 = __nm_t33dcc8090b93e104();
 }
 __nm_Tstd_json_ErrorCode::C7 => {
-r_0 = k_std_json_error_message_7ec923db_kf647f565();
+r_0 = __nm_td3105300a1d8d5b4();
 }
 __nm_Tstd_json_ErrorCode::C8 => {
-r_0 = k_std_json_error_message_7ec923db_k2edf4864();
+r_0 = __nm_t7101e7c36bcad8b7();
 }
 __nm_Tstd_json_ErrorCode::C9 => {
-r_0 = k_std_json_error_message_7ec923db_kaab1ccfa();
+r_0 = __nm_td1fc8404474fbf42();
 }
 __nm_Tstd_json_ErrorCode::C10 => {
-r_0 = k_std_json_error_message_7ec923db_ked953314();
+r_0 = __nm_t785a4679bd3ee5c7();
 }
 __nm_Tstd_json_ErrorCode::C11 => {
-r_0 = k_std_json_error_message_7ec923db_k94ab53da();
+r_0 = __nm_ta004ff5f7ed95b27();
 }
 __nm_Tstd_json_ErrorCode::C12 => {
-r_0 = k_std_json_error_message_7ec923db_kc35983b5();
+r_0 = __nm_tecf60101666676a6();
 }
 __nm_Tstd_json_ErrorCode::C13 => {
-r_0 = k_std_json_error_message_7ec923db_k18e8588d();
+r_0 = __nm_t8dc61501418c41b6();
 }
 __nm_Tstd_json_ErrorCode::C14 => {
-r_0 = k_std_json_error_message_7ec923db_k6f5f7be5();
+r_0 = __nm_taadee73a5bc7a6cf();
 }
 __nm_Tstd_json_ErrorCode::C15 => {
-r_0 = k_std_json_error_message_7ec923db_k65094c97();
+r_0 = __nm_t23a775d270a417e0();
 }
 __nm_Tstd_json_ErrorCode::C16 => {
-r_0 = k_std_json_error_message_7ec923db_k68e0498e();
+r_0 = __nm_tced8d31ae66a93a0();
 }
 __nm_Tstd_json_ErrorCode::C17 => {
-r_0 = k_std_json_error_message_7ec923db_kcb396eca();
+r_0 = __nm_td9381c351c7fb513();
 }
 __nm_Tstd_json_ErrorCode::C18 => {
-r_0 = k_std_json_error_message_7ec923db_k98ec1964();
+r_0 = __nm_t84c27c0ebf27db97();
 }
 _ => {
 __nm_trap();
@@ -1107,120 +1071,6 @@ __nm_trap();
 return r_0;
 }
 
-fn k_std_json_error_message_7ec923db_k18e8588d__nm_init() -> Arc<String> {
-return Arc::new(String::from("key must be a string"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k18e8588d() -> Arc<String> { __nm_konst(14354885015451031545u64, "k_std_json_error_message_7ec923db_k18e8588d", k_std_json_error_message_7ec923db_k18e8588d__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k19b115cf__nm_init() -> Arc<String> {
-return Arc::new(String::from("EOF while parsing a list"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k19b115cf() -> Arc<String> { __nm_konst(3304927001940080710u64, "k_std_json_error_message_7ec923db_k19b115cf", k_std_json_error_message_7ec923db_k19b115cf__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k2edf4864__nm_init() -> Arc<String> {
-return Arc::new(String::from("expected value"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k2edf4864() -> Arc<String> { __nm_konst(13083423075139817439u64, "k_std_json_error_message_7ec923db_k2edf4864", k_std_json_error_message_7ec923db_k2edf4864__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k60cd48c4__nm_init() -> Arc<String> {
-return Arc::new(String::from("expected `,` or `]`"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k60cd48c4() -> Arc<String> { __nm_konst(18433792618401082650u64, "k_std_json_error_message_7ec923db_k60cd48c4", k_std_json_error_message_7ec923db_k60cd48c4__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k62a9e8a6__nm_init() -> Arc<String> {
-return Arc::new(String::from("EOF while parsing an object"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k62a9e8a6() -> Arc<String> { __nm_konst(3921439753521260481u64, "k_std_json_error_message_7ec923db_k62a9e8a6", k_std_json_error_message_7ec923db_k62a9e8a6__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k65094c97__nm_init() -> Arc<String> {
-return Arc::new(String::from("trailing comma"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k65094c97() -> Arc<String> { __nm_konst(5367297479229716571u64, "k_std_json_error_message_7ec923db_k65094c97", k_std_json_error_message_7ec923db_k65094c97__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k68e0498e__nm_init() -> Arc<String> {
-return Arc::new(String::from("trailing characters"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k68e0498e() -> Arc<String> { __nm_konst(13754176019112543649u64, "k_std_json_error_message_7ec923db_k68e0498e", k_std_json_error_message_7ec923db_k68e0498e__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k6f5f7be5__nm_init() -> Arc<String> {
-return Arc::new(String::from("lone leading surrogate in hex escape"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k6f5f7be5() -> Arc<String> { __nm_konst(5712601788487364369u64, "k_std_json_error_message_7ec923db_k6f5f7be5", k_std_json_error_message_7ec923db_k6f5f7be5__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k75641695__nm_init() -> Arc<String> {
-return Arc::new(String::from("EOF while parsing a value"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k75641695() -> Arc<String> { __nm_konst(9457814536526491410u64, "k_std_json_error_message_7ec923db_k75641695", k_std_json_error_message_7ec923db_k75641695__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k94ab53da__nm_init() -> Arc<String> {
-return Arc::new(String::from("number out of range"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k94ab53da() -> Arc<String> { __nm_konst(12570930080145323944u64, "k_std_json_error_message_7ec923db_k94ab53da", k_std_json_error_message_7ec923db_k94ab53da__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k957c8b11__nm_init() -> Arc<String> {
-return Arc::new(String::from("expected `:`"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k957c8b11() -> Arc<String> { __nm_konst(14977642176394867531u64, "k_std_json_error_message_7ec923db_k957c8b11", k_std_json_error_message_7ec923db_k957c8b11__nm_init) }
-
-fn k_std_json_error_message_7ec923db_k98ec1964__nm_init() -> Arc<String> {
-return Arc::new(String::from("recursion limit exceeded"));
-}
-
-pub fn k_std_json_error_message_7ec923db_k98ec1964() -> Arc<String> { __nm_konst(12397699019943460405u64, "k_std_json_error_message_7ec923db_k98ec1964", k_std_json_error_message_7ec923db_k98ec1964__nm_init) }
-
-fn k_std_json_error_message_7ec923db_ka950eb3e__nm_init() -> Arc<String> {
-return Arc::new(String::from("expected `,` or `}`"));
-}
-
-pub fn k_std_json_error_message_7ec923db_ka950eb3e() -> Arc<String> { __nm_konst(18183527267739939084u64, "k_std_json_error_message_7ec923db_ka950eb3e", k_std_json_error_message_7ec923db_ka950eb3e__nm_init) }
-
-fn k_std_json_error_message_7ec923db_kaab1ccfa__nm_init() -> Arc<String> {
-return Arc::new(String::from("invalid escape"));
-}
-
-pub fn k_std_json_error_message_7ec923db_kaab1ccfa() -> Arc<String> { __nm_konst(5177673194734901256u64, "k_std_json_error_message_7ec923db_kaab1ccfa", k_std_json_error_message_7ec923db_kaab1ccfa__nm_init) }
-
-fn k_std_json_error_message_7ec923db_kb681cc88__nm_init() -> Arc<String> {
-return Arc::new(String::from("EOF while parsing a string"));
-}
-
-pub fn k_std_json_error_message_7ec923db_kb681cc88() -> Arc<String> { __nm_konst(4760645336283302313u64, "k_std_json_error_message_7ec923db_kb681cc88", k_std_json_error_message_7ec923db_kb681cc88__nm_init) }
-
-fn k_std_json_error_message_7ec923db_kc35983b5__nm_init() -> Arc<String> {
-return Arc::new(String::from("control character (\\u0000-\\u001F) found while parsing a string"));
-}
-
-pub fn k_std_json_error_message_7ec923db_kc35983b5() -> Arc<String> { __nm_konst(8841650383109721366u64, "k_std_json_error_message_7ec923db_kc35983b5", k_std_json_error_message_7ec923db_kc35983b5__nm_init) }
-
-fn k_std_json_error_message_7ec923db_kcb396eca__nm_init() -> Arc<String> {
-return Arc::new(String::from("unexpected end of hex escape"));
-}
-
-pub fn k_std_json_error_message_7ec923db_kcb396eca() -> Arc<String> { __nm_konst(15637354078435734461u64, "k_std_json_error_message_7ec923db_kcb396eca", k_std_json_error_message_7ec923db_kcb396eca__nm_init) }
-
-fn k_std_json_error_message_7ec923db_ked953314__nm_init() -> Arc<String> {
-return Arc::new(String::from("invalid number"));
-}
-
-pub fn k_std_json_error_message_7ec923db_ked953314() -> Arc<String> { __nm_konst(1378757638739663835u64, "k_std_json_error_message_7ec923db_ked953314", k_std_json_error_message_7ec923db_ked953314__nm_init) }
-
-fn k_std_json_error_message_7ec923db_kf647f565__nm_init() -> Arc<String> {
-return Arc::new(String::from("expected ident"));
-}
-
-pub fn k_std_json_error_message_7ec923db_kf647f565() -> Arc<String> { __nm_konst(15193724527820281877u64, "k_std_json_error_message_7ec923db_kf647f565", k_std_json_error_message_7ec923db_kf647f565__nm_init) }
-
 pub fn k_std_json_error_text_30cf8c79(mut a0: Tstd_json_Error) -> Arc<String> {
 let mut t_0: Arc<String>;
 let mut t_1: Arc<String>;
@@ -1228,43 +1078,27 @@ let mut t_2: Arc<String>;
 let mut t_3: Arc<String>;
 let mut t_4: Arc<String>;
 let mut t_5: Arc<String>;
-let mut t_6: Arc<String>;
-let mut t_7: Arc<String>;
 t_0 = k_std_json_error_message_7ec923db(a0.f_0);
-t_1 = k_std_json_error_text_30cf8c79_k32eae1c4();
-t_2 = __nm_cat(t_0, &*{t_1});
-t_3 = __nm_bdec(a0.f_1);
-t_4 = __nm_cat(t_2, &*{t_3});
-t_5 = k_std_json_error_text_30cf8c79_kb652dc44();
-t_6 = __nm_bdec(a0.f_2);
-t_7 = __nm_cat(t_5, &*{t_6});
-return __nm_cat(t_4, &*{t_7});
+t_1 = __nm_cat(t_0, &*{" at line "});
+t_2 = __nm_bdec(a0.f_1);
+t_3 = __nm_cat(t_1, &*{t_2});
+t_4 = __nm_bdec(a0.f_2);
+t_5 = __nm_cat(__nm_tf8e20696afb9a86d(), &*{t_4});
+return __nm_cat(t_3, &*{t_5});
 }
-
-fn k_std_json_error_text_30cf8c79_k32eae1c4__nm_init() -> Arc<String> {
-return Arc::new(String::from(" at line "));
-}
-
-pub fn k_std_json_error_text_30cf8c79_k32eae1c4() -> Arc<String> { __nm_konst(1255250543327948426u64, "k_std_json_error_text_30cf8c79_k32eae1c4", k_std_json_error_text_30cf8c79_k32eae1c4__nm_init) }
-
-fn k_std_json_error_text_30cf8c79_kb652dc44__nm_init() -> Arc<String> {
-return Arc::new(String::from(" column "));
-}
-
-pub fn k_std_json_error_text_30cf8c79_kb652dc44() -> Arc<String> { __nm_konst(12940504860872232031u64, "k_std_json_error_text_30cf8c79_kb652dc44", k_std_json_error_text_30cf8c79_kb652dc44__nm_init) }
 
 pub fn k_std_json_escape_5cb82ead_u(mut a0: Arc<String>, mut a1: Big, mut a2: Arc<String>) -> Tstd_Result_dcd1f413 {
 let mut t_0: Big;
 let mut t_1: u8;
-let mut r_62: Tstd_Result_dcd1f413;
+let mut r_54: Tstd_Result_dcd1f413;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_ble(t_0, a1.clone());
 if (t_1) != 0 {
 let mut t_2: Tstd_json_ErrorCode;
 let mut t_3: Tstd_Tuple2_b04ef307;
-t_2 = k_std_json_escape_5cb82ead_u_kd259da19();
+t_2 = __nm_cdadc43d2f3b5b5ad();
 t_3 = Tstd_Tuple2_b04ef307 { f_0: t_2, f_1: a1 };
-r_62 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_3)) };
+r_54 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_3)) };
 } else {
 let mut t_4: Big;
 let mut t_5: u8;
@@ -1273,10 +1107,10 @@ let mut t_7: Big;
 let mut x_8: Big;
 let mut t_9: Big;
 let mut t_10: u8;
-let mut r_61: Tstd_Result_dcd1f413;
+let mut r_53: Tstd_Result_dcd1f413;
 t_4 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_4, a1.clone())))) != 0 {
-__nm_fail("std.json.escape", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.escape", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_5 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64));
@@ -1287,205 +1121,129 @@ t_9 = Big::S(34i64);
 t_10 = __nm_beq(x_6.clone(), t_9);
 if (t_10) != 0 {
 let mut t_11: Arc<String>;
-let mut t_12: Arc<String>;
-let mut t_13: Tstd_Tuple2_4b9ecb9a;
-t_11 = k_std_json_escape_5cb82ead_u_kaeb614bd();
-t_12 = __nm_cat(a2, &*{t_11});
-t_13 = Tstd_Tuple2_4b9ecb9a { f_0: t_12, f_1: x_8 };
-r_61 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_13)) };
+let mut t_12: Tstd_Tuple2_4b9ecb9a;
+t_11 = __nm_cat(a2, &*{"\""});
+t_12 = Tstd_Tuple2_4b9ecb9a { f_0: t_11, f_1: x_8 };
+r_53 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_12)) };
 } else {
-let mut t_14: Big;
-let mut t_15: u8;
-let mut r_60: Tstd_Result_dcd1f413;
-t_14 = Big::S(92i64);
-t_15 = __nm_beq(x_6.clone(), t_14);
-if (t_15) != 0 {
-let mut t_16: Arc<String>;
-let mut t_17: Arc<String>;
-let mut t_18: Tstd_Tuple2_4b9ecb9a;
-t_16 = k_std_json_escape_5cb82ead_u_kafeaa5c5();
-t_17 = __nm_cat(a2, &*{t_16});
-t_18 = Tstd_Tuple2_4b9ecb9a { f_0: t_17, f_1: x_8 };
-r_60 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_18)) };
+let mut t_13: Big;
+let mut t_14: u8;
+let mut r_52: Tstd_Result_dcd1f413;
+t_13 = Big::S(92i64);
+t_14 = __nm_beq(x_6.clone(), t_13);
+if (t_14) != 0 {
+let mut t_15: Arc<String>;
+let mut t_16: Tstd_Tuple2_4b9ecb9a;
+t_15 = __nm_cat(a2, &*{"\\"});
+t_16 = Tstd_Tuple2_4b9ecb9a { f_0: t_15, f_1: x_8 };
+r_52 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_16)) };
 } else {
-let mut t_19: Big;
-let mut t_20: u8;
-let mut r_59: Tstd_Result_dcd1f413;
-t_19 = Big::S(47i64);
-t_20 = __nm_beq(x_6.clone(), t_19);
-if (t_20) != 0 {
-let mut t_21: Arc<String>;
-let mut t_22: Arc<String>;
-let mut t_23: Tstd_Tuple2_4b9ecb9a;
-t_21 = k_std_json_escape_5cb82ead_u_k00fba93e();
-t_22 = __nm_cat(a2, &*{t_21});
-t_23 = Tstd_Tuple2_4b9ecb9a { f_0: t_22, f_1: x_8 };
-r_59 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_23)) };
+let mut t_17: Big;
+let mut t_18: u8;
+let mut r_51: Tstd_Result_dcd1f413;
+t_17 = Big::S(47i64);
+t_18 = __nm_beq(x_6.clone(), t_17);
+if (t_18) != 0 {
+let mut t_19: Arc<String>;
+let mut t_20: Tstd_Tuple2_4b9ecb9a;
+t_19 = __nm_cat(a2, &*{"/"});
+t_20 = Tstd_Tuple2_4b9ecb9a { f_0: t_19, f_1: x_8 };
+r_51 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_20)) };
 } else {
-let mut t_24: Big;
-let mut t_25: u8;
-let mut r_58: Tstd_Result_dcd1f413;
-t_24 = Big::S(98i64);
-t_25 = __nm_beq(x_6.clone(), t_24);
-if (t_25) != 0 {
-let mut t_26: Arc<String>;
+let mut t_21: Big;
+let mut t_22: u8;
+let mut r_50: Tstd_Result_dcd1f413;
+t_21 = Big::S(98i64);
+t_22 = __nm_beq(x_6.clone(), t_21);
+if (t_22) != 0 {
+let mut t_23: Arc<String>;
+let mut t_24: Tstd_Tuple2_4b9ecb9a;
+t_23 = __nm_cat(a2, &*{"\u{8}"});
+t_24 = Tstd_Tuple2_4b9ecb9a { f_0: t_23, f_1: x_8 };
+r_50 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_24)) };
+} else {
+let mut t_25: Big;
+let mut t_26: u8;
+let mut r_49: Tstd_Result_dcd1f413;
+t_25 = Big::S(102i64);
+t_26 = __nm_beq(x_6.clone(), t_25);
+if (t_26) != 0 {
 let mut t_27: Arc<String>;
 let mut t_28: Tstd_Tuple2_4b9ecb9a;
-t_26 = k_std_json_escape_5cb82ead_u_k6dc6f3c9();
-t_27 = __nm_cat(a2, &*{t_26});
+t_27 = __nm_cat(a2, &*{"\u{c}"});
 t_28 = Tstd_Tuple2_4b9ecb9a { f_0: t_27, f_1: x_8 };
-r_58 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_28)) };
+r_49 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_28)) };
 } else {
 let mut t_29: Big;
 let mut t_30: u8;
-let mut r_57: Tstd_Result_dcd1f413;
-t_29 = Big::S(102i64);
+let mut r_48: Tstd_Result_dcd1f413;
+t_29 = Big::S(110i64);
 t_30 = __nm_beq(x_6.clone(), t_29);
 if (t_30) != 0 {
 let mut t_31: Arc<String>;
-let mut t_32: Arc<String>;
-let mut t_33: Tstd_Tuple2_4b9ecb9a;
-t_31 = k_std_json_escape_5cb82ead_u_kae825b6d();
-t_32 = __nm_cat(a2, &*{t_31});
-t_33 = Tstd_Tuple2_4b9ecb9a { f_0: t_32, f_1: x_8 };
-r_57 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_33)) };
+let mut t_32: Tstd_Tuple2_4b9ecb9a;
+t_31 = __nm_cat(a2, &*{"\u{a}"});
+t_32 = Tstd_Tuple2_4b9ecb9a { f_0: t_31, f_1: x_8 };
+r_48 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_32)) };
 } else {
-let mut t_34: Big;
-let mut t_35: u8;
-let mut r_56: Tstd_Result_dcd1f413;
-t_34 = Big::S(110i64);
-t_35 = __nm_beq(x_6.clone(), t_34);
-if (t_35) != 0 {
-let mut t_36: Arc<String>;
-let mut t_37: Arc<String>;
-let mut t_38: Tstd_Tuple2_4b9ecb9a;
-t_36 = k_std_json_escape_5cb82ead_u_k23284122();
-t_37 = __nm_cat(a2, &*{t_36});
-t_38 = Tstd_Tuple2_4b9ecb9a { f_0: t_37, f_1: x_8 };
-r_56 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_38)) };
+let mut t_33: Big;
+let mut t_34: u8;
+let mut r_47: Tstd_Result_dcd1f413;
+t_33 = Big::S(114i64);
+t_34 = __nm_beq(x_6.clone(), t_33);
+if (t_34) != 0 {
+let mut t_35: Arc<String>;
+let mut t_36: Tstd_Tuple2_4b9ecb9a;
+t_35 = __nm_cat(a2, &*{"\u{d}"});
+t_36 = Tstd_Tuple2_4b9ecb9a { f_0: t_35, f_1: x_8 };
+r_47 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_36)) };
 } else {
-let mut t_39: Big;
-let mut t_40: u8;
-let mut r_55: Tstd_Result_dcd1f413;
-t_39 = Big::S(114i64);
-t_40 = __nm_beq(x_6.clone(), t_39);
-if (t_40) != 0 {
-let mut t_41: Arc<String>;
-let mut t_42: Arc<String>;
-let mut t_43: Tstd_Tuple2_4b9ecb9a;
-t_41 = k_std_json_escape_5cb82ead_u_k7dff8b21();
-t_42 = __nm_cat(a2, &*{t_41});
-t_43 = Tstd_Tuple2_4b9ecb9a { f_0: t_42, f_1: x_8 };
-r_55 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_43)) };
+let mut t_37: Big;
+let mut t_38: u8;
+let mut r_46: Tstd_Result_dcd1f413;
+t_37 = Big::S(116i64);
+t_38 = __nm_beq(x_6.clone(), t_37);
+if (t_38) != 0 {
+let mut t_39: Arc<String>;
+let mut t_40: Tstd_Tuple2_4b9ecb9a;
+t_39 = __nm_cat(a2, &*{"\u{9}"});
+t_40 = Tstd_Tuple2_4b9ecb9a { f_0: t_39, f_1: x_8 };
+r_46 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_40)) };
 } else {
-let mut t_44: Big;
-let mut t_45: u8;
-let mut r_54: Tstd_Result_dcd1f413;
-t_44 = Big::S(116i64);
-t_45 = __nm_beq(x_6.clone(), t_44);
-if (t_45) != 0 {
-let mut t_46: Arc<String>;
-let mut t_47: Arc<String>;
-let mut t_48: Tstd_Tuple2_4b9ecb9a;
-t_46 = k_std_json_escape_5cb82ead_u_k1fc1b6ab();
-t_47 = __nm_cat(a2, &*{t_46});
-t_48 = Tstd_Tuple2_4b9ecb9a { f_0: t_47, f_1: x_8 };
-r_54 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_48)) };
+let mut t_41: Big;
+let mut t_42: u8;
+let mut r_45: Tstd_Result_dcd1f413;
+t_41 = Big::S(117i64);
+t_42 = __nm_beq(x_6, t_41);
+if (t_42) != 0 {
+r_45 = k_std_json_unicode_5a604cfa_u(a0, x_8, a2);
 } else {
-let mut t_49: Big;
-let mut t_50: u8;
-let mut r_53: Tstd_Result_dcd1f413;
-t_49 = Big::S(117i64);
-t_50 = __nm_beq(x_6, t_49);
-if (t_50) != 0 {
-r_53 = k_std_json_unicode_5a604cfa_u(a0, x_8, a2);
-} else {
-let mut t_51: Tstd_json_ErrorCode;
-let mut t_52: Tstd_Tuple2_b04ef307;
-t_51 = k_std_json_escape_5cb82ead_u_kf7b0a2e1();
-t_52 = Tstd_Tuple2_b04ef307 { f_0: t_51, f_1: x_8 };
-r_53 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_52)) };
+let mut t_43: Tstd_json_ErrorCode;
+let mut t_44: Tstd_Tuple2_b04ef307;
+t_43 = __nm_c7f841ad2cfbebba1();
+t_44 = Tstd_Tuple2_b04ef307 { f_0: t_43, f_1: x_8 };
+r_45 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_44)) };
+}
+r_46 = r_45;
+}
+r_47 = r_46;
+}
+r_48 = r_47;
+}
+r_49 = r_48;
+}
+r_50 = r_49;
+}
+r_51 = r_50;
+}
+r_52 = r_51;
+}
+r_53 = r_52;
 }
 r_54 = r_53;
 }
-r_55 = r_54;
+return r_54;
 }
-r_56 = r_55;
-}
-r_57 = r_56;
-}
-r_58 = r_57;
-}
-r_59 = r_58;
-}
-r_60 = r_59;
-}
-r_61 = r_60;
-}
-r_62 = r_61;
-}
-return r_62;
-}
-
-fn k_std_json_escape_5cb82ead_u_k00fba93e__nm_init() -> Arc<String> {
-return Arc::new(String::from("/"));
-}
-
-pub fn k_std_json_escape_5cb82ead_u_k00fba93e() -> Arc<String> { __nm_konst(4958491770198452148u64, "k_std_json_escape_5cb82ead_u_k00fba93e", k_std_json_escape_5cb82ead_u_k00fba93e__nm_init) }
-
-fn k_std_json_escape_5cb82ead_u_k1fc1b6ab__nm_init() -> Arc<String> {
-return Arc::new(String::from("\u{9}"));
-}
-
-pub fn k_std_json_escape_5cb82ead_u_k1fc1b6ab() -> Arc<String> { __nm_konst(12087288617213113846u64, "k_std_json_escape_5cb82ead_u_k1fc1b6ab", k_std_json_escape_5cb82ead_u_k1fc1b6ab__nm_init) }
-
-fn k_std_json_escape_5cb82ead_u_k23284122__nm_init() -> Arc<String> {
-return Arc::new(String::from("\u{a}"));
-}
-
-pub fn k_std_json_escape_5cb82ead_u_k23284122() -> Arc<String> { __nm_konst(11311093704632170023u64, "k_std_json_escape_5cb82ead_u_k23284122", k_std_json_escape_5cb82ead_u_k23284122__nm_init) }
-
-fn k_std_json_escape_5cb82ead_u_k6dc6f3c9__nm_init() -> Arc<String> {
-return Arc::new(String::from("\u{8}"));
-}
-
-pub fn k_std_json_escape_5cb82ead_u_k6dc6f3c9() -> Arc<String> { __nm_konst(18127677857787719779u64, "k_std_json_escape_5cb82ead_u_k6dc6f3c9", k_std_json_escape_5cb82ead_u_k6dc6f3c9__nm_init) }
-
-fn k_std_json_escape_5cb82ead_u_k7dff8b21__nm_init() -> Arc<String> {
-return Arc::new(String::from("\u{d}"));
-}
-
-pub fn k_std_json_escape_5cb82ead_u_k7dff8b21() -> Arc<String> { __nm_konst(15749117599888460242u64, "k_std_json_escape_5cb82ead_u_k7dff8b21", k_std_json_escape_5cb82ead_u_k7dff8b21__nm_init) }
-
-fn k_std_json_escape_5cb82ead_u_kae825b6d__nm_init() -> Arc<String> {
-return Arc::new(String::from("\u{c}"));
-}
-
-pub fn k_std_json_escape_5cb82ead_u_kae825b6d() -> Arc<String> { __nm_konst(14466482117387378430u64, "k_std_json_escape_5cb82ead_u_kae825b6d", k_std_json_escape_5cb82ead_u_kae825b6d__nm_init) }
-
-fn k_std_json_escape_5cb82ead_u_kaeb614bd__nm_init() -> Arc<String> {
-return Arc::new(String::from("\""));
-}
-
-pub fn k_std_json_escape_5cb82ead_u_kaeb614bd() -> Arc<String> { __nm_konst(6814708374469708212u64, "k_std_json_escape_5cb82ead_u_kaeb614bd", k_std_json_escape_5cb82ead_u_kaeb614bd__nm_init) }
-
-fn k_std_json_escape_5cb82ead_u_kafeaa5c5__nm_init() -> Arc<String> {
-return Arc::new(String::from("\\"));
-}
-
-pub fn k_std_json_escape_5cb82ead_u_kafeaa5c5() -> Arc<String> { __nm_konst(8387246191000116656u64, "k_std_json_escape_5cb82ead_u_kafeaa5c5", k_std_json_escape_5cb82ead_u_kafeaa5c5__nm_init) }
-
-fn k_std_json_escape_5cb82ead_u_kd259da19__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C2) };
-}
-
-pub fn k_std_json_escape_5cb82ead_u_kd259da19() -> Tstd_json_ErrorCode { __nm_konst(4009273419492564326u64, "k_std_json_escape_5cb82ead_u_kd259da19", k_std_json_escape_5cb82ead_u_kd259da19__nm_init) }
-
-fn k_std_json_escape_5cb82ead_u_kf7b0a2e1__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C9) };
-}
-
-pub fn k_std_json_escape_5cb82ead_u_kf7b0a2e1() -> Tstd_json_ErrorCode { __nm_konst(15910886965547452294u64, "k_std_json_escape_5cb82ead_u_kf7b0a2e1", k_std_json_escape_5cb82ead_u_kf7b0a2e1__nm_init) }
 
 pub fn k_std_json_exp_go_7911d790_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big, mut a5: u8, mut a6: Big, mut a7: Big) -> Tstd_Result_4103ea99 {
 'l_tail: loop {
@@ -1505,7 +1263,7 @@ let mut t_2: Big;
 let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a7.clone(), Big::S(0i64))) | (__nm_ble(t_2, a7.clone())))) != 0 {
-__nm_fail("std.json.exp_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.exp_go", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_3 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a7.clone())) as u64));
@@ -1560,7 +1318,7 @@ r_22 = 0u8;
 if (r_22) != 0 {
 let mut t_23: Tstd_json_ErrorCode;
 let mut t_24: Tstd_Tuple2_b04ef307;
-t_23 = k_std_json_exp_go_7911d790_u_k7a5b933c();
+t_23 = __nm_c96df29435da38b5c();
 t_24 = Tstd_Tuple2_b04ef307 { f_0: t_23, f_1: x_11 };
 r_33 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_24)) };
 } else {
@@ -1581,12 +1339,12 @@ r_26 = f64::from_bits(9223372036854775808u64);
 t_27 = __nm_bsub(x_25.clone(), a1.clone());
 t_28 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_27.clone(), Big::S(0i64))) | (((__nm_blt(t_28.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_28.clone(), a1.clone()), t_27.clone())))))))) != 0 {
-__nm_fail("std.json.exp_go", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+__nm_fail("std.json.exp_go", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_29 = (((__nm_btos(a1.clone())) as u64)).wrapping_add(((__nm_btos(t_27.clone())) as u64));
 if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_29)) == (0u8)) as u8)))) != 0 {
-__nm_fail("std.json.exp_go", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+__nm_fail("std.json.exp_go", &*{"str.slice: not on character boundaries"});
 } else {
 }
 t_30 = __nm_sslice(&*{a0}, ((__nm_btos(a1)) as u64), ((__nm_btos(t_27)) as u64));
@@ -1662,12 +1420,6 @@ return r_45;
 }
 }
 
-fn k_std_json_exp_go_7911d790_u_k7a5b933c__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C11) };
-}
-
-pub fn k_std_json_exp_go_7911d790_u_k7a5b933c() -> Tstd_json_ErrorCode { __nm_konst(3482917064601242332u64, "k_std_json_exp_go_7911d790_u_k7a5b933c", k_std_json_exp_go_7911d790_u_k7a5b933c__nm_init) }
-
 pub fn k_std_json_exponent_b877d0e1_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big, mut a5: Big) -> Tstd_Result_4103ea99 {
 let mut t_0: Big;
 let mut x_1: Big;
@@ -1695,7 +1447,7 @@ let mut t_4: Big;
 let mut t_5: u8;
 t_4 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_1.clone(), Big::S(0i64))) | (__nm_ble(t_4, x_1.clone())))) != 0 {
-__nm_fail("std.json.exponent", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.exponent", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_5 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_1.clone())) as u64));
@@ -1729,7 +1481,7 @@ t_19 = __nm_ble(t_18, x_14.clone());
 if (t_19) != 0 {
 let mut t_20: Tstd_json_ErrorCode;
 let mut t_21: Tstd_Tuple2_b04ef307;
-t_20 = k_std_json_exponent_b877d0e1_u_k47370f77();
+t_20 = __nm_c60eabf53c4a93ab6();
 t_21 = Tstd_Tuple2_b04ef307 { f_0: t_20, f_1: x_14 };
 r_38 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_21)) };
 } else {
@@ -1742,7 +1494,7 @@ let mut r_28: u8;
 let mut r_37: Tstd_Result_4103ea99;
 t_22 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_14.clone(), Big::S(0i64))) | (__nm_ble(t_22, x_14.clone())))) != 0 {
-__nm_fail("std.json.exponent", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.exponent", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_23 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_14.clone())) as u64));
@@ -1771,7 +1523,7 @@ let mut t_33: Tstd_json_ErrorCode;
 let mut t_34: Big;
 let mut t_35: Big;
 let mut t_36: Tstd_Tuple2_b04ef307;
-t_33 = k_std_json_exponent_b877d0e1_u_k05bb7394();
+t_33 = __nm_cebbaee30ecad58ee();
 t_34 = Big::S(1i64);
 t_35 = __nm_badd(x_14, t_34);
 t_36 = Tstd_Tuple2_b04ef307 { f_0: t_33, f_1: t_35 };
@@ -1781,18 +1533,6 @@ r_38 = r_37;
 }
 return r_38;
 }
-
-fn k_std_json_exponent_b877d0e1_u_k05bb7394__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C10) };
-}
-
-pub fn k_std_json_exponent_b877d0e1_u_k05bb7394() -> Tstd_json_ErrorCode { __nm_konst(12965704889099849902u64, "k_std_json_exponent_b877d0e1_u_k05bb7394", k_std_json_exponent_b877d0e1_u_k05bb7394__nm_init) }
-
-fn k_std_json_exponent_b877d0e1_u_k47370f77__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) };
-}
-
-pub fn k_std_json_exponent_b877d0e1_u_k47370f77() -> Tstd_json_ErrorCode { __nm_konst(9685280337261816673u64, "k_std_json_exponent_b877d0e1_u_k47370f77", k_std_json_exponent_b877d0e1_u_k47370f77__nm_init) }
 
 pub fn k_std_json_f64_text_d68158e4(mut a0: f64) -> Arc<String> {
 let mut t_0: u8;
@@ -1811,16 +1551,10 @@ r_3 = 0u8;
 if (r_3) != 0 {
 r_4 = k_std_f64_to_text_e02108a5(a0);
 } else {
-r_4 = k_std_json_f64_text_d68158e4_k0b7fa243();
+r_4 = __nm_t77413b11a83af426();
 }
 return r_4;
 }
-
-fn k_std_json_f64_text_d68158e4_k0b7fa243__nm_init() -> Arc<String> {
-return Arc::new(String::from("null"));
-}
-
-pub fn k_std_json_f64_text_d68158e4_k0b7fa243() -> Arc<String> { __nm_konst(12161802685294116331u64, "k_std_json_f64_text_d68158e4_k0b7fa243", k_std_json_f64_text_d68158e4_k0b7fa243__nm_init) }
 
 pub fn k_std_json_hex4_1cd078c6_u(mut a0: Arc<String>, mut a1: Big) -> Tstd_Result_7473c82f {
 let mut t_0: Big;
@@ -1836,7 +1570,7 @@ if (t_3) != 0 {
 let mut t_4: Tstd_json_ErrorCode;
 let mut t_5: Big;
 let mut t_6: Tstd_Tuple2_b04ef307;
-t_4 = k_std_json_hex4_1cd078c6_u_k26a3c27a();
+t_4 = __nm_cdadc43d2f3b5b5ad();
 t_5 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
 t_6 = Tstd_Tuple2_b04ef307 { f_0: t_4, f_1: t_5 };
 r_57 = Tstd_Result_7473c82f { v: Arc::new(__nm_Tstd_Result_7473c82f::C1(t_6)) };
@@ -1874,7 +1608,7 @@ t_7 = Big::S(0i64);
 t_8 = __nm_badd(a1.clone(), t_7);
 t_9 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_8.clone(), Big::S(0i64))) | (__nm_ble(t_9, t_8.clone())))) != 0 {
-__nm_fail("std.json.hex4", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.hex4", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_10 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_8)) as u64));
@@ -1884,7 +1618,7 @@ t_13 = Big::S(1i64);
 t_14 = __nm_badd(a1.clone(), t_13);
 t_15 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_14.clone(), Big::S(0i64))) | (__nm_ble(t_15, t_14.clone())))) != 0 {
-__nm_fail("std.json.hex4", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.hex4", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_16 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_14)) as u64));
@@ -1894,7 +1628,7 @@ t_19 = Big::S(2i64);
 t_20 = __nm_badd(a1.clone(), t_19);
 t_21 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_20.clone(), Big::S(0i64))) | (__nm_ble(t_21, t_20.clone())))) != 0 {
-__nm_fail("std.json.hex4", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.hex4", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_22 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_20)) as u64));
@@ -1904,7 +1638,7 @@ t_25 = Big::S(3i64);
 t_26 = __nm_badd(a1.clone(), t_25);
 t_27 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_26.clone(), Big::S(0i64))) | (__nm_ble(t_27, t_26.clone())))) != 0 {
-__nm_fail("std.json.hex4", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.hex4", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_28 = __nm_sbat(&*{a0}, ((__nm_btos(t_26)) as u64));
@@ -1941,7 +1675,7 @@ let mut t_40: Tstd_json_ErrorCode;
 let mut t_41: Big;
 let mut t_42: Big;
 let mut t_43: Tstd_Tuple2_b04ef307;
-t_40 = k_std_json_hex4_1cd078c6_u_k1592619a();
+t_40 = __nm_c7f841ad2cfbebba1();
 t_41 = Big::S(4i64);
 t_42 = __nm_badd(a1, t_41);
 t_43 = Tstd_Tuple2_b04ef307 { f_0: t_40, f_1: t_42 };
@@ -1977,18 +1711,6 @@ r_57 = r_56;
 }
 return r_57;
 }
-
-fn k_std_json_hex4_1cd078c6_u_k1592619a__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C9) };
-}
-
-pub fn k_std_json_hex4_1cd078c6_u_k1592619a() -> Tstd_json_ErrorCode { __nm_konst(15036835261453257963u64, "k_std_json_hex4_1cd078c6_u_k1592619a", k_std_json_hex4_1cd078c6_u_k1592619a__nm_init) }
-
-fn k_std_json_hex4_1cd078c6_u_k26a3c27a__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C2) };
-}
-
-pub fn k_std_json_hex4_1cd078c6_u_k26a3c27a() -> Tstd_json_ErrorCode { __nm_konst(15124809326792021370u64, "k_std_json_hex4_1cd078c6_u_k26a3c27a", k_std_json_hex4_1cd078c6_u_k26a3c27a__nm_init) }
 
 pub fn k_std_json_hex_digit_82416c8c(mut a0: Big) -> Big {
 let mut t_0: Big;
@@ -2075,7 +1797,7 @@ t_4 = __nm_ble(t_3, a1.clone());
 if (t_4) != 0 {
 let mut t_5: Tstd_json_ErrorCode;
 let mut t_6: Tstd_Tuple2_b04ef307;
-t_5 = k_std_json_ident_aed089cb_u_kb5412684();
+t_5 = __nm_c60eabf53c4a93ab6();
 t_6 = Tstd_Tuple2_b04ef307 { f_0: t_5, f_1: a1 };
 r_23 = Tstd_Result_ab83b3c2 { v: Arc::new(__nm_Tstd_Result_ab83b3c2::C1(t_6)) };
 } else {
@@ -2089,14 +1811,14 @@ let mut t_13: u8;
 let mut r_22: Tstd_Result_ab83b3c2;
 t_7 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_7, a1.clone())))) != 0 {
-__nm_fail("std.json.ident", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.ident", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_8 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64));
 t_9 = __nm_bofu(((t_8) as u128));
 t_10 = __nm_bofu(((__nm_sblen(&*{a2.clone()})) as u128));
 if (((__nm_blt(a3.clone(), Big::S(0i64))) | (__nm_ble(t_10, a3.clone())))) != 0 {
-__nm_fail("std.json.ident", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.ident", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_11 = __nm_sbat(&*{a2.clone()}, ((__nm_btos(a3.clone())) as u64));
@@ -2129,7 +1851,7 @@ let mut t_18: Tstd_json_ErrorCode;
 let mut t_19: Big;
 let mut t_20: Big;
 let mut t_21: Tstd_Tuple2_b04ef307;
-t_18 = k_std_json_ident_aed089cb_u_kfb23ecd4();
+t_18 = __nm_cabba69033957adc0();
 t_19 = Big::S(1i64);
 t_20 = __nm_badd(a1, t_19);
 t_21 = Tstd_Tuple2_b04ef307 { f_0: t_18, f_1: t_20 };
@@ -2142,18 +1864,6 @@ r_24 = r_23;
 return r_24;
 }
 }
-
-fn k_std_json_ident_aed089cb_u_kb5412684__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) };
-}
-
-pub fn k_std_json_ident_aed089cb_u_kb5412684() -> Tstd_json_ErrorCode { __nm_konst(10723246667501373033u64, "k_std_json_ident_aed089cb_u_kb5412684", k_std_json_ident_aed089cb_u_kb5412684__nm_init) }
-
-fn k_std_json_ident_aed089cb_u_kfb23ecd4__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C7) };
-}
-
-pub fn k_std_json_ident_aed089cb_u_kfb23ecd4() -> Tstd_json_ErrorCode { __nm_konst(8759146066976017909u64, "k_std_json_ident_aed089cb_u_kfb23ecd4", k_std_json_ident_aed089cb_u_kfb23ecd4__nm_init) }
 
 pub fn k_std_json_int_digits_463d7237_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big) -> Tstd_Result_4103ea99 {
 'l_tail: loop {
@@ -2173,7 +1883,7 @@ let mut t_2: Big;
 let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_2, a4.clone())))) != 0 {
-__nm_fail("std.json.int_digits", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.int_digits", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_3 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a4.clone())) as u64));
@@ -2245,7 +1955,7 @@ fn k_std_json_int_digits_463d7237_u_k39e6b428__nm_init() -> Big {
 return __nm_blit("18446744073709551615");
 }
 
-pub fn k_std_json_int_digits_463d7237_u_k39e6b428() -> Big { __nm_konst(9596938086574855685u64, "k_std_json_int_digits_463d7237_u_k39e6b428", k_std_json_int_digits_463d7237_u_k39e6b428__nm_init) }
+pub fn k_std_json_int_digits_463d7237_u_k39e6b428() -> Big { __NM_KS.with(|k| __nm_kget(&k.k_std_json_int_digits_463d7237_u_k39e6b428, k_std_json_int_digits_463d7237_u_k39e6b428__nm_init)) }
 
 pub fn k_std_json_integer_5cfbbba8_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big) -> Tstd_Result_4103ea99 {
 let mut t_0: Big;
@@ -2256,7 +1966,7 @@ t_1 = __nm_ble(t_0, a3.clone());
 if (t_1) != 0 {
 let mut t_2: Tstd_json_ErrorCode;
 let mut t_3: Tstd_Tuple2_b04ef307;
-t_2 = k_std_json_integer_5cfbbba8_u_k0df96473();
+t_2 = __nm_c60eabf53c4a93ab6();
 t_3 = Tstd_Tuple2_b04ef307 { f_0: t_2, f_1: a3 };
 r_44 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_3)) };
 } else {
@@ -2270,7 +1980,7 @@ let mut t_10: u8;
 let mut r_43: Tstd_Result_4103ea99;
 t_4 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a3.clone(), Big::S(0i64))) | (__nm_ble(t_4, a3.clone())))) != 0 {
-__nm_fail("std.json.integer", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.integer", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_5 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a3.clone())) as u64));
@@ -2295,7 +2005,7 @@ let mut t_14: Big;
 let mut t_15: u8;
 t_14 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_8.clone(), Big::S(0i64))) | (__nm_ble(t_14, x_8.clone())))) != 0 {
-__nm_fail("std.json.integer", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.integer", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_15 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_8.clone())) as u64));
@@ -2316,7 +2026,7 @@ let mut t_20: Big;
 let mut t_21: u8;
 t_20 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_8.clone(), Big::S(0i64))) | (__nm_ble(t_20, x_8.clone())))) != 0 {
-__nm_fail("std.json.integer", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.integer", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_21 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_8.clone())) as u64));
@@ -2337,7 +2047,7 @@ let mut t_28: Big;
 let mut t_29: u8;
 let mut r_30: Big;
 let mut t_31: Tstd_Tuple2_b04ef307;
-t_25 = k_std_json_integer_5cfbbba8_u_k9290ef04();
+t_25 = __nm_cebbaee30ecad58ee();
 t_26 = Big::S(1i64);
 x_27 = __nm_badd(x_8, t_26);
 t_28 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -2378,7 +2088,7 @@ r_42 = k_std_json_int_digits_463d7237_u(a0, a1, a2, t_39, x_8);
 } else {
 let mut t_40: Tstd_json_ErrorCode;
 let mut t_41: Tstd_Tuple2_b04ef307;
-t_40 = k_std_json_integer_5cfbbba8_u_k9290ef04();
+t_40 = __nm_cebbaee30ecad58ee();
 t_41 = Tstd_Tuple2_b04ef307 { f_0: t_40, f_1: x_8 };
 r_42 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_41)) };
 }
@@ -2388,18 +2098,6 @@ r_44 = r_43;
 }
 return r_44;
 }
-
-fn k_std_json_integer_5cfbbba8_u_k0df96473__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) };
-}
-
-pub fn k_std_json_integer_5cfbbba8_u_k0df96473() -> Tstd_json_ErrorCode { __nm_konst(10255789701619529530u64, "k_std_json_integer_5cfbbba8_u_k0df96473", k_std_json_integer_5cfbbba8_u_k0df96473__nm_init) }
-
-fn k_std_json_integer_5cfbbba8_u_k9290ef04__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C10) };
-}
-
-pub fn k_std_json_integer_5cfbbba8_u_k9290ef04() -> Tstd_json_ErrorCode { __nm_konst(4641087258055973483u64, "k_std_json_integer_5cfbbba8_u_k9290ef04", k_std_json_integer_5cfbbba8_u_k9290ef04__nm_init) }
 
 pub fn k_std_json_line_start_285aa63d_u(mut a0: Arc<String>, mut a1: Big) -> Big {
 'l_tail: loop {
@@ -2424,7 +2122,7 @@ t_2 = Big::S(1i64);
 t_3 = __nm_bsub(a1.clone(), t_2);
 t_4 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_3.clone(), Big::S(0i64))) | (__nm_ble(t_4, t_3.clone())))) != 0 {
-__nm_fail("std.json.line_start", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.line_start", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_5 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_3)) as u64));
@@ -2470,7 +2168,7 @@ let mut t_3: Big;
 let mut t_4: u8;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_3, a4.clone())))) != 0 {
-__nm_fail("std.json.long_int", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.long_int", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_4 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a4.clone())) as u64));
@@ -2491,7 +2189,7 @@ let mut t_9: Big;
 let mut t_10: u8;
 t_9 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_9, a4.clone())))) != 0 {
-__nm_fail("std.json.long_int", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.long_int", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_10 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a4.clone())) as u64));
@@ -2547,7 +2245,7 @@ let mut t_20: Big;
 let mut t_21: u8;
 t_20 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_20, a4.clone())))) != 0 {
-__nm_fail("std.json.long_int", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.long_int", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_21 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a4.clone())) as u64));
@@ -2598,156 +2296,136 @@ return r_36;
 pub fn k_std_json_member_9e579988_u(mut a0: Arc<String>, mut a1: Big, mut a2: Big, mut a3: Tstd_Map_17adf611) -> Tstd_Result_59df9e99 {
 let mut t_0: Big;
 let mut t_1: Big;
-let mut t_2: Arc<String>;
-let mut t_3: Tstd_Result_dcd1f413;
-let mut r_41: Tstd_Result_59df9e99;
+let mut t_2: Tstd_Result_dcd1f413;
+let mut r_40: Tstd_Result_59df9e99;
 t_0 = Big::S(1i64);
 t_1 = __nm_badd(a1, t_0);
-t_2 = k_std_json_member_9e579988_u_kf72c0c3b();
-t_3 = k_std_json_string_e1a1e89c_u(a0.clone(), t_1, t_2);
-{ let __nm_s = t_3;
+t_2 = k_std_json_string_e1a1e89c_u(a0.clone(), t_1, __nm_t3776096e9733584b());
+{ let __nm_s = t_2;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_dcd1f413::C0(__f0) => {
-let mut v_4: Tstd_Tuple2_4b9ecb9a;
-let mut x_5: Big;
-let mut t_6: Big;
-let mut t_7: u8;
-let mut r_10: Big;
-let mut x_11: Big;
-let mut t_12: Big;
-let mut t_13: u8;
-let mut r_39: Tstd_Result_59df9e99;
-v_4 = __f0;
-x_5 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), v_4.f_1);
-t_6 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_7 = __nm_blt(x_5.clone(), t_6);
-if (t_7) != 0 {
-let mut t_8: Big;
-let mut t_9: u8;
-t_8 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-if (((__nm_blt(x_5.clone(), Big::S(0i64))) | (__nm_ble(t_8, x_5.clone())))) != 0 {
-__nm_fail("std.json.member", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+let mut v_3: Tstd_Tuple2_4b9ecb9a;
+let mut x_4: Big;
+let mut t_5: Big;
+let mut t_6: u8;
+let mut r_9: Big;
+let mut x_10: Big;
+let mut t_11: Big;
+let mut t_12: u8;
+let mut r_38: Tstd_Result_59df9e99;
+v_3 = __f0;
+x_4 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), v_3.f_1);
+t_5 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_6 = __nm_blt(x_4.clone(), t_5);
+if (t_6) != 0 {
+let mut t_7: Big;
+let mut t_8: u8;
+t_7 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(x_4.clone(), Big::S(0i64))) | (__nm_ble(t_7, x_4.clone())))) != 0 {
+__nm_fail("std.json.member", &*{"str.byteAt: index out of range"});
 } else {
 }
-t_9 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_5.clone())) as u64));
-r_10 = __nm_bofu(((t_9) as u128));
+t_8 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_4.clone())) as u64));
+r_9 = __nm_bofu(((t_8) as u128));
 } else {
-r_10 = Big::S(-1i64);
+r_9 = Big::S(-1i64);
 }
-x_11 = r_10;
-t_12 = Big::S(58i64);
-t_13 = __nm_beq(x_11.clone(), t_12);
-if (t_13) != 0 {
+x_10 = r_9;
+t_11 = Big::S(58i64);
+t_12 = __nm_beq(x_10.clone(), t_11);
+if (t_12) != 0 {
+let mut t_13: Big;
 let mut t_14: Big;
-let mut t_15: Big;
-let mut t_16: Tstd_Result_59df9e99;
-let mut r_21: Tstd_Result_59df9e99;
-t_14 = Big::S(1i64);
-t_15 = __nm_badd(x_5, t_14);
-t_16 = k_std_json_value_4256ee87_u(a0.clone(), t_15, a2.clone());
-{ let __nm_s = t_16;
+let mut t_15: Tstd_Result_59df9e99;
+let mut r_20: Tstd_Result_59df9e99;
+t_13 = Big::S(1i64);
+t_14 = __nm_badd(x_4, t_13);
+t_15 = k_std_json_value_4256ee87_u(a0.clone(), t_14, a2.clone());
+{ let __nm_s = t_15;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_59df9e99::C0(__f0) => {
-let mut v_17: Tstd_Tuple2_76d92a13;
-let mut t_18: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
-let mut t_19: Tstd_Map_17adf611;
-v_17 = __f0;
-t_18 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_19 = k_std_map_insert_289993a4_u(t_18, a3, v_4.f_0, v_17.f_0);
-r_21 = k_std_json_object_8e93915b_u(a0, v_17.f_1, a2, 0u8, t_19);
+let mut v_16: Tstd_Tuple2_76d92a13;
+let mut t_17: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_18: Tstd_Map_17adf611;
+v_16 = __f0;
+t_17 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_18 = k_std_map_insert_289993a4_u(t_17, a3, v_3.f_0, v_16.f_0);
+r_20 = k_std_json_object_8e93915b_u(a0, v_16.f_1, a2, 0u8, t_18);
 }
 __nm_Tstd_Result_59df9e99::C1(__f0) => {
-let mut v_20: Tstd_Tuple2_b04ef307;
-v_20 = __f0;
-r_21 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_20)) };
+let mut v_19: Tstd_Tuple2_b04ef307;
+v_19 = __f0;
+r_20 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_19)) };
 }
 _ => {
 __nm_trap();
 }
 }
 }
-r_39 = r_21;
+r_38 = r_20;
 } else {
-let mut t_22: Big;
-let mut t_23: u8;
-let mut r_38: Tstd_Result_59df9e99;
-t_22 = Big::S(-1i64);
-t_23 = __nm_beq(x_11, t_22);
-if (t_23) != 0 {
-let mut t_24: Tstd_json_ErrorCode;
-let mut t_25: Big;
-let mut x_26: Big;
-let mut t_27: Big;
-let mut t_28: u8;
-let mut r_29: Big;
-let mut t_30: Tstd_Tuple2_b04ef307;
-t_24 = k_std_json_member_9e579988_u_k10dadf6f();
-t_25 = Big::S(1i64);
-x_26 = __nm_badd(x_5, t_25);
-t_27 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_28 = __nm_blt(t_27, x_26.clone());
-if (t_28) != 0 {
-r_29 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+let mut t_21: Big;
+let mut t_22: u8;
+let mut r_37: Tstd_Result_59df9e99;
+t_21 = Big::S(-1i64);
+t_22 = __nm_beq(x_10, t_21);
+if (t_22) != 0 {
+let mut t_23: Tstd_json_ErrorCode;
+let mut t_24: Big;
+let mut x_25: Big;
+let mut t_26: Big;
+let mut t_27: u8;
+let mut r_28: Big;
+let mut t_29: Tstd_Tuple2_b04ef307;
+t_23 = __nm_cb0a847acb6dd12de();
+t_24 = Big::S(1i64);
+x_25 = __nm_badd(x_4, t_24);
+t_26 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_27 = __nm_blt(t_26, x_25.clone());
+if (t_27) != 0 {
+r_28 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
 } else {
-r_29 = x_26;
+r_28 = x_25;
 }
-t_30 = Tstd_Tuple2_b04ef307 { f_0: t_24, f_1: r_29 };
-r_38 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_30)) };
+t_29 = Tstd_Tuple2_b04ef307 { f_0: t_23, f_1: r_28 };
+r_37 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_29)) };
 } else {
-let mut t_31: Tstd_json_ErrorCode;
-let mut t_32: Big;
-let mut x_33: Big;
-let mut t_34: Big;
-let mut t_35: u8;
-let mut r_36: Big;
-let mut t_37: Tstd_Tuple2_b04ef307;
-t_31 = k_std_json_member_9e579988_u_k4b4b7c15();
-t_32 = Big::S(1i64);
-x_33 = __nm_badd(x_5, t_32);
-t_34 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_35 = __nm_blt(t_34, x_33.clone());
-if (t_35) != 0 {
-r_36 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+let mut t_30: Tstd_json_ErrorCode;
+let mut t_31: Big;
+let mut x_32: Big;
+let mut t_33: Big;
+let mut t_34: u8;
+let mut r_35: Big;
+let mut t_36: Tstd_Tuple2_b04ef307;
+t_30 = __nm_cfcad767c158e8c3c();
+t_31 = Big::S(1i64);
+x_32 = __nm_badd(x_4, t_31);
+t_33 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_34 = __nm_blt(t_33, x_32.clone());
+if (t_34) != 0 {
+r_35 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
 } else {
-r_36 = x_33;
+r_35 = x_32;
 }
-t_37 = Tstd_Tuple2_b04ef307 { f_0: t_31, f_1: r_36 };
-r_38 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_37)) };
+t_36 = Tstd_Tuple2_b04ef307 { f_0: t_30, f_1: r_35 };
+r_37 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_36)) };
 }
-r_39 = r_38;
+r_38 = r_37;
 }
-r_41 = r_39;
+r_40 = r_38;
 }
 __nm_Tstd_Result_dcd1f413::C1(__f0) => {
-let mut v_40: Tstd_Tuple2_b04ef307;
-v_40 = __f0;
-r_41 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_40)) };
+let mut v_39: Tstd_Tuple2_b04ef307;
+v_39 = __f0;
+r_40 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_39)) };
 }
 _ => {
 __nm_trap();
 }
 }
 }
-return r_41;
+return r_40;
 }
-
-fn k_std_json_member_9e579988_u_k10dadf6f__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C1) };
-}
-
-pub fn k_std_json_member_9e579988_u_k10dadf6f() -> Tstd_json_ErrorCode { __nm_konst(9888952235528091286u64, "k_std_json_member_9e579988_u_k10dadf6f", k_std_json_member_9e579988_u_k10dadf6f__nm_init) }
-
-fn k_std_json_member_9e579988_u_k4b4b7c15__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C4) };
-}
-
-pub fn k_std_json_member_9e579988_u_k4b4b7c15() -> Tstd_json_ErrorCode { __nm_konst(183335635474045538u64, "k_std_json_member_9e579988_u_k4b4b7c15", k_std_json_member_9e579988_u_k4b4b7c15__nm_init) }
-
-fn k_std_json_member_9e579988_u_kf72c0c3b__nm_init() -> Arc<String> {
-return Arc::new(String::new());
-}
-
-pub fn k_std_json_member_9e579988_u_kf72c0c3b() -> Arc<String> { __nm_konst(4817091250635752599u64, "k_std_json_member_9e579988_u_kf72c0c3b", k_std_json_member_9e579988_u_kf72c0c3b__nm_init) }
 
 pub fn k_std_json_number_eec4f347_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big) -> Tstd_Result_4103ea99 {
 let mut t_0: Big;
@@ -2764,7 +2442,7 @@ let mut t_2: Big;
 let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_2, a4.clone())))) != 0 {
-__nm_fail("std.json.number", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.number", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_3 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a4.clone())) as u64));
@@ -2814,19 +2492,19 @@ let mut t_21: Arc<String>;
 let mut t_22: Tstd_json_Number;
 let mut t_23: Tstd_Tuple2_b83886f3;
 if (((__nm_blt(a3.clone(), Big::S(0i64))) | (__nm_blt(__nm_blit("18446744073709551615"), a3.clone())))) != 0 {
-__nm_fail("std.json.number", &*{Arc::new(String::from("u64 out of range"))});
+__nm_fail("std.json.number", &*{"u64 out of range"});
 } else {
 }
 t_17 = ((__nm_btos(a3)) as u64);
 t_18 = __nm_bsub(a4.clone(), a1.clone());
 t_19 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_18.clone(), Big::S(0i64))) | (((__nm_blt(t_19.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_19.clone(), a1.clone()), t_18.clone())))))))) != 0 {
-__nm_fail("std.json.number", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+__nm_fail("std.json.number", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_20 = (((__nm_btos(a1.clone())) as u64)).wrapping_add(((__nm_btos(t_18.clone())) as u64));
 if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_20)) == (0u8)) as u8)))) != 0 {
-__nm_fail("std.json.number", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+__nm_fail("std.json.number", &*{"str.slice: not on character boundaries"});
 } else {
 }
 t_21 = __nm_sslice(&*{a0}, ((__nm_btos(a1)) as u64), ((__nm_btos(t_18)) as u64));
@@ -2861,12 +2539,12 @@ t_29 = f64::from_bits((((((t_28).to_bits()) as u64) ^ (9223372036854775808u64)))
 t_30 = __nm_bsub(a4.clone(), a1.clone());
 t_31 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_30.clone(), Big::S(0i64))) | (((__nm_blt(t_31.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_31.clone(), a1.clone()), t_30.clone())))))))) != 0 {
-__nm_fail("std.json.number", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+__nm_fail("std.json.number", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_32 = (((__nm_btos(a1.clone())) as u64)).wrapping_add(((__nm_btos(t_30.clone())) as u64));
 if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_32)) == (0u8)) as u8)))) != 0 {
-__nm_fail("std.json.number", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+__nm_fail("std.json.number", &*{"str.slice: not on character boundaries"});
 } else {
 }
 t_33 = __nm_sslice(&*{a0}, ((__nm_btos(a1)) as u64), ((__nm_btos(t_30)) as u64));
@@ -2884,19 +2562,19 @@ let mut t_42: Tstd_json_Number;
 let mut t_43: Tstd_Tuple2_b83886f3;
 t_36 = __nm_bneg(a3);
 if (((__nm_blt(t_36.clone(), Big::S(-9223372036854775808i64))) | (__nm_blt(Big::S(9223372036854775807i64), t_36.clone())))) != 0 {
-__nm_fail("std.json.number", &*{Arc::new(String::from("i64 out of range"))});
+__nm_fail("std.json.number", &*{"i64 out of range"});
 } else {
 }
 t_37 = ((__nm_btos(t_36)) as i64);
 t_38 = __nm_bsub(a4.clone(), a1.clone());
 t_39 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_38.clone(), Big::S(0i64))) | (((__nm_blt(t_39.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_39.clone(), a1.clone()), t_38.clone())))))))) != 0 {
-__nm_fail("std.json.number", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+__nm_fail("std.json.number", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_40 = (((__nm_btos(a1.clone())) as u64)).wrapping_add(((__nm_btos(t_38.clone())) as u64));
 if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_40)) == (0u8)) as u8)))) != 0 {
-__nm_fail("std.json.number", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+__nm_fail("std.json.number", &*{"str.slice: not on character boundaries"});
 } else {
 }
 t_41 = __nm_sslice(&*{a0}, ((__nm_btos(a1)) as u64), ((__nm_btos(t_38)) as u64));
@@ -2917,7 +2595,7 @@ fn k_std_json_number_eec4f347_u_k75ba7a65__nm_init() -> Big {
 return __nm_blit("9223372036854775808");
 }
 
-pub fn k_std_json_number_eec4f347_u_k75ba7a65() -> Big { __nm_konst(17549314748590634589u64, "k_std_json_number_eec4f347_u_k75ba7a65", k_std_json_number_eec4f347_u_k75ba7a65__nm_init) }
+pub fn k_std_json_number_eec4f347_u_k75ba7a65() -> Big { __NM_KS.with(|k| __nm_kget(&k.k_std_json_number_eec4f347_u_k75ba7a65, k_std_json_number_eec4f347_u_k75ba7a65__nm_init)) }
 
 pub fn k_std_json_object_8e93915b_u(mut a0: Arc<String>, mut a1: Big, mut a2: Big, mut a3: u8, mut a4: Tstd_Map_17adf611) -> Tstd_Result_59df9e99 {
 let mut x_0: Big;
@@ -2936,7 +2614,7 @@ let mut t_3: Big;
 let mut t_4: u8;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_3, x_0.clone())))) != 0 {
-__nm_fail("std.json.object", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.object", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_4 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_0.clone())) as u64));
@@ -2955,7 +2633,7 @@ let mut t_12: Big;
 let mut t_13: u8;
 let mut r_14: Big;
 let mut t_15: Tstd_Tuple2_b04ef307;
-t_9 = k_std_json_object_8e93915b_u_k1499d04c();
+t_9 = __nm_cb0a847acb6dd12de();
 t_10 = Big::S(1i64);
 x_11 = __nm_badd(x_0, t_10);
 t_12 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -2972,36 +2650,6 @@ r_83 = k_std_json_object_8e93915b_u_o0(x_6, a4, x_0, a3, a0, a2);
 }
 return r_83;
 }
-
-fn k_std_json_object_8e93915b_u_k0ba158c5__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) };
-}
-
-pub fn k_std_json_object_8e93915b_u_k0ba158c5() -> Tstd_json_ErrorCode { __nm_konst(13927968469595276325u64, "k_std_json_object_8e93915b_u_k0ba158c5", k_std_json_object_8e93915b_u_k0ba158c5__nm_init) }
-
-fn k_std_json_object_8e93915b_u_k1499d04c__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C1) };
-}
-
-pub fn k_std_json_object_8e93915b_u_k1499d04c() -> Tstd_json_ErrorCode { __nm_konst(16879674607999543931u64, "k_std_json_object_8e93915b_u_k1499d04c", k_std_json_object_8e93915b_u_k1499d04c__nm_init) }
-
-fn k_std_json_object_8e93915b_u_kcf53ff87__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C13) };
-}
-
-pub fn k_std_json_object_8e93915b_u_kcf53ff87() -> Tstd_json_ErrorCode { __nm_konst(16989783705040682484u64, "k_std_json_object_8e93915b_u_kcf53ff87", k_std_json_object_8e93915b_u_kcf53ff87__nm_init) }
-
-fn k_std_json_object_8e93915b_u_ke8bc30ba__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C6) };
-}
-
-pub fn k_std_json_object_8e93915b_u_ke8bc30ba() -> Tstd_json_ErrorCode { __nm_konst(17633610207769963732u64, "k_std_json_object_8e93915b_u_ke8bc30ba", k_std_json_object_8e93915b_u_ke8bc30ba__nm_init) }
-
-fn k_std_json_object_8e93915b_u_kf2dba57a__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C15) };
-}
-
-pub fn k_std_json_object_8e93915b_u_kf2dba57a() -> Tstd_json_ErrorCode { __nm_konst(13087959697309566635u64, "k_std_json_object_8e93915b_u_kf2dba57a", k_std_json_object_8e93915b_u_kf2dba57a__nm_init) }
 
 pub fn k_std_json_object_8e93915b_u_o0(mut x_6: Big, mut a4: Tstd_Map_17adf611, mut x_0: Big, mut a3: u8, mut a0: Arc<String>, mut a2: Big) -> Tstd_Result_59df9e99 {
 let mut t_16: Big;
@@ -3038,7 +2686,7 @@ let mut t_27: Big;
 let mut t_28: u8;
 let mut r_29: Big;
 let mut t_30: Tstd_Tuple2_b04ef307;
-t_24 = k_std_json_object_8e93915b_u_kcf53ff87();
+t_24 = __nm_caa8078a8f0fd5e44();
 t_25 = Big::S(1i64);
 x_26 = __nm_badd(x_0, t_25);
 t_27 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -3079,7 +2727,7 @@ let mut t_39: Big;
 let mut t_40: u8;
 t_39 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_36.clone(), Big::S(0i64))) | (__nm_ble(t_39, x_36.clone())))) != 0 {
-__nm_fail("std.json.object", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.object", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_40 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_36.clone())) as u64));
@@ -3106,7 +2754,7 @@ let mut t_50: Big;
 let mut t_51: u8;
 let mut r_52: Big;
 let mut t_53: Tstd_Tuple2_b04ef307;
-t_47 = k_std_json_object_8e93915b_u_kf2dba57a();
+t_47 = __nm_c9684d1aba36630e9();
 t_48 = Big::S(1i64);
 x_49 = __nm_badd(x_36, t_48);
 t_50 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -3132,7 +2780,7 @@ let mut t_59: Big;
 let mut t_60: u8;
 let mut r_61: Big;
 let mut t_62: Tstd_Tuple2_b04ef307;
-t_56 = k_std_json_object_8e93915b_u_k0ba158c5();
+t_56 = __nm_c60eabf53c4a93ab6();
 t_57 = Big::S(1i64);
 x_58 = __nm_badd(x_36, t_57);
 t_59 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -3152,7 +2800,7 @@ let mut t_66: Big;
 let mut t_67: u8;
 let mut r_68: Big;
 let mut t_69: Tstd_Tuple2_b04ef307;
-t_63 = k_std_json_object_8e93915b_u_kcf53ff87();
+t_63 = __nm_caa8078a8f0fd5e44();
 t_64 = Big::S(1i64);
 x_65 = __nm_badd(x_36, t_64);
 t_66 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -3178,7 +2826,7 @@ let mut t_76: Big;
 let mut t_77: u8;
 let mut r_78: Big;
 let mut t_79: Tstd_Tuple2_b04ef307;
-t_73 = k_std_json_object_8e93915b_u_ke8bc30ba();
+t_73 = __nm_c6cdc6131b60345be();
 t_74 = Big::S(1i64);
 x_75 = __nm_badd(x_0, t_74);
 t_76 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -3227,7 +2875,7 @@ let mut t_10: Big;
 let mut t_11: u8;
 let mut r_12: Big;
 let mut t_13: Tstd_json_Error;
-t_7 = k_std_json_parse_885eab89_kfa49d635();
+t_7 = __nm_c23728d1f859addf8();
 t_8 = Big::S(1i64);
 x_9 = __nm_badd(x_4, t_8);
 t_10 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -3259,17 +2907,11 @@ __nm_trap();
 return r_17;
 }
 
-fn k_std_json_parse_885eab89_kfa49d635__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C16) };
-}
-
-pub fn k_std_json_parse_885eab89_kfa49d635() -> Tstd_json_ErrorCode { __nm_konst(13550755259998521453u64, "k_std_json_parse_885eab89_kfa49d635", k_std_json_parse_885eab89_kfa49d635__nm_init) }
-
 fn k_std_json_pow10_70f40ad6__nm_init() -> Arc<Vec<f64>> {
 return k_std_json_pow10_70f40ad6_k6c5cf859();
 }
 
-pub fn k_std_json_pow10_70f40ad6() -> Arc<Vec<f64>> { __nm_konst(13123085225208554431u64, "k_std_json_pow10_70f40ad6", k_std_json_pow10_70f40ad6__nm_init) }
+pub fn k_std_json_pow10_70f40ad6() -> Arc<Vec<f64>> { __NM_KS.with(|k| __nm_kget(&k.k_std_json_pow10_70f40ad6, k_std_json_pow10_70f40ad6__nm_init)) }
 
 fn k_std_json_pow10_70f40ad6_k6c5cf859__nm_init() -> Arc<Vec<f64>> {
 let mut t_0: Arc<Vec<f64>>;
@@ -3893,7 +3535,7 @@ t_308 = { let mut __t = t_307; let __v = f64::from_bits(9199863512903218227u64);
 return { let mut __t = t_308; let __v = f64::from_bits(9214871658872686752u64); __nm_push("std.json.pow10", &mut __t, __v); __t };
 }
 
-pub fn k_std_json_pow10_70f40ad6_k6c5cf859() -> Arc<Vec<f64>> { __nm_konst(9752135789823879807u64, "k_std_json_pow10_70f40ad6_k6c5cf859", k_std_json_pow10_70f40ad6_k6c5cf859__nm_init) }
+pub fn k_std_json_pow10_70f40ad6_k6c5cf859() -> Arc<Vec<f64>> { __NM_KS.with(|k| __nm_kget(&k.k_std_json_pow10_70f40ad6_k6c5cf859, k_std_json_pow10_70f40ad6_k6c5cf859__nm_init)) }
 
 pub fn k_std_json_scale_4b626cb2_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: f64, mut a4: Big, mut a5: Big) -> Tstd_Result_4103ea99 {
 'l_tail: loop {
@@ -3935,7 +3577,7 @@ let mut r_35: Tstd_Result_4103ea99;
 t_9 = k_std_json_pow10_70f40ad6();
 t_10 = __nm_bofu((((t_9.len() as u64)) as u128));
 if (((__nm_blt(x_3.clone(), Big::S(0i64))) | (__nm_ble(t_10, x_3.clone())))) != 0 {
-__nm_fail("std.json.scale", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.json.scale", &*{"array: out of bounds"});
 } else {
 }
 x_11 = {t_9}[__nm_ix(((__nm_btos(x_3)) as u64))].clone();
@@ -3952,7 +3594,7 @@ t_16 = (((t_15) == (f64::from_bits(9218868437227405312u64))) as u8);
 if (t_16) != 0 {
 let mut t_17: Tstd_json_ErrorCode;
 let mut t_18: Tstd_Tuple2_b04ef307;
-t_17 = k_std_json_scale_4b626cb2_u_kb552fb06();
+t_17 = __nm_c96df29435da38b5c();
 t_18 = Tstd_Tuple2_b04ef307 { f_0: t_17, f_1: a5 };
 r_26 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_18)) };
 } else {
@@ -3971,12 +3613,12 @@ r_19 = f64::from_bits((((((x_14).to_bits()) as u64) ^ (9223372036854775808u64)))
 t_20 = __nm_bsub(a5.clone(), a1.clone());
 t_21 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_20.clone(), Big::S(0i64))) | (((__nm_blt(t_21.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_21.clone(), a1.clone()), t_20.clone())))))))) != 0 {
-__nm_fail("std.json.scale", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+__nm_fail("std.json.scale", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_22 = (((__nm_btos(a1.clone())) as u64)).wrapping_add(((__nm_btos(t_20.clone())) as u64));
 if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_22)) == (0u8)) as u8)))) != 0 {
-__nm_fail("std.json.scale", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+__nm_fail("std.json.scale", &*{"str.slice: not on character boundaries"});
 } else {
 }
 t_23 = __nm_sslice(&*{a0}, ((__nm_btos(a1)) as u64), ((__nm_btos(t_20)) as u64));
@@ -4003,12 +3645,12 @@ r_28 = f64::from_bits((((((t_27).to_bits()) as u64) ^ (9223372036854775808u64)))
 t_29 = __nm_bsub(a5.clone(), a1.clone());
 t_30 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_29.clone(), Big::S(0i64))) | (((__nm_blt(t_30.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_30.clone(), a1.clone()), t_29.clone())))))))) != 0 {
-__nm_fail("std.json.scale", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+__nm_fail("std.json.scale", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_31 = (((__nm_btos(a1.clone())) as u64)).wrapping_add(((__nm_btos(t_29.clone())) as u64));
 if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_31)) == (0u8)) as u8)))) != 0 {
-__nm_fail("std.json.scale", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+__nm_fail("std.json.scale", &*{"str.slice: not on character boundaries"});
 } else {
 }
 t_32 = __nm_sslice(&*{a0}, ((__nm_btos(a1)) as u64), ((__nm_btos(t_29)) as u64));
@@ -4037,12 +3679,12 @@ r_37 = f64::from_bits((((((a3).to_bits()) as u64) ^ (9223372036854775808u64))) a
 t_38 = __nm_bsub(a5.clone(), a1.clone());
 t_39 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_38.clone(), Big::S(0i64))) | (((__nm_blt(t_39.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_39.clone(), a1.clone()), t_38.clone())))))))) != 0 {
-__nm_fail("std.json.scale", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+__nm_fail("std.json.scale", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_40 = (((__nm_btos(a1.clone())) as u64)).wrapping_add(((__nm_btos(t_38.clone())) as u64));
 if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_40)) == (0u8)) as u8)))) != 0 {
-__nm_fail("std.json.scale", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+__nm_fail("std.json.scale", &*{"str.slice: not on character boundaries"});
 } else {
 }
 t_41 = __nm_sslice(&*{a0}, ((__nm_btos(a1)) as u64), ((__nm_btos(t_38)) as u64));
@@ -4058,7 +3700,7 @@ t_45 = __nm_ble(t_44, a4.clone());
 if (t_45) != 0 {
 let mut t_46: Tstd_json_ErrorCode;
 let mut t_47: Tstd_Tuple2_b04ef307;
-t_46 = k_std_json_scale_4b626cb2_u_kb552fb06();
+t_46 = __nm_c96df29435da38b5c();
 t_47 = Tstd_Tuple2_b04ef307 { f_0: t_46, f_1: a5 };
 r_51 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_47)) };
 } else {
@@ -4096,12 +3738,6 @@ return r_53;
 }
 }
 
-fn k_std_json_scale_4b626cb2_u_kb552fb06__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C11) };
-}
-
-pub fn k_std_json_scale_4b626cb2_u_kb552fb06() -> Tstd_json_ErrorCode { __nm_konst(17833899271162762642u64, "k_std_json_scale_4b626cb2_u_kb552fb06", k_std_json_scale_4b626cb2_u_kb552fb06__nm_init) }
-
 pub fn k_std_json_skip_digits_c5ef814b_u(mut a0: Arc<String>, mut a1: Big) -> Big {
 'l_tail: loop {
 __nm_tick("std.json.skip_digits");
@@ -4120,7 +3756,7 @@ let mut t_3: Big;
 let mut t_4: u8;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_3, a1.clone())))) != 0 {
-__nm_fail("std.json.skip_digits", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.skip_digits", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_4 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64));
@@ -4141,7 +3777,7 @@ let mut t_9: Big;
 let mut t_10: u8;
 t_9 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_9, a1.clone())))) != 0 {
-__nm_fail("std.json.skip_digits", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.skip_digits", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_10 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64));
@@ -4192,7 +3828,7 @@ let mut t_2: Big;
 let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_2, a1.clone())))) != 0 {
-__nm_fail("std.json.skip_ws", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.skip_ws", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_3 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64));
@@ -4267,7 +3903,7 @@ let mut r_10: u8;
 let mut r_13: Big;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_2, a1.clone())))) != 0 {
-__nm_fail("std.json.str_scan", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.str_scan", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_3 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64));
@@ -4322,7 +3958,7 @@ t_2 = __nm_ble(t_1, x_0.clone());
 if (t_2) != 0 {
 let mut t_3: Tstd_json_ErrorCode;
 let mut t_4: Tstd_Tuple2_b04ef307;
-t_3 = k_std_json_string_e1a1e89c_u_k7941a8a6();
+t_3 = __nm_cdadc43d2f3b5b5ad();
 t_4 = Tstd_Tuple2_b04ef307 { f_0: t_3, f_1: x_0 };
 r_32 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_4)) };
 } else {
@@ -4339,7 +3975,7 @@ let mut t_14: u8;
 let mut r_31: Tstd_Result_dcd1f413;
 t_5 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_5, x_0.clone())))) != 0 {
-__nm_fail("std.json.string", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.string", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_6 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_0.clone())) as u64));
@@ -4347,12 +3983,12 @@ x_7 = __nm_bofu(((t_6) as u128));
 t_8 = __nm_bsub(x_0.clone(), a1.clone());
 t_9 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_8.clone(), Big::S(0i64))) | (((__nm_blt(t_9.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_9.clone(), a1.clone()), t_8.clone())))))))) != 0 {
-__nm_fail("std.json.string", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+__nm_fail("std.json.string", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_10 = (((__nm_btos(a1.clone())) as u64)).wrapping_add(((__nm_btos(t_8.clone())) as u64));
 if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_10)) == (0u8)) as u8)))) != 0 {
-__nm_fail("std.json.string", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+__nm_fail("std.json.string", &*{"str.slice: not on character boundaries"});
 } else {
 }
 t_11 = __nm_sslice(&*{a0.clone()}, ((__nm_btos(a1)) as u64), ((__nm_btos(t_8)) as u64));
@@ -4413,7 +4049,7 @@ let mut t_26: Tstd_json_ErrorCode;
 let mut t_27: Big;
 let mut t_28: Big;
 let mut t_29: Tstd_Tuple2_b04ef307;
-t_26 = k_std_json_string_e1a1e89c_u_k5bebbe95();
+t_26 = __nm_c59b4b2364c3fdc80();
 t_27 = Big::S(1i64);
 t_28 = __nm_badd(x_0, t_27);
 t_29 = Tstd_Tuple2_b04ef307 { f_0: t_26, f_1: t_28 };
@@ -4426,18 +4062,6 @@ r_32 = r_31;
 return r_32;
 }
 }
-
-fn k_std_json_string_e1a1e89c_u_k5bebbe95__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C12) };
-}
-
-pub fn k_std_json_string_e1a1e89c_u_k5bebbe95() -> Tstd_json_ErrorCode { __nm_konst(5201474558807046220u64, "k_std_json_string_e1a1e89c_u_k5bebbe95", k_std_json_string_e1a1e89c_u_k5bebbe95__nm_init) }
-
-fn k_std_json_string_e1a1e89c_u_k7941a8a6__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C2) };
-}
-
-pub fn k_std_json_string_e1a1e89c_u_k7941a8a6() -> Tstd_json_ErrorCode { __nm_konst(17536289818954162435u64, "k_std_json_string_e1a1e89c_u_k7941a8a6", k_std_json_string_e1a1e89c_u_k7941a8a6__nm_init) }
 
 pub fn k_std_json_unicode_5a604cfa_u(mut a0: Arc<String>, mut a1: Big, mut a2: Arc<String>) -> Tstd_Result_dcd1f413 {
 let mut t_0: Tstd_Result_7473c82f;
@@ -4464,7 +4088,7 @@ r_5 = 0u8;
 if (r_5) != 0 {
 let mut t_6: Tstd_json_ErrorCode;
 let mut t_7: Tstd_Tuple2_b04ef307;
-t_6 = k_std_json_unicode_5a604cfa_u_k1b29609f();
+t_6 = __nm_c4d111b58f5ab9595();
 t_7 = Tstd_Tuple2_b04ef307 { f_0: t_6, f_1: v_1.f_1 };
 r_84 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_7)) };
 } else {
@@ -4504,7 +4128,7 @@ t_19 = __nm_ble(t_18, v_1.f_1.clone());
 if (t_19) != 0 {
 let mut t_20: Tstd_json_ErrorCode;
 let mut t_21: Tstd_Tuple2_b04ef307;
-t_20 = k_std_json_unicode_5a604cfa_u_k84480675();
+t_20 = __nm_cdadc43d2f3b5b5ad();
 t_21 = Tstd_Tuple2_b04ef307 { f_0: t_20, f_1: v_1.f_1 };
 r_82 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_21)) };
 } else {
@@ -4517,7 +4141,7 @@ let mut t_27: u8;
 let mut r_81: Tstd_Result_dcd1f413;
 t_22 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(v_1.f_1.clone(), Big::S(0i64))) | (__nm_ble(t_22, v_1.f_1.clone())))) != 0 {
-__nm_fail("std.json.unicode", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.unicode", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_23 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(v_1.f_1.clone())) as u64));
@@ -4530,7 +4154,7 @@ let mut t_28: Tstd_json_ErrorCode;
 let mut t_29: Big;
 let mut t_30: Big;
 let mut t_31: Tstd_Tuple2_b04ef307;
-t_28 = k_std_json_unicode_5a604cfa_u_k3c4c193a();
+t_28 = __nm_cc31bf1943759c4da();
 t_29 = Big::S(1i64);
 t_30 = __nm_badd(v_1.f_1, t_29);
 t_31 = Tstd_Tuple2_b04ef307 { f_0: t_28, f_1: t_30 };
@@ -4550,7 +4174,7 @@ let mut t_36: Tstd_json_ErrorCode;
 let mut t_37: Big;
 let mut t_38: Big;
 let mut t_39: Tstd_Tuple2_b04ef307;
-t_36 = k_std_json_unicode_5a604cfa_u_k84480675();
+t_36 = __nm_cdadc43d2f3b5b5ad();
 t_37 = Big::S(1i64);
 t_38 = __nm_badd(v_1.f_1, t_37);
 t_39 = Tstd_Tuple2_b04ef307 { f_0: t_36, f_1: t_38 };
@@ -4569,7 +4193,7 @@ t_40 = Big::S(1i64);
 t_41 = __nm_badd(v_1.f_1.clone(), t_40);
 t_42 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_41.clone(), Big::S(0i64))) | (__nm_ble(t_42, t_41.clone())))) != 0 {
-__nm_fail("std.json.unicode", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.unicode", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_43 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_41)) as u64));
@@ -4582,7 +4206,7 @@ let mut t_48: Tstd_json_ErrorCode;
 let mut t_49: Big;
 let mut t_50: Big;
 let mut t_51: Tstd_Tuple2_b04ef307;
-t_48 = k_std_json_unicode_5a604cfa_u_k3c4c193a();
+t_48 = __nm_cc31bf1943759c4da();
 t_49 = Big::S(2i64);
 t_50 = __nm_badd(v_1.f_1, t_49);
 t_51 = Tstd_Tuple2_b04ef307 { f_0: t_48, f_1: t_50 };
@@ -4646,7 +4270,7 @@ r_76 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_73)) }
 } else {
 let mut t_74: Tstd_json_ErrorCode;
 let mut t_75: Tstd_Tuple2_b04ef307;
-t_74 = k_std_json_unicode_5a604cfa_u_k1b29609f();
+t_74 = __nm_c4d111b58f5ab9595();
 t_75 = Tstd_Tuple2_b04ef307 { f_0: t_74, f_1: v_55.f_1 };
 r_76 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_75)) };
 }
@@ -4689,29 +4313,11 @@ __nm_trap();
 return r_86;
 }
 
-fn k_std_json_unicode_5a604cfa_u_k1b29609f__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C14) };
-}
-
-pub fn k_std_json_unicode_5a604cfa_u_k1b29609f() -> Tstd_json_ErrorCode { __nm_konst(5529550457669255762u64, "k_std_json_unicode_5a604cfa_u_k1b29609f", k_std_json_unicode_5a604cfa_u_k1b29609f__nm_init) }
-
-fn k_std_json_unicode_5a604cfa_u_k3c4c193a__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C17) };
-}
-
-pub fn k_std_json_unicode_5a604cfa_u_k3c4c193a() -> Tstd_json_ErrorCode { __nm_konst(14773579054034269941u64, "k_std_json_unicode_5a604cfa_u_k3c4c193a", k_std_json_unicode_5a604cfa_u_k3c4c193a__nm_init) }
-
-fn k_std_json_unicode_5a604cfa_u_k84480675__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C2) };
-}
-
-pub fn k_std_json_unicode_5a604cfa_u_k84480675() -> Tstd_json_ErrorCode { __nm_konst(3923060058356551905u64, "k_std_json_unicode_5a604cfa_u_k84480675", k_std_json_unicode_5a604cfa_u_k84480675__nm_init) }
-
 fn k_std_json_unicode_5a604cfa_u_ke374bd78__nm_init() -> Arc<Vec<Big>> {
 return Arc::new(Vec::<Big>::new());
 }
 
-pub fn k_std_json_unicode_5a604cfa_u_ke374bd78() -> Arc<Vec<Big>> { __nm_konst(3500336085576603485u64, "k_std_json_unicode_5a604cfa_u_ke374bd78", k_std_json_unicode_5a604cfa_u_ke374bd78__nm_init) }
+pub fn k_std_json_unicode_5a604cfa_u_ke374bd78() -> Arc<Vec<Big>> { __NM_KS.with(|k| __nm_kget(&k.k_std_json_unicode_5a604cfa_u_ke374bd78, k_std_json_unicode_5a604cfa_u_ke374bd78__nm_init)) }
 
 pub fn k_std_json_value_4256ee87_u(mut a0: Arc<String>, mut a1: Big, mut a2: Big) -> Tstd_Result_59df9e99 {
 let mut x_0: Big;
@@ -4721,7 +4327,7 @@ let mut r_5: Big;
 let mut x_6: Big;
 let mut t_7: Big;
 let mut t_8: u8;
-let mut r_132: Tstd_Result_59df9e99;
+let mut r_128: Tstd_Result_59df9e99;
 x_0 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), a1);
 t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_2 = __nm_blt(x_0.clone(), t_1);
@@ -4730,7 +4336,7 @@ let mut t_3: Big;
 let mut t_4: u8;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_3, x_0.clone())))) != 0 {
-__nm_fail("std.json.value", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.json.value", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_4 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_0.clone())) as u64));
@@ -4749,7 +4355,7 @@ let mut t_12: Big;
 let mut t_13: u8;
 let mut r_14: Big;
 let mut t_15: Tstd_Tuple2_b04ef307;
-t_9 = k_std_json_value_4256ee87_u_k0b08b14f();
+t_9 = __nm_c60eabf53c4a93ab6();
 t_10 = Big::S(1i64);
 x_11 = __nm_badd(x_0, t_10);
 t_12 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -4760,474 +4366,406 @@ r_14 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
 r_14 = x_11;
 }
 t_15 = Tstd_Tuple2_b04ef307 { f_0: t_9, f_1: r_14 };
-r_132 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_15)) };
+r_128 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_15)) };
 } else {
-r_132 = k_std_json_value_4256ee87_u_o0(x_6, x_0, a0, a2);
+r_128 = k_std_json_value_4256ee87_u_o0(x_6, x_0, a0, a2);
 }
-return r_132;
+return r_128;
 }
-
-fn k_std_json_value_4256ee87_u_k0b08b14f__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) };
-}
-
-pub fn k_std_json_value_4256ee87_u_k0b08b14f() -> Tstd_json_ErrorCode { __nm_konst(17627000856335379506u64, "k_std_json_value_4256ee87_u_k0b08b14f", k_std_json_value_4256ee87_u_k0b08b14f__nm_init) }
 
 fn k_std_json_value_4256ee87_u_k15f418c1__nm_init() -> Arc<Vec<Tstd_json_Value>> {
 return Arc::new(Vec::<Tstd_json_Value>::new());
 }
 
-pub fn k_std_json_value_4256ee87_u_k15f418c1() -> Arc<Vec<Tstd_json_Value>> { __nm_konst(16775661511614780536u64, "k_std_json_value_4256ee87_u_k15f418c1", k_std_json_value_4256ee87_u_k15f418c1__nm_init) }
-
-fn k_std_json_value_4256ee87_u_k1eecb50d__nm_init() -> Arc<String> {
-return Arc::new(String::from("alse"));
-}
-
-pub fn k_std_json_value_4256ee87_u_k1eecb50d() -> Arc<String> { __nm_konst(9117226276236325252u64, "k_std_json_value_4256ee87_u_k1eecb50d", k_std_json_value_4256ee87_u_k1eecb50d__nm_init) }
+pub fn k_std_json_value_4256ee87_u_k15f418c1() -> Arc<Vec<Tstd_json_Value>> { __NM_KS.with(|k| __nm_kget(&k.k_std_json_value_4256ee87_u_k15f418c1, k_std_json_value_4256ee87_u_k15f418c1__nm_init)) }
 
 fn k_std_json_value_4256ee87_u_k54c40ec2__nm_init() -> Tstd_json_Value {
 return Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C1(0u8)) };
 }
 
-pub fn k_std_json_value_4256ee87_u_k54c40ec2() -> Tstd_json_Value { __nm_konst(18016173324157318884u64, "k_std_json_value_4256ee87_u_k54c40ec2", k_std_json_value_4256ee87_u_k54c40ec2__nm_init) }
-
-fn k_std_json_value_4256ee87_u_k5edae835__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C18) };
-}
-
-pub fn k_std_json_value_4256ee87_u_k5edae835() -> Tstd_json_ErrorCode { __nm_konst(8329178562379158319u64, "k_std_json_value_4256ee87_u_k5edae835", k_std_json_value_4256ee87_u_k5edae835__nm_init) }
-
-fn k_std_json_value_4256ee87_u_k6fb541e1__nm_init() -> Arc<String> {
-return Arc::new(String::from("ull"));
-}
-
-pub fn k_std_json_value_4256ee87_u_k6fb541e1() -> Arc<String> { __nm_konst(3391835977246935166u64, "k_std_json_value_4256ee87_u_k6fb541e1", k_std_json_value_4256ee87_u_k6fb541e1__nm_init) }
-
-fn k_std_json_value_4256ee87_u_k729f0c2d__nm_init() -> Arc<String> {
-return Arc::new(String::from("rue"));
-}
-
-pub fn k_std_json_value_4256ee87_u_k729f0c2d() -> Arc<String> { __nm_konst(9660688894911863159u64, "k_std_json_value_4256ee87_u_k729f0c2d", k_std_json_value_4256ee87_u_k729f0c2d__nm_init) }
+pub fn k_std_json_value_4256ee87_u_k54c40ec2() -> Tstd_json_Value { __NM_KS.with(|k| __nm_kget(&k.k_std_json_value_4256ee87_u_k54c40ec2, k_std_json_value_4256ee87_u_k54c40ec2__nm_init)) }
 
 fn k_std_json_value_4256ee87_u_k754b1abe__nm_init() -> Tstd_json_Value {
 return Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C1(1u8)) };
 }
 
-pub fn k_std_json_value_4256ee87_u_k754b1abe() -> Tstd_json_Value { __nm_konst(10008594288708102664u64, "k_std_json_value_4256ee87_u_k754b1abe", k_std_json_value_4256ee87_u_k754b1abe__nm_init) }
-
-fn k_std_json_value_4256ee87_u_k76690ba7__nm_init() -> Tstd_json_ErrorCode {
-return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C8) };
-}
-
-pub fn k_std_json_value_4256ee87_u_k76690ba7() -> Tstd_json_ErrorCode { __nm_konst(5486664387376717613u64, "k_std_json_value_4256ee87_u_k76690ba7", k_std_json_value_4256ee87_u_k76690ba7__nm_init) }
-
-fn k_std_json_value_4256ee87_u_kee0aee7d__nm_init() -> Tstd_json_Value {
-return Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C0) };
-}
-
-pub fn k_std_json_value_4256ee87_u_kee0aee7d() -> Tstd_json_Value { __nm_konst(5146945234799529468u64, "k_std_json_value_4256ee87_u_kee0aee7d", k_std_json_value_4256ee87_u_kee0aee7d__nm_init) }
-
-fn k_std_json_value_4256ee87_u_kf59312bd__nm_init() -> Arc<String> {
-return Arc::new(String::new());
-}
-
-pub fn k_std_json_value_4256ee87_u_kf59312bd() -> Arc<String> { __nm_konst(790109973466503955u64, "k_std_json_value_4256ee87_u_kf59312bd", k_std_json_value_4256ee87_u_kf59312bd__nm_init) }
+pub fn k_std_json_value_4256ee87_u_k754b1abe() -> Tstd_json_Value { __NM_KS.with(|k| __nm_kget(&k.k_std_json_value_4256ee87_u_k754b1abe, k_std_json_value_4256ee87_u_k754b1abe__nm_init)) }
 
 pub fn k_std_json_value_4256ee87_u_o0(mut x_6: Big, mut x_0: Big, mut a0: Arc<String>, mut a2: Big) -> Tstd_Result_59df9e99 {
 let mut t_16: Big;
 let mut t_17: u8;
-let mut r_131: Tstd_Result_59df9e99;
-let mut r_132: Tstd_Result_59df9e99;
+let mut r_127: Tstd_Result_59df9e99;
+let mut r_128: Tstd_Result_59df9e99;
 t_16 = Big::S(110i64);
 t_17 = __nm_beq(x_6.clone(), t_16);
 if (t_17) != 0 {
-r_131 = k_std_json_value_4256ee87_u_o1(x_0, a0);
-} else {
-r_131 = k_std_json_value_4256ee87_u_o2(x_6, x_0, a0, a2);
-}
-r_132 = r_131;
-return r_132;
-}
-
-pub fn k_std_json_value_4256ee87_u_o1(mut x_0: Big, mut a0: Arc<String>) -> Tstd_Result_59df9e99 {
 let mut t_18: Big;
 let mut t_19: Big;
-let mut t_20: Arc<String>;
-let mut t_21: Big;
-let mut t_22: Tstd_Result_ab83b3c2;
-let mut r_27: Tstd_Result_59df9e99;
-let mut r_131: Tstd_Result_59df9e99;
+let mut t_20: Big;
+let mut t_21: Tstd_Result_ab83b3c2;
+let mut r_26: Tstd_Result_59df9e99;
 t_18 = Big::S(1i64);
 t_19 = __nm_badd(x_0, t_18);
-t_20 = k_std_json_value_4256ee87_u_k6fb541e1();
-t_21 = Big::S(0i64);
-t_22 = k_std_json_ident_aed089cb_u(a0, t_19, t_20, t_21);
-{ let __nm_s = t_22;
+t_20 = Big::S(0i64);
+t_21 = k_std_json_ident_aed089cb_u(a0, t_19, __nm_t89303748faa130d0(), t_20);
+{ let __nm_s = t_21;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_ab83b3c2::C0(__f0) => {
-let mut v_23: Tstd_Tuple2_c8ff83f8;
-let mut t_24: Tstd_json_Value;
-let mut t_25: Tstd_Tuple2_76d92a13;
-v_23 = __f0;
-t_24 = k_std_json_value_4256ee87_u_kee0aee7d();
-t_25 = Tstd_Tuple2_76d92a13 { f_0: t_24, f_1: v_23.f_1 };
-r_27 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_25)) };
+let mut v_22: Tstd_Tuple2_c8ff83f8;
+let mut t_23: Tstd_json_Value;
+let mut t_24: Tstd_Tuple2_76d92a13;
+v_22 = __f0;
+t_23 = __nm_cb54c1fa0bab6a21c();
+t_24 = Tstd_Tuple2_76d92a13 { f_0: t_23, f_1: v_22.f_1 };
+r_26 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_24)) };
 }
 __nm_Tstd_Result_ab83b3c2::C1(__f0) => {
-let mut v_26: Tstd_Tuple2_b04ef307;
-v_26 = __f0;
-r_27 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_26)) };
+let mut v_25: Tstd_Tuple2_b04ef307;
+v_25 = __f0;
+r_26 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_25)) };
 }
 _ => {
 __nm_trap();
 }
 }
 }
-r_131 = r_27;
-return r_131;
+r_127 = r_26;
+} else {
+r_127 = k_std_json_value_4256ee87_u_o1(x_6, x_0, a0, a2);
+}
+r_128 = r_127;
+return r_128;
+}
+
+pub fn k_std_json_value_4256ee87_u_o1(mut x_6: Big, mut x_0: Big, mut a0: Arc<String>, mut a2: Big) -> Tstd_Result_59df9e99 {
+let mut t_27: Big;
+let mut t_28: u8;
+let mut r_126: Tstd_Result_59df9e99;
+let mut r_127: Tstd_Result_59df9e99;
+t_27 = Big::S(116i64);
+t_28 = __nm_beq(x_6.clone(), t_27);
+if (t_28) != 0 {
+let mut t_29: Big;
+let mut t_30: Big;
+let mut t_31: Big;
+let mut t_32: Tstd_Result_ab83b3c2;
+let mut r_37: Tstd_Result_59df9e99;
+t_29 = Big::S(1i64);
+t_30 = __nm_badd(x_0, t_29);
+t_31 = Big::S(0i64);
+t_32 = k_std_json_ident_aed089cb_u(a0, t_30, __nm_td3f2b152ec6b899f(), t_31);
+{ let __nm_s = t_32;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
+let mut v_33: Tstd_Tuple2_c8ff83f8;
+let mut t_34: Tstd_json_Value;
+let mut t_35: Tstd_Tuple2_76d92a13;
+v_33 = __f0;
+t_34 = k_std_json_value_4256ee87_u_k754b1abe();
+t_35 = Tstd_Tuple2_76d92a13 { f_0: t_34, f_1: v_33.f_1 };
+r_37 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_35)) };
+}
+__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
+let mut v_36: Tstd_Tuple2_b04ef307;
+v_36 = __f0;
+r_37 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_36)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_126 = r_37;
+} else {
+r_126 = k_std_json_value_4256ee87_u_o2(x_6, x_0, a0, a2);
+}
+r_127 = r_126;
+return r_127;
 }
 
 pub fn k_std_json_value_4256ee87_u_o2(mut x_6: Big, mut x_0: Big, mut a0: Arc<String>, mut a2: Big) -> Tstd_Result_59df9e99 {
-let mut t_28: Big;
-let mut t_29: u8;
-let mut r_130: Tstd_Result_59df9e99;
-let mut r_131: Tstd_Result_59df9e99;
-t_28 = Big::S(116i64);
-t_29 = __nm_beq(x_6.clone(), t_28);
-if (t_29) != 0 {
-r_130 = k_std_json_value_4256ee87_u_o3(x_0, a0);
-} else {
-r_130 = k_std_json_value_4256ee87_u_o4(x_6, x_0, a0, a2);
-}
-r_131 = r_130;
-return r_131;
-}
-
-pub fn k_std_json_value_4256ee87_u_o3(mut x_0: Big, mut a0: Arc<String>) -> Tstd_Result_59df9e99 {
-let mut t_30: Big;
-let mut t_31: Big;
-let mut t_32: Arc<String>;
-let mut t_33: Big;
-let mut t_34: Tstd_Result_ab83b3c2;
-let mut r_39: Tstd_Result_59df9e99;
-let mut r_130: Tstd_Result_59df9e99;
-t_30 = Big::S(1i64);
-t_31 = __nm_badd(x_0, t_30);
-t_32 = k_std_json_value_4256ee87_u_k729f0c2d();
-t_33 = Big::S(0i64);
-t_34 = k_std_json_ident_aed089cb_u(a0, t_31, t_32, t_33);
-{ let __nm_s = t_34;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
-let mut v_35: Tstd_Tuple2_c8ff83f8;
-let mut t_36: Tstd_json_Value;
-let mut t_37: Tstd_Tuple2_76d92a13;
-v_35 = __f0;
-t_36 = k_std_json_value_4256ee87_u_k754b1abe();
-t_37 = Tstd_Tuple2_76d92a13 { f_0: t_36, f_1: v_35.f_1 };
-r_39 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_37)) };
-}
-__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
-let mut v_38: Tstd_Tuple2_b04ef307;
-v_38 = __f0;
-r_39 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_38)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_130 = r_39;
-return r_130;
-}
-
-pub fn k_std_json_value_4256ee87_u_o4(mut x_6: Big, mut x_0: Big, mut a0: Arc<String>, mut a2: Big) -> Tstd_Result_59df9e99 {
-let mut t_40: Big;
-let mut t_41: u8;
-let mut r_129: Tstd_Result_59df9e99;
-let mut r_130: Tstd_Result_59df9e99;
-t_40 = Big::S(102i64);
-t_41 = __nm_beq(x_6.clone(), t_40);
-if (t_41) != 0 {
-let mut t_42: Big;
-let mut t_43: Big;
-let mut t_44: Arc<String>;
-let mut t_45: Big;
-let mut t_46: Tstd_Result_ab83b3c2;
-let mut r_51: Tstd_Result_59df9e99;
-t_42 = Big::S(1i64);
-t_43 = __nm_badd(x_0, t_42);
-t_44 = k_std_json_value_4256ee87_u_k1eecb50d();
-t_45 = Big::S(0i64);
-t_46 = k_std_json_ident_aed089cb_u(a0, t_43, t_44, t_45);
-{ let __nm_s = t_46;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
-let mut v_47: Tstd_Tuple2_c8ff83f8;
-let mut t_48: Tstd_json_Value;
-let mut t_49: Tstd_Tuple2_76d92a13;
-v_47 = __f0;
-t_48 = k_std_json_value_4256ee87_u_k54c40ec2();
-t_49 = Tstd_Tuple2_76d92a13 { f_0: t_48, f_1: v_47.f_1 };
-r_51 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_49)) };
-}
-__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
-let mut v_50: Tstd_Tuple2_b04ef307;
-v_50 = __f0;
-r_51 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_50)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_129 = r_51;
-} else {
-let mut t_52: Big;
-let mut t_53: u8;
-let mut r_128: Tstd_Result_59df9e99;
-t_52 = Big::S(45i64);
-t_53 = __nm_beq(x_6.clone(), t_52);
-if (t_53) != 0 {
-let mut t_54: Big;
-let mut t_55: Big;
-let mut t_56: Tstd_Result_4103ea99;
-let mut r_61: Tstd_Result_59df9e99;
-t_54 = Big::S(1i64);
-t_55 = __nm_badd(x_0.clone(), t_54);
-t_56 = k_std_json_integer_5cfbbba8_u(a0, x_0, 0u8, t_55);
-{ let __nm_s = t_56;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_4103ea99::C0(__f0) => {
-let mut v_57: Tstd_Tuple2_b83886f3;
-let mut t_58: Tstd_json_Value;
-let mut t_59: Tstd_Tuple2_76d92a13;
-v_57 = __f0;
-t_58 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C2(v_57.f_0)) };
-t_59 = Tstd_Tuple2_76d92a13 { f_0: t_58, f_1: v_57.f_1 };
-r_61 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_59)) };
-}
-__nm_Tstd_Result_4103ea99::C1(__f0) => {
-let mut v_60: Tstd_Tuple2_b04ef307;
-v_60 = __f0;
-r_61 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_60)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_128 = r_61;
-} else {
-let mut t_62: Big;
-let mut t_63: u8;
-let mut r_65: u8;
-let mut r_127: Tstd_Result_59df9e99;
-t_62 = Big::S(48i64);
-t_63 = __nm_ble(t_62, x_6.clone());
-if (t_63) != 0 {
-let mut t_64: Big;
-t_64 = Big::S(57i64);
-r_65 = __nm_ble(x_6.clone(), t_64);
-} else {
-r_65 = 0u8;
-}
-if (r_65) != 0 {
-let mut t_66: Tstd_Result_4103ea99;
-let mut r_71: Tstd_Result_59df9e99;
-t_66 = k_std_json_integer_5cfbbba8_u(a0, x_0.clone(), 1u8, x_0.clone());
-{ let __nm_s = t_66;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_4103ea99::C0(__f0) => {
-let mut v_67: Tstd_Tuple2_b83886f3;
-let mut t_68: Tstd_json_Value;
-let mut t_69: Tstd_Tuple2_76d92a13;
-v_67 = __f0;
-t_68 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C2(v_67.f_0)) };
-t_69 = Tstd_Tuple2_76d92a13 { f_0: t_68, f_1: v_67.f_1 };
-r_71 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_69)) };
-}
-__nm_Tstd_Result_4103ea99::C1(__f0) => {
-let mut v_70: Tstd_Tuple2_b04ef307;
-v_70 = __f0;
-r_71 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_70)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_127 = r_71;
-} else {
-let mut t_72: Big;
-let mut t_73: u8;
+let mut t_38: Big;
+let mut t_39: u8;
+let mut r_125: Tstd_Result_59df9e99;
 let mut r_126: Tstd_Result_59df9e99;
-t_72 = Big::S(34i64);
-t_73 = __nm_beq(x_6.clone(), t_72);
-if (t_73) != 0 {
-let mut t_74: Big;
-let mut t_75: Big;
-let mut t_76: Arc<String>;
-let mut t_77: Tstd_Result_dcd1f413;
-let mut r_82: Tstd_Result_59df9e99;
-t_74 = Big::S(1i64);
-t_75 = __nm_badd(x_0, t_74);
-t_76 = k_std_json_value_4256ee87_u_kf59312bd();
-t_77 = k_std_json_string_e1a1e89c_u(a0, t_75, t_76);
-{ let __nm_s = t_77;
+t_38 = Big::S(102i64);
+t_39 = __nm_beq(x_6.clone(), t_38);
+if (t_39) != 0 {
+let mut t_40: Big;
+let mut t_41: Big;
+let mut t_42: Big;
+let mut t_43: Tstd_Result_ab83b3c2;
+let mut r_48: Tstd_Result_59df9e99;
+t_40 = Big::S(1i64);
+t_41 = __nm_badd(x_0, t_40);
+t_42 = Big::S(0i64);
+t_43 = k_std_json_ident_aed089cb_u(a0, t_41, __nm_tb07e4c7dbbfa34f7(), t_42);
+{ let __nm_s = t_43;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
+let mut v_44: Tstd_Tuple2_c8ff83f8;
+let mut t_45: Tstd_json_Value;
+let mut t_46: Tstd_Tuple2_76d92a13;
+v_44 = __f0;
+t_45 = k_std_json_value_4256ee87_u_k54c40ec2();
+t_46 = Tstd_Tuple2_76d92a13 { f_0: t_45, f_1: v_44.f_1 };
+r_48 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_46)) };
+}
+__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
+let mut v_47: Tstd_Tuple2_b04ef307;
+v_47 = __f0;
+r_48 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_47)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_125 = r_48;
+} else {
+let mut t_49: Big;
+let mut t_50: u8;
+let mut r_124: Tstd_Result_59df9e99;
+t_49 = Big::S(45i64);
+t_50 = __nm_beq(x_6.clone(), t_49);
+if (t_50) != 0 {
+let mut t_51: Big;
+let mut t_52: Big;
+let mut t_53: Tstd_Result_4103ea99;
+let mut r_58: Tstd_Result_59df9e99;
+t_51 = Big::S(1i64);
+t_52 = __nm_badd(x_0.clone(), t_51);
+t_53 = k_std_json_integer_5cfbbba8_u(a0, x_0, 0u8, t_52);
+{ let __nm_s = t_53;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_4103ea99::C0(__f0) => {
+let mut v_54: Tstd_Tuple2_b83886f3;
+let mut t_55: Tstd_json_Value;
+let mut t_56: Tstd_Tuple2_76d92a13;
+v_54 = __f0;
+t_55 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C2(v_54.f_0)) };
+t_56 = Tstd_Tuple2_76d92a13 { f_0: t_55, f_1: v_54.f_1 };
+r_58 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_56)) };
+}
+__nm_Tstd_Result_4103ea99::C1(__f0) => {
+let mut v_57: Tstd_Tuple2_b04ef307;
+v_57 = __f0;
+r_58 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_57)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_124 = r_58;
+} else {
+let mut t_59: Big;
+let mut t_60: u8;
+let mut r_62: u8;
+let mut r_123: Tstd_Result_59df9e99;
+t_59 = Big::S(48i64);
+t_60 = __nm_ble(t_59, x_6.clone());
+if (t_60) != 0 {
+let mut t_61: Big;
+t_61 = Big::S(57i64);
+r_62 = __nm_ble(x_6.clone(), t_61);
+} else {
+r_62 = 0u8;
+}
+if (r_62) != 0 {
+let mut t_63: Tstd_Result_4103ea99;
+let mut r_68: Tstd_Result_59df9e99;
+t_63 = k_std_json_integer_5cfbbba8_u(a0, x_0.clone(), 1u8, x_0.clone());
+{ let __nm_s = t_63;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_4103ea99::C0(__f0) => {
+let mut v_64: Tstd_Tuple2_b83886f3;
+let mut t_65: Tstd_json_Value;
+let mut t_66: Tstd_Tuple2_76d92a13;
+v_64 = __f0;
+t_65 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C2(v_64.f_0)) };
+t_66 = Tstd_Tuple2_76d92a13 { f_0: t_65, f_1: v_64.f_1 };
+r_68 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_66)) };
+}
+__nm_Tstd_Result_4103ea99::C1(__f0) => {
+let mut v_67: Tstd_Tuple2_b04ef307;
+v_67 = __f0;
+r_68 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_67)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_123 = r_68;
+} else {
+let mut t_69: Big;
+let mut t_70: u8;
+let mut r_122: Tstd_Result_59df9e99;
+t_69 = Big::S(34i64);
+t_70 = __nm_beq(x_6.clone(), t_69);
+if (t_70) != 0 {
+let mut t_71: Big;
+let mut t_72: Big;
+let mut t_73: Tstd_Result_dcd1f413;
+let mut r_78: Tstd_Result_59df9e99;
+t_71 = Big::S(1i64);
+t_72 = __nm_badd(x_0, t_71);
+t_73 = k_std_json_string_e1a1e89c_u(a0, t_72, __nm_t3776096e9733584b());
+{ let __nm_s = t_73;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_dcd1f413::C0(__f0) => {
-let mut v_78: Tstd_Tuple2_4b9ecb9a;
-let mut t_79: Tstd_json_Value;
-let mut t_80: Tstd_Tuple2_76d92a13;
-v_78 = __f0;
-t_79 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C3(v_78.f_0)) };
-t_80 = Tstd_Tuple2_76d92a13 { f_0: t_79, f_1: v_78.f_1 };
-r_82 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_80)) };
+let mut v_74: Tstd_Tuple2_4b9ecb9a;
+let mut t_75: Tstd_json_Value;
+let mut t_76: Tstd_Tuple2_76d92a13;
+v_74 = __f0;
+t_75 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C3(v_74.f_0)) };
+t_76 = Tstd_Tuple2_76d92a13 { f_0: t_75, f_1: v_74.f_1 };
+r_78 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_76)) };
 }
 __nm_Tstd_Result_dcd1f413::C1(__f0) => {
-let mut v_81: Tstd_Tuple2_b04ef307;
-v_81 = __f0;
-r_82 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_81)) };
+let mut v_77: Tstd_Tuple2_b04ef307;
+v_77 = __f0;
+r_78 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_77)) };
 }
 _ => {
 __nm_trap();
 }
 }
 }
-r_126 = r_82;
+r_122 = r_78;
 } else {
-let mut t_83: Big;
-let mut t_84: u8;
-let mut r_125: Tstd_Result_59df9e99;
-t_83 = Big::S(91i64);
-t_84 = __nm_beq(x_6.clone(), t_83);
-if (t_84) != 0 {
-let mut t_85: Big;
-let mut t_86: u8;
-let mut r_99: Tstd_Result_59df9e99;
-t_85 = Big::S(1i64);
-t_86 = __nm_beq(a2.clone(), t_85);
-if (t_86) != 0 {
-let mut t_87: Tstd_json_ErrorCode;
-let mut t_88: Big;
-let mut x_89: Big;
+let mut t_79: Big;
+let mut t_80: u8;
+let mut r_121: Tstd_Result_59df9e99;
+t_79 = Big::S(91i64);
+t_80 = __nm_beq(x_6.clone(), t_79);
+if (t_80) != 0 {
+let mut t_81: Big;
+let mut t_82: u8;
+let mut r_95: Tstd_Result_59df9e99;
+t_81 = Big::S(1i64);
+t_82 = __nm_beq(a2.clone(), t_81);
+if (t_82) != 0 {
+let mut t_83: Tstd_json_ErrorCode;
+let mut t_84: Big;
+let mut x_85: Big;
+let mut t_86: Big;
+let mut t_87: u8;
+let mut r_88: Big;
+let mut t_89: Tstd_Tuple2_b04ef307;
+t_83 = __nm_c7a593234897aca68();
+t_84 = Big::S(1i64);
+x_85 = __nm_badd(x_0, t_84);
+t_86 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_87 = __nm_blt(t_86, x_85.clone());
+if (t_87) != 0 {
+r_88 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_88 = x_85;
+}
+t_89 = Tstd_Tuple2_b04ef307 { f_0: t_83, f_1: r_88 };
+r_95 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_89)) };
+} else {
 let mut t_90: Big;
-let mut t_91: u8;
-let mut r_92: Big;
-let mut t_93: Tstd_Tuple2_b04ef307;
-t_87 = k_std_json_value_4256ee87_u_k5edae835();
-t_88 = Big::S(1i64);
-x_89 = __nm_badd(x_0, t_88);
-t_90 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_91 = __nm_blt(t_90, x_89.clone());
-if (t_91) != 0 {
-r_92 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_92 = x_89;
+let mut t_91: Big;
+let mut t_92: Big;
+let mut t_93: Big;
+let mut t_94: Arc<Vec<Tstd_json_Value>>;
+t_90 = Big::S(1i64);
+t_91 = __nm_badd(x_0, t_90);
+t_92 = Big::S(1i64);
+t_93 = __nm_bsub(a2, t_92);
+t_94 = k_std_json_value_4256ee87_u_k15f418c1();
+r_95 = k_std_json_array_439c3237_u(a0, t_91, t_93, 1u8, t_94);
 }
-t_93 = Tstd_Tuple2_b04ef307 { f_0: t_87, f_1: r_92 };
-r_99 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_93)) };
+r_121 = r_95;
 } else {
-let mut t_94: Big;
-let mut t_95: Big;
 let mut t_96: Big;
-let mut t_97: Big;
-let mut t_98: Arc<Vec<Tstd_json_Value>>;
-t_94 = Big::S(1i64);
-t_95 = __nm_badd(x_0, t_94);
-t_96 = Big::S(1i64);
-t_97 = __nm_bsub(a2, t_96);
-t_98 = k_std_json_value_4256ee87_u_k15f418c1();
-r_99 = k_std_json_array_439c3237_u(a0, t_95, t_97, 1u8, t_98);
-}
-r_125 = r_99;
+let mut t_97: u8;
+let mut r_120: Tstd_Result_59df9e99;
+t_96 = Big::S(123i64);
+t_97 = __nm_beq(x_6, t_96);
+if (t_97) != 0 {
+let mut t_98: Big;
+let mut t_99: u8;
+let mut r_112: Tstd_Result_59df9e99;
+t_98 = Big::S(1i64);
+t_99 = __nm_beq(a2.clone(), t_98);
+if (t_99) != 0 {
+let mut t_100: Tstd_json_ErrorCode;
+let mut t_101: Big;
+let mut x_102: Big;
+let mut t_103: Big;
+let mut t_104: u8;
+let mut r_105: Big;
+let mut t_106: Tstd_Tuple2_b04ef307;
+t_100 = __nm_c7a593234897aca68();
+t_101 = Big::S(1i64);
+x_102 = __nm_badd(x_0, t_101);
+t_103 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_104 = __nm_blt(t_103, x_102.clone());
+if (t_104) != 0 {
+r_105 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
 } else {
-let mut t_100: Big;
-let mut t_101: u8;
-let mut r_124: Tstd_Result_59df9e99;
-t_100 = Big::S(123i64);
-t_101 = __nm_beq(x_6, t_100);
-if (t_101) != 0 {
-let mut t_102: Big;
-let mut t_103: u8;
-let mut r_116: Tstd_Result_59df9e99;
-t_102 = Big::S(1i64);
-t_103 = __nm_beq(a2.clone(), t_102);
-if (t_103) != 0 {
-let mut t_104: Tstd_json_ErrorCode;
-let mut t_105: Big;
-let mut x_106: Big;
+r_105 = x_102;
+}
+t_106 = Tstd_Tuple2_b04ef307 { f_0: t_100, f_1: r_105 };
+r_112 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_106)) };
+} else {
 let mut t_107: Big;
-let mut t_108: u8;
-let mut r_109: Big;
-let mut t_110: Tstd_Tuple2_b04ef307;
-t_104 = k_std_json_value_4256ee87_u_k5edae835();
-t_105 = Big::S(1i64);
-x_106 = __nm_badd(x_0, t_105);
-t_107 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_108 = __nm_blt(t_107, x_106.clone());
-if (t_108) != 0 {
-r_109 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_109 = x_106;
+let mut t_108: Big;
+let mut t_109: Big;
+let mut t_110: Big;
+let mut t_111: Tstd_Map_17adf611;
+t_107 = Big::S(1i64);
+t_108 = __nm_badd(x_0, t_107);
+t_109 = Big::S(1i64);
+t_110 = __nm_bsub(a2, t_109);
+t_111 = k_std_map_empty_2fbc6047();
+r_112 = k_std_json_object_8e93915b_u(a0, t_108, t_110, 1u8, t_111);
 }
-t_110 = Tstd_Tuple2_b04ef307 { f_0: t_104, f_1: r_109 };
-r_116 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_110)) };
+r_120 = r_112;
 } else {
-let mut t_111: Big;
-let mut t_112: Big;
-let mut t_113: Big;
+let mut t_113: Tstd_json_ErrorCode;
 let mut t_114: Big;
-let mut t_115: Tstd_Map_17adf611;
-t_111 = Big::S(1i64);
-t_112 = __nm_badd(x_0, t_111);
-t_113 = Big::S(1i64);
-t_114 = __nm_bsub(a2, t_113);
-t_115 = k_std_map_empty_2fbc6047();
-r_116 = k_std_json_object_8e93915b_u(a0, t_112, t_114, 1u8, t_115);
-}
-r_124 = r_116;
+let mut x_115: Big;
+let mut t_116: Big;
+let mut t_117: u8;
+let mut r_118: Big;
+let mut t_119: Tstd_Tuple2_b04ef307;
+t_113 = __nm_cbaff5c86f8685faa();
+t_114 = Big::S(1i64);
+x_115 = __nm_badd(x_0, t_114);
+t_116 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_117 = __nm_blt(t_116, x_115.clone());
+if (t_117) != 0 {
+r_118 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
 } else {
-let mut t_117: Tstd_json_ErrorCode;
-let mut t_118: Big;
-let mut x_119: Big;
-let mut t_120: Big;
-let mut t_121: u8;
-let mut r_122: Big;
-let mut t_123: Tstd_Tuple2_b04ef307;
-t_117 = k_std_json_value_4256ee87_u_k76690ba7();
-t_118 = Big::S(1i64);
-x_119 = __nm_badd(x_0, t_118);
-t_120 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_121 = __nm_blt(t_120, x_119.clone());
-if (t_121) != 0 {
-r_122 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_122 = x_119;
+r_118 = x_115;
 }
-t_123 = Tstd_Tuple2_b04ef307 { f_0: t_117, f_1: r_122 };
-r_124 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_123)) };
+t_119 = Tstd_Tuple2_b04ef307 { f_0: t_113, f_1: r_118 };
+r_120 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_119)) };
+}
+r_121 = r_120;
+}
+r_122 = r_121;
+}
+r_123 = r_122;
+}
+r_124 = r_123;
 }
 r_125 = r_124;
 }
 r_126 = r_125;
-}
-r_127 = r_126;
-}
-r_128 = r_127;
-}
-r_129 = r_128;
-}
-r_130 = r_129;
-return r_130;
+return r_126;
 }
 
 fn k_std_map_empty_2fbc6047__nm_init() -> Tstd_Map_17adf611 {
 return k_std_map_empty_2fbc6047_k4f44f951();
 }
 
-pub fn k_std_map_empty_2fbc6047() -> Tstd_Map_17adf611 { __nm_konst(15152013123044854173u64, "k_std_map_empty_2fbc6047", k_std_map_empty_2fbc6047__nm_init) }
+pub fn k_std_map_empty_2fbc6047() -> Tstd_Map_17adf611 { __NM_KS.with(|k| __nm_kget(&k.k_std_map_empty_2fbc6047, k_std_map_empty_2fbc6047__nm_init)) }
 
 fn k_std_map_empty_2fbc6047_k4f44f951__nm_init() -> Tstd_Map_17adf611 {
 let mut t_0: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
@@ -5235,7 +4773,7 @@ t_0 = Arc::new(Vec::<Tstd_Tuple2_1fa7a4d5>::new());
 return Tstd_Map_17adf611 { f_0: t_0 };
 }
 
-pub fn k_std_map_empty_2fbc6047_k4f44f951() -> Tstd_Map_17adf611 { __nm_konst(5235108817645178127u64, "k_std_map_empty_2fbc6047_k4f44f951", k_std_map_empty_2fbc6047_k4f44f951__nm_init) }
+pub fn k_std_map_empty_2fbc6047_k4f44f951() -> Tstd_Map_17adf611 { __NM_KS.with(|k| __nm_kget(&k.k_std_map_empty_2fbc6047_k4f44f951, k_std_map_empty_2fbc6047_k4f44f951__nm_init)) }
 
 pub fn k_std_map_entries_aac2429e(mut a0: Tstd_Map_17adf611) -> Arc<Vec<Tstd_Tuple2_1fa7a4d5>> {
 return a0.f_0;
@@ -5257,7 +4795,7 @@ let mut t_5: Big;
 t_4 = Tstd_Tuple2_1fa7a4d5 { f_0: a2, f_1: a3 };
 t_5 = __nm_bofu((((x_0.len() as u64)) as u128));
 if (((__nm_blt(x_1.clone(), Big::S(0i64))) | (__nm_ble(t_5, x_1.clone())))) != 0 {
-__nm_fail("std.map.insert", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.map.insert", &*{"array: out of bounds"});
 } else {
 }
 r_10 = { let mut __t = x_0; let __i = __nm_ix(((__nm_btos(x_1)) as u64)); let __v = t_4; __nm_set("std.map.insert", &mut __t, __i, __v); __t };
@@ -5282,4 +4820,154 @@ t_0 = { (Arc::new(move |_a0: Tstd_Tuple2_1fa7a4d5| -> Arc<String> { k_std_fst_73
 t_1 = k_std_map_entries_aac2429e(a1);
 return k_std_array_bsearch_e0338539_u(a0, t_0, t_1, a2);
 }
+
+struct __nm_Ks {
+__nm_c23728d1f859addf8: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_c43af068ab898bc04: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_c4d111b58f5ab9595: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_c59b4b2364c3fdc80: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_c60eabf53c4a93ab6: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_c6cdc6131b60345be: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_c7a593234897aca68: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_c7f841ad2cfbebba1: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_c9684d1aba36630e9: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_c96df29435da38b5c: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_ca86123be6381f630: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_caa8078a8f0fd5e44: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_cabba69033957adc0: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_cb0a847acb6dd12de: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_cb54c1fa0bab6a21c: std::cell::RefCell<Option<Tstd_json_Value>>,
+__nm_cbaff5c86f8685faa: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_cc31bf1943759c4da: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_cdadc43d2f3b5b5ad: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_cebbaee30ecad58ee: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_cfcad767c158e8c3c: std::cell::RefCell<Option<Tstd_json_ErrorCode>>,
+__nm_t1a39ba153fd75148: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t23a775d270a417e0: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t2a3c50f1283c1af4: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t33dcc8090b93e104: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t3776096e9733584b: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t672afe1f5f7a22b5: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t7101e7c36bcad8b7: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t749d41367419f8d7: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t77413b11a83af426: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t785a4679bd3ee5c7: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t84c27c0ebf27db97: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t89303748faa130d0: std::cell::RefCell<Option<Arc<String>>>,
+__nm_t8dc61501418c41b6: std::cell::RefCell<Option<Arc<String>>>,
+__nm_ta004ff5f7ed95b27: std::cell::RefCell<Option<Arc<String>>>,
+__nm_ta5cce011a1c8ae2d: std::cell::RefCell<Option<Arc<String>>>,
+__nm_taadee73a5bc7a6cf: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tb07e4c7dbbfa34f7: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tcd0eded86efa026e: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tced8d31ae66a93a0: std::cell::RefCell<Option<Arc<String>>>,
+__nm_td1fc8404474fbf42: std::cell::RefCell<Option<Arc<String>>>,
+__nm_td3105300a1d8d5b4: std::cell::RefCell<Option<Arc<String>>>,
+__nm_td3f2b152ec6b899f: std::cell::RefCell<Option<Arc<String>>>,
+__nm_td9381c351c7fb513: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tecf60101666676a6: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tf8e20696afb9a86d: std::cell::RefCell<Option<Arc<String>>>,
+k_std_json_decimal_go_f107a97b_u_kcfa05336: std::cell::RefCell<Option<Big>>,
+k_std_json_int_digits_463d7237_u_k39e6b428: std::cell::RefCell<Option<Big>>,
+k_std_json_number_eec4f347_u_k75ba7a65: std::cell::RefCell<Option<Big>>,
+k_std_json_pow10_70f40ad6: std::cell::RefCell<Option<Arc<Vec<f64>>>>,
+k_std_json_pow10_70f40ad6_k6c5cf859: std::cell::RefCell<Option<Arc<Vec<f64>>>>,
+k_std_json_unicode_5a604cfa_u_ke374bd78: std::cell::RefCell<Option<Arc<Vec<Big>>>>,
+k_std_json_value_4256ee87_u_k15f418c1: std::cell::RefCell<Option<Arc<Vec<Tstd_json_Value>>>>,
+k_std_json_value_4256ee87_u_k54c40ec2: std::cell::RefCell<Option<Tstd_json_Value>>,
+k_std_json_value_4256ee87_u_k754b1abe: std::cell::RefCell<Option<Tstd_json_Value>>,
+k_std_map_empty_2fbc6047: std::cell::RefCell<Option<Tstd_Map_17adf611>>,
+k_std_map_empty_2fbc6047_k4f44f951: std::cell::RefCell<Option<Tstd_Map_17adf611>>,
+}
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c23728d1f859addf8: std::cell::RefCell::new(None), __nm_c43af068ab898bc04: std::cell::RefCell::new(None), __nm_c4d111b58f5ab9595: std::cell::RefCell::new(None), __nm_c59b4b2364c3fdc80: std::cell::RefCell::new(None), __nm_c60eabf53c4a93ab6: std::cell::RefCell::new(None), __nm_c6cdc6131b60345be: std::cell::RefCell::new(None), __nm_c7a593234897aca68: std::cell::RefCell::new(None), __nm_c7f841ad2cfbebba1: std::cell::RefCell::new(None), __nm_c9684d1aba36630e9: std::cell::RefCell::new(None), __nm_c96df29435da38b5c: std::cell::RefCell::new(None), __nm_ca86123be6381f630: std::cell::RefCell::new(None), __nm_caa8078a8f0fd5e44: std::cell::RefCell::new(None), __nm_cabba69033957adc0: std::cell::RefCell::new(None), __nm_cb0a847acb6dd12de: std::cell::RefCell::new(None), __nm_cb54c1fa0bab6a21c: std::cell::RefCell::new(None), __nm_cbaff5c86f8685faa: std::cell::RefCell::new(None), __nm_cc31bf1943759c4da: std::cell::RefCell::new(None), __nm_cdadc43d2f3b5b5ad: std::cell::RefCell::new(None), __nm_cebbaee30ecad58ee: std::cell::RefCell::new(None), __nm_cfcad767c158e8c3c: std::cell::RefCell::new(None), __nm_t1a39ba153fd75148: std::cell::RefCell::new(None), __nm_t23a775d270a417e0: std::cell::RefCell::new(None), __nm_t2a3c50f1283c1af4: std::cell::RefCell::new(None), __nm_t33dcc8090b93e104: std::cell::RefCell::new(None), __nm_t3776096e9733584b: std::cell::RefCell::new(None), __nm_t672afe1f5f7a22b5: std::cell::RefCell::new(None), __nm_t7101e7c36bcad8b7: std::cell::RefCell::new(None), __nm_t749d41367419f8d7: std::cell::RefCell::new(None), __nm_t77413b11a83af426: std::cell::RefCell::new(None), __nm_t785a4679bd3ee5c7: std::cell::RefCell::new(None), __nm_t84c27c0ebf27db97: std::cell::RefCell::new(None), __nm_t89303748faa130d0: std::cell::RefCell::new(None), __nm_t8dc61501418c41b6: std::cell::RefCell::new(None), __nm_ta004ff5f7ed95b27: std::cell::RefCell::new(None), __nm_ta5cce011a1c8ae2d: std::cell::RefCell::new(None), __nm_taadee73a5bc7a6cf: std::cell::RefCell::new(None), __nm_tb07e4c7dbbfa34f7: std::cell::RefCell::new(None), __nm_tcd0eded86efa026e: std::cell::RefCell::new(None), __nm_tced8d31ae66a93a0: std::cell::RefCell::new(None), __nm_td1fc8404474fbf42: std::cell::RefCell::new(None), __nm_td3105300a1d8d5b4: std::cell::RefCell::new(None), __nm_td3f2b152ec6b899f: std::cell::RefCell::new(None), __nm_td9381c351c7fb513: std::cell::RefCell::new(None), __nm_tecf60101666676a6: std::cell::RefCell::new(None), __nm_tf8e20696afb9a86d: std::cell::RefCell::new(None), k_std_json_decimal_go_f107a97b_u_kcfa05336: std::cell::RefCell::new(None), k_std_json_int_digits_463d7237_u_k39e6b428: std::cell::RefCell::new(None), k_std_json_number_eec4f347_u_k75ba7a65: std::cell::RefCell::new(None), k_std_json_pow10_70f40ad6: std::cell::RefCell::new(None), k_std_json_pow10_70f40ad6_k6c5cf859: std::cell::RefCell::new(None), k_std_json_unicode_5a604cfa_u_ke374bd78: std::cell::RefCell::new(None), k_std_json_value_4256ee87_u_k15f418c1: std::cell::RefCell::new(None), k_std_json_value_4256ee87_u_k54c40ec2: std::cell::RefCell::new(None), k_std_json_value_4256ee87_u_k754b1abe: std::cell::RefCell::new(None), k_std_map_empty_2fbc6047: std::cell::RefCell::new(None), k_std_map_empty_2fbc6047_k4f44f951: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_c23728d1f859addf8() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c23728d1f859addf8, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C16) })) }
+#[inline]
+fn __nm_c43af068ab898bc04() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c43af068ab898bc04, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C5) })) }
+#[inline]
+fn __nm_c4d111b58f5ab9595() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c4d111b58f5ab9595, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C14) })) }
+#[inline]
+fn __nm_c59b4b2364c3fdc80() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c59b4b2364c3fdc80, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C12) })) }
+#[inline]
+fn __nm_c60eabf53c4a93ab6() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c60eabf53c4a93ab6, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) })) }
+#[inline]
+fn __nm_c6cdc6131b60345be() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c6cdc6131b60345be, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C6) })) }
+#[inline]
+fn __nm_c7a593234897aca68() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c7a593234897aca68, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C18) })) }
+#[inline]
+fn __nm_c7f841ad2cfbebba1() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c7f841ad2cfbebba1, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C9) })) }
+#[inline]
+fn __nm_c9684d1aba36630e9() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c9684d1aba36630e9, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C15) })) }
+#[inline]
+fn __nm_c96df29435da38b5c() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_c96df29435da38b5c, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C11) })) }
+#[inline]
+fn __nm_ca86123be6381f630() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_ca86123be6381f630, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C0) })) }
+#[inline]
+fn __nm_caa8078a8f0fd5e44() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_caa8078a8f0fd5e44, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C13) })) }
+#[inline]
+fn __nm_cabba69033957adc0() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_cabba69033957adc0, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C7) })) }
+#[inline]
+fn __nm_cb0a847acb6dd12de() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_cb0a847acb6dd12de, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C1) })) }
+#[inline]
+fn __nm_cb54c1fa0bab6a21c() -> Tstd_json_Value { __NM_KS.with(|k| __nm_kget(&k.__nm_cb54c1fa0bab6a21c, || Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C0) })) }
+#[inline]
+fn __nm_cbaff5c86f8685faa() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_cbaff5c86f8685faa, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C8) })) }
+#[inline]
+fn __nm_cc31bf1943759c4da() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_cc31bf1943759c4da, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C17) })) }
+#[inline]
+fn __nm_cdadc43d2f3b5b5ad() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_cdadc43d2f3b5b5ad, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C2) })) }
+#[inline]
+fn __nm_cebbaee30ecad58ee() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_cebbaee30ecad58ee, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C10) })) }
+#[inline]
+fn __nm_cfcad767c158e8c3c() -> Tstd_json_ErrorCode { __NM_KS.with(|k| __nm_kget(&k.__nm_cfcad767c158e8c3c, || Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C4) })) }
+#[inline]
+fn __nm_t1a39ba153fd75148() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t1a39ba153fd75148, || Arc::new(String::from("EOF while parsing a value")))) }
+#[inline]
+fn __nm_t23a775d270a417e0() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t23a775d270a417e0, || Arc::new(String::from("trailing comma")))) }
+#[inline]
+fn __nm_t2a3c50f1283c1af4() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t2a3c50f1283c1af4, || Arc::new(String::from("expected `,` or `]`")))) }
+#[inline]
+fn __nm_t33dcc8090b93e104() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t33dcc8090b93e104, || Arc::new(String::from("expected `,` or `}`")))) }
+#[inline]
+fn __nm_t3776096e9733584b() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t3776096e9733584b, || Arc::new(String::from("")))) }
+#[inline]
+fn __nm_t672afe1f5f7a22b5() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t672afe1f5f7a22b5, || Arc::new(String::from("EOF while parsing a list")))) }
+#[inline]
+fn __nm_t7101e7c36bcad8b7() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t7101e7c36bcad8b7, || Arc::new(String::from("expected value")))) }
+#[inline]
+fn __nm_t749d41367419f8d7() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t749d41367419f8d7, || Arc::new(String::from("EOF while parsing a string")))) }
+#[inline]
+fn __nm_t77413b11a83af426() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t77413b11a83af426, || Arc::new(String::from("null")))) }
+#[inline]
+fn __nm_t785a4679bd3ee5c7() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t785a4679bd3ee5c7, || Arc::new(String::from("invalid number")))) }
+#[inline]
+fn __nm_t84c27c0ebf27db97() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t84c27c0ebf27db97, || Arc::new(String::from("recursion limit exceeded")))) }
+#[inline]
+fn __nm_t89303748faa130d0() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t89303748faa130d0, || Arc::new(String::from("ull")))) }
+#[inline]
+fn __nm_t8dc61501418c41b6() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t8dc61501418c41b6, || Arc::new(String::from("key must be a string")))) }
+#[inline]
+fn __nm_ta004ff5f7ed95b27() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_ta004ff5f7ed95b27, || Arc::new(String::from("number out of range")))) }
+#[inline]
+fn __nm_ta5cce011a1c8ae2d() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_ta5cce011a1c8ae2d, || Arc::new(String::from("EOF while parsing an object")))) }
+#[inline]
+fn __nm_taadee73a5bc7a6cf() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_taadee73a5bc7a6cf, || Arc::new(String::from("lone leading surrogate in hex escape")))) }
+#[inline]
+fn __nm_tb07e4c7dbbfa34f7() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tb07e4c7dbbfa34f7, || Arc::new(String::from("alse")))) }
+#[inline]
+fn __nm_tcd0eded86efa026e() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tcd0eded86efa026e, || Arc::new(String::from("expected `:`")))) }
+#[inline]
+fn __nm_tced8d31ae66a93a0() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tced8d31ae66a93a0, || Arc::new(String::from("trailing characters")))) }
+#[inline]
+fn __nm_td1fc8404474fbf42() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_td1fc8404474fbf42, || Arc::new(String::from("invalid escape")))) }
+#[inline]
+fn __nm_td3105300a1d8d5b4() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_td3105300a1d8d5b4, || Arc::new(String::from("expected ident")))) }
+#[inline]
+fn __nm_td3f2b152ec6b899f() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_td3f2b152ec6b899f, || Arc::new(String::from("rue")))) }
+#[inline]
+fn __nm_td9381c351c7fb513() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_td9381c351c7fb513, || Arc::new(String::from("unexpected end of hex escape")))) }
+#[inline]
+fn __nm_tecf60101666676a6() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tecf60101666676a6, || Arc::new(String::from("control character (\\u0000-\\u001F) found while parsing a string")))) }
+#[inline]
+fn __nm_tf8e20696afb9a86d() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tf8e20696afb9a86d, || Arc::new(String::from(" column ")))) }
 

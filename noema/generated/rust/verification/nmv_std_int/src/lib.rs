@@ -39,7 +39,7 @@ return r_3;
 
 pub fn k_std_int_div_euclid_e279a2e8_u(mut a0: Big, mut a1: Big) -> Big {
 if (__nm_beq(a1.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.div_euclid", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.int.div_euclid", &*{"division by zero"});
 } else {
 }
 return __nm_bediv(a0, a1);
@@ -127,13 +127,13 @@ let mut tcp_a1: Big;
 let mut tcp_a2: Big;
 t_2 = Big::S(2i64);
 if (__nm_beq(t_2.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.pow_go", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.int.pow_go", &*{"division by zero"});
 } else {
 }
 t_3 = __nm_bediv(a0.clone(), t_2);
 t_4 = Big::S(2i64);
 if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.pow_go", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.int.pow_go", &*{"division by zero"});
 } else {
 }
 t_5 = __nm_bemod(a0, t_4);
@@ -159,7 +159,7 @@ return r_10;
 
 pub fn k_std_int_rem_euclid_cb15806e_u(mut a0: Big, mut a1: Big) -> Big {
 if (__nm_beq(a1.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.int.rem_euclid", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.int.rem_euclid", &*{"division by zero"});
 } else {
 }
 return __nm_bemod(a0, a1);

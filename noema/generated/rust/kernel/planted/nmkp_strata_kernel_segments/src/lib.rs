@@ -4,12 +4,13 @@ use std::sync::Arc;
 use nmkp_rt::*;
 
 pub fn k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8(mut a0: u8) -> Arc<String> {
-return k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8_k0744676b();
+return __nm_tae585d326d10e59e();
 }
 
-fn k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8_k0744676b__nm_init() -> Arc<String> {
-return Arc::new(String::from("segments-define"));
+struct __nm_Ks {
+__nm_tae585d326d10e59e: std::cell::RefCell<Option<Arc<String>>>,
 }
-
-pub fn k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8_k0744676b() -> Arc<String> { __nm_konst(1834742089638710807u64, "k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8_k0744676b", k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8_k0744676b__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_tae585d326d10e59e: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_tae585d326d10e59e() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tae585d326d10e59e, || Arc::new(String::from("segments-define")))) }
 

@@ -11,6 +11,15 @@ path = "src/lib.rs"
 [dependencies]
 nms_rt = { path = "../nms_rt" }
 nms_std = { path = "../nms_std" }
+nms_std_array = { path = "../nms_std_array" }
+nms_std_char_cyc_1 = { path = "../nms_std_char_cyc_1" }
+nms_std_char_cyc_2 = { path = "../nms_std_char_cyc_2" }
+nms_std_char_cyc_3 = { path = "../nms_std_char_cyc_3" }
+nms_std_char_cyc_4 = { path = "../nms_std_char_cyc_4" }
+nms_std_cmp = { path = "../nms_std_cmp" }
+nms_std_eq = { path = "../nms_std_eq" }
+nms_std_set = { path = "../nms_std_set" }
+nms_std_utf8 = { path = "../nms_std_utf8" }
 nms_strata_kernel_automation = { path = "../nms_strata_kernel_automation" }
 nms_strata_kernel_debug_cyc = { path = "../nms_strata_kernel_debug_cyc" }
 nms_strata_kernel_expr_cyc = { path = "../nms_strata_kernel_expr_cyc" }

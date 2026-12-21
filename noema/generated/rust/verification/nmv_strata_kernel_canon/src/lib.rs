@@ -4,7 +4,9 @@ use std::sync::Arc;
 use nmv_rt::*;
 use nmv_std::*;
 use nmv_std_array::*;
-use nmv_std_char_cyc::*;
+use nmv_std_char_cyc_1::*;
+use nmv_std_char_cyc_2::*;
+use nmv_std_char_cyc_3::*;
 use nmv_std_cmp::*;
 use nmv_std_crypto::*;
 use nmv_std_eq::*;
@@ -18,16 +20,8 @@ use nmv_strata_kernel_model::*;
 use nmv_strata_types_1::*;
 
 pub fn k_strata_kernel_canon_canonical_json_57023ca2(mut a0: Tstrata_types_Json) -> Arc<String> {
-let mut t_0: Arc<String>;
-t_0 = k_strata_kernel_canon_canonical_json_57023ca2_k929c3a3f();
-return k_strata_kernel_canon_write_canonical_25f49973_u(a0, t_0);
+return k_strata_kernel_canon_write_canonical_25f49973_u(a0, __nm_t3776096e9733584b());
 }
-
-fn k_strata_kernel_canon_canonical_json_57023ca2_k929c3a3f__nm_init() -> Arc<String> {
-return Arc::new(String::new());
-}
-
-pub fn k_strata_kernel_canon_canonical_json_57023ca2_k929c3a3f() -> Arc<String> { __nm_konst(11443500945612674051u64, "k_strata_kernel_canon_canonical_json_57023ca2_k929c3a3f", k_strata_kernel_canon_canonical_json_57023ca2_k929c3a3f__nm_init) }
 
 pub fn k_strata_kernel_canon_hash_bytes_fa5251c7(mut a0: Arc<Vec<u8>>) -> Arc<String> {
 return k_std_crypto_sha256_hex_cef905c1(a0);
@@ -42,135 +36,94 @@ return k_strata_kernel_canon_hash_bytes_fa5251c7(t_1);
 }
 
 pub fn k_strata_kernel_canon_write_canonical_25f49973_u(mut a0: Tstrata_types_Json, mut a1: Arc<String>) -> Arc<String> {
-let mut r_26: Arc<String>;
+let mut r_20: Arc<String>;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Json::C0 => {
-let mut t_0: Arc<String>;
-t_0 = k_strata_kernel_canon_write_canonical_25f49973_u_kcfef0556();
-r_26 = __nm_cat(a1, &*{t_0});
+r_20 = __nm_cat(a1, &*{"null"});
 }
 __nm_Tstrata_types_Json::C1(__f0) => {
-let mut v_1: u8;
-let mut r_4: Arc<String>;
-v_1 = __f0;
-if (v_1) != 0 {
-let mut t_2: Arc<String>;
-t_2 = k_strata_kernel_canon_write_canonical_25f49973_u_k9a5e09b3();
-r_4 = __nm_cat(a1, &*{t_2});
+let mut v_0: u8;
+let mut r_1: Arc<String>;
+v_0 = __f0;
+if (v_0) != 0 {
+r_1 = __nm_cat(a1, &*{"true"});
 } else {
-let mut t_3: Arc<String>;
-t_3 = k_strata_kernel_canon_write_canonical_25f49973_u_ka490c179();
-r_4 = __nm_cat(a1, &*{t_3});
+r_1 = __nm_cat(a1, &*{"false"});
 }
-r_26 = r_4;
+r_20 = r_1;
 }
 __nm_Tstrata_types_Json::C2(__f0) => {
-let mut v_5: Arc<String>;
-v_5 = __f0;
-r_26 = __nm_cat(a1, &*{v_5});
+let mut v_2: Arc<String>;
+v_2 = __f0;
+r_20 = __nm_cat(a1, &*{v_2});
 }
 __nm_Tstrata_types_Json::C3(__f0) => {
-let mut v_6: Arc<String>;
-let mut t_7: Tstrata_types_Json;
-let mut t_8: Arc<String>;
-v_6 = __f0;
-t_7 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(v_6)) };
-t_8 = k_strata_kernel_json_text_9f83c7e0(t_7);
-r_26 = __nm_cat(a1, &*{t_8});
+let mut v_3: Arc<String>;
+let mut t_4: Tstrata_types_Json;
+let mut t_5: Arc<String>;
+v_3 = __f0;
+t_4 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(v_3)) };
+t_5 = k_strata_kernel_json_text_9f83c7e0(t_4);
+r_20 = __nm_cat(a1, &*{t_5});
 }
 __nm_Tstrata_types_Json::C4(__f0) => {
-let mut v_9: Arc<Vec<Tstrata_types_Json>>;
-let mut t_10: Arc<String>;
-let mut t_11: Arc<String>;
-let mut t_12: Tstd_Tuple2_df812b3d;
-let mut t_13: Tstd_Tuple2_df812b3d;
-let mut t_15: u64;
-let mut t_16: u64;
-let mut x_21: Tstd_Tuple2_df812b3d;
-let mut t_22: Arc<String>;
-v_9 = __f0;
-t_10 = k_strata_kernel_canon_write_canonical_25f49973_u_kee46345e();
-t_11 = __nm_cat(a1, &*{t_10});
-t_12 = Tstd_Tuple2_df812b3d { f_0: t_11, f_1: 1u8 };
-t_13 = t_12;
-t_15 = 0u64;
-t_16 = (v_9.len() as u64);
-'l_L_17: loop {
+let mut v_6: Arc<Vec<Tstrata_types_Json>>;
+let mut t_7: Arc<String>;
+let mut t_8: Tstd_Tuple2_df812b3d;
+let mut t_9: Tstd_Tuple2_df812b3d;
+let mut t_11: u64;
+let mut t_12: u64;
+let mut x_16: Tstd_Tuple2_df812b3d;
+v_6 = __f0;
+t_7 = __nm_cat(a1, &*{"["});
+t_8 = Tstd_Tuple2_df812b3d { f_0: t_7, f_1: 1u8 };
+t_9 = t_8;
+t_11 = 0u64;
+t_12 = (v_6.len() as u64);
+'l_L_13: loop {
 __nm_tick("strata.kernel.canon.write_canonical");
-let mut t_14: Tstrata_types_Json;
-let mut r_19: Arc<String>;
-let mut t_20: Arc<String>;
-if ((((t_15) >= (t_16)) as u8)) != 0 {
-break 'l_L_17;
+let mut t_10: Tstrata_types_Json;
+let mut r_14: Arc<String>;
+let mut t_15: Arc<String>;
+if ((((t_11) >= (t_12)) as u8)) != 0 {
+break 'l_L_13;
 } else {
 }
-t_14 = v_9[__nm_ix(t_15)].clone();
-if (t_13.f_1) != 0 {
-r_19 = t_13.f_0;
+t_10 = v_6[__nm_ix(t_11)].clone();
+if (t_9.f_1) != 0 {
+r_14 = t_9.f_0;
 } else {
-let mut t_18: Arc<String>;
-t_18 = k_strata_kernel_canon_write_canonical_25f49973_u_k279181ac();
-r_19 = __nm_cat(t_13.f_0, &*{t_18});
+r_14 = __nm_cat(t_9.f_0, &*{","});
 }
-t_20 = k_strata_kernel_canon_write_canonical_25f49973_u(t_14, r_19);
-t_13 = Tstd_Tuple2_df812b3d { f_0: t_20, f_1: 0u8 };
-t_15 = (t_15).wrapping_add(1u64);
+t_15 = k_strata_kernel_canon_write_canonical_25f49973_u(t_10, r_14);
+t_9 = Tstd_Tuple2_df812b3d { f_0: t_15, f_1: 0u8 };
+t_11 = (t_11).wrapping_add(1u64);
 }
-x_21 = t_13;
-t_22 = k_strata_kernel_canon_write_canonical_25f49973_u_ke2edc28a();
-r_26 = __nm_cat(x_21.f_0, &*{t_22});
+x_16 = t_9;
+r_20 = __nm_cat(x_16.f_0, &*{"]"});
 }
 __nm_Tstrata_types_Json::C5(__f0) => {
-let mut v_23: Tstd_Map_3e2222ea;
-let mut t_24: Tstrata_types_Json;
-let mut t_25: Arc<String>;
-v_23 = __f0;
-t_24 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(v_23)) };
-t_25 = k_strata_kernel_json_text_9f83c7e0(t_24);
-r_26 = __nm_cat(a1, &*{t_25});
+let mut v_17: Tstd_Map_3e2222ea;
+let mut t_18: Tstrata_types_Json;
+let mut t_19: Arc<String>;
+v_17 = __f0;
+t_18 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(v_17)) };
+t_19 = k_strata_kernel_json_text_9f83c7e0(t_18);
+r_20 = __nm_cat(a1, &*{t_19});
 }
 _ => {
 __nm_trap();
 }
 }
 }
-return r_26;
+return r_20;
 }
 
-fn k_strata_kernel_canon_write_canonical_25f49973_u_k279181ac__nm_init() -> Arc<String> {
-return Arc::new(String::from(","));
+struct __nm_Ks {
+__nm_t3776096e9733584b: std::cell::RefCell<Option<Arc<String>>>,
 }
-
-pub fn k_strata_kernel_canon_write_canonical_25f49973_u_k279181ac() -> Arc<String> { __nm_konst(908657907797194977u64, "k_strata_kernel_canon_write_canonical_25f49973_u_k279181ac", k_strata_kernel_canon_write_canonical_25f49973_u_k279181ac__nm_init) }
-
-fn k_strata_kernel_canon_write_canonical_25f49973_u_k9a5e09b3__nm_init() -> Arc<String> {
-return Arc::new(String::from("true"));
-}
-
-pub fn k_strata_kernel_canon_write_canonical_25f49973_u_k9a5e09b3() -> Arc<String> { __nm_konst(16443677918922558315u64, "k_strata_kernel_canon_write_canonical_25f49973_u_k9a5e09b3", k_strata_kernel_canon_write_canonical_25f49973_u_k9a5e09b3__nm_init) }
-
-fn k_strata_kernel_canon_write_canonical_25f49973_u_ka490c179__nm_init() -> Arc<String> {
-return Arc::new(String::from("false"));
-}
-
-pub fn k_strata_kernel_canon_write_canonical_25f49973_u_ka490c179() -> Arc<String> { __nm_konst(2814071785060717925u64, "k_strata_kernel_canon_write_canonical_25f49973_u_ka490c179", k_strata_kernel_canon_write_canonical_25f49973_u_ka490c179__nm_init) }
-
-fn k_strata_kernel_canon_write_canonical_25f49973_u_kcfef0556__nm_init() -> Arc<String> {
-return Arc::new(String::from("null"));
-}
-
-pub fn k_strata_kernel_canon_write_canonical_25f49973_u_kcfef0556() -> Arc<String> { __nm_konst(187589533837599390u64, "k_strata_kernel_canon_write_canonical_25f49973_u_kcfef0556", k_strata_kernel_canon_write_canonical_25f49973_u_kcfef0556__nm_init) }
-
-fn k_strata_kernel_canon_write_canonical_25f49973_u_ke2edc28a__nm_init() -> Arc<String> {
-return Arc::new(String::from("]"));
-}
-
-pub fn k_strata_kernel_canon_write_canonical_25f49973_u_ke2edc28a() -> Arc<String> { __nm_konst(13668568556200020099u64, "k_strata_kernel_canon_write_canonical_25f49973_u_ke2edc28a", k_strata_kernel_canon_write_canonical_25f49973_u_ke2edc28a__nm_init) }
-
-fn k_strata_kernel_canon_write_canonical_25f49973_u_kee46345e__nm_init() -> Arc<String> {
-return Arc::new(String::from("["));
-}
-
-pub fn k_strata_kernel_canon_write_canonical_25f49973_u_kee46345e() -> Arc<String> { __nm_konst(4229756670035280211u64, "k_strata_kernel_canon_write_canonical_25f49973_u_kee46345e", k_strata_kernel_canon_write_canonical_25f49973_u_kee46345e__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_t3776096e9733584b: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_t3776096e9733584b() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t3776096e9733584b, || Arc::new(String::from("")))) }
 

@@ -12,7 +12,7 @@ let mut t_4: u8;
 let mut r_11: Big;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_0, a1.clone())))) != 0 {
-__nm_fail("std.utf8.width", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.utf8.width", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_1 = __nm_sbat(&*{a0}, ((__nm_btos(a1)) as u64));

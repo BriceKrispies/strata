@@ -4,7 +4,9 @@ use std::sync::Arc;
 use nmv_rt::*;
 use nmv_std::*;
 use nmv_std_array::*;
-use nmv_std_char_cyc::*;
+use nmv_std_char_cyc_1::*;
+use nmv_std_char_cyc_2::*;
+use nmv_std_char_cyc_3::*;
 use nmv_std_cmp::*;
 use nmv_std_eq::*;
 use nmv_std_f64::*;
@@ -191,7 +193,7 @@ return __nm_bofu(((__nm_sblen(&*{t_0})) as u128));
 }
 
 pub fn k_strata_kernel_limits_value_problem_5fb13762(mut a0: Tstrata_types_Value) -> Tstd_Option_ac72a09a {
-let mut r_38: Tstd_Option_ac72a09a;
+let mut r_34: Tstd_Option_ac72a09a;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Value::C3(__f0) => {
@@ -199,135 +201,116 @@ let mut v_2: Arc<String>;
 let mut x_3: Big;
 let mut t_4: Big;
 let mut t_5: u8;
-let mut r_14: Tstd_Option_ac72a09a;
+let mut r_12: Tstd_Option_ac72a09a;
 v_2 = __f0;
 x_3 = __nm_bofu(((__nm_sblen(&*{v_2})) as u128));
 t_4 = k_strata_kernel_limits_MAX_STRING_BYTES_79b96688(0u8);
 t_5 = __nm_blt(t_4, x_3.clone());
 if (t_5) != 0 {
 let mut t_6: Arc<String>;
-let mut t_7: Arc<String>;
+let mut t_7: Big;
 let mut t_8: Arc<String>;
-let mut t_9: Big;
+let mut t_9: Arc<String>;
 let mut t_10: Arc<String>;
 let mut t_11: Arc<String>;
-let mut t_12: Arc<String>;
-let mut t_13: Arc<String>;
-t_6 = k_strata_kernel_limits_value_problem_5fb13762_kafd63dcd();
-t_7 = __nm_bdec(x_3);
-t_8 = k_strata_kernel_limits_value_problem_5fb13762_k1375d8bf();
-t_9 = k_strata_kernel_limits_MAX_STRING_BYTES_79b96688(0u8);
-t_10 = __nm_bdec(t_9);
-t_11 = __nm_cat(t_8, &*{t_10});
-t_12 = __nm_cat(t_7, &*{t_11});
-t_13 = __nm_cat(t_6, &*{t_12});
-r_14 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_13)) };
+t_6 = __nm_bdec(x_3);
+t_7 = k_strata_kernel_limits_MAX_STRING_BYTES_79b96688(0u8);
+t_8 = __nm_bdec(t_7);
+t_9 = __nm_cat(__nm_te72eff524c87f621(), &*{t_8});
+t_10 = __nm_cat(t_6, &*{t_9});
+t_11 = __nm_cat(__nm_tc5080b8f05de2aa8(), &*{t_10});
+r_12 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_11)) };
 } else {
-r_14 = k_strata_kernel_limits_value_problem_5fb13762_k4d542e99();
+r_12 = __nm_ce976b50b3a22bcf2();
 }
-r_38 = r_14;
+r_34 = r_12;
 }
 __nm_Tstrata_types_Value::C6(__f0) => {
-let mut v_17: Arc<Vec<Tstrata_types_Value>>;
-let mut x_18: Big;
-let mut t_19: Big;
-let mut t_20: u8;
-let mut r_37: Tstd_Option_ac72a09a;
-v_17 = __f0;
-x_18 = __nm_bofu((((v_17.len() as u64)) as u128));
-t_19 = k_strata_kernel_limits_MAX_LIST_LEN_6cffaf8e(0u8);
-t_20 = __nm_blt(t_19, x_18.clone());
-if (t_20) != 0 {
+let mut v_15: Arc<Vec<Tstrata_types_Value>>;
+let mut x_16: Big;
+let mut t_17: Big;
+let mut t_18: u8;
+let mut r_33: Tstd_Option_ac72a09a;
+v_15 = __f0;
+x_16 = __nm_bofu((((v_15.len() as u64)) as u128));
+t_17 = k_strata_kernel_limits_MAX_LIST_LEN_6cffaf8e(0u8);
+t_18 = __nm_blt(t_17, x_16.clone());
+if (t_18) != 0 {
+let mut t_19: Arc<String>;
+let mut t_20: Big;
 let mut t_21: Arc<String>;
 let mut t_22: Arc<String>;
 let mut t_23: Arc<String>;
-let mut t_24: Big;
-let mut t_25: Arc<String>;
-let mut t_26: Arc<String>;
-let mut t_27: Arc<String>;
-let mut t_28: Arc<String>;
-t_21 = k_strata_kernel_limits_value_problem_5fb13762_k7df9a1e1();
-t_22 = __nm_bdec(x_18);
-t_23 = k_strata_kernel_limits_value_problem_5fb13762_ke25b6a3c();
-t_24 = k_strata_kernel_limits_MAX_LIST_LEN_6cffaf8e(0u8);
-t_25 = __nm_bdec(t_24);
-t_26 = __nm_cat(t_23, &*{t_25});
-t_27 = __nm_cat(t_22, &*{t_26});
-t_28 = __nm_cat(t_21, &*{t_27});
-r_37 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_28)) };
+let mut t_24: Arc<String>;
+t_19 = __nm_bdec(x_16);
+t_20 = k_strata_kernel_limits_MAX_LIST_LEN_6cffaf8e(0u8);
+t_21 = __nm_bdec(t_20);
+t_22 = __nm_cat(__nm_t06d70578d13ca82f(), &*{t_21});
+t_23 = __nm_cat(t_19, &*{t_22});
+t_24 = __nm_cat(__nm_te5885329ddff5814(), &*{t_23});
+r_33 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_24)) };
 } else {
-let mut t_29: Tstd_Option_ac72a09a;
-let mut t_30: Tstd_Option_ac72a09a;
-let mut t_32: u64;
-let mut t_33: u64;
-t_29 = k_strata_kernel_limits_value_problem_5fb13762_k4d542e99();
-t_30 = t_29;
-t_32 = 0u64;
-t_33 = (v_17.len() as u64);
-'l_L_34: loop {
+let mut t_25: Tstd_Option_ac72a09a;
+let mut t_26: Tstd_Option_ac72a09a;
+let mut t_28: u64;
+let mut t_29: u64;
+t_25 = __nm_ce976b50b3a22bcf2();
+t_26 = t_25;
+t_28 = 0u64;
+t_29 = (v_15.len() as u64);
+'l_L_30: loop {
 __nm_tick("strata.kernel.limits.value_problem");
-let mut t_31: Tstrata_types_Value;
-let mut r_36: Tstd_Option_ac72a09a;
-if ((((t_32) >= (t_33)) as u8)) != 0 {
-break 'l_L_34;
+let mut t_27: Tstrata_types_Value;
+let mut r_32: Tstd_Option_ac72a09a;
+if ((((t_28) >= (t_29)) as u8)) != 0 {
+break 'l_L_30;
 } else {
 }
-t_31 = v_17[__nm_ix(t_32)].clone();
-{ let __nm_s = t_30.clone();
+t_27 = v_15[__nm_ix(t_28)].clone();
+{ let __nm_s = t_26.clone();
 match &*__nm_s.v {
 __nm_Tstd_Option_ac72a09a::C0 => {
-r_36 = k_strata_kernel_limits_value_problem_5fb13762(t_31);
+r_32 = k_strata_kernel_limits_value_problem_5fb13762(t_27);
 }
 __nm_Tstd_Option_ac72a09a::C1(__f0) => {
-r_36 = t_30;
+r_32 = t_26;
 }
 _ => {
 __nm_trap();
 }
 }
 }
-t_30 = r_36;
-t_32 = (t_32).wrapping_add(1u64);
+t_26 = r_32;
+t_28 = (t_28).wrapping_add(1u64);
 }
-r_37 = t_30;
+r_33 = t_26;
 }
-r_38 = r_37;
+r_34 = r_33;
 }
 _ => {
-r_38 = k_strata_kernel_limits_value_problem_5fb13762_k4d542e99();
+r_34 = __nm_ce976b50b3a22bcf2();
 }
 }
 }
-return r_38;
+return r_34;
 }
 
-fn k_strata_kernel_limits_value_problem_5fb13762_k1375d8bf__nm_init() -> Arc<String> {
-return Arc::new(String::from(" bytes is longer than the maximum of "));
+struct __nm_Ks {
+__nm_ce976b50b3a22bcf2: std::cell::RefCell<Option<Tstd_Option_ac72a09a>>,
+__nm_t06d70578d13ca82f: std::cell::RefCell<Option<Arc<String>>>,
+__nm_tc5080b8f05de2aa8: std::cell::RefCell<Option<Arc<String>>>,
+__nm_te5885329ddff5814: std::cell::RefCell<Option<Arc<String>>>,
+__nm_te72eff524c87f621: std::cell::RefCell<Option<Arc<String>>>,
 }
-
-pub fn k_strata_kernel_limits_value_problem_5fb13762_k1375d8bf() -> Arc<String> { __nm_konst(11575566605509584819u64, "k_strata_kernel_limits_value_problem_5fb13762_k1375d8bf", k_strata_kernel_limits_value_problem_5fb13762_k1375d8bf__nm_init) }
-
-fn k_strata_kernel_limits_value_problem_5fb13762_k4d542e99__nm_init() -> Tstd_Option_ac72a09a {
-return Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
-}
-
-pub fn k_strata_kernel_limits_value_problem_5fb13762_k4d542e99() -> Tstd_Option_ac72a09a { __nm_konst(6877422709470167533u64, "k_strata_kernel_limits_value_problem_5fb13762_k4d542e99", k_strata_kernel_limits_value_problem_5fb13762_k4d542e99__nm_init) }
-
-fn k_strata_kernel_limits_value_problem_5fb13762_k7df9a1e1__nm_init() -> Arc<String> {
-return Arc::new(String::from("a list of "));
-}
-
-pub fn k_strata_kernel_limits_value_problem_5fb13762_k7df9a1e1() -> Arc<String> { __nm_konst(11645508903138843390u64, "k_strata_kernel_limits_value_problem_5fb13762_k7df9a1e1", k_strata_kernel_limits_value_problem_5fb13762_k7df9a1e1__nm_init) }
-
-fn k_strata_kernel_limits_value_problem_5fb13762_kafd63dcd__nm_init() -> Arc<String> {
-return Arc::new(String::from("a string of "));
-}
-
-pub fn k_strata_kernel_limits_value_problem_5fb13762_kafd63dcd() -> Arc<String> { __nm_konst(12458740116355258797u64, "k_strata_kernel_limits_value_problem_5fb13762_kafd63dcd", k_strata_kernel_limits_value_problem_5fb13762_kafd63dcd__nm_init) }
-
-fn k_strata_kernel_limits_value_problem_5fb13762_ke25b6a3c__nm_init() -> Arc<String> {
-return Arc::new(String::from(" items is longer than the maximum of "));
-}
-
-pub fn k_strata_kernel_limits_value_problem_5fb13762_ke25b6a3c() -> Arc<String> { __nm_konst(4917367067360410283u64, "k_strata_kernel_limits_value_problem_5fb13762_ke25b6a3c", k_strata_kernel_limits_value_problem_5fb13762_ke25b6a3c__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_ce976b50b3a22bcf2: std::cell::RefCell::new(None), __nm_t06d70578d13ca82f: std::cell::RefCell::new(None), __nm_tc5080b8f05de2aa8: std::cell::RefCell::new(None), __nm_te5885329ddff5814: std::cell::RefCell::new(None), __nm_te72eff524c87f621: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_ce976b50b3a22bcf2() -> Tstd_Option_ac72a09a { __NM_KS.with(|k| __nm_kget(&k.__nm_ce976b50b3a22bcf2, || Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) })) }
+#[inline]
+fn __nm_t06d70578d13ca82f() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t06d70578d13ca82f, || Arc::new(String::from(" items is longer than the maximum of ")))) }
+#[inline]
+fn __nm_tc5080b8f05de2aa8() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tc5080b8f05de2aa8, || Arc::new(String::from("a string of ")))) }
+#[inline]
+fn __nm_te5885329ddff5814() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_te5885329ddff5814, || Arc::new(String::from("a list of ")))) }
+#[inline]
+fn __nm_te72eff524c87f621() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_te72eff524c87f621, || Arc::new(String::from(" bytes is longer than the maximum of ")))) }
 

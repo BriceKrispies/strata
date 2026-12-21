@@ -102,14 +102,8 @@ return r_44;
 }
 
 pub fn k_strata_kernel_state_NULL_cf02bf33(mut a0: u8) -> Tstrata_types_Value {
-return k_strata_kernel_state_NULL_cf02bf33_ka4307a31();
+return __nm_c053eefea213274eb();
 }
-
-fn k_strata_kernel_state_NULL_cf02bf33_ka4307a31__nm_init() -> Tstrata_types_Value {
-return Tstrata_types_Value { v: Arc::new(__nm_Tstrata_types_Value::C0) };
-}
-
-pub fn k_strata_kernel_state_NULL_cf02bf33_ka4307a31() -> Tstrata_types_Value { __nm_konst(11623071936918532009u64, "k_strata_kernel_state_NULL_cf02bf33_ka4307a31", k_strata_kernel_state_NULL_cf02bf33_ka4307a31__nm_init) }
 
 pub fn k_strata_kernel_state_Record_get_4ef205d7_u(mut a0: Tstrata_types_Record, mut a1: Tstrata_types_FieldId) -> Tstrata_types_Value {
 let mut t_0: Arc<dyn Fn(Tstrata_types_FieldId) -> Arc<dyn Fn(Tstrata_types_FieldId) -> Tstd_Ordering>>;
@@ -138,22 +132,10 @@ return r_3;
 pub fn k_strata_kernel_state_State_absent_aac29a6d(mut a0: Tstrata_types_TenantId) -> Tstrata_types_State {
 let mut t_0: Tstd_Option_6085bea9;
 let mut t_1: Tstrata_types_Coverage;
-t_0 = k_strata_kernel_state_State_absent_aac29a6d_ka4a8057d();
-t_1 = k_strata_kernel_state_State_absent_aac29a6d_k5fbdfdc3();
+t_0 = __nm_c7260486d3b578ad1();
+t_1 = __nm_cbd20a4116759aed0();
 return Tstrata_types_State { f_0: a0, f_1: t_0, f_2: t_1 };
 }
-
-fn k_strata_kernel_state_State_absent_aac29a6d_k5fbdfdc3__nm_init() -> Tstrata_types_Coverage {
-return Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) };
-}
-
-pub fn k_strata_kernel_state_State_absent_aac29a6d_k5fbdfdc3() -> Tstrata_types_Coverage { __nm_konst(18361567594835215833u64, "k_strata_kernel_state_State_absent_aac29a6d_k5fbdfdc3", k_strata_kernel_state_State_absent_aac29a6d_k5fbdfdc3__nm_init) }
-
-fn k_strata_kernel_state_State_absent_aac29a6d_ka4a8057d__nm_init() -> Tstd_Option_6085bea9 {
-return Tstd_Option_6085bea9 { v: Arc::new(__nm_Tstd_Option_6085bea9::C0) };
-}
-
-pub fn k_strata_kernel_state_State_absent_aac29a6d_ka4a8057d() -> Tstd_Option_6085bea9 { __nm_konst(11421294665828035070u64, "k_strata_kernel_state_State_absent_aac29a6d_ka4a8057d", k_strata_kernel_state_State_absent_aac29a6d_ka4a8057d__nm_init) }
 
 pub fn k_strata_kernel_state_State_complete_22d8e89c(mut a0: Tstrata_types_TenantState) -> Tstrata_types_State {
 let mut x_0: Tstrata_types_TenantId;
@@ -161,15 +143,9 @@ let mut t_1: Tstd_Option_6085bea9;
 let mut t_2: Tstrata_types_Coverage;
 x_0 = a0.f_0.clone();
 t_1 = Tstd_Option_6085bea9 { v: Arc::new(__nm_Tstd_Option_6085bea9::C1(a0)) };
-t_2 = k_strata_kernel_state_State_complete_22d8e89c_k5857b3fa();
+t_2 = __nm_cbd20a4116759aed0();
 return Tstrata_types_State { f_0: x_0, f_1: t_1, f_2: t_2 };
 }
-
-fn k_strata_kernel_state_State_complete_22d8e89c_k5857b3fa__nm_init() -> Tstrata_types_Coverage {
-return Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) };
-}
-
-pub fn k_strata_kernel_state_State_complete_22d8e89c_k5857b3fa() -> Tstrata_types_Coverage { __nm_konst(17850308437333043493u64, "k_strata_kernel_state_State_complete_22d8e89c_k5857b3fa", k_strata_kernel_state_State_complete_22d8e89c_k5857b3fa__nm_init) }
 
 pub fn k_strata_kernel_state_TenantState_record_0f3416b9_u(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_ObjectTypeId, mut a2: Tstrata_types_RecordId) -> Tstd_Option_f8e46209 {
 let mut t_0: Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>;
@@ -180,7 +156,7 @@ t_1 = k_std_map_get_c0f25c9a_u(t_0, a0.f_7, a1);
 { let __nm_s = t_1;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_91f6afcc::C0 => {
-r_4 = k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33();
+r_4 = __nm_c2ad431bdd3230290();
 }
 __nm_Tstd_Option_91f6afcc::C1(__f0) => {
 let mut v_2: Tstd_Map_b6bfd7da;
@@ -197,9 +173,19 @@ __nm_trap();
 return r_4;
 }
 
-fn k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33__nm_init() -> Tstd_Option_f8e46209 {
-return Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) };
+struct __nm_Ks {
+__nm_c053eefea213274eb: std::cell::RefCell<Option<Tstrata_types_Value>>,
+__nm_c2ad431bdd3230290: std::cell::RefCell<Option<Tstd_Option_f8e46209>>,
+__nm_c7260486d3b578ad1: std::cell::RefCell<Option<Tstd_Option_6085bea9>>,
+__nm_cbd20a4116759aed0: std::cell::RefCell<Option<Tstrata_types_Coverage>>,
 }
-
-pub fn k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33() -> Tstd_Option_f8e46209 { __nm_konst(11092958904949690357u64, "k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33", k_strata_kernel_state_TenantState_record_0f3416b9_u_k86921e33__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c053eefea213274eb: std::cell::RefCell::new(None), __nm_c2ad431bdd3230290: std::cell::RefCell::new(None), __nm_c7260486d3b578ad1: std::cell::RefCell::new(None), __nm_cbd20a4116759aed0: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_c053eefea213274eb() -> Tstrata_types_Value { __NM_KS.with(|k| __nm_kget(&k.__nm_c053eefea213274eb, || Tstrata_types_Value { v: Arc::new(__nm_Tstrata_types_Value::C0) })) }
+#[inline]
+fn __nm_c2ad431bdd3230290() -> Tstd_Option_f8e46209 { __NM_KS.with(|k| __nm_kget(&k.__nm_c2ad431bdd3230290, || Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) })) }
+#[inline]
+fn __nm_c7260486d3b578ad1() -> Tstd_Option_6085bea9 { __NM_KS.with(|k| __nm_kget(&k.__nm_c7260486d3b578ad1, || Tstd_Option_6085bea9 { v: Arc::new(__nm_Tstd_Option_6085bea9::C0) })) }
+#[inline]
+fn __nm_cbd20a4116759aed0() -> Tstrata_types_Coverage { __NM_KS.with(|k| __nm_kget(&k.__nm_cbd20a4116759aed0, || Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) })) }
 

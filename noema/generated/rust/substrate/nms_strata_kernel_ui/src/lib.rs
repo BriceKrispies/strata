@@ -3,6 +3,9 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
+use nms_std_cmp::*;
+use nms_std_eq::*;
+use nms_std_set::*;
 use nms_strata_types_1::*;
 
 pub fn k_strata_kernel_ui_elements_69a404f6(mut a0: Tstrata_types_TenantSchema) -> Arc<Vec<Tstd_Tuple2_8c469107>> {
@@ -29,7 +32,7 @@ fn k_strata_kernel_ui_elements_69a404f6_kf2d0c3ca__nm_init() -> Arc<Vec<Tstd_Tup
 return Arc::new(Vec::<Tstd_Tuple2_8c469107>::new());
 }
 
-pub fn k_strata_kernel_ui_elements_69a404f6_kf2d0c3ca() -> Arc<Vec<Tstd_Tuple2_8c469107>> { __nm_konst(12542018627790834533u64, "k_strata_kernel_ui_elements_69a404f6_kf2d0c3ca", k_strata_kernel_ui_elements_69a404f6_kf2d0c3ca__nm_init) }
+pub fn k_strata_kernel_ui_elements_69a404f6_kf2d0c3ca() -> Arc<Vec<Tstd_Tuple2_8c469107>> { __NM_KS.with(|k| __nm_kget(&k.k_strata_kernel_ui_elements_69a404f6_kf2d0c3ca, k_strata_kernel_ui_elements_69a404f6_kf2d0c3ca__nm_init)) }
 
 pub fn k_strata_kernel_ui_presentation_of_79e1ccba_u(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_ObjectTypeId) -> Tstd_Option_15e9a4e0 {
 let mut t_0: Arc<Vec<Tstd_Tuple2_8c469107>>;
@@ -38,7 +41,7 @@ let mut t_2: Tstd_Option_15e9a4e0;
 let mut t_4: u64;
 let mut t_5: u64;
 t_0 = k_strata_kernel_ui_elements_69a404f6(a0);
-t_1 = k_strata_kernel_ui_presentation_of_79e1ccba_u_k244d1dd8();
+t_1 = __nm_c43870dcc4c5d3134();
 t_2 = t_1;
 t_4 = 0u64;
 t_5 = (t_0.len() as u64);
@@ -66,12 +69,12 @@ t_13 = k_strata_types_ObjectTypeId_eq_ee014195_u(v_12.f_0.clone(), a1.clone());
 if (t_13) != 0 {
 r_14 = Tstd_Option_15e9a4e0 { v: Arc::new(__nm_Tstd_Option_15e9a4e0::C1(v_12)) };
 } else {
-r_14 = k_strata_kernel_ui_presentation_of_79e1ccba_u_k244d1dd8();
+r_14 = __nm_c43870dcc4c5d3134();
 }
 r_15 = r_14;
 }
 _ => {
-r_15 = k_strata_kernel_ui_presentation_of_79e1ccba_u_k244d1dd8();
+r_15 = __nm_c43870dcc4c5d3134();
 }
 }
 }
@@ -91,9 +94,11 @@ t_4 = (t_4).wrapping_add(1u64);
 return t_2;
 }
 
-fn k_strata_kernel_ui_presentation_of_79e1ccba_u_k244d1dd8__nm_init() -> Tstd_Option_15e9a4e0 {
-return Tstd_Option_15e9a4e0 { v: Arc::new(__nm_Tstd_Option_15e9a4e0::C0) };
+struct __nm_Ks {
+__nm_c43870dcc4c5d3134: std::cell::RefCell<Option<Tstd_Option_15e9a4e0>>,
+k_strata_kernel_ui_elements_69a404f6_kf2d0c3ca: std::cell::RefCell<Option<Arc<Vec<Tstd_Tuple2_8c469107>>>>,
 }
-
-pub fn k_strata_kernel_ui_presentation_of_79e1ccba_u_k244d1dd8() -> Tstd_Option_15e9a4e0 { __nm_konst(8483880147375776346u64, "k_strata_kernel_ui_presentation_of_79e1ccba_u_k244d1dd8", k_strata_kernel_ui_presentation_of_79e1ccba_u_k244d1dd8__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c43870dcc4c5d3134: std::cell::RefCell::new(None), k_strata_kernel_ui_elements_69a404f6_kf2d0c3ca: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_c43870dcc4c5d3134() -> Tstd_Option_15e9a4e0 { __NM_KS.with(|k| __nm_kget(&k.__nm_c43870dcc4c5d3134, || Tstd_Option_15e9a4e0 { v: Arc::new(__nm_Tstd_Option_15e9a4e0::C0) })) }
 

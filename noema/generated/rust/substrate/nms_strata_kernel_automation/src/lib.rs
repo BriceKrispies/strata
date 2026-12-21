@@ -3,17 +3,17 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
+use nms_std_array::*;
+use nms_std_char_cyc_1::*;
+use nms_std_cmp::*;
+use nms_std_eq::*;
+use nms_std_set::*;
+use nms_std_utf8::*;
 use nms_strata_types_1::*;
 
 pub fn k_strata_kernel_automation_AUTOMATION_PREF_5af374f8(mut a0: u8) -> Arc<String> {
-return k_strata_kernel_automation_AUTOMATION_PREF_5af374f8_k945f295d();
+return __nm_te81c311aa928f18e();
 }
-
-fn k_strata_kernel_automation_AUTOMATION_PREF_5af374f8_k945f295d__nm_init() -> Arc<String> {
-return Arc::new(String::from("automation:"));
-}
-
-pub fn k_strata_kernel_automation_AUTOMATION_PREF_5af374f8_k945f295d() -> Arc<String> { __nm_konst(18313222469351335551u64, "k_strata_kernel_automation_AUTOMATION_PREF_5af374f8_k945f295d", k_strata_kernel_automation_AUTOMATION_PREF_5af374f8_k945f295d__nm_init) }
 
 pub fn k_strata_kernel_automation_automation_name_41922c09(mut a0: Tstrata_types_PrincipalId) -> Tstd_Option_ac72a09a {
 let mut x_0: Arc<String>;
@@ -35,27 +35,21 @@ t_4 = __nm_bofu(((__nm_sblen(&*{x_0})) as u128));
 t_5 = __nm_bsub(t_3, t_4);
 t_6 = __nm_bofu(((__nm_sblen(&*{a0.f_0.clone()})) as u128));
 if (((__nm_blt(t_2.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), Big::S(0i64))) | (((__nm_blt(t_6.clone(), t_2.clone())) | (__nm_blt(__nm_bsub(t_6.clone(), t_2.clone()), t_5.clone())))))))) != 0 {
-__nm_fail("strata.kernel.automation.automation_named", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+__nm_fail("strata.kernel.automation.automation_named", &*{"str.slice: range out of bounds"});
 } else {
 }
 t_7 = (((__nm_btos(t_2.clone())) as u64)).wrapping_add(((__nm_btos(t_5.clone())) as u64));
 if ((((((__nm_sbound(&*{a0.f_0.clone()}, ((__nm_btos(t_2.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.f_0.clone()}, t_7)) == (0u8)) as u8)))) != 0 {
-__nm_fail("strata.kernel.automation.automation_named", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+__nm_fail("strata.kernel.automation.automation_named", &*{"str.slice: not on character boundaries"});
 } else {
 }
 t_8 = __nm_sslice(&*{a0.f_0}, ((__nm_btos(t_2)) as u64), ((__nm_btos(t_5)) as u64));
 r_9 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_8)) };
 } else {
-r_9 = k_strata_kernel_automation_automation_name_41922c09_kc924defb();
+r_9 = __nm_ce976b50b3a22bcf2();
 }
 return r_9;
 }
-
-fn k_strata_kernel_automation_automation_name_41922c09_kc924defb__nm_init() -> Tstd_Option_ac72a09a {
-return Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
-}
-
-pub fn k_strata_kernel_automation_automation_name_41922c09_kc924defb() -> Tstd_Option_ac72a09a { __nm_konst(17944977196442978819u64, "k_strata_kernel_automation_automation_name_41922c09_kc924defb", k_strata_kernel_automation_automation_name_41922c09_kc924defb__nm_init) }
 
 pub fn k_strata_kernel_automation_automation_role_d889f745_u(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_PrincipalId) -> Tstd_Option_c3522f9c {
 let mut t_0: Tstd_Option_ac72a09a;
@@ -64,7 +58,7 @@ t_0 = k_strata_kernel_automation_automation_name_41922c09(a1);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_ac72a09a::C0 => {
-r_11 = k_strata_kernel_automation_automation_role_d889f745_u_k5ce3bcc6();
+r_11 = __nm_c983bbe54bab08cd4();
 }
 __nm_Tstd_Option_ac72a09a::C1(__f0) => {
 let mut v_1: Arc<String>;
@@ -131,9 +125,16 @@ __nm_trap();
 return r_11;
 }
 
-fn k_strata_kernel_automation_automation_role_d889f745_u_k5ce3bcc6__nm_init() -> Tstd_Option_c3522f9c {
-return Tstd_Option_c3522f9c { v: Arc::new(__nm_Tstd_Option_c3522f9c::C0) };
+struct __nm_Ks {
+__nm_c983bbe54bab08cd4: std::cell::RefCell<Option<Tstd_Option_c3522f9c>>,
+__nm_ce976b50b3a22bcf2: std::cell::RefCell<Option<Tstd_Option_ac72a09a>>,
+__nm_te81c311aa928f18e: std::cell::RefCell<Option<Arc<String>>>,
 }
-
-pub fn k_strata_kernel_automation_automation_role_d889f745_u_k5ce3bcc6() -> Tstd_Option_c3522f9c { __nm_konst(17981851020325222045u64, "k_strata_kernel_automation_automation_role_d889f745_u_k5ce3bcc6", k_strata_kernel_automation_automation_role_d889f745_u_k5ce3bcc6__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c983bbe54bab08cd4: std::cell::RefCell::new(None), __nm_ce976b50b3a22bcf2: std::cell::RefCell::new(None), __nm_te81c311aa928f18e: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_c983bbe54bab08cd4() -> Tstd_Option_c3522f9c { __NM_KS.with(|k| __nm_kget(&k.__nm_c983bbe54bab08cd4, || Tstd_Option_c3522f9c { v: Arc::new(__nm_Tstd_Option_c3522f9c::C0) })) }
+#[inline]
+fn __nm_ce976b50b3a22bcf2() -> Tstd_Option_ac72a09a { __NM_KS.with(|k| __nm_kget(&k.__nm_ce976b50b3a22bcf2, || Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) })) }
+#[inline]
+fn __nm_te81c311aa928f18e() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_te81c311aa928f18e, || Arc::new(String::from("automation:")))) }
 

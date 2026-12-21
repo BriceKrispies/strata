@@ -10,3 +10,4 @@ path = "src/lib.rs"
 
 [dependencies]
 nma_rt = { path = "../nma_rt" }
+nma_std_set = { path = "../nma_std_set" }

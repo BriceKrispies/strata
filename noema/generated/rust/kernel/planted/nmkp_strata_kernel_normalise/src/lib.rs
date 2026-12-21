@@ -4,12 +4,15 @@ use std::sync::Arc;
 use nmkp_rt::*;
 use nmkp_std::*;
 use nmkp_std_array::*;
-use nmkp_std_char_cyc::*;
+use nmkp_std_char_cyc_1::*;
+use nmkp_std_char_cyc_2::*;
+use nmkp_std_char_cyc_3::*;
 use nmkp_std_cmp::*;
 use nmkp_std_eq::*;
 use nmkp_std_set::*;
 use nmkp_std_utf8::*;
-use nmkp_strata_kernel_debug_cyc_1::*;
+use nmkp_strata_kernel_debug_cyc::*;
+use nmkp_strata_kernel_model::*;
 use nmkp_strata_types_1::*;
 use nmkp_strata_types_2::*;
 
@@ -23,146 +26,138 @@ let mut x_1: Big;
 let mut t_2: Big;
 let mut t_3: Arc<Vec<Big>>;
 let mut t_4: Arc<String>;
-let mut t_5: Arc<String>;
+let mut t_6: u64;
 let mut t_7: u64;
-let mut t_8: u64;
-let mut x_43: Arc<String>;
-let mut x_44: u8;
-let mut r_45: Arc<String>;
+let mut x_42: Arc<String>;
+let mut x_43: u8;
+let mut r_44: Arc<String>;
 x_0 = k_std_str_chars_34ebed42(a0.clone());
 x_1 = __nm_bofu((((x_0.len() as u64)) as u128));
 t_2 = Big::S(0i64);
 t_3 = k_std_array_range_b5e8a0dd_u(t_2, x_1.clone());
-t_4 = k_strata_kernel_normalise_emoji_form_6bd1fb21_k7155ebc8();
-t_5 = t_4;
-t_7 = 0u64;
-t_8 = (t_3.len() as u64);
-'l_L_9: loop {
+t_4 = __nm_t3776096e9733584b();
+t_6 = 0u64;
+t_7 = (t_3.len() as u64);
+'l_L_8: loop {
 __nm_tick("strata.kernel.normalise.emoji_form");
-let mut t_6: Big;
-let mut t_10: Big;
-let mut x_11: u32;
-let mut t_12: Big;
-let mut x_13: Big;
-let mut x_14: u8;
-let mut r_17: u8;
-let mut x_18: u8;
-let mut r_22: u8;
-let mut x_23: u8;
-let mut t_24: u32;
-let mut t_25: u8;
-let mut x_26: u8;
-let mut r_42: Arc<String>;
-if ((((t_7) >= (t_8)) as u8)) != 0 {
-break 'l_L_9;
+let mut t_5: Big;
+let mut t_9: Big;
+let mut x_10: u32;
+let mut t_11: Big;
+let mut x_12: Big;
+let mut x_13: u8;
+let mut r_16: u8;
+let mut x_17: u8;
+let mut r_21: u8;
+let mut x_22: u8;
+let mut t_23: u32;
+let mut t_24: u8;
+let mut x_25: u8;
+let mut r_41: Arc<String>;
+if ((((t_6) >= (t_7)) as u8)) != 0 {
+break 'l_L_8;
 } else {
 }
-t_6 = t_3[__nm_ix(t_7)].clone();
-t_10 = __nm_bofu((((x_0.len() as u64)) as u128));
-if (((__nm_blt(t_6.clone(), Big::S(0i64))) | (__nm_ble(t_10, t_6.clone())))) != 0 {
-__nm_fail("strata.kernel.normalise.emoji_form", &*{Arc::new(String::from("array: out of bounds"))});
+t_5 = t_3[__nm_ix(t_6)].clone();
+t_9 = __nm_bofu((((x_0.len() as u64)) as u128));
+if (((__nm_blt(t_5.clone(), Big::S(0i64))) | (__nm_ble(t_9, t_5.clone())))) != 0 {
+__nm_fail("strata.kernel.normalise.emoji_form", &*{"array: out of bounds"});
 } else {
 }
-x_11 = x_0[__nm_ix(((__nm_btos(t_6.clone())) as u64))].clone();
-t_12 = Big::S(1i64);
-x_13 = __nm_badd(t_6, t_12);
-x_14 = __nm_blt(x_13.clone(), x_1.clone());
-if (x_14) != 0 {
-let mut t_15: Big;
-let mut t_16: u32;
-t_15 = __nm_bofu((((x_0.len() as u64)) as u128));
-if (((__nm_blt(x_13.clone(), Big::S(0i64))) | (__nm_ble(t_15, x_13.clone())))) != 0 {
-__nm_fail("strata.kernel.normalise.emoji_form", &*{Arc::new(String::from("array: out of bounds"))});
+x_10 = x_0[__nm_ix(((__nm_btos(t_5.clone())) as u64))].clone();
+t_11 = Big::S(1i64);
+x_12 = __nm_badd(t_5, t_11);
+x_13 = __nm_blt(x_12.clone(), x_1.clone());
+if (x_13) != 0 {
+let mut t_14: Big;
+let mut t_15: u32;
+t_14 = __nm_bofu((((x_0.len() as u64)) as u128));
+if (((__nm_blt(x_12.clone(), Big::S(0i64))) | (__nm_ble(t_14, x_12.clone())))) != 0 {
+__nm_fail("strata.kernel.normalise.emoji_form", &*{"array: out of bounds"});
 } else {
 }
-t_16 = x_0[__nm_ix(((__nm_btos(x_13.clone())) as u64))].clone();
-r_17 = k_strata_kernel_normalise_is_skin_tone_ff9fa761(t_16);
+t_15 = x_0[__nm_ix(((__nm_btos(x_12.clone())) as u64))].clone();
+r_16 = k_strata_kernel_normalise_is_skin_tone_ff9fa761(t_15);
 } else {
-r_17 = 0u8;
+r_16 = 0u8;
 }
-x_18 = r_17;
-if (x_14) != 0 {
-let mut t_19: Big;
+x_17 = r_16;
+if (x_13) != 0 {
+let mut t_18: Big;
+let mut t_19: u32;
 let mut t_20: u32;
-let mut t_21: u32;
-t_19 = __nm_bofu((((x_0.len() as u64)) as u128));
-if (((__nm_blt(x_13.clone(), Big::S(0i64))) | (__nm_ble(t_19, x_13.clone())))) != 0 {
-__nm_fail("strata.kernel.normalise.emoji_form", &*{Arc::new(String::from("array: out of bounds"))});
+t_18 = __nm_bofu((((x_0.len() as u64)) as u128));
+if (((__nm_blt(x_12.clone(), Big::S(0i64))) | (__nm_ble(t_18, x_12.clone())))) != 0 {
+__nm_fail("strata.kernel.normalise.emoji_form", &*{"array: out of bounds"});
 } else {
 }
-t_20 = x_0[__nm_ix(((__nm_btos(x_13)) as u64))].clone();
-t_21 = k_strata_kernel_normalise_VS16_4cc9461c(0u8);
-r_22 = (((t_20) == (t_21)) as u8);
+t_19 = x_0[__nm_ix(((__nm_btos(x_12)) as u64))].clone();
+t_20 = k_strata_kernel_normalise_VS16_4cc9461c(0u8);
+r_21 = (((t_19) == (t_20)) as u8);
 } else {
-r_22 = 0u8;
+r_21 = 0u8;
 }
-x_23 = r_22;
-t_24 = k_strata_kernel_normalise_VS16_4cc9461c(0u8);
-t_25 = (((x_11) == (t_24)) as u8);
-x_26 = ((t_25) & (x_18));
-if (x_26) != 0 {
-r_42 = t_5;
+x_22 = r_21;
+t_23 = k_strata_kernel_normalise_VS16_4cc9461c(0u8);
+t_24 = (((x_10) == (t_23)) as u8);
+x_25 = ((t_24) & (x_17));
+if (x_25) != 0 {
+r_41 = t_4;
 } else {
-let mut t_27: Arc<Vec<Big>>;
-let mut t_28: Big;
-let mut t_29: Arc<Vec<Big>>;
+let mut t_26: Arc<Vec<Big>>;
+let mut t_27: Big;
+let mut t_28: Arc<Vec<Big>>;
+let mut t_29: Arc<String>;
 let mut t_30: Arc<String>;
-let mut t_31: Arc<String>;
+let mut t_31: u8;
 let mut t_32: u8;
 let mut t_33: u8;
 let mut t_34: u8;
 let mut t_35: u8;
-let mut t_36: u8;
-let mut r_41: Arc<String>;
-t_27 = k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b();
-t_28 = k_std_char_code_b1b749bb(x_11);
-t_29 = { let mut __t = t_27; let __v = t_28; __nm_push("strata.kernel.normalise.emoji_form", &mut __t, __v); __t };
-t_30 = k_std_unicode_encode_7dd1ca56(t_29);
-t_31 = __nm_cat(t_5, &*{t_30});
-t_32 = k_strata_kernel_normalise_text_default_emo_dc3a8f36(x_11);
-t_33 = ((x_23) ^ (1u8));
-t_34 = ((x_18) ^ (1u8));
-t_35 = ((t_33) & (t_34));
-t_36 = ((t_32) & (t_35));
-if (t_36) != 0 {
-let mut t_37: Arc<Vec<Big>>;
-let mut t_38: u32;
-let mut t_39: Big;
-let mut t_40: Arc<Vec<Big>>;
-t_37 = k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b();
-t_38 = k_strata_kernel_normalise_VS16_4cc9461c(0u8);
-t_39 = k_std_char_code_b1b749bb(t_38);
-t_40 = { let mut __t = t_37; let __v = t_39; __nm_push("strata.kernel.normalise.emoji_form", &mut __t, __v); __t };
-r_41 = k_std_unicode_encode_7dd1ca56(t_40);
+let mut r_40: Arc<String>;
+t_26 = k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b();
+t_27 = k_std_char_code_b1b749bb(x_10);
+t_28 = { let mut __t = t_26; let __v = t_27; __nm_push("strata.kernel.normalise.emoji_form", &mut __t, __v); __t };
+t_29 = k_std_unicode_encode_7dd1ca56(t_28);
+t_30 = __nm_cat(t_4, &*{t_29});
+t_31 = k_strata_kernel_normalise_text_default_emo_dc3a8f36(x_10);
+t_32 = ((x_22) ^ (1u8));
+t_33 = ((x_17) ^ (1u8));
+t_34 = ((t_32) & (t_33));
+t_35 = ((t_31) & (t_34));
+if (t_35) != 0 {
+let mut t_36: Arc<Vec<Big>>;
+let mut t_37: u32;
+let mut t_38: Big;
+let mut t_39: Arc<Vec<Big>>;
+t_36 = k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b();
+t_37 = k_strata_kernel_normalise_VS16_4cc9461c(0u8);
+t_38 = k_std_char_code_b1b749bb(t_37);
+t_39 = { let mut __t = t_36; let __v = t_38; __nm_push("strata.kernel.normalise.emoji_form", &mut __t, __v); __t };
+r_40 = k_std_unicode_encode_7dd1ca56(t_39);
 } else {
-r_41 = k_strata_kernel_normalise_emoji_form_6bd1fb21_k7155ebc8();
+r_40 = __nm_t3776096e9733584b();
 }
-r_42 = __nm_cat(t_31, &*{r_41});
+r_41 = __nm_cat(t_30, &*{r_40});
 }
-t_5 = r_42;
-t_7 = (t_7).wrapping_add(1u64);
+t_4 = r_41;
+t_6 = (t_6).wrapping_add(1u64);
 }
-x_43 = t_5;
-x_44 = k_strata_kernel_model_core_tenant_rule_lan_26aca3c2(x_43.clone());
-if (x_44) != 0 {
-r_45 = x_43;
+x_42 = t_4;
+x_43 = k_strata_kernel_model_core_tenant_rule_lan_26aca3c2(x_42.clone());
+if (x_43) != 0 {
+r_44 = x_42;
 } else {
-r_45 = a0;
+r_44 = a0;
 }
-return r_45;
+return r_44;
 }
-
-fn k_strata_kernel_normalise_emoji_form_6bd1fb21_k7155ebc8__nm_init() -> Arc<String> {
-return Arc::new(String::new());
-}
-
-pub fn k_strata_kernel_normalise_emoji_form_6bd1fb21_k7155ebc8() -> Arc<String> { __nm_konst(17475900214021083127u64, "k_strata_kernel_normalise_emoji_form_6bd1fb21_k7155ebc8", k_strata_kernel_normalise_emoji_form_6bd1fb21_k7155ebc8__nm_init) }
 
 fn k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b__nm_init() -> Arc<Vec<Big>> {
 return Arc::new(Vec::<Big>::new());
 }
 
-pub fn k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b() -> Arc<Vec<Big>> { __nm_konst(7177105425518505427u64, "k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b", k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b__nm_init) }
+pub fn k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b() -> Arc<Vec<Big>> { __NM_KS.with(|k| __nm_kget(&k.k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b, k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b__nm_init)) }
 
 pub fn k_strata_kernel_normalise_is_skin_tone_ff9fa761(mut a0: u32) -> u8 {
 let mut x_0: Big;
@@ -297,4 +292,12 @@ r_2 = 0u8;
 }
 return r_2;
 }
+
+struct __nm_Ks {
+__nm_t3776096e9733584b: std::cell::RefCell<Option<Arc<String>>>,
+k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b: std::cell::RefCell<Option<Arc<Vec<Big>>>>,
+}
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_t3776096e9733584b: std::cell::RefCell::new(None), k_strata_kernel_normalise_emoji_form_6bd1fb21_kaba5e02b: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_t3776096e9733584b() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t3776096e9733584b, || Arc::new(String::from("")))) }
 

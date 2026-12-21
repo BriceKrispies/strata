@@ -3,17 +3,14 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
+use nms_std_cmp::*;
+use nms_std_eq::*;
+use nms_std_set::*;
 use nms_strata_types_1::*;
 
 pub fn k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601(mut a0: u8) -> Arc<String> {
-return k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a();
+return __nm_tb24f008d237facd3();
 }
-
-fn k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a__nm_init() -> Arc<String> {
-return Arc::new(String::from("automations-define"));
-}
-
-pub fn k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a() -> Arc<String> { __nm_konst(16981122184715316551u64, "k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a", k_strata_kernel_definitions_AUTOMATIONS_DE_8d954601_k3c8c8b7a__nm_init) }
 
 pub fn k_strata_kernel_definitions_expr_nodes_9ca76adc(mut a0: Tstrata_types_Expr) -> Big {
 let mut r_119: Big;
@@ -316,4 +313,11 @@ r_119 = Big::S(1i64);
 }
 return r_119;
 }
+
+struct __nm_Ks {
+__nm_tb24f008d237facd3: std::cell::RefCell<Option<Arc<String>>>,
+}
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_tb24f008d237facd3: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_tb24f008d237facd3() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_tb24f008d237facd3, || Arc::new(String::from("automations-define")))) }
 

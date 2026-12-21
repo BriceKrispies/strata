@@ -4,7 +4,7 @@ use std::sync::Arc;
 use nmkp_rt::*;
 use nmkp_std::*;
 use nmkp_std_array::*;
-use nmkp_std_char_cyc::*;
+use nmkp_std_char_cyc_1::*;
 use nmkp_std_int::*;
 use nmkp_std_set::*;
 use nmkp_std_utf8::*;
@@ -28,7 +28,7 @@ t_1 = Big::S(0i64);
 t_2 = __nm_bofu((((x_0.len() as u64)) as u128));
 t_3 = Big::S(64i64);
 if (__nm_beq(t_3.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256", &*{"division by zero"});
 } else {
 }
 t_4 = __nm_bediv(t_2, t_3);
@@ -74,7 +74,7 @@ t_7 = { let mut __t = t_6; let __v = 528734635u32; __nm_push("std.crypto.sha256"
 return { let mut __t = t_7; let __v = 1541459225u32; __nm_push("std.crypto.sha256", &mut __t, __v); __t };
 }
 
-pub fn k_std_crypto_sha256_49443120_k8e1f1e5e() -> Arc<Vec<u32>> { __nm_konst(8880392499415808336u64, "k_std_crypto_sha256_49443120_k8e1f1e5e", k_std_crypto_sha256_49443120_k8e1f1e5e__nm_init) }
+pub fn k_std_crypto_sha256_49443120_k8e1f1e5e() -> Arc<Vec<u32>> { __NM_KS.with(|k| __nm_kget(&k.k_std_crypto_sha256_49443120_k8e1f1e5e, k_std_crypto_sha256_49443120_k8e1f1e5e__nm_init)) }
 
 pub fn k_std_crypto_sha256_49443120_l_14(mut cp_15: Arc<Vec<u32>>, mut a0: Big) -> u8 {
 let mut t_16: Big;
@@ -91,20 +91,20 @@ let mut t_26: u32;
 let mut t_27: u32;
 t_16 = Big::S(4i64);
 if (__nm_beq(t_16.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256", &*{"division by zero"});
 } else {
 }
 t_17 = __nm_bediv(a0.clone(), t_16);
 t_18 = __nm_bofu((((cp_15.len() as u64)) as u128));
 if (((__nm_blt(t_17.clone(), Big::S(0i64))) | (__nm_ble(t_18, t_17.clone())))) != 0 {
-__nm_fail("std.crypto.sha256", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256", &*{"array: out of bounds"});
 } else {
 }
 t_19 = {cp_15}[__nm_ix(((__nm_btos(t_17)) as u64))].clone();
 t_20 = Big::S(3i64);
 t_21 = Big::S(4i64);
 if (__nm_beq(t_21.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256", &*{"division by zero"});
 } else {
 }
 t_22 = __nm_bemod(a0, t_21);
@@ -112,12 +112,12 @@ t_23 = __nm_bsub(t_20, t_22);
 t_24 = Big::S(8i64);
 t_25 = __nm_bmul(t_23, t_24);
 if (((__nm_blt(t_25.clone(), Big::S(0i64))) | (__nm_blt(Big::S(4294967295i64), t_25.clone())))) != 0 {
-__nm_fail("std.crypto.sha256", &*{Arc::new(String::from("u32 out of range"))});
+__nm_fail("std.crypto.sha256", &*{"u32 out of range"});
 } else {
 }
 t_26 = ((__nm_btos(t_25)) as u32);
 if ((((t_26) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256", &*{"shift amount out of range"});
 } else {
 }
 t_27 = (t_19).wrapping_shr((t_26) as u32);
@@ -247,54 +247,54 @@ t_6 = t_4[__nm_ix(t_7)].clone();
 t_10 = Big::S(4i64);
 t_11 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_10.clone(), Big::S(0i64))) | (__nm_ble(t_11, t_10.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 x_12 = t_5[__nm_ix(((__nm_btos(t_10)) as u64))].clone();
 t_13 = Big::S(0i64);
 t_14 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_13.clone(), Big::S(0i64))) | (__nm_ble(t_14, t_13.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 x_15 = t_5[__nm_ix(((__nm_btos(t_13)) as u64))].clone();
 t_16 = Big::S(7i64);
 t_17 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_16.clone(), Big::S(0i64))) | (__nm_ble(t_17, t_16.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_18 = t_5[__nm_ix(((__nm_btos(t_16)) as u64))].clone();
 if ((((6u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_19 = (x_12).wrapping_shr((6u32) as u32);
 if ((((26u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_20 = (x_12).wrapping_shl((26u32) as u32);
 t_21 = ((t_19) | (t_20));
 if ((((11u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_22 = (x_12).wrapping_shr((11u32) as u32);
 if ((((21u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_23 = (x_12).wrapping_shl((21u32) as u32);
 t_24 = ((t_22) | (t_23));
 t_25 = ((t_21) ^ (t_24));
 if ((((25u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_26 = (x_12).wrapping_shr((25u32) as u32);
 if ((((7u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_27 = (x_12).wrapping_shl((7u32) as u32);
@@ -304,7 +304,7 @@ t_30 = (t_18).wrapping_add(t_29);
 t_31 = Big::S(5i64);
 t_32 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_31.clone(), Big::S(0i64))) | (__nm_ble(t_32, t_31.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_33 = t_5[__nm_ix(((__nm_btos(t_31)) as u64))].clone();
@@ -313,7 +313,7 @@ t_35 = (!(x_12));
 t_36 = Big::S(6i64);
 t_37 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_36.clone(), Big::S(0i64))) | (__nm_ble(t_37, t_36.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_38 = t_5[__nm_ix(((__nm_btos(t_36)) as u64))].clone();
@@ -321,7 +321,7 @@ t_39 = ((t_35) & (t_38));
 t_40 = ((t_34) ^ (t_39));
 t_41 = __nm_bofu((((x_1.len() as u64)) as u128));
 if (((__nm_blt(t_6.clone(), Big::S(0i64))) | (__nm_ble(t_41, t_6.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_42 = x_1[__nm_ix(((__nm_btos(t_6.clone())) as u64))].clone();
@@ -329,41 +329,41 @@ t_43 = (t_40).wrapping_add(t_42);
 t_44 = (t_30).wrapping_add(t_43);
 t_45 = __nm_bofu((((x_0.len() as u64)) as u128));
 if (((__nm_blt(t_6.clone(), Big::S(0i64))) | (__nm_ble(t_45, t_6.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_46 = x_0[__nm_ix(((__nm_btos(t_6)) as u64))].clone();
 x_47 = (t_44).wrapping_add(t_46);
 if ((((2u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_48 = (x_15).wrapping_shr((2u32) as u32);
 if ((((30u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_49 = (x_15).wrapping_shl((30u32) as u32);
 t_50 = ((t_48) | (t_49));
 if ((((13u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_51 = (x_15).wrapping_shr((13u32) as u32);
 if ((((19u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_52 = (x_15).wrapping_shl((19u32) as u32);
 t_53 = ((t_51) | (t_52));
 t_54 = ((t_50) ^ (t_53));
 if ((((22u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_55 = (x_15).wrapping_shr((22u32) as u32);
 if ((((10u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_block", &*{"shift amount out of range"});
 } else {
 }
 t_56 = (x_15).wrapping_shl((10u32) as u32);
@@ -372,7 +372,7 @@ t_58 = ((t_54) ^ (t_57));
 t_59 = Big::S(1i64);
 t_60 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_59.clone(), Big::S(0i64))) | (__nm_ble(t_60, t_59.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_61 = t_5[__nm_ix(((__nm_btos(t_59)) as u64))].clone();
@@ -380,7 +380,7 @@ t_62 = ((x_15) & (t_61));
 t_63 = Big::S(2i64);
 t_64 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_63.clone(), Big::S(0i64))) | (__nm_ble(t_64, t_63.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_65 = t_5[__nm_ix(((__nm_btos(t_63)) as u64))].clone();
@@ -389,14 +389,14 @@ t_67 = ((t_62) ^ (t_66));
 t_68 = Big::S(1i64);
 t_69 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_68.clone(), Big::S(0i64))) | (__nm_ble(t_69, t_68.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_70 = t_5[__nm_ix(((__nm_btos(t_68)) as u64))].clone();
 t_71 = Big::S(2i64);
 t_72 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_71.clone(), Big::S(0i64))) | (__nm_ble(t_72, t_71.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_73 = t_5[__nm_ix(((__nm_btos(t_71)) as u64))].clone();
@@ -410,7 +410,7 @@ t_80 = { let mut __t = t_79; let __v = x_15; __nm_push("std.crypto.sha256_block"
 t_81 = Big::S(1i64);
 t_82 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_81.clone(), Big::S(0i64))) | (__nm_ble(t_82, t_81.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_83 = t_5[__nm_ix(((__nm_btos(t_81)) as u64))].clone();
@@ -418,7 +418,7 @@ t_84 = { let mut __t = t_80; let __v = t_83; __nm_push("std.crypto.sha256_block"
 t_85 = Big::S(2i64);
 t_86 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_85.clone(), Big::S(0i64))) | (__nm_ble(t_86, t_85.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_87 = t_5[__nm_ix(((__nm_btos(t_85)) as u64))].clone();
@@ -426,7 +426,7 @@ t_88 = { let mut __t = t_84; let __v = t_87; __nm_push("std.crypto.sha256_block"
 t_89 = Big::S(3i64);
 t_90 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_89.clone(), Big::S(0i64))) | (__nm_ble(t_90, t_89.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_91 = t_5[__nm_ix(((__nm_btos(t_89)) as u64))].clone();
@@ -436,7 +436,7 @@ t_94 = { let mut __t = t_93; let __v = x_12; __nm_push("std.crypto.sha256_block"
 t_95 = Big::S(5i64);
 t_96 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_95.clone(), Big::S(0i64))) | (__nm_ble(t_96, t_95.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_97 = t_5[__nm_ix(((__nm_btos(t_95)) as u64))].clone();
@@ -444,7 +444,7 @@ t_98 = { let mut __t = t_94; let __v = t_97; __nm_push("std.crypto.sha256_block"
 t_99 = Big::S(6i64);
 t_100 = __nm_bofu((((t_5.len() as u64)) as u128));
 if (((__nm_blt(t_99.clone(), Big::S(0i64))) | (__nm_ble(t_100, t_99.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_101 = {t_5}[__nm_ix(((__nm_btos(t_99)) as u64))].clone();
@@ -461,7 +461,7 @@ fn k_std_crypto_sha256_block_9116e492_u_kd64a4f10__nm_init() -> Arc<Vec<u32>> {
 return Arc::new(Vec::<u32>::new());
 }
 
-pub fn k_std_crypto_sha256_block_9116e492_u_kd64a4f10() -> Arc<Vec<u32>> { __nm_konst(9494245687803446307u64, "k_std_crypto_sha256_block_9116e492_u_kd64a4f10", k_std_crypto_sha256_block_9116e492_u_kd64a4f10__nm_init) }
+pub fn k_std_crypto_sha256_block_9116e492_u_kd64a4f10() -> Arc<Vec<u32>> { __NM_KS.with(|k| __nm_kget(&k.k_std_crypto_sha256_block_9116e492_u_kd64a4f10, k_std_crypto_sha256_block_9116e492_u_kd64a4f10__nm_init)) }
 
 pub fn k_std_crypto_sha256_block_9116e492_u_l_104(mut cp_105: Arc<Vec<u32>>, mut cp_108: Arc<Vec<u32>>, mut a0: Big) -> u32 {
 let mut t_106: Big;
@@ -470,13 +470,13 @@ let mut t_109: Big;
 let mut t_110: u32;
 t_106 = __nm_bofu((((cp_105.len() as u64)) as u128));
 if (((__nm_blt(a0.clone(), Big::S(0i64))) | (__nm_ble(t_106, a0.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_107 = {cp_105}[__nm_ix(((__nm_btos(a0.clone())) as u64))].clone();
 t_109 = __nm_bofu((((cp_108.len() as u64)) as u128));
 if (((__nm_blt(a0.clone(), Big::S(0i64))) | (__nm_ble(t_109, a0.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_block", &*{"array: out of bounds"});
 } else {
 }
 t_110 = {cp_108}[__nm_ix(((__nm_btos(a0)) as u64))].clone();
@@ -512,20 +512,20 @@ let mut t_18: u8;
 let mut r_21: Big;
 t_4 = Big::S(2i64);
 if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256_hex", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256_hex", &*{"division by zero"});
 } else {
 }
 t_5 = __nm_bediv(a0.clone(), t_4);
 t_6 = __nm_bofu((((cp_3.len() as u64)) as u128));
 if (((__nm_blt(t_5.clone(), Big::S(0i64))) | (__nm_ble(t_6, t_5.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_hex", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_hex", &*{"array: out of bounds"});
 } else {
 }
 t_7 = {cp_3}[__nm_ix(((__nm_btos(t_5)) as u64))].clone();
 x_8 = __nm_bofu(((t_7) as u128));
 t_9 = Big::S(2i64);
 if (__nm_beq(t_9.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256_hex", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256_hex", &*{"division by zero"});
 } else {
 }
 t_10 = __nm_bemod(a0, t_9);
@@ -535,7 +535,7 @@ if (t_12) != 0 {
 let mut t_13: Big;
 t_13 = Big::S(16i64);
 if (__nm_beq(t_13.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256_hex", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256_hex", &*{"division by zero"});
 } else {
 }
 r_15 = __nm_bediv(x_8, t_13);
@@ -543,7 +543,7 @@ r_15 = __nm_bediv(x_8, t_13);
 let mut t_14: Big;
 t_14 = Big::S(16i64);
 if (__nm_beq(t_14.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256_hex", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256_hex", &*{"division by zero"});
 } else {
 }
 r_15 = __nm_bemod(x_8, t_14);
@@ -567,7 +567,7 @@ fn k_std_crypto_sha256_k_c7c1ed65__nm_init() -> Arc<Vec<u32>> {
 return k_std_crypto_sha256_k_c7c1ed65_ka511b44b();
 }
 
-pub fn k_std_crypto_sha256_k_c7c1ed65() -> Arc<Vec<u32>> { __nm_konst(15293364147343305632u64, "k_std_crypto_sha256_k_c7c1ed65", k_std_crypto_sha256_k_c7c1ed65__nm_init) }
+pub fn k_std_crypto_sha256_k_c7c1ed65() -> Arc<Vec<u32>> { __NM_KS.with(|k| __nm_kget(&k.k_std_crypto_sha256_k_c7c1ed65, k_std_crypto_sha256_k_c7c1ed65__nm_init)) }
 
 fn k_std_crypto_sha256_k_c7c1ed65_ka511b44b__nm_init() -> Arc<Vec<u32>> {
 let mut t_0: Arc<Vec<u32>>;
@@ -701,7 +701,7 @@ t_63 = { let mut __t = t_62; let __v = 3204031479u32; __nm_push("std.crypto.sha2
 return { let mut __t = t_63; let __v = 3329325298u32; __nm_push("std.crypto.sha256_k", &mut __t, __v); __t };
 }
 
-pub fn k_std_crypto_sha256_k_c7c1ed65_ka511b44b() -> Arc<Vec<u32>> { __nm_konst(16962108619203523794u64, "k_std_crypto_sha256_k_c7c1ed65_ka511b44b", k_std_crypto_sha256_k_c7c1ed65_ka511b44b__nm_init) }
+pub fn k_std_crypto_sha256_k_c7c1ed65_ka511b44b() -> Arc<Vec<u32>> { __NM_KS.with(|k| __nm_kget(&k.k_std_crypto_sha256_k_c7c1ed65_ka511b44b, k_std_crypto_sha256_k_c7c1ed65_ka511b44b__nm_init)) }
 
 pub fn k_std_crypto_sha256_pad_abed9ce4(mut a0: Arc<Vec<u8>>) -> Arc<Vec<u8>> {
 let mut x_0: Big;
@@ -719,7 +719,7 @@ t_1 = Big::S(8i64);
 t_2 = __nm_badd(x_0.clone(), t_1);
 t_3 = Big::S(64i64);
 if (__nm_beq(t_3.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256_pad", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256_pad", &*{"division by zero"});
 } else {
 }
 t_4 = __nm_bediv(t_2, t_3);
@@ -739,7 +739,7 @@ if (t_11) != 0 {
 let mut t_13: Big;
 t_13 = __nm_bofu((((cp_12.len() as u64)) as u128));
 if (((__nm_blt(a0.clone(), Big::S(0i64))) | (__nm_ble(t_13, a0.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_pad", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_pad", &*{"array: out of bounds"});
 } else {
 }
 r_31 = {cp_12}[__nm_ix(((__nm_btos(a0)) as u64))].clone();
@@ -778,18 +778,18 @@ t_23 = __nm_bsub(cp_15, t_22);
 t_24 = __nm_bsub(t_23, a0);
 t_25 = k_std_int_pow_4110ee14_u(t_21, t_24);
 if (__nm_beq(t_25.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256_pad", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256_pad", &*{"division by zero"});
 } else {
 }
 t_26 = __nm_bediv(t_20, t_25);
 t_27 = Big::S(256i64);
 if (__nm_beq(t_27.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.crypto.sha256_pad", &*{Arc::new(String::from("division by zero"))});
+__nm_fail("std.crypto.sha256_pad", &*{"division by zero"});
 } else {
 }
 t_28 = __nm_bemod(t_26, t_27);
 if (((__nm_blt(t_28.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_28.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_pad", &*{Arc::new(String::from("u8 out of range"))});
+__nm_fail("std.crypto.sha256_pad", &*{"u8 out of range"});
 } else {
 }
 r_29 = ((__nm_btos(t_28)) as u8);
@@ -844,7 +844,7 @@ fn k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e__nm_init() -> Arc<Vec<u32>>
 return Arc::new(Vec::<u32>::new());
 }
 
-pub fn k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e() -> Arc<Vec<u32>> { __nm_konst(5807948240824640750u64, "k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e", k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e__nm_init) }
+pub fn k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e() -> Arc<Vec<u32>> { __NM_KS.with(|k| __nm_kget(&k.k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e, k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e__nm_init)) }
 
 pub fn k_std_crypto_sha256_schedule_c731fb30_u_o0(mut a1: Big, mut t_5: Big, mut a0: Arc<Vec<u8>>) -> u32 {
 let mut t_11: Big;
@@ -887,13 +887,13 @@ t_16 = Big::S(0i64);
 t_17 = __nm_badd(x_15.clone(), t_16);
 t_18 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(t_17.clone(), Big::S(0i64))) | (__nm_ble(t_18, t_17.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"array: out of bounds"});
 } else {
 }
 t_19 = a0[__nm_ix(((__nm_btos(t_17)) as u64))].clone();
 t_20 = ((t_19) as u32);
 if ((((24u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_21 = (t_20).wrapping_shl((24u32) as u32);
@@ -901,13 +901,13 @@ t_22 = Big::S(1i64);
 t_23 = __nm_badd(x_15.clone(), t_22);
 t_24 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(t_23.clone(), Big::S(0i64))) | (__nm_ble(t_24, t_23.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"array: out of bounds"});
 } else {
 }
 t_25 = a0[__nm_ix(((__nm_btos(t_23)) as u64))].clone();
 t_26 = ((t_25) as u32);
 if ((((16u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_27 = (t_26).wrapping_shl((16u32) as u32);
@@ -915,13 +915,13 @@ t_28 = Big::S(2i64);
 t_29 = __nm_badd(x_15.clone(), t_28);
 t_30 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(t_29.clone(), Big::S(0i64))) | (__nm_ble(t_30, t_29.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"array: out of bounds"});
 } else {
 }
 t_31 = a0[__nm_ix(((__nm_btos(t_29)) as u64))].clone();
 t_32 = ((t_31) as u32);
 if ((((8u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_33 = (t_32).wrapping_shl((8u32) as u32);
@@ -929,7 +929,7 @@ t_34 = Big::S(3i64);
 t_35 = __nm_badd(x_15, t_34);
 t_36 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(t_35.clone(), Big::S(0i64))) | (__nm_ble(t_36, t_35.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"array: out of bounds"});
 } else {
 }
 t_37 = {a0}[__nm_ix(((__nm_btos(t_35)) as u64))].clone();
@@ -982,7 +982,7 @@ t_41 = Big::S(2i64);
 t_42 = __nm_bsub(t_5.clone(), t_41);
 t_43 = __nm_bofu((((t_4.len() as u64)) as u128));
 if (((__nm_blt(t_42.clone(), Big::S(0i64))) | (__nm_ble(t_43, t_42.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"array: out of bounds"});
 } else {
 }
 x_44 = t_4[__nm_ix(((__nm_btos(t_42)) as u64))].clone();
@@ -990,35 +990,35 @@ t_45 = Big::S(15i64);
 t_46 = __nm_bsub(t_5.clone(), t_45);
 t_47 = __nm_bofu((((t_4.len() as u64)) as u128));
 if (((__nm_blt(t_46.clone(), Big::S(0i64))) | (__nm_ble(t_47, t_46.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"array: out of bounds"});
 } else {
 }
 x_48 = t_4[__nm_ix(((__nm_btos(t_46)) as u64))].clone();
 if ((((17u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_49 = (x_44).wrapping_shr((17u32) as u32);
 if ((((15u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_50 = (x_44).wrapping_shl((15u32) as u32);
 t_51 = ((t_49) | (t_50));
 if ((((19u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_52 = (x_44).wrapping_shr((19u32) as u32);
 if ((((13u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_53 = (x_44).wrapping_shl((13u32) as u32);
 t_54 = ((t_52) | (t_53));
 t_55 = ((t_51) ^ (t_54));
 if ((((10u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_56 = (x_44).wrapping_shr((10u32) as u32);
@@ -1027,36 +1027,36 @@ t_58 = Big::S(7i64);
 t_59 = __nm_bsub(t_5.clone(), t_58);
 t_60 = __nm_bofu((((t_4.len() as u64)) as u128));
 if (((__nm_blt(t_59.clone(), Big::S(0i64))) | (__nm_ble(t_60, t_59.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"array: out of bounds"});
 } else {
 }
 t_61 = t_4[__nm_ix(((__nm_btos(t_59)) as u64))].clone();
 t_62 = (t_57).wrapping_add(t_61);
 if ((((7u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_63 = (x_48).wrapping_shr((7u32) as u32);
 if ((((25u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_64 = (x_48).wrapping_shl((25u32) as u32);
 t_65 = ((t_63) | (t_64));
 if ((((18u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_66 = (x_48).wrapping_shr((18u32) as u32);
 if ((((14u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_67 = (x_48).wrapping_shl((14u32) as u32);
 t_68 = ((t_66) | (t_67));
 t_69 = ((t_65) ^ (t_68));
 if ((((3u32) >= (32u32)) as u8)) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("shift amount out of range"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"shift amount out of range"});
 } else {
 }
 t_70 = (x_48).wrapping_shr((3u32) as u32);
@@ -1065,7 +1065,7 @@ t_72 = Big::S(16i64);
 t_73 = __nm_bsub(t_5, t_72);
 t_74 = __nm_bofu((((t_4.len() as u64)) as u128));
 if (((__nm_blt(t_73.clone(), Big::S(0i64))) | (__nm_ble(t_74, t_73.clone())))) != 0 {
-__nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
+__nm_fail("std.crypto.sha256_schedule", &*{"array: out of bounds"});
 } else {
 }
 t_75 = {t_4}[__nm_ix(((__nm_btos(t_73)) as u64))].clone();
@@ -1073,4 +1073,13 @@ t_76 = (t_71).wrapping_add(t_75);
 r_77 = (t_62).wrapping_add(t_76);
 return r_77;
 }
+
+struct __nm_Ks {
+k_std_crypto_sha256_49443120_k8e1f1e5e: std::cell::RefCell<Option<Arc<Vec<u32>>>>,
+k_std_crypto_sha256_block_9116e492_u_kd64a4f10: std::cell::RefCell<Option<Arc<Vec<u32>>>>,
+k_std_crypto_sha256_k_c7c1ed65: std::cell::RefCell<Option<Arc<Vec<u32>>>>,
+k_std_crypto_sha256_k_c7c1ed65_ka511b44b: std::cell::RefCell<Option<Arc<Vec<u32>>>>,
+k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e: std::cell::RefCell<Option<Arc<Vec<u32>>>>,
+}
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { k_std_crypto_sha256_49443120_k8e1f1e5e: std::cell::RefCell::new(None), k_std_crypto_sha256_block_9116e492_u_kd64a4f10: std::cell::RefCell::new(None), k_std_crypto_sha256_k_c7c1ed65: std::cell::RefCell::new(None), k_std_crypto_sha256_k_c7c1ed65_ka511b44b: std::cell::RefCell::new(None), k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e: std::cell::RefCell::new(None), } }; }
 

@@ -47,11 +47,11 @@ let mut t_5: Arc<Vec<Big>>;
 let mut t_7: u64;
 let mut t_8: u64;
 if (__nm_blt(x_0.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.array.range", &*{Arc::new(String::from("array: negative length"))});
+__nm_fail("std.array.range", &*{"array: negative length"});
 } else {
 }
 if (__nm_blt(Big::S(1073741824i64), x_0.clone())) != 0 {
-__nm_fail("std.array.range", &*{Arc::new(String::from("alloc.size"))});
+__nm_fail("std.array.range", &*{"alloc.size"});
 } else {
 }
 t_3 = __nm_arr_make("std.array.range", ((__nm_btos(x_0)) as u64), 0u8);
@@ -83,7 +83,7 @@ fn k_std_array_range_b5e8a0dd_u_k4a77f26e__nm_init() -> Arc<Vec<Big>> {
 return Arc::new(Vec::<Big>::new());
 }
 
-pub fn k_std_array_range_b5e8a0dd_u_k4a77f26e() -> Arc<Vec<Big>> { __nm_konst(17327428293228462651u64, "k_std_array_range_b5e8a0dd_u_k4a77f26e", k_std_array_range_b5e8a0dd_u_k4a77f26e__nm_init) }
+pub fn k_std_array_range_b5e8a0dd_u_k4a77f26e() -> Arc<Vec<Big>> { __NM_KS.with(|k| __nm_kget(&k.k_std_array_range_b5e8a0dd_u_k4a77f26e, k_std_array_range_b5e8a0dd_u_k4a77f26e__nm_init)) }
 
 pub fn k_std_array_tabulate_bd59c5d5_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> u8>) -> Arc<Vec<u8>> {
 let mut t_0: Big;
@@ -122,7 +122,7 @@ fn k_std_array_tabulate_bd59c5d5_u_kc07c7b96__nm_init() -> Arc<Vec<u8>> {
 return Arc::new(Vec::<u8>::new());
 }
 
-pub fn k_std_array_tabulate_bd59c5d5_u_kc07c7b96() -> Arc<Vec<u8>> { __nm_konst(15956653816210833617u64, "k_std_array_tabulate_bd59c5d5_u_kc07c7b96", k_std_array_tabulate_bd59c5d5_u_kc07c7b96__nm_init) }
+pub fn k_std_array_tabulate_bd59c5d5_u_kc07c7b96() -> Arc<Vec<u8>> { __NM_KS.with(|k| __nm_kget(&k.k_std_array_tabulate_bd59c5d5_u_kc07c7b96, k_std_array_tabulate_bd59c5d5_u_kc07c7b96__nm_init)) }
 
 pub fn k_std_char_code_b1b749bb(mut a0: u32) -> Big {
 return __nm_bofu(((a0) as u128));
@@ -240,7 +240,7 @@ pub fn k_std_str_bytes_33c0a508_l_1(mut cp_2: Arc<String>, mut a0: Big) -> u8 {
 let mut t_3: Big;
 t_3 = __nm_bofu(((__nm_sblen(&*{cp_2.clone()})) as u128));
 if (((__nm_blt(a0.clone(), Big::S(0i64))) | (__nm_ble(t_3, a0.clone())))) != 0 {
-__nm_fail("std.str.bytes", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.str.bytes", &*{"str.byteAt: index out of range"});
 } else {
 }
 return __nm_sbat(&*{cp_2}, ((__nm_btos(a0)) as u64));
@@ -257,7 +257,7 @@ let mut x_75: Big;
 let mut t_76: u32;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_0, a1.clone())))) != 0 {
-__nm_fail("std.str.char_at", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.str.char_at", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_1 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a1.clone())) as u64));
@@ -292,7 +292,7 @@ t_11 = Big::S(1i64);
 t_12 = __nm_badd(a1, t_11);
 t_13 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_12.clone(), Big::S(0i64))) | (__nm_ble(t_13, t_12.clone())))) != 0 {
-__nm_fail("std.str.char_at", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.str.char_at", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_14 = __nm_sbat(&*{a0}, ((__nm_btos(t_12)) as u64));
@@ -336,7 +336,7 @@ t_24 = Big::S(1i64);
 t_25 = __nm_badd(a1.clone(), t_24);
 t_26 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_25.clone(), Big::S(0i64))) | (__nm_ble(t_26, t_25.clone())))) != 0 {
-__nm_fail("std.str.char_at", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.str.char_at", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_27 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_25)) as u64));
@@ -350,7 +350,7 @@ t_34 = Big::S(2i64);
 t_35 = __nm_badd(a1, t_34);
 t_36 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_35.clone(), Big::S(0i64))) | (__nm_ble(t_36, t_35.clone())))) != 0 {
-__nm_fail("std.str.char_at", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.str.char_at", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_37 = __nm_sbat(&*{a0}, ((__nm_btos(t_35)) as u64));
@@ -398,7 +398,7 @@ t_45 = Big::S(1i64);
 t_46 = __nm_badd(a1.clone(), t_45);
 t_47 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_46.clone(), Big::S(0i64))) | (__nm_ble(t_47, t_46.clone())))) != 0 {
-__nm_fail("std.str.char_at", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.str.char_at", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_48 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_46)) as u64));
@@ -412,7 +412,7 @@ t_55 = Big::S(2i64);
 t_56 = __nm_badd(a1.clone(), t_55);
 t_57 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_56.clone(), Big::S(0i64))) | (__nm_ble(t_57, t_56.clone())))) != 0 {
-__nm_fail("std.str.char_at", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.str.char_at", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_58 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_56)) as u64));
@@ -426,7 +426,7 @@ t_65 = Big::S(3i64);
 t_66 = __nm_badd(a1, t_65);
 t_67 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(t_66.clone(), Big::S(0i64))) | (__nm_ble(t_67, t_66.clone())))) != 0 {
-__nm_fail("std.str.char_at", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.str.char_at", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_68 = __nm_sbat(&*{a0}, ((__nm_btos(t_66)) as u64));
@@ -441,12 +441,12 @@ r_74 = r_73;
 }
 x_75 = r_74;
 if (((__nm_blt(x_75.clone(), Big::S(0i64))) | (__nm_blt(Big::S(4294967295i64), x_75.clone())))) != 0 {
-__nm_fail("std.str.char_at", &*{Arc::new(String::from("u32 out of range"))});
+__nm_fail("std.str.char_at", &*{"u32 out of range"});
 } else {
 }
 t_76 = ((__nm_btos(x_75)) as u32);
 if ((((((t_76) >= (55296u32)) as u8)) & ((((((t_76) <= (57343u32)) as u8)) | ((((t_76) > (1114111u32)) as u8)))))) != 0 {
-__nm_fail("std.str.char_at", &*{Arc::new(String::from("char: not a Unicode scalar value"))});
+__nm_fail("std.str.char_at", &*{"char: not a Unicode scalar value"});
 } else {
 }
 return t_76;
@@ -461,7 +461,7 @@ let mut t_4: u8;
 let mut r_11: Big;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_0, a1.clone())))) != 0 {
-__nm_fail("std.utf8.width", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+__nm_fail("std.utf8.width", &*{"str.byteAt: index out of range"});
 } else {
 }
 t_1 = __nm_sbat(&*{a0}, ((__nm_btos(a1)) as u64));
@@ -495,4 +495,10 @@ r_11 = r_10;
 }
 return r_11;
 }
+
+struct __nm_Ks {
+k_std_array_range_b5e8a0dd_u_k4a77f26e: std::cell::RefCell<Option<Arc<Vec<Big>>>>,
+k_std_array_tabulate_bd59c5d5_u_kc07c7b96: std::cell::RefCell<Option<Arc<Vec<u8>>>>,
+}
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { k_std_array_range_b5e8a0dd_u_k4a77f26e: std::cell::RefCell::new(None), k_std_array_tabulate_bd59c5d5_u_kc07c7b96: std::cell::RefCell::new(None), } }; }
 

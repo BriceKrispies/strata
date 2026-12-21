@@ -308,12 +308,34 @@ fn the_kernel_depends_only_on_serialisation_hashing_and_its_generated_types() {
 }
 
 /// The tokens the Noema-emitted kernel crates may name, and nothing else of `FORBIDDEN` (owner
-/// decision 2026-12-20, KRN-012): the emitted runtime keeps per-thread state that no caller can
-/// observe in a result: the fuel and allocation counters, the depth stack, and memoised constants
-/// and lazy values, cached in a `thread_local!` `RefCell`/`Cell` and keyed by a `HashMap`/`HashSet`
-/// that is only looked up, never iterated. No file, network, clock, randomness, environment,
-/// process, thread, output or `unsafe` is allowed.
+/// decision 2026-12-20, KRN-012): the emitted code keeps per-thread state that no caller can
+/// observe in a result. The runtime crate (`<prefix>_rt`) holds the fuel and allocation counters,
+/// the depth stack and lazy values, cached in a `thread_local!` `RefCell`/`Cell` and keyed by a
+/// `HashMap`/`HashSet` that is only looked up, never iterated. No file, network, clock, randomness,
+/// environment, process, thread, output or `unsafe` is allowed.
 const EMITTED_RUNTIME_STATE: &[&str] = &["thread_local", "RefCell", "Cell<", "HashMap", "HashSet"];
+
+/// Every other emitted crate holds one `thread_local!` table of typed `RefCell` slots (Noema #30):
+/// each constant, fieldless constructor and text literal it shares, built on first use and then
+/// cloned. Since #30 no such crate names a `HashMap` or `HashSet`, so they stay refused there.
+const EMITTED_SLOT_STATE: &[&str] = &["thread_local", "RefCell", "Cell<"];
+
+/// What an emitted crate may name of `FORBIDDEN`, by its directory's name.
+fn emitted_state(crate_name: &str) -> &'static [&'static str] {
+    if crate_name.ends_with("_rt") {
+        EMITTED_RUNTIME_STATE
+    } else {
+        EMITTED_SLOT_STATE
+    }
+}
+
+fn emitted_violations_in(crate_name: &str, name: &str, text: &str) -> Vec<String> {
+    let allowed = emitted_state(crate_name);
+    violations_in(name, text)
+        .into_iter()
+        .filter(|v| !allowed.iter().any(|t| v.contains(&format!("`{t}`"))))
+        .collect()
+}
 
 /// Relative to `crates/`, as `root()` is: the kernel's emission, and its planted emission (the same
 /// translation with the planted defects in place, `noema/core/kernel/planted`, feature planted-bugs).
@@ -331,15 +353,19 @@ fn emitted_violations(emissions: &[&str]) -> Vec<String> {
     for emission in emissions {
         let before = files.len();
         for entry in std::fs::read_dir(root().join(emission)).unwrap() {
-            let dir = entry.unwrap().path().join("src");
+            let krate = entry.unwrap().path();
+            let dir = krate.join("src");
             if dir.is_dir() {
-                sources(&dir, &mut files);
+                let name = krate.file_name().unwrap().to_string_lossy().into_owned();
+                let mut found = Vec::new();
+                sources(&dir, &mut found);
+                files.extend(found.into_iter().map(|f| (name.clone(), f)));
             }
         }
         assert!(files.len() > before, "no emitted crate under {emission}");
     }
     let mut found = Vec::new();
-    for file in files {
+    for (krate, file) in files {
         let text = std::fs::read_to_string(&file).unwrap();
         // Every emitted crate root forbids `unsafe` (Noema's Rust target prints it first); that
         // line is the guarantee, not a use, so it is required and then left out of the scan.
@@ -355,11 +381,7 @@ fn emitted_violations(emissions: &[&str]) -> Vec<String> {
         } else {
             text
         };
-        found.extend(violations_in(&name, &text).into_iter().filter(|v| {
-            !EMITTED_RUNTIME_STATE
-                .iter()
-                .any(|t| v.contains(&format!("`{t}`")))
-        }));
+        found.extend(emitted_violations_in(&krate, &name, &text));
     }
     found
 }
@@ -391,23 +413,22 @@ fn the_noema_emitted_substrate_names_no_ambient_capability() {
 }
 
 /// The exception admits the runtime's state tokens and no other: a clock planted in an emitted
-/// crate's text is still found.
+/// crate's text is still found, and a `HashMap` is admitted in the runtime crate only.
 #[test]
 fn the_emitted_exception_admits_only_the_runtime_state() {
     let planted = "thread_local! { static X: RefCell<u8> = RefCell::new(0); }\nfn f() { let _ = std::time::Instant::now(); }\n";
-    let found: Vec<String> = violations_in("planted.rs", planted)
-        .into_iter()
-        .filter(|v| {
-            !EMITTED_RUNTIME_STATE
-                .iter()
-                .any(|t| v.contains(&format!("`{t}`")))
-        })
-        .collect();
-    assert!(found.iter().any(|v| v.contains("std::time")), "{found:?}");
-    assert!(
-        !found.iter().any(|v| v.contains("thread_local")),
-        "{found:?}"
-    );
+    for krate in ["nmk_rt", "nmk_strata_kernel_ledger"] {
+        let found = emitted_violations_in(krate, "planted.rs", planted);
+        assert!(found.iter().any(|v| v.contains("std::time")), "{found:?}");
+        assert!(
+            !found.iter().any(|v| v.contains("thread_local")),
+            "{found:?}"
+        );
+    }
+    let map = "fn f(m: &std::collections::HashMap<u8, u8>) {}\n";
+    assert!(emitted_violations_in("nmk_rt", "map.rs", map).is_empty());
+    let found = emitted_violations_in("nmk_strata_kernel_ledger", "map.rs", map);
+    assert!(found.iter().any(|v| v.contains("HashMap")), "{found:?}");
 }
 
 /// Build, dev and target-specific dependency tables are scanned as well: a build script or a

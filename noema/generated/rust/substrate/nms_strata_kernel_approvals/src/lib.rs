@@ -4,12 +4,13 @@ use std::sync::Arc;
 use nms_rt::*;
 
 pub fn k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363(mut a0: u8) -> Arc<String> {
-return k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e();
+return __nm_t67f804cd0db91b8d();
 }
 
-fn k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e__nm_init() -> Arc<String> {
-return Arc::new(String::from("workflow-approve"));
+struct __nm_Ks {
+__nm_t67f804cd0db91b8d: std::cell::RefCell<Option<Arc<String>>>,
 }
-
-pub fn k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e() -> Arc<String> { __nm_konst(4400243611731072721u64, "k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e", k_strata_kernel_approvals_WORKFLOW_APPROVE_20350363_kd847fe1e__nm_init) }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_t67f804cd0db91b8d: std::cell::RefCell::new(None), } }; }
+#[inline]
+fn __nm_t67f804cd0db91b8d() -> Arc<String> { __NM_KS.with(|k| __nm_kget(&k.__nm_t67f804cd0db91b8d, || Arc::new(String::from("workflow-approve")))) }
 
