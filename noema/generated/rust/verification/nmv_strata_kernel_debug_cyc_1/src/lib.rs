@@ -9236,31 +9236,19 @@ return Tstrata_types_Result_862bda5f { v: Arc::new(__nm_Tstrata_types_Result_862
 pub fn k_strata_kernel_model_core_tenant_rule_lan_1ed4a1d9_u_ke81941d2() -> Tstrata_types_Result_862bda5f { __nm_konst(15304146257517717985u64, "k_strata_kernel_model_core_tenant_rule_lan_1ed4a1d9_u_ke81941d2", k_strata_kernel_model_core_tenant_rule_lan_1ed4a1d9_u_ke81941d2__nm_init) }
 
 pub fn k_strata_kernel_model_core_tenant_rule_lan_26aca3c2(mut a0: Arc<String>) -> u8 {
-let mut x_0: Arc<Vec<Arc<String>>>;
+let mut t_0: u8;
+let mut r_3: u8;
+t_0 = k_strata_kernel_model_core_tenant_rule_lan_3550992f(a0.clone());
+if (t_0) != 0 {
 let mut t_1: Big;
 let mut t_2: Big;
-let mut t_3: u8;
-let mut r_7: u8;
-x_0 = k_std_str_graphemes_7bbe3377(a0);
-t_1 = __nm_bofu((((x_0.len() as u64)) as u128));
+t_1 = k_std_str_grapheme_count_2b5b6d92(a0);
 t_2 = Big::S(1i64);
-t_3 = __nm_beq(t_1, t_2);
-if (t_3) != 0 {
-let mut t_4: Big;
-let mut t_5: Big;
-let mut t_6: Arc<String>;
-t_4 = Big::S(0i64);
-t_5 = __nm_bofu((((x_0.len() as u64)) as u128));
-if (((__nm_blt(t_4.clone(), Big::S(0i64))) | (__nm_ble(t_5, t_4.clone())))) != 0 {
-__nm_fail("strata.kernel.model_core.tenant_rule_language.is_emoji", &*{Arc::new(String::from("array: out of bounds"))});
+r_3 = __nm_beq(t_1, t_2);
 } else {
+r_3 = 0u8;
 }
-t_6 = {x_0}[__nm_ix(((__nm_btos(t_4)) as u64))].clone();
-r_7 = k_strata_kernel_model_core_tenant_rule_lan_3550992f(t_6);
-} else {
-r_7 = 0u8;
-}
-return r_7;
+return r_3;
 }
 
 pub fn k_strata_kernel_model_core_tenant_rule_lan_30d45805_u(mut a0: Tstrata_kernel_model_core_tenant_rule_language_Parser, mut a1: Arc<String>) -> Tstd_Tuple2_ba8de39a {
