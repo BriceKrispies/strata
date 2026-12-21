@@ -4309,7 +4309,7 @@ def $spec_section_sec_scl_report :: arrow(unit, [], adt(strata.types.SpecSection
 $spec_section_sec_scl_report(_) := con(strata.types.SpecSection, [], 'SpecSection', [lit(str("sec-scl-report")), lit(str("Reports")), lit(int(2)), lit(str("doc-data-scale")), lit(int(3007)), lit(str("\n{{entity:scl-034}}\n\n{{entity:scl-035}}\n\n{{entity:scl-036}}\n\n{{entity:scl-047}}\n\n{{entity:scl-050}}\n\n{{entity:scl-051}}\n\n"))]).
 
 def $spec_section_sec_scl_feed :: arrow(unit, [], adt(strata.types.SpecSection, [])).
-$spec_section_sec_scl_feed(_) := con(strata.types.SpecSection, [], 'SpecSection', [lit(str("sec-scl-feed")), lit(str("The warehouse feed")), lit(int(2)), lit(str("doc-data-scale")), lit(int(3008)), lit(str("\n{{entity:scl-037}}\n\n{{entity:scl-038}}\n\n{{entity:scl-039}}\n\n{{entity:scl-052}}\n\n"))]).
+$spec_section_sec_scl_feed(_) := con(strata.types.SpecSection, [], 'SpecSection', [lit(str("sec-scl-feed")), lit(str("The warehouse feed")), lit(int(2)), lit(str("doc-data-scale")), lit(int(3008)), lit(str("\n{{entity:scl-037}}\n\n{{entity:scl-038}}\n\n{{entity:scl-039}}\n\n{{entity:scl-052}}\n\n{{entity:scl-057}}\n\n"))]).
 
 def $spec_section_sec_scl_bulk :: arrow(unit, [], adt(strata.types.SpecSection, [])).
 $spec_section_sec_scl_bulk(_) := con(strata.types.SpecSection, [], 'SpecSection', [lit(str("sec-scl-bulk")), lit(str("Bulk operations, budgets and the archive")), lit(int(2)), lit(str("doc-data-scale")), lit(int(3009)), lit(str("\n{{entity:scl-040}}\n\n{{entity:scl-041}}\n\n{{entity:scl-042}}\n\n{{entity:scl-043}}\n\n{{entity:scl-044}}\n\n{{entity:scl-048}}\n\n"))]).

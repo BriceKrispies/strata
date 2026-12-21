@@ -3549,6 +3549,28 @@
       "inSection": "sec-scl-verify",
       "realisation": "checked"
     },
+    {
+      "id": "scl-057",
+      "kind": "requirement",
+      "statement": "A personal cell of the feed whose value is sealed under a key since destroyed SHALL be published empty, a value that a restore brought back included, whatever key the subject holds now.",
+      "rationale": "Erasure is the destruction of the key the value was sealed under, and a restore does not undo it (D-7727, PRV-2727): a subject keyed again must not open what an earlier key sealed, and a dead token's blind hashes would still link the person.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "SCL-057",
+      "area": "09-privacy",
+      "section": "The warehouse feed",
+      "lifecycle": "active",
+      "boundary": "b-153",
+      "boundaryDetail": "`feed`",
+      "traces": [
+        "d-8711",
+        "d-7727"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-feed",
+      "realisation": "checked"
+    },
     {"id":"twr-001","kind":"requirement","statement":"An append to a tenant's log decided by a writer on a generation from before its lease was superseded SHALL be refused and change nothing.","rationale":"A stalled writer that resumes after its replacement took over must not overwrite the replacement's work (D-11). The lease is the nonce of the tenant's generation, which the replacement's first batch rotates (D-PERF-1); the store refuses every commit whose generation (nonce and counter) is not the tenant's. A superseded writer is not stopped from writing: during its yield (500 ms) it decides on a fresh load and commits under the generation check alone, so its commits are decided on the replacement's state and cannot overwrite it. Before a schema change or an intent of a segmented tenant, decided alone, the writer checks the nonce against its epoch; those commits are guarded by the generation they loaded.","evaluate":{"method":"scenario"},"ref":"TWR-001","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant's log","traces":["d-perf-1","d-11"],"milestone":16,"realisation":"construction","check":"model-claim","checkedBy":["m-twr-stale-writer-cannot-append"]},
     {"id":"twr-002","kind":"requirement","statement":"An intent SHALL be decided against the state that every intent ordered before it left.","rationale":"Each intent sees the effect of every intent before it, so no decision rests on a state that has since changed (D-PERF-1). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-002","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"},
     {"id":"twr-003","kind":"requirement","statement":"A reply to a write SHALL be sent only after the log entry of the write is durable.","rationale":"A reply is a promise that the write survives a crash.","evaluate":{"method":"scenario"},"ref":"TWR-003","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"construction","check":"model-claim","checkedBy":["m-twr-no-reply-before-durable"]},
