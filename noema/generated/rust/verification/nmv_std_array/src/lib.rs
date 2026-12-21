@@ -267,6 +267,34 @@ return Arc::new(Vec::<Arc<String>>::new());
 
 pub fn k_std_array_filter_f106dbf4_u_k52f893ad() -> Arc<Vec<Arc<String>>> { __nm_konst(16598193656770683188u64, "k_std_array_filter_f106dbf4_u_k52f893ad", k_std_array_filter_f106dbf4_u_k52f893ad__nm_init) }
 
+pub fn k_std_array_insert_at_68fab886_u(mut a0: Arc<Vec<Big>>, mut a1: Big, mut a2: Big) -> Arc<Vec<Big>> {
+let mut t_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+let mut t_2: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_3: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_4: Big = Big::default();
+let mut t_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut t_7: Arc<Vec<Big>> = Arc::new(Vec::new());
+t_0 = Big::S(0i64);
+t_1 = __nm_bofu((((a0.len() as u64)) as u128));
+if (((__nm_blt(t_0.clone(), Big::S(0i64))) | (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_1.clone(), t_0.clone())) | (__nm_blt(__nm_bsub(t_1.clone(), t_0.clone()), a1.clone())))))))) != 0 {
+__nm_fail("std.array.insert_at", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+t_2 = __nm_arr_slice("std.array.insert_at", a0.clone(), ((__nm_btos(t_0)) as u64), ((__nm_btos(a1.clone())) as u64));
+t_3 = { let mut __t = t_2; let __v = a2; __nm_push("std.array.insert_at", &mut __t, __v); __t };
+t_4 = __nm_bofu((((a0.len() as u64)) as u128));
+t_5 = __nm_bsub(t_4, a1.clone());
+t_6 = __nm_bofu((((a0.len() as u64)) as u128));
+if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), Big::S(0i64))) | (((__nm_blt(t_6.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_6.clone(), a1.clone()), t_5.clone())))))))) != 0 {
+__nm_fail("std.array.insert_at", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+t_7 = __nm_arr_slice("std.array.insert_at", a0, ((__nm_btos(a1)) as u64), ((__nm_btos(t_5)) as u64));
+return k_std_array_concat_6d99f8a9_u(t_3, t_7);
+}
+
 pub fn k_std_array_insert_at_7a5a6311_u(mut a0: Arc<Vec<Arc<String>>>, mut a1: Big, mut a2: Arc<String>) -> Arc<Vec<Arc<String>>> {
 let mut t_0: Big = Big::default();
 let mut t_1: Big = Big::default();
@@ -939,6 +967,36 @@ return Arc::new(Vec::<u32>::new());
 }
 
 pub fn k_std_array_tabulate_c22c5a41_u_k83dbedd1() -> Arc<Vec<u32>> { __nm_konst(17670226010277041461u64, "k_std_array_tabulate_c22c5a41_u_k83dbedd1", k_std_array_tabulate_c22c5a41_u_k83dbedd1__nm_init) }
+
+pub fn k_std_set_insert_28153eaf_u(mut a0: Arc<dyn Fn(Big) -> Arc<dyn Fn(Big) -> Tstd_Ordering>>, mut a1: Tstd_Set_faa657b3, mut a2: Big) -> Tstd_Set_faa657b3 {
+let mut t_1: Arc<dyn Fn(Big) -> Big> = (Arc::new(|_p0: Big| -> Big { __nm_trap() }) as Arc<dyn Fn(Big) -> Big>);
+let mut t_2: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut x_3: Big = Big::default();
+let mut t_4: Big = Big::default();
+let mut t_5: u8 = 0u8;
+let mut t_6: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_7: Big = Big::default();
+let mut t_8: Big = Big::default();
+let mut t_9: Big = Big::default();
+let mut t_10: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut r_11: Tstd_Set_faa657b3 = Tstd_Set_faa657b3::__nm_zero();
+t_1 = { (Arc::new(move |_a0: Big| -> Big { k_std_set_insert_28153eaf_u_l_0(_a0) }) as Arc<dyn Fn(Big) -> Big>) };
+t_2 = k_std_set_elements_99646e91(a1.clone());
+x_3 = k_std_array_bsearch_85c2e0a5_u(a0, t_1, t_2, a2.clone());
+t_4 = Big::S(0i64);
+t_5 = __nm_ble(t_4, x_3.clone());
+if (t_5) != 0 {
+r_11 = a1;
+} else {
+t_6 = k_std_set_elements_99646e91(a1);
+t_7 = __nm_bneg(x_3);
+t_8 = Big::S(1i64);
+t_9 = __nm_bsub(t_7, t_8);
+t_10 = k_std_array_insert_at_68fab886_u(t_6, t_9, a2);
+r_11 = Tstd_Set_faa657b3 { f_0: t_10 };
+}
+return r_11;
+}
 
 pub fn k_std_set_insert_9d1a40e7_u(mut a0: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>, mut a1: Tstd_Set_284063f7, mut a2: Arc<String>) -> Tstd_Set_284063f7 {
 let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<String>> = (Arc::new(|_p0: Arc<String>| -> Arc<String> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<String>>);

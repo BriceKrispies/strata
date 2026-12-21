@@ -4544,22 +4544,6 @@ impl<T: OfNm<nma_app::Tstrata_types_RecordId> + Ord> OfNm<nma_app::Tstd_Set_bfa2
     }
 }
 
-impl<T: ToNm<nma_app::Tstrata_types_Record>> ToNm<nma_app::Tstd_Set_c175244e> for BTreeSet<T> {
-    fn to_nm(&self) -> nma_app::Tstd_Set_c175244e {
-        nma_app::Tstd_Set_c175244e {
-            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
-impl<T: OfNm<nma_app::Tstrata_types_Record> + Ord> OfNm<nma_app::Tstd_Set_c175244e>
-    for BTreeSet<T>
-{
-    fn of_nm(n: &nma_app::Tstd_Set_c175244e) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
 impl<T: ToNm<nma_app::Tstrata_types_ObjectAction>> ToNm<nma_app::Tstd_Set_ce3f58bf>
     for BTreeSet<T>
 {
@@ -4574,22 +4558,6 @@ impl<T: OfNm<nma_app::Tstrata_types_ObjectAction> + Ord> OfNm<nma_app::Tstd_Set_
     for BTreeSet<T>
 {
     fn of_nm(n: &nma_app::Tstd_Set_ce3f58bf) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
-impl<T: ToNm<nma_app::Tstd_Tuple2_441a7394>> ToNm<nma_app::Tstd_Set_e8c88a55> for BTreeSet<T> {
-    fn to_nm(&self) -> nma_app::Tstd_Set_e8c88a55 {
-        nma_app::Tstd_Set_e8c88a55 {
-            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
-impl<T: OfNm<nma_app::Tstd_Tuple2_441a7394> + Ord> OfNm<nma_app::Tstd_Set_e8c88a55>
-    for BTreeSet<T>
-{
-    fn of_nm(n: &nma_app::Tstd_Set_e8c88a55) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
     }
 }
@@ -4666,6 +4634,24 @@ impl<R0: OfNm<Arc<Vec<nma_app::Tstrata_types_Value>>>, R1: OfNm<nma_app::Tstrata
     OfNm<nma_app::Tstd_Tuple2_02b9dd6b> for (R0, R1)
 {
     fn of_nm(n: &nma_app::Tstd_Tuple2_02b9dd6b) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nma_app::Tstrata_types_Record>>>>
+    ToNm<nma_app::Tstd_Tuple2_034a4bb7> for (R0, R1)
+{
+    fn to_nm(&self) -> nma_app::Tstd_Tuple2_034a4bb7 {
+        nma_app::Tstd_Tuple2_034a4bb7 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nma_app::Tstrata_types_Record>>>>
+    OfNm<nma_app::Tstd_Tuple2_034a4bb7> for (R0, R1)
+{
+    fn of_nm(n: &nma_app::Tstd_Tuple2_034a4bb7) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -5792,6 +5778,24 @@ impl<
     > OfNm<nma_app::Tstd_Tuple2_cd9fd621> for (R0, R1)
 {
     fn of_nm(n: &nma_app::Tstd_Tuple2_cd9fd621) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nma_app::Tstd_Tuple2_441a7394>>>>
+    ToNm<nma_app::Tstd_Tuple2_cdc65e9d> for (R0, R1)
+{
+    fn to_nm(&self) -> nma_app::Tstd_Tuple2_cdc65e9d {
+        nma_app::Tstd_Tuple2_cdc65e9d {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nma_app::Tstd_Tuple2_441a7394>>>>
+    OfNm<nma_app::Tstd_Tuple2_cdc65e9d> for (R0, R1)
+{
+    fn of_nm(n: &nma_app::Tstd_Tuple2_cdc65e9d) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
