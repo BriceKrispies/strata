@@ -197,3 +197,35 @@ Found since:
 - **Exegra here.** `npm ci` in `../exegra`, Lean 4.35.0 (Exegra's pin, unlike Noema's 4.36.0) and
   `node tools/build-formal-wasm.js`, run under Node 24 (`/opt/node24/bin`). `exegra validate --project strata`:
   0 errors, 0 warnings, 0 gaps, including SCL-057's JSONC edit. `scripts/spec-hash.test.mjs` passes.
+
+## 2026-12-21: Noema #28 and #29 adopted; the emitted crates build optimised
+
+- **Pin.** `noema/core/noema-rev` moves to Noema master `7acec52e` (PR #28: `std.str.nfc`/`nfd`/`is_nfc`
+  return normalised text unchanged; PR #29: emitted Rust split into functions rustc optimises in
+  reasonable time). All six crates are re-swapped; `swap.py <crate> --check` passes for each. Details
+  and numbers: `docs/design/noema-swap-in.md`, "Adopting Noema #29".
+- **Profile.** The emitted crates build under `[profile.dev.package."*"]` (opt-level 2, line tables)
+  instead of opt-level 0 without debug information. STOPGAP: one crate, `nms_strata_substrate_subscribe`,
+  stays at opt-level 0 (`UNOPTIMISED` in `swap.py`): LLVM takes about 90 s on each of six 60 KB
+  functions of `Selector::from_request`. A clean dev build of the backend takes 411 s (150 s with every
+  emitted crate at opt-level 0; 886 s with that crate optimised); `kernel_it` takes 11.6 s (61.8 s).
+- **Holds.** Kernel 215 of 578 swapped (was 208), seven holds (was 14): `segments::evaluate_all` and
+  six segment functions swap; `World::step` (it stands for the seven nfc entries, which call each
+  other), the five `query_plan` reads and `composite::fold_char` stay held, each with fresh numbers in
+  `held.json`. Substrate 48 of 109 (was 47): `ProductBundle::from_json` swaps (it fits the 2 MiB test
+  thread since #29's smaller frames). Verification 13 of 46, none held. Projections 5 of 20, protocol
+  3 of 11, storage-api 16 of 117 (unchanged).
+- **Translation costs fixed:** `is_emoji` split every grapheme of a text (the Rust reads two);
+  `text_default_emoji` looked up `Emoji_Presentation` for every character; `fold_char`'s binary
+  search used big-integer indices.
+- **Skeleton defect fixed:** a hold in a call cycle (`World::step`, `operations::invoke`) was refused as
+  stale, though removing it swapped the cycle (test `a_hold_in_a_cycle_is_not_stale`).
+- **Crossing cost measured** (rule *boundary-at-the-edge* unchanged, the owner's decision): a swapped
+  `ledger::header_of` costs about 2 us per record of the state it converts (19.8 ms at 10,000 records,
+  against a 1.4 us Rust lookup).
+- **Checks.** `npm run test:scripts` runs the Python tests under `noema/core` and `noema/pipeline/emit`
+  (`scripts/noema-python.test.mjs`), but for three slow emitter tests it lists.
+- **Noema findings** (for Noema's emitter and std): six 60 KB functions of one crate take LLVM about
+  90 s each, and each is emitted twice (`_u` and `_l_3`); `std.char.is_emoji` and
+  `is_emoji_presentation` (and `std.map.get`) search with `int` indices, which dominates the nfc and
+  query-plan holds; `std.json` still reads members by non-tail recursion.

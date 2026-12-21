@@ -53,8 +53,11 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
    - **Cleanup**: what the swap left unused (the compiler's `dead_code` items and `unused_imports`) is
      removed until `cargo check -p strata-kernel --all-targets` warns about nothing; the files are
      formatted with rustfmt, so `cargo fmt --check` and `clippy -D warnings` pass.
-   - The emitted crates are committed under `noema/generated/rust/kernel/`; the root manifest carries a
-     generated profile block for them (opt-level 0, no debug information; see the findings).
+   - The emitted crates are committed under `noema/generated/rust/kernel/`. They build like every
+     dependency, under `[profile.dev.package."*"]` (opt-level 2, the profile's debug information);
+     until Noema #29 a generated profile block built them at opt-level 0 without debug information (see
+     the findings and *Adopting Noema #29*). The block now holds only the crates of `UNOPTIMISED` in
+     `swap.py` (a STOPGAP: one substrate crate LLVM takes ten minutes to optimise).
 4. **Planted defects (built, owner decision 2026-12-20: plant them in Noema).** The kernel's
    `planted-bugs` feature plants defects its tests must catch. A planted defect lives in two places:
    in the Rust (`summary::keyed_time` under `cfg(feature = "planted-bugs")`, for the functions that
@@ -384,7 +387,8 @@ not change.
 directory, Noema module prefix and emitted-crate prefix: kernel `nmk`, projections `nmj`, protocol
 `nmp`, storage-api `nma`, substrate `nms`, verification `nmv`. Each emission is committed under
 `noema/generated/rust/<crate>/`, each crate has its own `src/nm_bridge.rs`, and the root manifest's
-generated profile block (opt-level 0, no debug information) lists the emitted crates of all six.
+generated profile block (opt-level 0, no debug information) listed the emitted crates of all six (since
+*Adopting Noema #29* only the crates LLVM cannot optimise in reasonable time).
 `noema/core/<crate>/pre-swap-rev` records each crate's pre-swap revision (`1be53f1` for the five new
 ones), so the skeleton still reads the Rust it was generated from.
 
@@ -597,8 +601,8 @@ each `std.Ordering` a comparison returns is an allocation.
   <crate>` runs the tests again and fails a test past 3 times its recorded time plus 1 s, and a binary
   past the binary cap of `scripts/test-tiers.json`. To try a hold: record, remove the entry, swap,
   run. A record is per machine; on a shared machine the floor absorbs the noise of short tests.
-  Tests: `noema/core/test_speed.py`. Not part of `npm run test:scripts` (the Python tests under
-  `noema/core` are run by hand, as before).
+  Tests: `noema/core/test_speed.py`, run by `npm run test:scripts` since *Adopting Noema #29* (the gate
+  itself is not: it runs a crate's test binaries).
 - A static comparison of each definition's shape with its Rust (loops, collections) was not
   built: the translation rules map Rust collections to sorted arrays, so most shapes differ by
   design, and the defects above were each found in one profile. The timing gate catches the effect
@@ -625,3 +629,123 @@ storage-api's and protocol's. `projections_it`
 reads the profile's `name` back as `Null` after an erase and restore. It fails the same way at main
 `6a0a38a`, so it predates this work; it is a defect to trace in the feed's erase/restore design,
 not recorded here as a regression seed.
+
+## Adopting Noema #29 (WG-7259, WG-7260)
+
+Noema master `7acec52e` brings PR #28 (`std.str.nfc`, `nfd` and `is_nfc` return text already in the
+form unchanged) and PR #29 (emitted Rust split: large branches in functions of their own, identical
+arms merged, locals declared in the narrowest block, unsigned `< 0` folded). `noema/core/noema-rev`
+pins it, and all six crates are re-swapped with it (`swap.py <crate> --check` passes for each).
+
+### The emitted crates build optimised
+
+The generated profile block built every emitted crate at opt-level 0 without debug information
+(a STOPGAP: functions of hundreds of kilobytes, and nested scopes that overflowed rustc in its debug
+information). Both flaws are gone with #29, so the emitted crates build under
+`[profile.dev.package."*"]` like every dependency: opt-level 2, the profile's line tables.
+`noema/core/test_swap.py` refuses a profile of an emitted crate's own (the old manifest fails it with
+205 entries) but for `UNOPTIMISED` below.
+
+Measured on the shared 4-core machine, `-j 3`, a clean build of the local crates (third-party crates
+already built):
+
+| | emitted crates at opt-level 0, no debug information | opt-level 2, line tables | opt-level 3 |
+| --- | --- | --- | --- |
+| `cargo test -p strata-kernel --no-run` | 74 s | 254 s | 299 s |
+| `kernel_it` (the 14 old holds) | 20.0 s | 12.1 s (10.6 s recorded) | 15.3 s |
+| `cargo build -p strata-backend` | 150 s | 886 s; 411 s with `UNOPTIMISED` | not measured |
+
+- Level 2 is the workspace's level for dependencies; level 3 built slower and ran no faster.
+- **STOPGAP `UNOPTIMISED`** (`noema/core/swap.py`). 622 s of the backend's 886 s is one crate,
+  `nms_strata_substrate_subscribe`: six functions of `Selector::from_request` (the request parser's
+  arms `o8`, `o13`, `o18`, each emitted twice, as `_u` and `_l_3`; about 60 KB and 110 `str.slice`
+  bounds checks each) take LLVM about 90 s each (`-Z llvm-time-trace`). Crate-local ThinLTO is 533 s of
+  595 s; one codegen unit takes 402 s, opt-level 1 784 s, no ThinLTO 866 s, so no profile setting
+  but opt-level 0 helps. It is not on a hot path. The generated block keeps only the crates of
+  `UNOPTIMISED` at opt-level 0, each with its measurement; an entry no emission holds is refused.
+  Noema findings: a function of 60 KB that LLVM takes 90 s on, and each such function emitted twice.
+- **The trade-off.** A clean dev build of the backend takes 411 s instead of 150 s. Incremental builds
+  do not pay it (the emitted crates change only when a crate is re-swapped). The tests gain it back
+  and more: `kernel_it` 11.6 s (61.8 s in the last record at opt-level 0 with Noema 72c2f69),
+  `projections_slow` 25 s (50 s), the verification lib test 50 s (87-101 s), and eight holds lift
+  (below). The default is opt-level 2 with that one exception.
+
+### Holds retried
+
+With the criterion of *Adopting Noema #27's emitter* (`noema/core/speed.py`), the record taken with
+the 14 kernel holds at opt-level 2. Lifting every kernel hold swaps 478 of 578 functions, and
+every `kernel_it` test passes, in 153 s (99 s after the fixes below); what failed the gate, by entry:
+
+- **Three translation costs, fixed** (each checked with `agree.py` and `check.py kernel`):
+  - `model_core.tenant_rule_language.is_emoji` split every grapheme of the text and compared their
+    count with 1; the Rust reads at most two graphemes. It now asks `is_emoji_grapheme` of the whole
+    text first and counts graphemes only when that holds (the same answer: a text of one grapheme is
+    that grapheme). `normalise.emoji_form` asks it of every stored emoji-form text.
+  - `normalise.text_default_emoji` looked up `Emoji_Presentation` for every character (`boolAnd`
+    evaluates both arguments); it now asks it of an `Emoji=Yes` character only.
+  - `composite.fold_char`'s binary search ran on `int` indices (`Big`): a dozen big-integer
+    operations a probe. `fold_find` and `fold_hex` search with `u32` indices, as the Rust's `usize`.
+    The coordinator's profile (`__nm_blt` 40% of instructions) suggested a linear scan; the
+    translation was already a binary search with the Rust's complexity, and the cost was the big
+    integers of each probe.
+- **Lifted:** kernel `segments::evaluate_all`, and with it `segments::analyze`, `evaluate`,
+  `indexable`, `next_wake`, `person_of` and `reads_of` (kernel 215 of 578, was 208):
+  `segments::incremental_membership_equals_a_fresh_evaluation_after_random_changes` 2.5 s (1.8 s
+  held; 43 s at opt-level 0). Substrate `ProductBundle::from_json` (48 of 109, none held):
+  `substrate_it` passes on the 2 MiB thread in 1.2 s (0.5 s held), and `staged_upgrade` passes with
+  512 KiB test threads, not 256 KiB (the frames of the same non-tail recursion are smaller since
+  #29). The recursion is unchanged; a quarter of the default stack holds a bundle at the product
+  entity limits.
+- **Kept held, re-measured** (seven entries; each entry's reason in `held.json` has the numbers):
+  - `world::World::step` stands for the seven `std.str.nfc` entries: World::step and
+    `operations::invoke` call each other, and the rest stay Rust by rule *boundary-at-the-edge*.
+    Swapped, `record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses` takes 130 s
+    before the fixes, 78 s after the `is_emoji` fix and 70 s after the `text_default_emoji` fix (3.1 s held): per character, `emoji_form` asks
+    `std.char.is_emoji` and `is_emoji_presentation` (binary searches over hex-text tables with `int`
+    indices, in Noema's std) and `std.str.nfc` normalises text not in NFC. And
+    `computed::a_write_that_would_recompute_too_many_referring_records_is_refused` takes 1.65 s
+    (0.09 s): a swapped `World::step` converts the whole `World`, every tenant, at each step, where the
+    Rust shares untouched tenants by `Arc`. That second cost grows with the tenants, not the work.
+  - the five `query_plan` entries: 4 to 28 times their held time (25.5 s against 3.35 s for the
+    largest; 3.1 s against 0.11 s for `limits::a_scan_over_more_than_the_scan_bound_...`), from 35 s
+    to minutes at opt-level 0. Stack samples: the emitted rule-language evaluation per candidate, the
+    `Debug` text `authorize_needing` builds, `std.map.get`'s `int` binary search, `Arc::make_mut`
+    copies in `Reader.keyed`; `World::read` and `World::search` also convert the whole world.
+  - `composite::fold_char`: 2.3 s against 0.33 s for 1.1 million calls from Rust (5.3 s before its
+    fix, 13.8 s at opt-level 0); per call the bridge (guards, `catch_unwind`), the constant table's
+    lookup and `strByteAt`'s `int` bounds checks.
+- **A skeleton defect found by the retry.** The stale-hold check took as roots every public function
+  that stays Rust, including those kept only because a held function calls them. Holding
+  `World::step` kept `operations::invoke` in Rust, and that made the hold look stale; removing it
+  swapped both. Roots are now the functions that stay Rust for a reason of their own (test
+  `a_hold_in_a_cycle_is_not_stale`).
+- **Re-measured, already swapped:** `bulk::a_job_may_declare_a_bound_of_1000_changes_and_not_1001`
+  0.82 s (9.3-10.1 s); `composite::keys_order_as_the_folded_tuples` 0.22 s (1.9-2.0 s);
+  `projections_slow` `a_report_over_records_committed_through_the_store_completes_in_pages` 25.3 s,
+  the binary 25.3 s (41-51 s); the verification lib test
+  `the_generator_places_schema_changes_the_kernel_reads` 49.8 s (87-101 s), its stack samples in the
+  conversions of `segments::plan_change`, which verification's `segment_record_pass` calls from
+  outside the kernel once a pass.
+
+### Crossing cost and rule *boundary-at-the-edge* (measured, rule unchanged)
+
+The rule keeps in Rust what Rust that stays calls, because each crossing converts its arguments.
+With optimised emitted code the conversion is still the cost: `ledger::header_of(&State, ..)`
+(swapped; the Rust does one map lookup, 0.2-1.4 us) costs 25 us a call on the empty notes world,
+163 us with 100 records, 1.6 ms with 1,000 and 19.8 ms with 10,000, about 2 us a record; a call
+with a one-character text (`composite::fold("a")`) costs 2.5 us. Swapping a function Rust calls once
+a row or once a record would make that loop quadratic in the state, as `Shape::row` did
+(`projections_slow` 95 s). The measurements support keeping the rule (the owner's decision); they
+also show that the edges that remain (`World::state`, `World::step`, `segments::plan_change`) are
+priced by the size of what they convert, not by their work.
+
+### Checks
+
+- `npm run test:scripts` runs the Python tests of `noema/core` and `noema/pipeline/emit`
+  (`scripts/noema-python.test.mjs`, about 2 s; `test_check_parity.py`, `test_check_parity_surfaces.py`
+  and `test_no_doc_notes.py` are listed as slow, at 40 s a case, 90 s and 80 s, and run by hand). A
+  new test file runs unless listed. `speed.py` and `check_impact.py` are not run there: the first runs
+  a crate's test binaries, the second needs a pinned Noema build. The gate's script glob
+  (`scripts/spec-gate.mjs`, `(gate|test)-*.test.mjs`) does not pick the file up.
+- `test_check.py` and `test_agree.py` called `unittest.main()` before their last classes, so running
+  the file as a script skipped them; discovery ran them.
