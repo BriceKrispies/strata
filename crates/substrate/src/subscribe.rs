@@ -693,6 +693,53 @@ mod tests {
         assert!(Selector::from_request(names(&["Not An Object"]), None, None, None, None).is_err());
     }
 
+    /// A segment id is read in every form the uuid crate reads (simple, hyphenated, braced and
+    /// `urn:uuid:`, in any case) and kept as `Uuid` writes it; any other text is refused. The
+    /// translation of `from_request` writes the uuid parser out (`uuid_text` in
+    /// noema/core/substrate/subscribe.nl), so the uuid crate is the oracle here: the recorded calls
+    /// held only the hyphenated form and one refusal.
+    #[test]
+    fn a_segment_id_is_read_in_every_form_the_uuid_crate_reads() {
+        let id = "67e55044-10b1-426f-9247-bb680e5fe0c8";
+        let simple = "67E5504410B1426F9247BB680E5FE0C8";
+        let texts = [
+            id.to_string(),
+            id.to_uppercase(),
+            simple.to_string(),
+            simple.to_lowercase(),
+            format!("{{{id}}}"),
+            format!("{{{}}}", id.to_uppercase()),
+            format!("[{id}]"),
+            format!("{{{id}]"),
+            format!("urn:uuid:{id}"),
+            format!("URN:UUID:{}", id.to_uppercase()),
+            format!("Urn:Uuid:{id}"),
+            format!("urn:uuix:{id}"),
+            format!("urn:uuid:{simple}"),
+            format!("{{{simple}}}"),
+            "67e55044x10b1-426f-9247-bb680e5fe0c8".to_string(),
+            "67e5504-410b1-426f-9247-bb680e5fe0c8".to_string(),
+            "67e55044-10b1-426f-9247-bb680e5fe0cg".to_string(),
+            "67E5504410B1426F9247BB680E5FE0CG".to_string(),
+            format!("{id} "),
+            id[..35].to_string(),
+            "é7e55044-10b1-426f-9247-bb680e5fe0c".to_string(),
+            "é7E5504410B1426F9247BB680E5FE0C".to_string(),
+            String::new(),
+        ];
+        for text in texts {
+            let read = Selector::from_request(None, None, Some(vec![text.clone()]), None, None);
+            match uuid::Uuid::parse_str(&text) {
+                Ok(uuid) => assert_eq!(
+                    read.map(|s| s.segments),
+                    Ok(Some(vec![SegmentId(uuid)])),
+                    "{text:?}"
+                ),
+                Err(_) => assert_eq!(read, Err(format!("{text:?} is not a segment id"))),
+            }
+        }
+    }
+
     /// Verifies: SCH-1576
     ///
     /// The kinds a selector may name are the generated `event-body`'s variants, written as event
