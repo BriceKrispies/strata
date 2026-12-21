@@ -159,7 +159,7 @@ store's own integrity check.
 |---|---|
 | `cargo test --workspace` | The Rust tests: kernel behaviour and properties, substrate, storage conformance on both adapters, simulation, verification (with Lean when installed), backend and BFF as running services |
 | `npm run test:web` | The tests of the frontend kernel and client (`web/test/kernel.test.js`, `web/test/client.test.js`, `web/test/tenant-ui.test.js`) as plain functions |
-| `npm run test:scripts` | The tests of `scripts/generated-share.mjs` |
+| `npm run test:scripts` | The tests of the scripts under `scripts/` (`generated-share`, the gate checks, test tiers and selection, the semantic hash) and the Python tests of the Noema tools (`scripts/noema-python.test.mjs`: `noema/core/test_*.py` and `noema/pipeline/emit/test_*.py`, but for the three emitter parity and doc-note tests it lists as slow, which run by hand) |
 | `npm run check` | `tsc --checkJs` over the JSDoc-typed JavaScript |
 | `npm run e2e` | The Playwright tests (`tests/e2e/site.spec.js`, `hmr.spec.js`) on two private stacks (ports 4200/4201 and 4210/4211/5183). The stacks build the backend, the BFF and the frontend first. The Lean test fails when Lean is missing unless `STRATA_E2E_SKIP_LEAN=1` |
 | `npm run e2e:generated`, `npm run e2e:steps` | The generated journeys, and the step fixtures against their own server |
