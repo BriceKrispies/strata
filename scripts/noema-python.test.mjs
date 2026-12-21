@@ -29,7 +29,7 @@ const DIRS = {
 const SLOW = {
   'noema/pipeline/emit/test_check_parity.py': 'regenerates the generate area per seeded case, about 40 s each',
   'noema/pipeline/emit/test_check_parity_surfaces.py': 'regenerates every surface area, about 90 s',
-  'noema/pipeline/emit/test_no_doc_notes.py': 'loads the whole native specification several times and runs the WG-7255 converters',
+  'noema/pipeline/emit/test_no_doc_notes.py': 'loads the whole native specification several times and runs the WG-7255 converters, about 80 s',
 };
 
 function testFiles(dir) {
