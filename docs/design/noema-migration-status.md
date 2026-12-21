@@ -229,3 +229,33 @@ Found since:
   90 s each, and each is emitted twice (`_u` and `_l_3`); `std.char.is_emoji` and
   `is_emoji_presentation` (and `std.map.get`) search with `int` indices, which dominates the nfc and
   query-plan holds; `std.json` still reads members by non-tail recursion.
+
+## 2026-12-21: Noema #30 adopted
+
+- **Pin.** `noema/core/noema-rev` moves to Noema master `25d81291` (PR #30: constants, fieldless
+  constructors and text literals in one thread-local table of typed slots per emitted crate). All six
+  crates are re-swapped; `swap.py <crate> --check` and `check.py <crate>` pass for each. The bridge's
+  interface is unchanged (`nm_bridge.rs` regenerated identical). Details: `docs/design/noema-swap-in.md`,
+  "Adopting Noema #30".
+- **KRN-012 scan.** Each emitted crate now names `thread_local`/`RefCell` for its slot table; the
+  exception is split by crate: the runtime crate keeps its tokens (`HashMap` included), every other
+  emitted crate may name only `thread_local`, `RefCell` and `Cell<` (a seeded `HashMap` is refused).
+- **Defects found and fixed in Strata's tools:** the pin check refused a `noema-lang` Lake calls
+  current (file times; now `lake build <target> --no-build`), and `swap.py` was not a fixed point of
+  its own output (a second pass swapped `search::candidates_in`; it now repeats to a fixed point).
+- **Holds.** Kernel 220 of 574 swapped (was 215 of 578): `query_plan::read_missing`,
+  `read_missing_with_stats`, `read_named_planned` and `World::search` lift, after two translation
+  costs were fixed (`index_page` keyed each comparison; `Reader.keyed`'s fold returned its accumulator
+  whole, so the emitted code copied the keyed array at every push). Kept, with numbers in `held.json`:
+  `World::step` (14 times: `std.char.is_emoji`, `std.str.nfc`), `World::read` (3.5 times:
+  `std.array.sort`), `composite::fold_char` (5 to 7 times: per-call crossing). Substrate and
+  verification hold nothing.
+- **Times** (alone, load about 1): `kernel_it` 13.9 s; `projections_slow` commit path 20.2 s (25.3 s);
+  verification lib test 39.9-42.2 s (49.8 s); `verification_slow` 79.4-83.7 s, under its 90 s cap alone
+  but 156 s in a full `cargo test` while other sessions built; its longest test is now the Lean proof
+  check (69-76 s).
+- **Noema findings:** `std.array.sort`'s merge (allocated `int` range, `int` indices, slice copies,
+  curried comparator); a `case` whose arm returns the scrutinee whole clones it, so other arms' fields
+  are shared and appends copy (47 such arms remain in the kernel translation, none measured slow);
+  text arguments passed by value (an `Arc` clone per call); unchanged: `std.char.is_emoji` and
+  `std.str.nfc`.

@@ -614,8 +614,12 @@ each `std.Ordering` a comparison returns is an allocation.
 failed with dangling references that said nothing about the build. Now `noema/core/noema-rev` pins
 the Noema revision (master `72c2f69a`), and `check.noema_tool` (used by `check.py`, `agree.py`,
 `swap.py` and the other checks) refuses a `noema-lang` or `noema-emit-app` whose checkout is at
-another revision, has changed Lean sources, or was built before its sources last changed, naming
-the reason. Tests in `test_check.py`. Move the pin and re-run every swap together.
+another revision, has changed Lean sources, or is not up to date with its checkout, naming the
+reason. Tests in `test_check.py`. Move the pin and re-run every swap together. Whether a binary is up
+to date was first read from file times (older than any tracked Lean source: refused); since *Adopting
+Noema #30* Lake answers it (`lake build <target> --no-build`), because #30 changed only the emitter's
+sources and the time rule refused a `noema-lang` that Lake rightly calls current. The time rule is the
+fallback without `lake` on the PATH.
 
 ### Gates and a pre-existing failure
 
@@ -762,3 +766,124 @@ passes. **`verification_slow` is over the 90 s binary cap**: 101 s with its defa
 process, the Rust transition and `segments::plan_change`'s conversions). At the starting revision
 `01c13c4`, measured the same way back to back, it took 185 s (that test 138 s), so the overrun
 predates this work and this work nearly halves it; `scripts/test-tiers.json` still records 7.97 s.
+
+## Adopting Noema #30 (WG-7259, WG-7260)
+
+Noema master `25d81291` brings PR #30: each emitted crate keeps its constants, fieldless constructors
+and text literals in one thread-local table of typed `RefCell` slots (no `HashMap` lookup, hash or
+downcast per use; a fieldless constructor or a text literal is a reference count, not an allocation),
+and a text literal only read prints as a Rust string literal. `noema/core/noema-rev` pins it and all
+six crates are re-swapped; `swap.py <crate> --check` and `check.py <crate>` pass for each.
+
+### What changed for Strata
+
+- **The bridge.** Nothing: the interface the bridge reads (`interface.txt`'s types, the export
+  signatures) is unchanged, so `nm_bridge.rs` was regenerated identical and the bridge generator
+  (`noema/skeleton/src/bridge.rs`) needed no change. The swapped counts did not move either (kernel
+  215, substrate 48, protocol 3, storage-api 16, projections 5, verification 13) until the holds below.
+- **The purity scan (KRN-012).** Every emitted crate, not only the runtime, now names `thread_local`
+  and `RefCell` for its slot table. The scan passed unchanged, because its exception admitted the
+  runtime's tokens in every emitted crate. It is now split by crate (`crates/verification/tests/purity.rs`):
+  the runtime crate (`<prefix>_rt`) may name its counters' and caches' tokens (`thread_local`, `RefCell`,
+  `Cell<`, `HashMap`, `HashSet`); every other emitted crate only `thread_local`, `RefCell` and `Cell<`, so
+  a `HashMap` there, gone since #30, is refused (seeded in `the_emitted_exception_admits_only_the_runtime_state`).
+  KRN-012's text ("the emitted runtime's per-thread counters and caches") still describes the exception:
+  the slot tables are caches no result can observe. No requirement text changed.
+- **The pin check.** See *The pinned Noema revision*: the time rule refused the 7acec52e-era
+  `noema-lang` though #30 did not touch it; Lake now answers.
+
+### `swap.py` was not a fixed point (fixed)
+
+`swap.py kernel --check` failed right after `swap.py kernel`: the pass's cleanup removed
+`world::SnapshotSource::candidates`, dead once `World::search` swapped, and with no Rust caller left
+`search::candidates_in` may swap, which only a second pass did. The docstring's "idempotent on its own
+output" was a claim nothing enforced. `swap.py` now repeats a pass (plan, emit, bridge, rewrite,
+cleanup) until one changes nothing, refusing after 8 passes; `--check` stays one pass, so it now
+checks a fixed point. Tests: `test_swap.py` (`FixedPoint`). Kernel: 220 swapped, 354 stay Rust; 4 public
+functions were removed as unused.
+
+### Holds retried
+
+Criterion as before (`noema/core/speed.py kernel`: every test within 3 times its held time plus 1 s,
+`kernel_it` under its 90 s cap), against a record taken with Noema #30 and the seven holds. The shared
+machine was loaded (other sessions building), so the record's times are 10 to 30 % above *Adopting
+Noema #29*'s; each lift was tried as a group, then narrowed.
+
+| Entry | Swapped, the worst test (held) | Verdict |
+| --- | --- | --- |
+| `query_plan::read_missing`, `read_missing_with_stats` | every `query_plan` test within its bound (`a_field_..` 7.0 s against 5.1 s) | **lifted** |
+| `query_plan::read_named_planned` | gate passes | **lifted** |
+| `world::World::search` | gate passes | **lifted** (with it, `search::candidates_in`) |
+| `world::World::read` | `query_plan::a_field_the_reader_may_not_read_..` 17.9 s (5.1 s), 3.5 times | kept |
+| `world::World::step` | `record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses` 62.6-65.1 s (4.5 s), 14 times; `computed::a_write_that_would_recompute_..` 1.6-2.5 s (0.16 s) | kept |
+| `composite::fold_char` | `composite::the_fold_is_the_simple_case_fold_of_unicode_16` 2.2-2.5 s (0.33-0.51 s), 5 to 7 times | kept |
+
+Kernel 220 of 574 swapped (was 215 of 578); substrate and verification hold nothing. Two
+translation costs found by stack samples of the query reads, fixed (`check.py kernel` passes;
+`agree.py` has no readable call for either, so Strata's `query_plan` tests are the check, and they
+pass with both swapped):
+
+- `query_plan.index_page` looked each candidate's field up (`Record.get`: `std.map.get` and a clone)
+  on every comparison of its sort, as the Rust does by reference. It now keys each record once and
+  sorts the pairs, as `pair_page` does.
+- `Reader.keyed` folded with an accumulator `(Result, Reader)` whose error arm returned the
+  accumulator whole (`[_] => Acc`). The emitted code therefore cloned the accumulator before matching
+  it, the keyed array was shared, and every push copied it (`Arc::make_mut`): quadratic in the window.
+  `limits::a_scan_over_more_than_the_scan_bound_..` took 3.6 s against 0.24 s with `World::read` swapped
+  because of it. The arm now rebuilds the error from its parts and the array moves. **The pattern is a
+  class:** 47 arms in 41 other definitions of the kernel's translation return an accumulator named
+  `Acc` whole; none was measured slow, and no check refuses the pattern yet (the speed gate is what
+  found this one). Whether it is fixed in each translation or in Noema's emitter (finding 2 below) is
+  open.
+
+What is left in the held entries is Noema's std and the crossing (stack samples, in `held.json`):
+
+- `World::read`: 16 of 44 samples in `std.array.sort`'s merge (a `std.array.range` of `int` positions
+  allocated per merge, `int` index arithmetic, a slice copied at each level, two closure calls and an
+  `Arc` per comparison), 8 in the `Debug` text `rules.authorize_needing` builds (as the Rust does), 7
+  converting records where Strata's tests call `index_page` from Rust.
+- `World::step`: 22 of 39 samples in `normalise.emoji_form` (`std.char.is_emoji` and
+  `is_emoji_presentation`, each a `std.unicode.range_find` binary search with `int` indices), 16 in
+  `std.str.nfc`; and the whole `World` converted at each step.
+- `fold_char`: per call the bridge (guards, `catch_unwind`) and the constant slot; per probe an `Arc`
+  clone and drop of the table text (`fold_hex` takes it by value) and a fuel tick. #30's slot did not
+  change it measurably.
+
+### Measurements (Noema #30)
+
+Alone on the 4-core machine at load about 1 (debug build, emitted crates at opt-level 2):
+
+| Binary or test | #29 | #30 |
+| --- | --- | --- |
+| `kernel_it` | 11.6 s (14 holds; 10.6 s recorded) | 13.7-14.4 s, 13.9 s alone (3 holds, 220 swapped) |
+| `projections_slow` `a_report_over_records_committed_through_the_store_completes_in_pages` | 25.3 s | 20.2 s (binary 20.2 s) |
+| verification lib `the_generator_places_schema_changes_the_kernel_reads` | 49.8 s | 39.9-42.2 s |
+| `verification_slow` | 101 s (over the 90 s cap) | 79.4 s and 83.7 s alone; 156 s inside a full `cargo test` run while other sessions built |
+
+`verification_slow` is under its cap alone, but its longest test is now
+`the_lean_proofs_check_with_only_standard_axioms` (69-76 s, `lake` checking the Lean model), with
+`random_sequences_run_the_same_on_the_lean_model_and_the_kernel` at 54.6 s (62.7 s): the binary's
+time is mostly Lean, not the swap, and it is within 10 s of the cap, so a loaded machine puts it over.
+`scripts/test-tiers.json` still records 7.97 s for it.
+
+### Gates
+
+`swap.py <crate> --check` and `check.py <crate>` pass for all six; `cargo test` of the six crates and
+the backend (`--features strata-backend/development`, verification with `lake`) passes;
+`cargo clippy --no-deps -D warnings` on the six and `cargo fmt --check` on the hand-written crates pass;
+`speed.py kernel` and `speed.py substrate` pass (records re-taken); `npm run test:scripts` passes (150
+tests).
+
+### Noema findings (not changed here)
+
+1. `std.array.sort`/`merge`: per merge an allocated `std.array.range` of `int`, `int` index arithmetic
+   per element, a slice copy per level, a curried comparator (two dynamic calls and an `Arc` per
+   comparison). It is what keeps `World::read` held.
+2. A `case` over a value that one arm returns whole clones the scrutinee, so the fields the other arms
+   take are shared and an append to them copies the array (`Reader.keyed`). Moving the scrutinee into
+   the arm that takes it apart, when the whole is used only in another arm, would remove the class.
+3. A text argument is passed by value: a callee in a loop (`fold_hex` per probe) costs an `Arc` clone
+   and drop per call.
+4. Unchanged from #29: `std.char.is_emoji`/`is_emoji_presentation` search with `int` indices and
+   `std.str.nfc` dominate `World::step`'s hold.
+
