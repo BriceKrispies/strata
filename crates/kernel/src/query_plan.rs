@@ -69,7 +69,7 @@ use crate::intent::{
 use crate::limits;
 use crate::read::{redact, visible_in};
 use crate::rules::{insufficient, missing_error, roles_of, Lookup};
-use crate::schema::{Action, FieldDef, FieldType, ObjectTypeDef, QueryDef, Resource, TenantSchema};
+use crate::schema::{FieldDef, FieldType, ObjectTypeDef, QueryDef, TenantSchema};
 use crate::state::{CoverageExt, Principal, Record, RecordExt, State, StateNeed, TenantStateExt};
 use crate::types::{
     CmpOp, Expr, FieldId, FieldTypeExt, ObjectTypeId, OrderKey, PageCursor, QueryId, RecordId,
@@ -1130,56 +1130,6 @@ struct Stream<'a> {
     done: bool,
 }
 
-/// The reference fields an expression follows (`Expr::Through`), by name.
-fn followed(expr: &Expr, out: &mut BTreeSet<String>) {
-    match expr {
-        Expr::Through(_, field, _) => {
-            out.insert(field.clone());
-        }
-        Expr::Var(..)
-        | Expr::Lit(_)
-        | Expr::Param(_)
-        | Expr::Now
-        | Expr::Principal
-        | Expr::HasRole(_) => {}
-        Expr::Not(a)
-        | Expr::IsNull(a)
-        | Expr::Len(a)
-        | Expr::Lower(a)
-        | Expr::IsSlug(a)
-        | Expr::Graphemes(a)
-        | Expr::IsEmoji(a)
-        | Expr::Duration(_, a)
-        | Expr::Text(a) => followed(a, out),
-        Expr::And(items) | Expr::Or(items) => {
-            for item in items {
-                followed(item, out);
-            }
-        }
-        Expr::AncestorOf(a, b, c, d) => {
-            followed(a, out);
-            followed(b, out);
-            followed(c, out);
-            followed(d, out);
-        }
-        Expr::Cmp(_, a, b)
-        | Expr::In(a, b)
-        | Expr::Contains(a, b)
-        | Expr::StartsWith(a, b)
-        | Expr::Arith(_, a, b)
-        | Expr::MsBetween(a, b)
-        | Expr::Concat(a, b) => {
-            followed(a, out);
-            followed(b, out);
-        }
-        Expr::If(a, b, c) => {
-            followed(a, out);
-            followed(b, out);
-            followed(c, out);
-        }
-    }
-}
-
 /// What a read run by [`read_missing`] gathers (KRN-2922): every record a row it examines refers
 /// to through a reference field that the query's filter, a read policy of the reader's roles or a
 /// field's read condition follows, and that the snapshot lacks.
@@ -1190,64 +1140,6 @@ struct Collector {
 }
 
 impl Collector {
-    fn new(
-        schema: &TenantSchema,
-        object: &ObjectTypeId,
-        principal: &Principal,
-        roles: &BTreeSet<RoleId>,
-        filter: Option<&Expr>,
-    ) -> Self {
-        let mut fields = BTreeSet::new();
-        if let Some(filter) = filter {
-            followed(filter, &mut fields);
-        }
-        for policy in schema.policies.values() {
-            let reaches = match &policy.resource {
-                Resource::AnyObject => true,
-                Resource::Object(target) => target == object,
-                _ => false,
-            };
-            if reaches && roles.contains(&policy.role) && policy.actions.contains(&Action::Read) {
-                if let Some(condition) = &policy.condition {
-                    followed(condition, &mut fields);
-                }
-            }
-        }
-        // D-8403: a role held through a scope decides a read on the records where its scope holds,
-        // so the references its scope and its Read policies follow are needed too.
-        if let Principal::User(id) = principal {
-            for scoped in crate::scoped::of(schema, id).filter(|s| s.object == *object) {
-                followed(&scoped.scope, &mut fields);
-                for policy in schema.policies.values() {
-                    let reaches = match &policy.resource {
-                        Resource::AnyObject => true,
-                        Resource::Object(target) => target == object,
-                        _ => false,
-                    };
-                    if reaches
-                        && policy.role == scoped.role
-                        && policy.actions.contains(&Action::Read)
-                    {
-                        if let Some(condition) = &policy.condition {
-                            followed(condition, &mut fields);
-                        }
-                    }
-                }
-            }
-        }
-        if let Some(def) = schema.objects.get(object) {
-            for field in def.fields.values() {
-                if let Some(rule) = &field.read {
-                    followed(rule, &mut fields);
-                }
-            }
-        }
-        Collector {
-            fields,
-            found: BTreeSet::new(),
-        }
-    }
-
     /// The records `record` refers to through the followed fields that the snapshot lacks.
     fn note(&mut self, lookup: Lookup<'_>, record: &Record) {
         let Some(def) = lookup.tenant.schema.objects.get(&record.object) else {
@@ -1879,7 +1771,13 @@ fn read_named_with(
 /// the same round, and a read takes at most one round per page of candidates it examines, whatever
 /// its page size. The records are named one by one (`StateNeed::Record`), never as their object type.
 pub fn read_missing(state: &State, request: &ReadRequest, ctx: &Context) -> Vec<StateNeed> {
-    read_missing_with_stats(state, request, ctx, None)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__read_missing(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(ctx),
+        )
+    }))
 }
 
 /// [`read_missing`] for a read planned with the store's statistics ([`chosen_plan`]).
@@ -1889,90 +1787,14 @@ pub fn read_missing_with_stats(
     ctx: &Context,
     stats: Option<&TypeStats>,
 ) -> Vec<StateNeed> {
-    let Some(tenant) = state
-        .tenant
-        .as_deref()
-        .filter(|tenant| tenant.id == ctx.tenant && state.tenant_id == ctx.tenant)
-    else {
-        return Vec::new();
-    };
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let roles = roles_of(tenant, &ctx.principal);
-    let mut found: BTreeSet<StateNeed> = BTreeSet::new();
-    match request {
-        ReadRequest::Named {
-            query,
-            params,
-            page_size,
-            cursor,
-        } => {
-            let Some(def) = tenant.schema.queries.get(query) else {
-                return Vec::new();
-            };
-            let mut collector = Collector::new(
-                &tenant.schema,
-                &def.object,
-                &ctx.principal,
-                &roles,
-                def.filter.as_ref(),
-            );
-            let plan = chosen_plan(&tenant.schema, def, stats);
-            let outcome = read_named_with(
-                lookup,
-                query,
-                params,
-                *page_size,
-                cursor.as_ref(),
-                ctx,
-                Some(&mut collector),
-                Some(&plan),
-            );
-            if let Err(DomainError {
-                kind: ErrorKind::InsufficientState,
-                missing: Some(need),
-                ..
-            }) = outcome
-            {
-                found.insert(need);
-            }
-            found.extend(collector.found);
-        }
-        ReadRequest::Records { object, ids } => {
-            let mut collector =
-                Collector::new(&tenant.schema, object, &ctx.principal, &roles, None);
-            for id in ids.iter().take(limits::MAX_READ_IDS) {
-                match lookup.record(object, *id) {
-                    Err(error) => found.extend(error.missing),
-                    Ok(None) => {}
-                    Ok(Some(record)) => {
-                        let visible = visible_in(lookup, &ctx.principal, record, ctx.now);
-                        let lacking = lacks(&visible)
-                            || (matches!(visible, Ok(true))
-                                && lacks(&redact(lookup, &ctx.principal, &roles, ctx.now, record)));
-                        if lacking {
-                            collector.note(lookup, record);
-                        }
-                    }
-                }
-            }
-            found.extend(collector.found);
-        }
-    }
-    found.into_iter().collect()
-}
-
-/// Whether a step failed for state the snapshot lacks.
-fn lacks<T>(outcome: &Result<T, DomainError>) -> bool {
-    matches!(
-        outcome,
-        Err(DomainError {
-            kind: ErrorKind::InsufficientState,
-            ..
-        })
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__read_missing_with_stats(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(ctx),
+            crate::nm_bridge::to(&stats),
+        )
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2258,35 +2080,12 @@ pub fn read_named_planned(
     ctx: &Context,
     plan: &QueryPlan,
 ) -> Result<ReadResult, DomainError> {
-    let ReadRequest::Named {
-        query,
-        params,
-        page_size,
-        cursor,
-    } = request
-    else {
-        return Err(DomainError::new(
-            ErrorKind::InvalidIntent,
-            "a planned read is a named query",
-        ));
-    };
-    let tenant = state
-        .tenant
-        .as_deref()
-        .filter(|tenant| tenant.id == ctx.tenant)
-        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    read_named_with(
-        lookup,
-        query,
-        params,
-        *page_size,
-        cursor.as_ref(),
-        ctx,
-        None,
-        Some(plan),
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__read_named_planned(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(ctx),
+            crate::nm_bridge::to(plan),
+        )
+    }))
 }

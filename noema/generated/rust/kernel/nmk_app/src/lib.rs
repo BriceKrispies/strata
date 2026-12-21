@@ -48,6 +48,7 @@ pub use nmk_strata_kernel_types::*;
 pub use nmk_strata_kernel_ui::*;
 pub use nmk_strata_types_1::*;
 pub use nmk_strata_types_2::*;
+pub use nmk_strata_types_3::*;
 
 pub fn nm_export_activation__activated(mut a0: Tstrata_types_AutomationDef) -> Tstrata_types_AutomationDef {
 return k_strata_kernel_activation_activated_e6d5e91a(a0);
@@ -419,6 +420,18 @@ return k_strata_kernel_query_plan_plan_name_dc20b6cf_u(a0, a1, a2);
 
 pub fn nm_export_query_plan__query_stats(mut a0: Tstrata_types_State, mut a1: Tstrata_types_QueryDef) -> Tstrata_kernel_query_plan_TypeStats {
 return k_strata_kernel_query_plan_query_stats_9b6602b8_u(a0, a1);
+}
+
+pub fn nm_export_query_plan__read_missing(mut a0: Tstrata_types_State, mut a1: Tstrata_types_ReadRequest, mut a2: Tstrata_types_Context) -> Arc<Vec<Tstrata_types_StateNeed>> {
+return k_strata_kernel_query_plan_read_missing_b3dc81c3_u(a0, a1, a2);
+}
+
+pub fn nm_export_query_plan__read_missing_with_stats(mut a0: Tstrata_types_State, mut a1: Tstrata_types_ReadRequest, mut a2: Tstrata_types_Context, mut a3: Tstd_Option_bb81b09c) -> Arc<Vec<Tstrata_types_StateNeed>> {
+return k_strata_kernel_query_plan_read_missing_wi_0147f859_u(a0, a1, a2, a3);
+}
+
+pub fn nm_export_query_plan__read_named_planned(mut a0: Tstrata_types_State, mut a1: Tstrata_types_ReadRequest, mut a2: Tstrata_types_Context, mut a3: Tstrata_kernel_query_plan_QueryPlan) -> Tstrata_types_Result_65680078 {
+return k_strata_kernel_query_plan_read_named_plan_62c80ec7_u(a0, a1, a2, a3);
 }
 
 pub fn nm_export_query_plan__stat_key(mut a0: Tstrata_types_Value) -> Tstd_Option_ac72a09a {
@@ -903,6 +916,10 @@ return k_strata_kernel_world_World_aggregate_6bc9652f_u(a0, a1, a2);
 
 pub fn nm_export_world__World__hash(mut a0: Tstrata_kernel_world_World) -> Arc<String> {
 return k_strata_kernel_world_World_hash_94f163f7(a0);
+}
+
+pub fn nm_export_world__World__search(mut a0: Tstrata_kernel_world_World, mut a1: Tstrata_kernel_search_SearchRequest, mut a2: Tstrata_types_Context) -> Tstrata_types_Result_cafd5406 {
+return k_strata_kernel_world_World_search_aef1885a_u(a0, a1, a2);
 }
 
 pub fn nm_export_world__World__tenant_hash(mut a0: Tstrata_kernel_world_World, mut a1: Tstrata_types_TenantId) -> Arc<String> {

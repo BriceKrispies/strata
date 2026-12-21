@@ -206,7 +206,6 @@ type Tstd_Tuple2_00b809ce = std.Tuple2[strata.types.Result[std.Tuple2[array[stra
 type Tstd_Tuple2_00fe6f7c = std.Tuple2[str, strata.types.RowJoin[]]
 type Tstd_Tuple2_01560dd5 = std.Tuple2[strata.types.HoldRuleId[], strata.types.HoldRule[]]
 type Tstd_Tuple2_02b9dd6b = std.Tuple2[array[strata.types.Value[]], strata.types.Record[]]
-type Tstd_Tuple2_034a4bb7 = std.Tuple2[int, array[strata.types.Record[]]]
 type Tstd_Tuple2_05976207 = std.Tuple2[strata.types.WorkflowId[], strata.types.WorkflowDef[]]
 type Tstd_Tuple2_059acdc9 = std.Tuple2[str, strata.kernel.query_plan.Atom[]]
 type Tstd_Tuple2_07461b06 = std.Tuple2[strata.types.TemplateId[], strata.types.NoticeTemplateDecl[]]

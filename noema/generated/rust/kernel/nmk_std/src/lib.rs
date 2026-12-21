@@ -136,6 +136,19 @@ pub fn __nm_zero() -> Self { __nm_ce976b50b3a22bcf2() }
 }
 
 #[derive(Clone)]
+pub enum __nm_Tstd_Option_bef930c9 {
+C0,
+C1(Arc<Vec<u32>>),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_bef930c9 { pub v: Arc<__nm_Tstd_Option_bef930c9> }
+
+impl Tstd_Option_bef930c9 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { __nm_cb1c747e34f3723ed() }
+}
+
+#[derive(Clone)]
 pub enum __nm_Tstd_Option_c8e7db2b {
 C0,
 C1(Tstd_Set_284063f7),
@@ -455,6 +468,17 @@ pub f_1: Tstd_Set_284063f7,
 impl Tstd_Tuple2_a8262514 {
 #[inline(never)]
 pub fn __nm_zero() -> Self { Tstd_Tuple2_a8262514 { f_0: 0u8, f_1: Tstd_Set_284063f7 { f_0: Arc::new(Vec::new()) } } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_acd9b332 {
+pub f_0: Tstd_Option_fe180200,
+pub f_1: Big,
+}
+
+impl Tstd_Tuple2_acd9b332 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_acd9b332 { f_0: Tstd_Option_fe180200 { v: Arc::new(__nm_Tstd_Option_fe180200::C0) }, f_1: Big::default() } }
 }
 
 #[derive(Clone)]
@@ -3321,6 +3345,7 @@ __nm_c826edb172b9eaea4: std::cell::RefCell<Option<Tstd_Option_d710a7be>>,
 __nm_c971e992403cb9e7d: std::cell::RefCell<Option<Tstd_Option_8bca4f8a>>,
 __nm_c99d0c1fe876cd729: std::cell::RefCell<Option<Tstd_Option_fc93d43d>>,
 __nm_c9f673f5a2a69a1cd: std::cell::RefCell<Option<Tstd_Option_fe180200>>,
+__nm_cb1c747e34f3723ed: std::cell::RefCell<Option<Tstd_Option_bef930c9>>,
 __nm_cbd757a825dfb7bf7: std::cell::RefCell<Option<Tstd_Option_8996bc76>>,
 __nm_cd61bfcc30a3c7c2a: std::cell::RefCell<Option<Tstd_Ordering>>,
 __nm_ce5e90ebb84c1c130: std::cell::RefCell<Option<Tstd_Option_5cf8fb16>>,
@@ -3346,7 +3371,7 @@ k_std_set_empty_f00da84b_k47d4190e: std::cell::RefCell<Option<Tstd_Set_284063f7>
 k_std_set_empty_f7660750: std::cell::RefCell<Option<Tstd_Set_faa657b3>>,
 k_std_set_empty_f7660750_k822b7d0e: std::cell::RefCell<Option<Tstd_Set_faa657b3>>,
 }
-thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c1b702981a87e507f: std::cell::RefCell::new(None), __nm_c32259c4b779414b1: std::cell::RefCell::new(None), __nm_c4406cf77e749bec8: std::cell::RefCell::new(None), __nm_c53b378e4ed2167dd: std::cell::RefCell::new(None), __nm_c55222d24c48abbd7: std::cell::RefCell::new(None), __nm_c63b58db0ea682dc4: std::cell::RefCell::new(None), __nm_c6c29b5aae6de8959: std::cell::RefCell::new(None), __nm_c7b2276ccfbf317bf: std::cell::RefCell::new(None), __nm_c80391f55008301ea: std::cell::RefCell::new(None), __nm_c826edb172b9eaea4: std::cell::RefCell::new(None), __nm_c971e992403cb9e7d: std::cell::RefCell::new(None), __nm_c99d0c1fe876cd729: std::cell::RefCell::new(None), __nm_c9f673f5a2a69a1cd: std::cell::RefCell::new(None), __nm_cbd757a825dfb7bf7: std::cell::RefCell::new(None), __nm_cd61bfcc30a3c7c2a: std::cell::RefCell::new(None), __nm_ce5e90ebb84c1c130: std::cell::RefCell::new(None), __nm_ce976b50b3a22bcf2: std::cell::RefCell::new(None), __nm_t1abab328af9ee2af: std::cell::RefCell::new(None), __nm_t1cbe2c3134e0ac8e: std::cell::RefCell::new(None), __nm_t3776096e9733584b: std::cell::RefCell::new(None), __nm_t850a0a475d52a7e7: std::cell::RefCell::new(None), __nm_td7e78ef9a5a89079: std::cell::RefCell::new(None), k_std_array_merge_ba75b25d_u_kde7ab7cb: std::cell::RefCell::new(None), k_std_map_empty_0d60471a: std::cell::RefCell::new(None), k_std_map_empty_0d60471a_k8fe814ef: std::cell::RefCell::new(None), k_std_map_empty_9f156b34: std::cell::RefCell::new(None), k_std_map_empty_9f156b34_kf30ec52a: std::cell::RefCell::new(None), k_std_map_empty_a0bc9526: std::cell::RefCell::new(None), k_std_map_empty_a0bc9526_k2e56ce82: std::cell::RefCell::new(None), k_std_map_empty_e9a3753c: std::cell::RefCell::new(None), k_std_map_empty_e9a3753c_ka5b305e7: std::cell::RefCell::new(None), k_std_set_empty_09761b0d: std::cell::RefCell::new(None), k_std_set_empty_09761b0d_k4c5b32fa: std::cell::RefCell::new(None), k_std_set_empty_f00da84b: std::cell::RefCell::new(None), k_std_set_empty_f00da84b_k47d4190e: std::cell::RefCell::new(None), k_std_set_empty_f7660750: std::cell::RefCell::new(None), k_std_set_empty_f7660750_k822b7d0e: std::cell::RefCell::new(None), } }; }
+thread_local! { static __NM_KS: __nm_Ks = const { __nm_Ks { __nm_c1b702981a87e507f: std::cell::RefCell::new(None), __nm_c32259c4b779414b1: std::cell::RefCell::new(None), __nm_c4406cf77e749bec8: std::cell::RefCell::new(None), __nm_c53b378e4ed2167dd: std::cell::RefCell::new(None), __nm_c55222d24c48abbd7: std::cell::RefCell::new(None), __nm_c63b58db0ea682dc4: std::cell::RefCell::new(None), __nm_c6c29b5aae6de8959: std::cell::RefCell::new(None), __nm_c7b2276ccfbf317bf: std::cell::RefCell::new(None), __nm_c80391f55008301ea: std::cell::RefCell::new(None), __nm_c826edb172b9eaea4: std::cell::RefCell::new(None), __nm_c971e992403cb9e7d: std::cell::RefCell::new(None), __nm_c99d0c1fe876cd729: std::cell::RefCell::new(None), __nm_c9f673f5a2a69a1cd: std::cell::RefCell::new(None), __nm_cb1c747e34f3723ed: std::cell::RefCell::new(None), __nm_cbd757a825dfb7bf7: std::cell::RefCell::new(None), __nm_cd61bfcc30a3c7c2a: std::cell::RefCell::new(None), __nm_ce5e90ebb84c1c130: std::cell::RefCell::new(None), __nm_ce976b50b3a22bcf2: std::cell::RefCell::new(None), __nm_t1abab328af9ee2af: std::cell::RefCell::new(None), __nm_t1cbe2c3134e0ac8e: std::cell::RefCell::new(None), __nm_t3776096e9733584b: std::cell::RefCell::new(None), __nm_t850a0a475d52a7e7: std::cell::RefCell::new(None), __nm_td7e78ef9a5a89079: std::cell::RefCell::new(None), k_std_array_merge_ba75b25d_u_kde7ab7cb: std::cell::RefCell::new(None), k_std_map_empty_0d60471a: std::cell::RefCell::new(None), k_std_map_empty_0d60471a_k8fe814ef: std::cell::RefCell::new(None), k_std_map_empty_9f156b34: std::cell::RefCell::new(None), k_std_map_empty_9f156b34_kf30ec52a: std::cell::RefCell::new(None), k_std_map_empty_a0bc9526: std::cell::RefCell::new(None), k_std_map_empty_a0bc9526_k2e56ce82: std::cell::RefCell::new(None), k_std_map_empty_e9a3753c: std::cell::RefCell::new(None), k_std_map_empty_e9a3753c_ka5b305e7: std::cell::RefCell::new(None), k_std_set_empty_09761b0d: std::cell::RefCell::new(None), k_std_set_empty_09761b0d_k4c5b32fa: std::cell::RefCell::new(None), k_std_set_empty_f00da84b: std::cell::RefCell::new(None), k_std_set_empty_f00da84b_k47d4190e: std::cell::RefCell::new(None), k_std_set_empty_f7660750: std::cell::RefCell::new(None), k_std_set_empty_f7660750_k822b7d0e: std::cell::RefCell::new(None), } }; }
 #[inline]
 fn __nm_c1b702981a87e507f() -> Tstd_Option_960e8fd3 { __NM_KS.with(|k| __nm_kget(&k.__nm_c1b702981a87e507f, || Tstd_Option_960e8fd3 { v: Arc::new(__nm_Tstd_Option_960e8fd3::C0) })) }
 #[inline]
@@ -3373,6 +3398,8 @@ fn __nm_c971e992403cb9e7d() -> Tstd_Option_8bca4f8a { __NM_KS.with(|k| __nm_kget
 fn __nm_c99d0c1fe876cd729() -> Tstd_Option_fc93d43d { __NM_KS.with(|k| __nm_kget(&k.__nm_c99d0c1fe876cd729, || Tstd_Option_fc93d43d { v: Arc::new(__nm_Tstd_Option_fc93d43d::C0) })) }
 #[inline]
 fn __nm_c9f673f5a2a69a1cd() -> Tstd_Option_fe180200 { __NM_KS.with(|k| __nm_kget(&k.__nm_c9f673f5a2a69a1cd, || Tstd_Option_fe180200 { v: Arc::new(__nm_Tstd_Option_fe180200::C0) })) }
+#[inline]
+fn __nm_cb1c747e34f3723ed() -> Tstd_Option_bef930c9 { __NM_KS.with(|k| __nm_kget(&k.__nm_cb1c747e34f3723ed, || Tstd_Option_bef930c9 { v: Arc::new(__nm_Tstd_Option_bef930c9::C0) })) }
 #[inline]
 fn __nm_cbd757a825dfb7bf7() -> Tstd_Option_8996bc76 { __NM_KS.with(|k| __nm_kget(&k.__nm_cbd757a825dfb7bf7, || Tstd_Option_8996bc76 { v: Arc::new(__nm_Tstd_Option_8996bc76::C0) })) }
 #[inline]

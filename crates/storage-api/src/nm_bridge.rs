@@ -4638,24 +4638,6 @@ impl<R0: OfNm<Arc<Vec<nma_app::Tstrata_types_Value>>>, R1: OfNm<nma_app::Tstrata
     }
 }
 
-impl<R0: ToNm<Big>, R1: ToNm<Arc<Vec<nma_app::Tstrata_types_Record>>>>
-    ToNm<nma_app::Tstd_Tuple2_034a4bb7> for (R0, R1)
-{
-    fn to_nm(&self) -> nma_app::Tstd_Tuple2_034a4bb7 {
-        nma_app::Tstd_Tuple2_034a4bb7 {
-            f_0: self.0.to_nm(),
-            f_1: self.1.to_nm(),
-        }
-    }
-}
-impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nma_app::Tstrata_types_Record>>>>
-    OfNm<nma_app::Tstd_Tuple2_034a4bb7> for (R0, R1)
-{
-    fn of_nm(n: &nma_app::Tstd_Tuple2_034a4bb7) -> Self {
-        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
-    }
-}
-
 impl<R0: ToNm<nma_app::Tstrata_types_WorkflowId>, R1: ToNm<nma_app::Tstrata_types_WorkflowDef>>
     ToNm<nma_app::Tstd_Tuple2_05976207> for (R0, R1)
 {

@@ -2,10 +2,10 @@
 //! one of these; it works from per-tenant snapshots loaded through the storage contract.
 
 use crate::intent::{Context, DomainError, Intent, ReadRequest, ReadResult, Transition};
-use crate::search::{self, Candidate, Probe, SearchRequest, SearchResult};
-use crate::state::{State, StateExt, TenantState, TenantStateExt};
+use crate::search::{SearchRequest, SearchResult};
+use crate::state::{State, StateExt, TenantState};
 use crate::transition::{apply_delta, transition};
-use crate::types::{AggregateRequest, AggregateResult, StateNeed, TenantId};
+use crate::types::{AggregateRequest, AggregateResult, TenantId};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -47,10 +47,13 @@ impl World {
         request: &SearchRequest,
         ctx: &Context,
     ) -> Result<SearchResult, DomainError> {
-        let mut source = SnapshotSource {
-            state: self.state(&ctx.tenant),
-        };
-        search::run(&mut source, request, ctx)
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_world__World__search(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(request),
+                crate::nm_bridge::to(ctx),
+            )
+        }))
     }
 
     /// One aggregate of a named query of the tenant of `ctx`, over this world's records.
@@ -93,37 +96,5 @@ impl World {
                 crate::nm_bridge::to(tenant),
             )
         }))
-    }
-}
-
-/// A snapshot of one tenant as the source of a search: the records of each object type are scanned for the
-/// index probes, and the snapshot holds every record, so it never asks for more state.
-struct SnapshotSource {
-    state: State,
-}
-
-impl search::Source for SnapshotSource {
-    type Error = DomainError;
-
-    fn domain(&self, error: DomainError) -> DomainError {
-        error
-    }
-
-    fn candidates(&mut self, probe: &Probe) -> Result<Vec<Candidate>, DomainError> {
-        let Some(tenant) = self.state.tenant.as_deref() else {
-            return Ok(Vec::new());
-        };
-        let Some(def) = tenant.schema.objects.get(&probe.object) else {
-            return Ok(Vec::new());
-        };
-        Ok(search::candidates_in(
-            tenant.records_of(&probe.object),
-            def,
-            probe,
-        ))
-    }
-
-    fn load(&mut self, _needs: &[StateNeed]) -> Result<State, DomainError> {
-        Ok(self.state.clone())
     }
 }
