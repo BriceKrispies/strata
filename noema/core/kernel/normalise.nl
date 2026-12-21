@@ -21,6 +21,6 @@ $normalised(Form, Text) := case(Form, [[] => app(ref(std.str.nfc), Text), [] => 
 note $normalised :: doc("rust crates/kernel/src/normalise.rs:21-27 normalise::normalised -- The stored form of a text under a normalisation.").
 
 def $text_default_emoji :: arrow(char, [], bool).
-$text_default_emoji(C) := prim(boolAnd, [app(ref(std.char.is_emoji), C), prim(boolNot, [app(ref(std.char.is_emoji_presentation), C)])]).
-note $text_default_emoji :: doc("rust crates/kernel/src/normalise.rs:75-82 normalise::text_default_emoji -- Emoji=Yes without Emoji_Presentation: an emoji only with VS16 (or a skin tone modifier) after it.").
+$text_default_emoji(C) := ( app(ref(std.char.is_emoji), C) -> prim(boolNot, [app(ref(std.char.is_emoji_presentation), C)]) ; lit(bool(false)) ).
+note $text_default_emoji :: doc("rust crates/kernel/src/normalise.rs:75-82 normalise::text_default_emoji -- Emoji=Yes without Emoji_Presentation: an emoji only with VS16 (or a skin tone modifier) after it. Emoji_Presentation is looked up only for an Emoji=Yes character (boolAnd evaluates both, and emoji_form asks this of every character: docs/design/noema-swap-in.md, 'Adopting Noema #29').").
 

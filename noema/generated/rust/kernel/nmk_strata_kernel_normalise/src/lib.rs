@@ -287,11 +287,15 @@ return r_1;
 
 pub fn k_strata_kernel_normalise_text_default_emo_dc3a8f36(mut a0: u32) -> u8 {
 let mut t_0: u8;
-let mut t_1: u8;
-let mut t_2: u8;
+let mut r_2: u8;
 t_0 = k_std_char_is_emoji_b0a07d4f(a0);
+if (t_0) != 0 {
+let mut t_1: u8;
 t_1 = k_std_char_is_emoji_presentation_6175cdbc(a0);
-t_2 = ((t_1) ^ (1u8));
-return ((t_0) & (t_2));
+r_2 = ((t_1) ^ (1u8));
+} else {
+r_2 = 0u8;
+}
+return r_2;
 }
 

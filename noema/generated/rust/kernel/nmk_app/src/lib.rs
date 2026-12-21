@@ -591,6 +591,10 @@ pub fn nm_export_segments__after_map(mut a0: Arc<Vec<Tstd_Tuple2_6da49e2a>>) -> 
 return k_strata_kernel_segments_after_map_dbfdb546(a0);
 }
 
+pub fn nm_export_segments__analyze(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_ObjectTypeId, mut a2: Tstrata_types_Expr) -> Tstrata_types_Result_971ee488 {
+return k_strata_kernel_segments_analyze_3fa0f092_u(a0, a1, a2);
+}
+
 pub fn nm_export_segments__batch_current(mut a0: Arc<Vec<Tstrata_kernel_segments_Segment>>, mut a1: Tstrata_kernel_segments_Batch) -> u8 {
 return k_strata_kernel_segments_batch_current_c095229c_u(a0, a1);
 }
@@ -643,12 +647,24 @@ pub fn nm_export_segments__erase(mut a0: Arc<Vec<Tstrata_kernel_segments_Members
 return k_strata_kernel_segments_erase_1b633f24_u(a0, a1, a2, a3, a4);
 }
 
+pub fn nm_export_segments__evaluate(mut a0: Tstrata_kernel_segments_Segment, mut a1: Tstrata_types_State, mut a2: Tstrata_types_Record, mut a3: Tstrata_types_PrincipalId, mut a4: Tstrata_types_Timestamp) -> Tstrata_types_Result_472c5b80 {
+return k_strata_kernel_segments_evaluate_4531040b_u(a0, a1, a2, a3, a4);
+}
+
+pub fn nm_export_segments__evaluate_all(mut a0: Tstrata_kernel_segments_Segment, mut a1: Tstrata_types_State, mut a2: Tstrata_types_Timestamp, mut a3: Tstd_Set_129b97bf) -> Tstd_Set_129b97bf {
+return k_strata_kernel_segments_evaluate_all_905573ac_u(a0, a1, a2, a3);
+}
+
 pub fn nm_export_segments__from_decl(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_SegmentKey, mut a2: Tstrata_types_SegmentDecl, mut a3: Tstd_Option_e67dac91, mut a4: u8) -> Tstrata_types_Result_c4b92de2 {
 return k_strata_kernel_segments_from_decl_aa20516d_u(a0, a1, a2, a3, a4);
 }
 
 pub fn nm_export_segments__holds_capability(mut a0: Tstrata_types_TenantState, mut a1: Tstrata_types_Principal, mut a2: Arc<String>) -> u8 {
 return k_strata_kernel_segments_holds_capability_2de2fb15_u(a0, a1, a2);
+}
+
+pub fn nm_export_segments__indexable(mut a0: Tstrata_types_Expr) -> u8 {
+return k_strata_kernel_segments_indexable_a5e848cd(a0);
 }
 
 pub fn nm_export_segments__locate(mut a0: Tstrata_kernel_segments_Segment, mut a1: Tstrata_kernel_rules_Lookup, mut a2: Tstrata_kernel_segments_Target) -> Tstrata_types_Result_0fb4ac60 {
@@ -675,12 +691,20 @@ pub fn nm_export_segments__needs_for(mut a0: Arc<Vec<Tstrata_kernel_segments_Seg
 return k_strata_kernel_segments_needs_for_3c15394f_u(a0, a1, a2);
 }
 
+pub fn nm_export_segments__next_wake(mut a0: Tstrata_types_Expr, mut a1: Tstrata_kernel_expr_Env) -> Tstd_Option_b2614e51 {
+return k_strata_kernel_segments_next_wake_42d6cef9_u(a0, a1);
+}
+
 pub fn nm_export_segments__overlay(mut a0: Tstrata_types_State, mut a1: Arc<Vec<Tstd_Tuple2_6da49e2a>>) -> Tstrata_types_State {
 return k_strata_kernel_segments_overlay_e74f38f0_u(a0, a1);
 }
 
 pub fn nm_export_segments__pairs(mut a0: Arc<Vec<Tstrata_kernel_segments_Target>>) -> Arc<Vec<Tstd_Tuple2_8b48a8ec>> {
 return k_strata_kernel_segments_pairs_d51a0978(a0);
+}
+
+pub fn nm_export_segments__person_of(mut a0: Tstrata_types_Record, mut a1: Tstrata_types_FieldId) -> Tstd_Option_1e1b3699 {
+return k_strata_kernel_segments_person_of_a0ed6d69_u(a0, a1);
 }
 
 pub fn nm_export_segments__plan_change(mut a0: Arc<Vec<Tstrata_kernel_segments_Segment>>, mut a1: Tstrata_types_TenantSchema, mut a2: Arc<Vec<Tstrata_types_DomainEvent>>) -> Tstrata_kernel_segments_ChangePlan {
@@ -693,6 +717,10 @@ return k_strata_kernel_segments_preview_d431df6f_u(a0, a1, a2, a3, a4, a5);
 
 pub fn nm_export_segments__principal_field_problems(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_ObjectTypeId, mut a2: Tstrata_types_FieldId) -> Arc<Vec<Arc<String>>> {
 return k_strata_kernel_segments_principal_field_p_ce588556_u(a0, a1, a2);
+}
+
+pub fn nm_export_segments__reads_of(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_kernel_segments_Segment) -> Tstrata_kernel_segments_Reads {
+return k_strata_kernel_segments_reads_of_21f88d02_u(a0, a1);
 }
 
 pub fn nm_export_segments__record_needs(mut a0: Tstrata_kernel_segments_Segment, mut a1: Tstrata_types_State, mut a2: Arc<Vec<Tstrata_types_Record>>) -> Arc<Vec<Tstrata_types_StateNeed>> {

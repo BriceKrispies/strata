@@ -35,15 +35,14 @@
 //! reference hops (SEG-002, SEG-004) is never reached by a predicate that type-checks; the hop
 //! count is still checked, so that a language that grows deeper references keeps the bound.
 
-use crate::definitions::expr_nodes;
-use crate::expr::{self, Env, Shape, TypeEnv};
-use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, ErrorKind};
-use crate::rules::{insufficient, roles_of, Lookup};
+use crate::expr::Env;
+use crate::intent::{Check, Context, DomainError};
+use crate::rules::Lookup;
 use crate::schema::TenantSchema;
-use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState};
+use crate::state::{Principal, Record, State, StateNeed, TenantState};
 use crate::types::{
-    ArithOp, DomainEvent, Expr, FieldId, FieldTypeExt, ObjectTypeId, PrincipalId, RecordId, RoleId,
-    SchemaVersion, Scope, StateRevision, TenantId, Timestamp, Value,
+    DomainEvent, Expr, FieldId, ObjectTypeId, PrincipalId, RecordId, SchemaVersion, StateRevision,
+    TenantId, Timestamp,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -499,161 +498,12 @@ pub struct Analysis {
     pub indexable: bool,
 }
 
-fn reads_now(expr: &Expr) -> bool {
-    match expr {
-        Expr::Now => true,
-        Expr::Lit(_)
-        | Expr::Var(..)
-        | Expr::Through(..)
-        | Expr::Param(_)
-        | Expr::Principal
-        | Expr::HasRole(_) => false,
-        Expr::Not(a)
-        | Expr::IsNull(a)
-        | Expr::Len(a)
-        | Expr::Lower(a)
-        | Expr::IsSlug(a)
-        | Expr::Graphemes(a)
-        | Expr::IsEmoji(a)
-        | Expr::Duration(_, a)
-        | Expr::Text(a) => reads_now(a),
-        Expr::And(items) | Expr::Or(items) => items.iter().any(reads_now),
-        Expr::AncestorOf(a, b, c, d) => {
-            reads_now(a) || reads_now(b) || reads_now(c) || reads_now(d)
-        }
-        Expr::Cmp(_, a, b)
-        | Expr::In(a, b)
-        | Expr::Contains(a, b)
-        | Expr::StartsWith(a, b)
-        | Expr::Arith(_, a, b)
-        | Expr::MsBetween(a, b)
-        | Expr::Concat(a, b) => reads_now(a) || reads_now(b),
-        Expr::If(a, b, c) => reads_now(a) || reads_now(b) || reads_now(c),
-    }
-}
-
-/// Whether an expression is `now` moved by an amount that does not read the time: `now`,
-/// `now + x`, `x + now` or `now - x`.
-fn affine(expr: &Expr) -> bool {
-    match expr {
-        Expr::Now => true,
-        Expr::Arith(ArithOp::Add, a, b) => {
-            (affine(a) && !reads_now(b)) || (affine(b) && !reads_now(a))
-        }
-        Expr::Arith(ArithOp::Sub, a, b) => affine(a) && !reads_now(b),
-        _ => false,
-    }
-}
-
 /// Whether every read of the time is one side of a comparison whose other side does not read the
 /// time (D-6555), so that each evaluation also gives the next instant the value can change.
 pub fn indexable(expr: &Expr) -> bool {
-    match expr {
-        Expr::Now => false,
-        Expr::Cmp(_, a, b) => {
-            (affine(a) && !reads_now(b))
-                || (affine(b) && !reads_now(a))
-                || (indexable(a) && indexable(b))
-        }
-        Expr::Lit(_)
-        | Expr::Var(..)
-        | Expr::Through(..)
-        | Expr::Param(_)
-        | Expr::Principal
-        | Expr::HasRole(_) => true,
-        Expr::Not(a)
-        | Expr::IsNull(a)
-        | Expr::Len(a)
-        | Expr::Lower(a)
-        | Expr::IsSlug(a)
-        | Expr::Graphemes(a)
-        | Expr::IsEmoji(a)
-        | Expr::Duration(_, a)
-        | Expr::Text(a) => indexable(a),
-        Expr::And(items) | Expr::Or(items) => items.iter().all(indexable),
-        Expr::AncestorOf(..) => false,
-        Expr::In(a, b)
-        | Expr::Contains(a, b)
-        | Expr::StartsWith(a, b)
-        | Expr::Arith(_, a, b)
-        | Expr::MsBetween(a, b)
-        | Expr::Concat(a, b) => indexable(a) && indexable(b),
-        Expr::If(a, b, c) => indexable(a) && indexable(b) && indexable(c),
-    }
-}
-
-/// The names a predicate reads, before they are resolved against the schema, and what it reads
-/// that a segment may not (SEG-002, SEG-004).
-#[derive(Default)]
-struct Raw {
-    subject: BTreeSet<String>,
-    system: bool,
-    hops: BTreeMap<String, BTreeSet<String>>,
-    time: bool,
-    roles: bool,
-}
-
-fn walk(expr: &Expr, raw: &mut Raw, problems: &mut Vec<String>) {
-    match expr {
-        Expr::Lit(_) => {}
-        Expr::Var(Scope::Record, name) => {
-            if name.starts_with('$') {
-                raw.system = true;
-            } else {
-                raw.subject.insert(name.clone());
-            }
-        }
-        Expr::Through(Scope::Record, reference, name) => {
-            raw.subject.insert(reference.clone());
-            raw.hops
-                .entry(reference.clone())
-                .or_default()
-                .insert(name.clone());
-        }
-        Expr::Var(scope, name) | Expr::Through(scope, name, _) => problems.push(format!(
-            "the predicate reads {scope:?}.{name}; a segment predicate reads the record of the person, not old or new (SEG-002)"
-        )),
-        Expr::Param(name) => problems.push(format!(
-            "the predicate reads param.{name}; a segment predicate has no parameters (SEG-002)"
-        )),
-        Expr::Now => raw.time = true,
-        Expr::Principal | Expr::HasRole(_) => raw.roles = true,
-        Expr::Not(a)
-        | Expr::IsNull(a)
-        | Expr::Len(a)
-        | Expr::Lower(a)
-        | Expr::IsSlug(a)
-        | Expr::Graphemes(a)
-        | Expr::IsEmoji(a)
-        | Expr::Duration(_, a)
-        | Expr::Text(a) => walk(a, raw, problems),
-        Expr::And(items) | Expr::Or(items) => {
-            for item in items {
-                walk(item, raw, problems);
-            }
-        }
-        Expr::AncestorOf(a, b, c, d) => {
-            walk(a, raw, problems);
-            walk(b, raw, problems);
-            walk(c, raw, problems);
-            walk(d, raw, problems);
-        }
-        Expr::Cmp(_, a, b)
-        | Expr::In(a, b)
-        | Expr::Contains(a, b)
-        | Expr::StartsWith(a, b)
-        | Expr::Arith(_, a, b)
-        | Expr::MsBetween(a, b)
-        | Expr::Concat(a, b) => {
-            walk(a, raw, problems);
-            walk(b, raw, problems);
-        }
-        Expr::If(a, b, c) => {
-            walk(a, raw, problems);
-            walk(b, raw, problems);
-            walk(c, raw, problems);
-        }
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__indexable(crate::nm_bridge::to(expr))
+    }))
 }
 
 /// Check a predicate against its subject type and derive what it reads (SEG-002 to SEG-004): it
@@ -665,96 +515,24 @@ pub fn analyze(
     subject: &ObjectTypeId,
     predicate: &Expr,
 ) -> Result<Analysis, Vec<String>> {
-    let mut problems = Vec::new();
-    let Some(object) = schema.objects.get(subject) else {
-        return Err(vec![format!("unknown subject object type {subject}")]);
-    };
-    let nodes = expr_nodes(predicate);
-    if nodes > MAX_PREDICATE_NODES {
-        problems.push(format!(
-            "the predicate has {nodes} nodes, more than the maximum of {MAX_PREDICATE_NODES} (SEG-004)"
-        ));
-    }
-    let roles: BTreeSet<RoleId> = schema.roles.keys().cloned().collect();
-    let no_params = BTreeSet::new();
-    let env = TypeEnv {
-        fields: &object.fields,
-        params: &no_params,
-        roles: &roles,
-        objects: &schema.objects,
-    };
-    match expr::check(predicate, &env) {
-        Ok(Shape::Bool | Shape::Any) => {}
-        Ok(shape) => problems.push(format!("the predicate is {shape:?}, not a truth value")),
-        Err(e) => problems.push(format!("the predicate: {e}")),
-    }
-    let mut raw = Raw::default();
-    walk(predicate, &mut raw, &mut problems);
-    let mut reads = Reads {
-        system_attributes: raw.system,
-        time: raw.time,
-        roles: raw.roles,
-        nodes,
-        ..Reads::default()
-    };
-    for name in &raw.subject {
-        match FieldId::new(name.as_str()) {
-            Ok(id) if object.fields.contains_key(&id) => {
-                reads.subject_fields.insert(id);
-            }
-            _ => problems.push(format!("unknown field {subject}.{name}")),
-        }
-    }
-    for (reference, names) in &raw.hops {
-        let Ok(id) = FieldId::new(reference.as_str()) else {
-            continue;
-        };
-        let Some((target, _, false)) = object.fields.get(&id).and_then(|f| f.ty.ref_target())
-        else {
-            problems.push(format!(
-                "{subject}.{reference} is not a reference to one record (SEG-002)"
-            ));
-            continue;
-        };
-        let Some(target_def) = schema.objects.get(target) else {
-            problems.push(format!("unknown object type {target}"));
-            continue;
-        };
-        let mut fields = BTreeSet::new();
-        for name in names {
-            match FieldId::new(name.as_str()) {
-                Ok(field) if target_def.fields.contains_key(&field) => {
-                    fields.insert(field);
-                }
-                _ => problems.push(format!("unknown field {target}.{name}")),
-            }
-        }
-        reads.hops.insert(id, (target.clone(), fields));
-    }
-    // The language reaches one reference from the subject record; a chain longer than the bound
-    // is refused here should it ever reach further.
-    let depth = usize::from(!reads.hops.is_empty());
-    if depth > MAX_HOPS {
-        problems.push(format!(
-            "the predicate reaches {depth} references from the subject record, more than {MAX_HOPS} (SEG-004)"
-        ));
-    }
-    if problems.is_empty() {
-        Ok(Analysis {
-            indexable: reads.time && indexable(predicate),
-            reads,
-        })
-    } else {
-        Err(problems)
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__analyze(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(subject),
+            crate::nm_bridge::to(predicate),
+        )
+    }))
 }
 
 /// The reads of a stored segment against a schema. A segment whose predicate no longer checks
 /// reads nothing; [`schema_change_problems`] keeps a schema change from bringing that about.
 pub fn reads_of(schema: &TenantSchema, segment: &Segment) -> Reads {
-    analyze(schema, &segment.subject, &segment.predicate)
-        .map(|a| a.reads)
-        .unwrap_or_default()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__reads_of(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(segment),
+        )
+    }))
 }
 
 /// The problems of the principal field of a subject type (SEG-1548): a required unique string.
@@ -947,93 +725,17 @@ pub struct Evaluation {
     pub reads: Vec<RecordId>,
 }
 
-fn number(value: &Value) -> Option<i64> {
-    match value {
-        Value::Int(n) | Value::Time(n) => Some(*n),
-        _ => None,
-    }
-}
-
-/// The comparisons of `now` with a value that does not read it, and the instants at which each
-/// can change its value, collected into `out`.
-fn cross(moving: &Expr, fixed: &Expr, env: &Env<'_>, at_zero: &Env<'_>, out: &mut Vec<i64>) {
-    if let (Ok(k), Ok(v)) = (expr::eval(moving, at_zero), expr::eval(fixed, env)) {
-        if let (Some(k), Some(v)) = (number(&k), number(&v)) {
-            if let Some(t) = v.checked_sub(k) {
-                out.push(t);
-                if let Some(next) = t.checked_add(1) {
-                    out.push(next);
-                }
-            }
-        }
-    }
-}
-
-fn thresholds(expr: &Expr, env: &Env<'_>, at_zero: &Env<'_>, out: &mut Vec<i64>) {
-    match expr {
-        Expr::Cmp(_, a, b) if affine(a) && !reads_now(b) => cross(a, b, env, at_zero, out),
-        Expr::Cmp(_, a, b) if affine(b) && !reads_now(a) => cross(b, a, env, at_zero, out),
-        Expr::Not(a)
-        | Expr::IsNull(a)
-        | Expr::Len(a)
-        | Expr::Lower(a)
-        | Expr::IsSlug(a)
-        | Expr::Graphemes(a)
-        | Expr::IsEmoji(a)
-        | Expr::Duration(_, a)
-        | Expr::Text(a) => thresholds(a, env, at_zero, out),
-        Expr::And(items) | Expr::Or(items) => {
-            for item in items {
-                thresholds(item, env, at_zero, out);
-            }
-        }
-        Expr::AncestorOf(a, b, c, d) => {
-            thresholds(a, env, at_zero, out);
-            thresholds(b, env, at_zero, out);
-            thresholds(c, env, at_zero, out);
-            thresholds(d, env, at_zero, out);
-        }
-        Expr::Cmp(_, a, b)
-        | Expr::In(a, b)
-        | Expr::Contains(a, b)
-        | Expr::StartsWith(a, b)
-        | Expr::Arith(_, a, b)
-        | Expr::MsBetween(a, b)
-        | Expr::Concat(a, b) => {
-            thresholds(a, env, at_zero, out);
-            thresholds(b, env, at_zero, out);
-        }
-        Expr::If(a, b, c) => {
-            thresholds(a, env, at_zero, out);
-            thresholds(b, env, at_zero, out);
-            thresholds(c, env, at_zero, out);
-        }
-        _ => {}
-    }
-}
-
 /// The next instant after `env.now` at which an indexable predicate can change its value for the
 /// person: the earliest instant at which one of its comparisons with the time can change. Each
 /// comparison `now + k <op> v` changes at `v - k` or one millisecond later; waking at either is
 /// never late, and an early wake evaluates, finds nothing changed and computes the next.
 pub fn next_wake(predicate: &Expr, env: &Env<'_>) -> Option<Timestamp> {
-    let at_zero = Env {
-        record: env.record,
-        old: env.old,
-        new: env.new,
-        params: env.params,
-        now: Timestamp(0),
-        principal: env.principal,
-        roles: env.roles,
-        lookup: env.lookup,
-    };
-    let mut found = Vec::new();
-    thresholds(predicate, env, &at_zero, &mut found);
-    found
-        .into_iter()
-        .filter(|t| *t > env.now.0)
-        .min()
-        .map(Timestamp)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__next_wake(
+            crate::nm_bridge::to(predicate),
+            crate::nm_bridge::to(env),
+        )
+    }))
 }
 
 /// Evaluate the predicate of a segment for one person on their subject record, at the time given
@@ -1048,63 +750,15 @@ pub fn evaluate(
     person: &PrincipalId,
     now: Timestamp,
 ) -> Result<Evaluation, DomainError> {
-    let tenant = state
-        .tenant
-        .as_deref()
-        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let principal = Principal::User(person.clone());
-    let roles = roles_of(tenant, &principal);
-    let params = BTreeMap::new();
-    let env = Env {
-        record: Some(record),
-        old: None,
-        new: None,
-        params: &params,
-        now,
-        principal: &principal,
-        roles: &roles,
-        lookup: Some(lookup),
-    };
-    let member = match expr::holds(&segment.predicate, &env) {
-        Ok(member) => member,
-        Err(e) => {
-            if let Some(need) = expr::missing(&segment.predicate, &env) {
-                return Err(insufficient(need));
-            }
-            return Err(DomainError::new(
-                ErrorKind::Evaluation,
-                format!(
-                    "segment {} ({}), person {person}: {e}",
-                    segment.name, segment.id
-                ),
-            )
-            .with(vec![Check::fail(
-                format!("segment:evaluate:{}", segment.id),
-                format!("person {person}: {e}"),
-            )]));
-        }
-    };
-    let wake = if segment.time_dependent && segment.indexable {
-        next_wake(&segment.predicate, &env)
-    } else {
-        None
-    };
-    let mut reads = vec![record.id];
-    let hops = reads_of(&tenant.schema, segment);
-    for reference in hops.hops.keys() {
-        if let Value::Ref(id) = record.get(reference) {
-            reads.push(*id);
-        }
-    }
-    Ok(Evaluation {
-        member,
-        wake,
-        reads,
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__evaluate(
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(record),
+            crate::nm_bridge::to(person),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1168,10 +822,12 @@ pub fn changes(events: &[DomainEvent]) -> Vec<(Option<Arc<Record>>, Option<Arc<R
 
 /// The person a subject record stands for: the principal its principal field holds.
 pub fn person_of(record: &Record, principal_field: &FieldId) -> Option<PrincipalId> {
-    match record.get(principal_field) {
-        Value::Str(text) => PrincipalId::new(text.as_str()).ok(),
-        _ => None,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__person_of(
+            crate::nm_bridge::to(record),
+            crate::nm_bridge::to(principal_field),
+        )
+    }))
 }
 
 /// Name, from the events of an accepted transition, what the segments must evaluate (CT-295,
@@ -1705,24 +1361,12 @@ pub fn evaluate_all(
     now: Timestamp,
     erased: &BTreeSet<PrincipalId>,
 ) -> BTreeSet<PrincipalId> {
-    let Some(tenant) = state.tenant.as_deref() else {
-        return BTreeSet::new();
-    };
-    let mut out = BTreeSet::new();
-    if let Some(records) = tenant.records.get(&segment.subject) {
-        for record in records.values() {
-            let Some(person) = person_of(record, &segment.principal_field) else {
-                continue;
-            };
-            if erased.contains(&person) {
-                continue;
-            }
-            if let Ok(outcome) = evaluate(segment, state, record, &person, now) {
-                if outcome.member {
-                    out.insert(person);
-                }
-            }
-        }
-    }
-    out
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__evaluate_all(
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(erased),
+        )
+    }))
 }

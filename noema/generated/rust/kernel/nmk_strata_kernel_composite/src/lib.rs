@@ -526,41 +526,29 @@ return k_std_char_code_b1b749bb(t_2);
 pub fn k_strata_kernel_composite_fold_char_f994ba0d(mut a0: u32) -> u32 {
 let mut x_0: u32;
 let mut x_1: Arc<String>;
-let mut x_101: Arc<dyn Fn(Big) -> u32>;
-let mut t_102: Big;
-let mut t_103: Big;
-let mut x_104: Big;
-let mut t_105: Big;
-let mut t_106: u8;
-let mut r_112: u32;
+let mut x_2: u32;
+let mut t_3: u8;
+let mut r_7: u32;
 x_0 = a0;
 x_1 = k_strata_kernel_composite_fold_char_f994ba0d_k9d854da8();
-x_101 = { let __c0 = x_1; (Arc::new(move |_a0: Big| -> u32 { k_strata_kernel_composite_fold_char_f994ba0d_l_2(__c0.clone(), _a0) }) as Arc<dyn Fn(Big) -> u32>) };
-t_102 = Big::S(0i64);
-t_103 = Big::S(1484i64);
-x_104 = k_strata_kernel_composite_fold_char_loop0_5692f4d3_u(x_101.clone(), x_0, t_102, t_103);
-t_105 = Big::S(0i64);
-t_106 = __nm_blt(x_104.clone(), t_105);
-if (t_106) != 0 {
-r_112 = a0;
+x_2 = k_strata_kernel_composite_fold_find_d6c03b98_u(x_1.clone(), x_0, 0u32, 1484u32);
+t_3 = (((x_2) == (4294967295u32)) as u8);
+if (t_3) != 0 {
+r_7 = a0;
 } else {
-let mut t_107: Big;
-let mut t_108: Big;
-let mut t_109: Big;
-let mut t_110: Big;
-let mut t_111: u32;
-t_107 = Big::S(12i64);
-t_108 = __nm_bmul(x_104, t_107);
-t_109 = Big::S(6i64);
-t_110 = __nm_badd(t_108, t_109);
-t_111 = (&*(x_101))(t_110);
-if ((((((t_111) >= (55296u32)) as u8)) & ((((((t_111) <= (57343u32)) as u8)) | ((((t_111) > (1114111u32)) as u8)))))) != 0 {
+let mut t_4: u32;
+let mut t_5: u32;
+let mut t_6: u32;
+t_4 = (x_2).wrapping_mul(12u32);
+t_5 = (t_4).wrapping_add(6u32);
+t_6 = k_strata_kernel_composite_fold_hex_7408e5ea_u(x_1, t_5);
+if ((((((t_6) >= (55296u32)) as u8)) & ((((((t_6) <= (57343u32)) as u8)) | ((((t_6) > (1114111u32)) as u8)))))) != 0 {
 __nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("char: not a Unicode scalar value"))});
 } else {
 }
-r_112 = t_111;
+r_7 = t_6;
 }
-return r_112;
+return r_7;
 }
 
 fn k_strata_kernel_composite_fold_char_f994ba0d_k9d854da8__nm_init() -> Arc<String> {
@@ -569,460 +557,44 @@ return Arc::new(String::from("00004100006100004200006200004300006300004400006400
 
 pub fn k_strata_kernel_composite_fold_char_f994ba0d_k9d854da8() -> Arc<String> { __nm_konst(14611598683702550176u64, "k_strata_kernel_composite_fold_char_f994ba0d_k9d854da8", k_strata_kernel_composite_fold_char_f994ba0d_k9d854da8__nm_init) }
 
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2(mut cp_3: Arc<String>, mut a0: Big) -> u32 {
-let mut t_4: Big;
-let mut t_5: Big;
-let mut t_6: Big;
-let mut x_7: u8;
-let mut t_8: Big;
-let mut t_9: u8;
-let mut t_10: u8;
-let mut r_15: u8;
-let mut t_16: u32;
-let mut t_17: Big;
-let mut t_18: u32;
-let mut t_19: u32;
-let mut t_20: Big;
-let mut t_21: Big;
-let mut t_22: Big;
-let mut x_23: u8;
-let mut t_24: Big;
-let mut t_25: u8;
-let mut t_26: u8;
-let mut r_31: u8;
-let mut t_32: u32;
-let mut t_33: u32;
-let mut t_34: Big;
-let mut t_35: u32;
-let mut t_36: u32;
-let mut t_37: Big;
-let mut t_38: Big;
-let mut t_39: Big;
-let mut x_40: u8;
-let mut t_41: Big;
-let mut t_42: u8;
-let mut t_43: u8;
-let mut r_48: u8;
-let mut t_49: u32;
-let mut t_50: u32;
-let mut t_51: Big;
-let mut t_52: u32;
-let mut t_53: u32;
-let mut t_54: Big;
-let mut t_55: Big;
-let mut t_56: Big;
-let mut x_57: u8;
-let mut t_58: Big;
-let mut t_59: u8;
-let mut t_60: u8;
-let mut r_65: u8;
-let mut t_66: u32;
-let mut t_67: u32;
-let mut t_68: Big;
-let mut t_69: u32;
-let mut t_70: u32;
-let mut t_71: Big;
-let mut t_72: Big;
-let mut t_73: Big;
-let mut x_74: u8;
-let mut t_75: Big;
-let mut t_76: u8;
-let mut t_77: u8;
-let mut r_82: u8;
-let mut t_83: u32;
-let mut t_84: u32;
-let mut t_85: Big;
-let mut t_86: u32;
-let mut t_87: u32;
-let mut t_88: Big;
-let mut t_89: Big;
-let mut t_90: Big;
-let mut x_91: u8;
-let mut t_92: Big;
-let mut t_93: u8;
-let mut t_94: u8;
-let mut r_99: u8;
-let mut t_100: u32;
-t_4 = Big::S(0i64);
-t_5 = __nm_badd(a0.clone(), t_4);
-t_6 = __nm_bofu(((__nm_sblen(&*{cp_3.clone()})) as u128));
-if (((__nm_blt(t_5.clone(), Big::S(0i64))) | (__nm_ble(t_6, t_5.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-x_7 = __nm_sbat(&*{cp_3.clone()}, ((__nm_btos(t_5)) as u64));
-t_8 = Big::S(58i64);
-if (((__nm_blt(t_8.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_8.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_9 = ((__nm_btos(t_8)) as u8);
-t_10 = (((x_7) < (t_9)) as u8);
-if (t_10) != 0 {
-r_15 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o0(x_7);
-} else {
-r_15 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o1(x_7);
-}
-t_16 = ((r_15) as u32);
-t_17 = Big::S(16i64);
-if (((__nm_blt(t_17.clone(), Big::S(0i64))) | (__nm_blt(Big::S(4294967295i64), t_17.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u32 out of range"))});
-} else {
-}
-t_18 = ((__nm_btos(t_17)) as u32);
-t_19 = (t_16).wrapping_mul(t_18);
-t_20 = Big::S(1i64);
-t_21 = __nm_badd(a0.clone(), t_20);
-t_22 = __nm_bofu(((__nm_sblen(&*{cp_3.clone()})) as u128));
-if (((__nm_blt(t_21.clone(), Big::S(0i64))) | (__nm_ble(t_22, t_21.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-x_23 = __nm_sbat(&*{cp_3.clone()}, ((__nm_btos(t_21)) as u64));
-t_24 = Big::S(58i64);
-if (((__nm_blt(t_24.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_24.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_25 = ((__nm_btos(t_24)) as u8);
-t_26 = (((x_23) < (t_25)) as u8);
-if (t_26) != 0 {
-r_31 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o2(x_23);
-} else {
-r_31 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o3(x_23);
-}
-t_32 = ((r_31) as u32);
-t_33 = (t_19).wrapping_add(t_32);
-t_34 = Big::S(16i64);
-if (((__nm_blt(t_34.clone(), Big::S(0i64))) | (__nm_blt(Big::S(4294967295i64), t_34.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u32 out of range"))});
-} else {
-}
-t_35 = ((__nm_btos(t_34)) as u32);
-t_36 = (t_33).wrapping_mul(t_35);
-t_37 = Big::S(2i64);
-t_38 = __nm_badd(a0.clone(), t_37);
-t_39 = __nm_bofu(((__nm_sblen(&*{cp_3.clone()})) as u128));
-if (((__nm_blt(t_38.clone(), Big::S(0i64))) | (__nm_ble(t_39, t_38.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-x_40 = __nm_sbat(&*{cp_3.clone()}, ((__nm_btos(t_38)) as u64));
-t_41 = Big::S(58i64);
-if (((__nm_blt(t_41.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_41.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_42 = ((__nm_btos(t_41)) as u8);
-t_43 = (((x_40) < (t_42)) as u8);
-if (t_43) != 0 {
-r_48 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o4(x_40);
-} else {
-r_48 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o5(x_40);
-}
-t_49 = ((r_48) as u32);
-t_50 = (t_36).wrapping_add(t_49);
-t_51 = Big::S(16i64);
-if (((__nm_blt(t_51.clone(), Big::S(0i64))) | (__nm_blt(Big::S(4294967295i64), t_51.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u32 out of range"))});
-} else {
-}
-t_52 = ((__nm_btos(t_51)) as u32);
-t_53 = (t_50).wrapping_mul(t_52);
-t_54 = Big::S(3i64);
-t_55 = __nm_badd(a0.clone(), t_54);
-t_56 = __nm_bofu(((__nm_sblen(&*{cp_3.clone()})) as u128));
-if (((__nm_blt(t_55.clone(), Big::S(0i64))) | (__nm_ble(t_56, t_55.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-x_57 = __nm_sbat(&*{cp_3.clone()}, ((__nm_btos(t_55)) as u64));
-t_58 = Big::S(58i64);
-if (((__nm_blt(t_58.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_58.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_59 = ((__nm_btos(t_58)) as u8);
-t_60 = (((x_57) < (t_59)) as u8);
-if (t_60) != 0 {
-r_65 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o6(x_57);
-} else {
-r_65 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o7(x_57);
-}
-t_66 = ((r_65) as u32);
-t_67 = (t_53).wrapping_add(t_66);
-t_68 = Big::S(16i64);
-if (((__nm_blt(t_68.clone(), Big::S(0i64))) | (__nm_blt(Big::S(4294967295i64), t_68.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u32 out of range"))});
-} else {
-}
-t_69 = ((__nm_btos(t_68)) as u32);
-t_70 = (t_67).wrapping_mul(t_69);
-t_71 = Big::S(4i64);
-t_72 = __nm_badd(a0.clone(), t_71);
-t_73 = __nm_bofu(((__nm_sblen(&*{cp_3.clone()})) as u128));
-if (((__nm_blt(t_72.clone(), Big::S(0i64))) | (__nm_ble(t_73, t_72.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-x_74 = __nm_sbat(&*{cp_3.clone()}, ((__nm_btos(t_72)) as u64));
-t_75 = Big::S(58i64);
-if (((__nm_blt(t_75.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_75.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_76 = ((__nm_btos(t_75)) as u8);
-t_77 = (((x_74) < (t_76)) as u8);
-if (t_77) != 0 {
-r_82 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o8(x_74);
-} else {
-r_82 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o9(x_74);
-}
-t_83 = ((r_82) as u32);
-t_84 = (t_70).wrapping_add(t_83);
-t_85 = Big::S(16i64);
-if (((__nm_blt(t_85.clone(), Big::S(0i64))) | (__nm_blt(Big::S(4294967295i64), t_85.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u32 out of range"))});
-} else {
-}
-t_86 = ((__nm_btos(t_85)) as u32);
-t_87 = (t_84).wrapping_mul(t_86);
-t_88 = Big::S(5i64);
-t_89 = __nm_badd(a0, t_88);
-t_90 = __nm_bofu(((__nm_sblen(&*{cp_3.clone()})) as u128));
-if (((__nm_blt(t_89.clone(), Big::S(0i64))) | (__nm_ble(t_90, t_89.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-x_91 = __nm_sbat(&*{cp_3}, ((__nm_btos(t_89)) as u64));
-t_92 = Big::S(58i64);
-if (((__nm_blt(t_92.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_92.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_93 = ((__nm_btos(t_92)) as u8);
-t_94 = (((x_91) < (t_93)) as u8);
-if (t_94) != 0 {
-r_99 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o10(x_91);
-} else {
-r_99 = k_strata_kernel_composite_fold_char_f994ba0d_l_2_o11(x_91);
-}
-t_100 = ((r_99) as u32);
-return (t_87).wrapping_add(t_100);
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o0(mut x_7: u8) -> u8 {
-let mut t_11: Big;
-let mut t_12: u8;
-let mut r_15: u8;
-t_11 = Big::S(48i64);
-if (((__nm_blt(t_11.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_11.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_12 = ((__nm_btos(t_11)) as u8);
-r_15 = (x_7).wrapping_sub(t_12);
-return r_15;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o1(mut x_7: u8) -> u8 {
-let mut t_13: Big;
-let mut t_14: u8;
-let mut r_15: u8;
-t_13 = Big::S(87i64);
-if (((__nm_blt(t_13.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_13.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_14 = ((__nm_btos(t_13)) as u8);
-r_15 = (x_7).wrapping_sub(t_14);
-return r_15;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o10(mut x_91: u8) -> u8 {
-let mut t_95: Big;
-let mut t_96: u8;
-let mut r_99: u8;
-t_95 = Big::S(48i64);
-if (((__nm_blt(t_95.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_95.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_96 = ((__nm_btos(t_95)) as u8);
-r_99 = (x_91).wrapping_sub(t_96);
-return r_99;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o11(mut x_91: u8) -> u8 {
-let mut t_97: Big;
-let mut t_98: u8;
-let mut r_99: u8;
-t_97 = Big::S(87i64);
-if (((__nm_blt(t_97.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_97.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_98 = ((__nm_btos(t_97)) as u8);
-r_99 = (x_91).wrapping_sub(t_98);
-return r_99;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o2(mut x_23: u8) -> u8 {
-let mut t_27: Big;
-let mut t_28: u8;
-let mut r_31: u8;
-t_27 = Big::S(48i64);
-if (((__nm_blt(t_27.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_27.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_28 = ((__nm_btos(t_27)) as u8);
-r_31 = (x_23).wrapping_sub(t_28);
-return r_31;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o3(mut x_23: u8) -> u8 {
-let mut t_29: Big;
-let mut t_30: u8;
-let mut r_31: u8;
-t_29 = Big::S(87i64);
-if (((__nm_blt(t_29.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_29.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_30 = ((__nm_btos(t_29)) as u8);
-r_31 = (x_23).wrapping_sub(t_30);
-return r_31;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o4(mut x_40: u8) -> u8 {
-let mut t_44: Big;
-let mut t_45: u8;
-let mut r_48: u8;
-t_44 = Big::S(48i64);
-if (((__nm_blt(t_44.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_44.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_45 = ((__nm_btos(t_44)) as u8);
-r_48 = (x_40).wrapping_sub(t_45);
-return r_48;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o5(mut x_40: u8) -> u8 {
-let mut t_46: Big;
-let mut t_47: u8;
-let mut r_48: u8;
-t_46 = Big::S(87i64);
-if (((__nm_blt(t_46.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_46.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_47 = ((__nm_btos(t_46)) as u8);
-r_48 = (x_40).wrapping_sub(t_47);
-return r_48;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o6(mut x_57: u8) -> u8 {
-let mut t_61: Big;
-let mut t_62: u8;
-let mut r_65: u8;
-t_61 = Big::S(48i64);
-if (((__nm_blt(t_61.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_61.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_62 = ((__nm_btos(t_61)) as u8);
-r_65 = (x_57).wrapping_sub(t_62);
-return r_65;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o7(mut x_57: u8) -> u8 {
-let mut t_63: Big;
-let mut t_64: u8;
-let mut r_65: u8;
-t_63 = Big::S(87i64);
-if (((__nm_blt(t_63.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_63.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_64 = ((__nm_btos(t_63)) as u8);
-r_65 = (x_57).wrapping_sub(t_64);
-return r_65;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o8(mut x_74: u8) -> u8 {
-let mut t_78: Big;
-let mut t_79: u8;
-let mut r_82: u8;
-t_78 = Big::S(48i64);
-if (((__nm_blt(t_78.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_78.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_79 = ((__nm_btos(t_78)) as u8);
-r_82 = (x_74).wrapping_sub(t_79);
-return r_82;
-}
-
-pub fn k_strata_kernel_composite_fold_char_f994ba0d_l_2_o9(mut x_74: u8) -> u8 {
-let mut t_80: Big;
-let mut t_81: u8;
-let mut r_82: u8;
-t_80 = Big::S(87i64);
-if (((__nm_blt(t_80.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_80.clone())))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_81 = ((__nm_btos(t_80)) as u8);
-r_82 = (x_74).wrapping_sub(t_81);
-return r_82;
-}
-
-pub fn k_strata_kernel_composite_fold_char_loop0_5692f4d3_u(mut a0: Arc<dyn Fn(Big) -> u32>, mut a1: u32, mut a2: Big, mut a3: Big) -> Big {
+pub fn k_strata_kernel_composite_fold_find_d6c03b98_u(mut a0: Arc<String>, mut a1: u32, mut a2: u32, mut a3: u32) -> u32 {
 'l_tail: loop {
-__nm_tick("strata.kernel.composite.fold_char/loop0");
+__nm_tick("strata.kernel.composite.fold_find");
 let mut t_0: u8;
-let mut r_15: Big;
-t_0 = __nm_blt(a2.clone(), a3.clone());
+let mut r_10: u32;
+t_0 = (((a2) < (a3)) as u8);
 if (t_0) != 0 {
-let mut t_1: Big;
-let mut t_2: Big;
-let mut x_3: Big;
-let mut t_4: Big;
-let mut t_5: Big;
-let mut x_6: u32;
-let mut t_7: u8;
-let mut r_12: Big;
-t_1 = __nm_badd(a2.clone(), a3.clone());
-t_2 = Big::S(2i64);
-if (__nm_beq(t_2.clone(), Big::S(0i64))) != 0 {
-__nm_fail("strata.kernel.composite.fold_char/loop0", &*{Arc::new(String::from("division by zero"))});
+let mut t_1: u32;
+let mut x_2: u32;
+let mut t_3: u32;
+let mut x_4: u32;
+let mut t_5: u8;
+let mut r_9: u32;
+t_1 = (a2).wrapping_add(a3);
+if ((((1u32) >= (32u32)) as u8)) != 0 {
+__nm_fail("strata.kernel.composite.fold_find", &*{Arc::new(String::from("shift amount out of range"))});
 } else {
 }
-x_3 = __nm_bediv(t_1, t_2);
-t_4 = Big::S(12i64);
-t_5 = __nm_bmul(x_3.clone(), t_4);
-x_6 = (&*(a0.clone()))(t_5);
-t_7 = (((x_6) == (a1)) as u8);
-if (t_7) != 0 {
-r_12 = x_3;
+x_2 = (t_1).wrapping_shr((1u32) as u32);
+t_3 = (x_2).wrapping_mul(12u32);
+x_4 = k_strata_kernel_composite_fold_hex_7408e5ea_u(a0.clone(), t_3);
+t_5 = (((x_4) == (a1)) as u8);
+if (t_5) != 0 {
+r_9 = x_2;
 } else {
-let mut t_8: u8;
-let mut r_11: Big;
-let mut tcp_a0: Arc<dyn Fn(Big) -> u32>;
+let mut t_6: u8;
+let mut r_8: u32;
+let mut tcp_a0: Arc<String>;
 let mut tcp_a1: u32;
-let mut tcp_a2: Big;
-let mut tcp_a3: Big;
-t_8 = (((x_6) < (a1)) as u8);
-if (t_8) != 0 {
-let mut t_9: Big;
-let mut t_10: Big;
-t_9 = Big::S(1i64);
-t_10 = __nm_badd(x_3, t_9);
+let mut tcp_a2: u32;
+let mut tcp_a3: u32;
+t_6 = (((x_4) < (a1)) as u8);
+if (t_6) != 0 {
+let mut t_7: u32;
+t_7 = (x_2).wrapping_add(1u32);
 tcp_a0 = a0;
 tcp_a1 = a1;
-tcp_a2 = t_10;
+tcp_a2 = t_7;
 tcp_a3 = a3;
 a0 = tcp_a0;
 a1 = tcp_a1;
@@ -1033,25 +605,175 @@ continue 'l_tail;
 tcp_a0 = a0;
 tcp_a1 = a1;
 tcp_a2 = a2;
-tcp_a3 = x_3;
+tcp_a3 = x_2;
 a0 = tcp_a0;
 a1 = tcp_a1;
 a2 = tcp_a2;
 a3 = tcp_a3;
 continue 'l_tail;
 }
-r_12 = r_11;
+r_9 = r_8;
 }
-r_15 = r_12;
+r_10 = r_9;
 } else {
-let mut t_13: Big;
-let mut t_14: Big;
-t_13 = Big::S(0i64);
-t_14 = Big::S(1i64);
-r_15 = __nm_bsub(t_13, t_14);
+r_10 = 4294967295u32;
 }
-return r_15;
+return r_10;
 }
+}
+
+pub fn k_strata_kernel_composite_fold_hex_7408e5ea_u(mut a0: Arc<String>, mut a1: u32) -> u32 {
+let mut t_0: u32;
+let mut t_1: Big;
+let mut t_2: Big;
+let mut x_3: u8;
+let mut t_4: u8;
+let mut r_5: u8;
+let mut t_6: u32;
+let mut t_7: u32;
+let mut t_8: u32;
+let mut t_9: Big;
+let mut t_10: Big;
+let mut x_11: u8;
+let mut t_12: u8;
+let mut r_13: u8;
+let mut t_14: u32;
+let mut t_15: u32;
+let mut t_16: u32;
+let mut t_17: u32;
+let mut t_18: Big;
+let mut t_19: Big;
+let mut x_20: u8;
+let mut t_21: u8;
+let mut r_22: u8;
+let mut t_23: u32;
+let mut t_24: u32;
+let mut t_25: u32;
+let mut t_26: u32;
+let mut t_27: Big;
+let mut t_28: Big;
+let mut x_29: u8;
+let mut t_30: u8;
+let mut r_31: u8;
+let mut t_32: u32;
+let mut t_33: u32;
+let mut t_34: u32;
+let mut t_35: u32;
+let mut t_36: Big;
+let mut t_37: Big;
+let mut x_38: u8;
+let mut t_39: u8;
+let mut r_40: u8;
+let mut t_41: u32;
+let mut t_42: u32;
+let mut t_43: u32;
+let mut t_44: u32;
+let mut t_45: Big;
+let mut t_46: Big;
+let mut x_47: u8;
+let mut t_48: u8;
+let mut r_49: u8;
+let mut t_50: u32;
+t_0 = (a1).wrapping_add(0u32);
+t_1 = __nm_bofu(((t_0) as u128));
+t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(t_1.clone(), Big::S(0i64))) | (__nm_ble(t_2, t_1.clone())))) != 0 {
+__nm_fail("strata.kernel.composite.fold_hex", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+x_3 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_1)) as u64));
+t_4 = (((x_3) < (58u8)) as u8);
+if (t_4) != 0 {
+r_5 = (x_3).wrapping_sub(48u8);
+} else {
+r_5 = (x_3).wrapping_sub(87u8);
+}
+t_6 = ((r_5) as u32);
+t_7 = (t_6).wrapping_mul(16u32);
+t_8 = (a1).wrapping_add(1u32);
+t_9 = __nm_bofu(((t_8) as u128));
+t_10 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(t_9.clone(), Big::S(0i64))) | (__nm_ble(t_10, t_9.clone())))) != 0 {
+__nm_fail("strata.kernel.composite.fold_hex", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+x_11 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_9)) as u64));
+t_12 = (((x_11) < (58u8)) as u8);
+if (t_12) != 0 {
+r_13 = (x_11).wrapping_sub(48u8);
+} else {
+r_13 = (x_11).wrapping_sub(87u8);
+}
+t_14 = ((r_13) as u32);
+t_15 = (t_7).wrapping_add(t_14);
+t_16 = (t_15).wrapping_mul(16u32);
+t_17 = (a1).wrapping_add(2u32);
+t_18 = __nm_bofu(((t_17) as u128));
+t_19 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(t_18.clone(), Big::S(0i64))) | (__nm_ble(t_19, t_18.clone())))) != 0 {
+__nm_fail("strata.kernel.composite.fold_hex", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+x_20 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_18)) as u64));
+t_21 = (((x_20) < (58u8)) as u8);
+if (t_21) != 0 {
+r_22 = (x_20).wrapping_sub(48u8);
+} else {
+r_22 = (x_20).wrapping_sub(87u8);
+}
+t_23 = ((r_22) as u32);
+t_24 = (t_16).wrapping_add(t_23);
+t_25 = (t_24).wrapping_mul(16u32);
+t_26 = (a1).wrapping_add(3u32);
+t_27 = __nm_bofu(((t_26) as u128));
+t_28 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(t_27.clone(), Big::S(0i64))) | (__nm_ble(t_28, t_27.clone())))) != 0 {
+__nm_fail("strata.kernel.composite.fold_hex", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+x_29 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_27)) as u64));
+t_30 = (((x_29) < (58u8)) as u8);
+if (t_30) != 0 {
+r_31 = (x_29).wrapping_sub(48u8);
+} else {
+r_31 = (x_29).wrapping_sub(87u8);
+}
+t_32 = ((r_31) as u32);
+t_33 = (t_25).wrapping_add(t_32);
+t_34 = (t_33).wrapping_mul(16u32);
+t_35 = (a1).wrapping_add(4u32);
+t_36 = __nm_bofu(((t_35) as u128));
+t_37 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(t_36.clone(), Big::S(0i64))) | (__nm_ble(t_37, t_36.clone())))) != 0 {
+__nm_fail("strata.kernel.composite.fold_hex", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+x_38 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_36)) as u64));
+t_39 = (((x_38) < (58u8)) as u8);
+if (t_39) != 0 {
+r_40 = (x_38).wrapping_sub(48u8);
+} else {
+r_40 = (x_38).wrapping_sub(87u8);
+}
+t_41 = ((r_40) as u32);
+t_42 = (t_34).wrapping_add(t_41);
+t_43 = (t_42).wrapping_mul(16u32);
+t_44 = (a1).wrapping_add(5u32);
+t_45 = __nm_bofu(((t_44) as u128));
+t_46 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(t_45.clone(), Big::S(0i64))) | (__nm_ble(t_46, t_45.clone())))) != 0 {
+__nm_fail("strata.kernel.composite.fold_hex", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+x_47 = __nm_sbat(&*{a0}, ((__nm_btos(t_45)) as u64));
+t_48 = (((x_47) < (58u8)) as u8);
+if (t_48) != 0 {
+r_49 = (x_47).wrapping_sub(48u8);
+} else {
+r_49 = (x_47).wrapping_sub(87u8);
+}
+t_50 = ((r_49) as u32);
+return (t_43).wrapping_add(t_50);
 }
 
 pub fn k_strata_kernel_composite_key_b379e0fa(mut a0: Arc<Vec<Tstrata_types_Value>>) -> Tstd_Option_d710a7be {

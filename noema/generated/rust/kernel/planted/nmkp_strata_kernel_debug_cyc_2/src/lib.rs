@@ -2061,18 +2061,6 @@ return Arc::new(String::from(" }"));
 
 pub fn k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_k41fe0db0() -> Arc<String> { __nm_konst(16289187244514786587u64, "k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_k41fe0db0", k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_k41fe0db0__nm_init) }
 
-fn k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_k680635f9__nm_init() -> Arc<String> {
-return Arc::new(String::from(", body: "));
-}
-
-pub fn k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_k680635f9() -> Arc<String> { __nm_konst(4776978431570087824u64, "k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_k680635f9", k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_k680635f9__nm_init) }
-
-fn k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_kaf798885__nm_init() -> Arc<String> {
-return Arc::new(String::from(", subject: "));
-}
-
-pub fn k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_kaf798885() -> Arc<String> { __nm_konst(1585000158548820630u64, "k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_kaf798885", k_strata_kernel_debug_types_MailTemplateDe_9ecd2565_kaf798885__nm_init) }
-
 pub fn k_strata_kernel_debug_types_NoticeTemplate_30172f0d(mut a0: Tstrata_types_NoticeTemplateDecl) -> Arc<String> {
 let mut t_0: Arc<String>;
 let mut t_1: Arc<String>;

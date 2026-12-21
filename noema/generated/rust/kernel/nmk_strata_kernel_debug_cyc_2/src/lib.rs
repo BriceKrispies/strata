@@ -2344,12 +2344,6 @@ t_8 = k_strata_kernel_debug_types_PlatformCompat_836bdac1_k0a5df25a();
 return __nm_cat(t_7, &*{t_8});
 }
 
-fn k_strata_kernel_debug_types_PlatformCompat_836bdac1_k0a5df25a__nm_init() -> Arc<String> {
-return Arc::new(String::from(" }"));
-}
-
-pub fn k_strata_kernel_debug_types_PlatformCompat_836bdac1_k0a5df25a() -> Arc<String> { __nm_konst(4176438040890633101u64, "k_strata_kernel_debug_types_PlatformCompat_836bdac1_k0a5df25a", k_strata_kernel_debug_types_PlatformCompat_836bdac1_k0a5df25a__nm_init) }
-
 pub fn k_strata_kernel_debug_types_Principal_e782b42d(mut a0: Tstrata_types_Principal) -> Arc<String> {
 let mut r_5: Arc<String>;
 { let __nm_s = a0;

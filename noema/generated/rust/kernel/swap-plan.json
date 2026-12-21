@@ -988,6 +988,12 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.analyze",
+      "name": "segments__analyze",
+      "rust": "segments::analyze",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.batch_current",
       "name": "segments__batch_current",
       "rust": "segments::batch_current",
@@ -1066,6 +1072,18 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.evaluate",
+      "name": "segments__evaluate",
+      "rust": "segments::evaluate",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.evaluate_all",
+      "name": "segments__evaluate_all",
+      "rust": "segments::evaluate_all",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.from_decl",
       "name": "segments__from_decl",
       "rust": "segments::from_decl",
@@ -1075,6 +1093,12 @@
       "id": "strata.kernel.segments.holds_capability",
       "name": "segments__holds_capability",
       "rust": "segments::holds_capability",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.indexable",
+      "name": "segments__indexable",
+      "rust": "segments::indexable",
       "file": "src/segments.rs"
     },
     {
@@ -1132,6 +1156,12 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.next_wake",
+      "name": "segments__next_wake",
+      "rust": "segments::next_wake",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.overlay",
       "name": "segments__overlay",
       "rust": "segments::overlay",
@@ -1141,6 +1171,12 @@
       "id": "strata.kernel.segments.pairs",
       "name": "segments__pairs",
       "rust": "segments::pairs",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.person_of",
+      "name": "segments__person_of",
+      "rust": "segments::person_of",
       "file": "src/segments.rs"
     },
     {
@@ -1159,6 +1195,12 @@
       "id": "strata.kernel.segments.principal_field_problems",
       "name": "segments__principal_field_problems",
       "rust": "segments::principal_field_problems",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.reads_of",
+      "name": "segments__reads_of",
+      "rust": "segments::reads_of",
       "file": "src/segments.rs"
     },
     {
@@ -1661,19 +1703,19 @@
       "id": "strata.kernel.canon.hash_of",
       "rust": "canon::hash_of",
       "class": "called-by-rust",
-      "reason": "holds::input_hash stays Rust and calls it (used through holds::decide <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "ledger_chain::genesis stays Rust and calls it"
     },
     {
       "id": "strata.kernel.capabilities.apply_define",
       "rust": "capabilities::apply_define",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.capabilities.apply_remove",
       "rust": "capabilities::apply_remove",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.capabilities.declaration_problems",
@@ -1709,7 +1751,7 @@
       "id": "strata.kernel.composite.fold_char",
       "rust": "composite::fold_char",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): each call costs about 12 us: composite::the_fold_is_the_simple_case_fold_of_unicode_16 (1.1 million calls) takes 13.8 s instead of 0.3 s (26 to 28 s before its hex digits were decoded with u8/u32 primitives, 2026-12-21). What is left is the emitted binary search: int (Big) indices and a per-call lookup of the constant table that hashes the constant's name (docs/design/noema-swap-in.md, 'Translation speed'). At opt-level 2 the old code took about 9 us a call"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): each call from Rust costs about 2.1 us: composite::the_fold_is_the_simple_case_fold_of_unicode_16 (1.1 million calls) takes 2.3 s instead of 0.33 s (7 times; 13.8 s at opt-level 0 with Noema 72c2f69). Its search is the Rust's (a binary search over the table, with u32 indices since 2026-12-21: each probe was a dozen big-integer operations, 5.3 s at opt-level 2); what is left is per call: the bridge's call (guards reset, catch_unwind), the constant table's lookup, and strByteAt's int bounds checks. composite::fold and key, which run it inside the emission, are swapped"
     },
     {
       "id": "strata.kernel.computed.decide_refresh",
@@ -1751,7 +1793,7 @@
       "id": "strata.kernel.computed.values",
       "rust": "computed::values",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "state::TenantState::records_of stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.kernel.computed.writer_problems",
@@ -2039,7 +2081,7 @@
       "id": "strata.kernel.evolution.recode",
       "rust": "evolution::recode",
       "class": "called-by-rust",
-      "reason": "rewrite::carry_fields stays Rust and calls it"
+      "reason": "evolution::check_left_inverse stays Rust and calls it"
     },
     {
       "id": "strata.kernel.expr.Row.field",
@@ -2135,13 +2177,13 @@
       "id": "strata.kernel.expr.eval",
       "rust": "expr::eval",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "rules::authorize_needing stays Rust and calls it (used through read::visible_in)"
     },
     {
       "id": "strata.kernel.expr.holds",
       "rust": "expr::holds",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "summary_check::Verify::selects stays Rust and calls it (used through summary_check::Verify::add)"
     },
     {
       "id": "strata.kernel.expr.missing",
@@ -2183,19 +2225,19 @@
       "id": "strata.kernel.intent.Check.fail",
       "rust": "intent::Check::fail",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "rules::insufficient stays Rust and calls it (used through rules::missing_error <- operations::Run::holds <- blocks::render)"
     },
     {
       "id": "strata.kernel.intent.Check.pass",
       "rust": "intent::Check::pass",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "operations::stage_subject stays Rust and calls it (used through operations::preflight)"
     },
     {
       "id": "strata.kernel.intent.DomainError.new",
       "rust": "intent::DomainError::new",
       "class": "called-by-rust",
-      "reason": "transition::refuse stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "search::run stays Rust and calls it"
     },
     {
       "id": "strata.kernel.intent.Intent.name",
@@ -2213,7 +2255,7 @@
       "id": "strata.kernel.ledger.account_key",
       "rust": "ledger::account_key",
       "class": "called-by-rust",
-      "reason": "ledger::loaded_entries stays Rust and calls it (used through ledger::post_in <- ledger::post_after)"
+      "reason": "ledger::apply stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger.apply",
@@ -2225,7 +2267,7 @@
       "id": "strata.kernel.ledger.apply_change",
       "rust": "ledger::apply_change",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.ledger.check_removals",
@@ -2273,7 +2315,7 @@
       "id": "strata.kernel.ledger.period_start",
       "rust": "ledger::period_start",
       "class": "called-by-rust",
-      "reason": "ledger::post_in stays Rust and calls it (used through ledger::post_after)"
+      "reason": "ledger_expiry::cutoff stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger.post_after",
@@ -2465,25 +2507,25 @@
       "id": "strata.kernel.limits.value_problem",
       "rust": "limits::value_problem",
       "class": "called-by-rust",
-      "reason": "operations::stage_inputs stays Rust and calls it (used through operations::invoke)"
+      "reason": "operations::stage_inputs stays Rust and calls it (used through operations::preflight)"
     },
     {
       "id": "strata.kernel.normalise.normalise_fields",
       "rust": "normalise::normalise_fields",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: reaches std.str.nfc, about 60 us a character"
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.normalise.normalised",
       "rust": "normalise::normalised",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): reaches std.str.nfc. Noema #27 made it linear (it was quadratic and failed with alloc.total at 16000 characters), but it costs about 60 us a character, unoptimised or at opt-level 2: normalised takes 0.44 s for 8000 ASCII characters, 3.8 s for 65536 and 5.2 s for 30000 'e'+U+0301 (per character a binary search over a hex-text table, std.unicode.decomp_find and pair_find, with no ASCII quick check). With the seven nfc entries swapped, record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses does not finish in 590 s (7.7 s held; 600 drafts of up to 70000 characters)"
+      "class": "called-by-rust",
+      "reason": "normalise::normalise_fields stays Rust and calls it"
     },
     {
       "id": "strata.kernel.object_meta.apply",
       "rust": "object_meta::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.object_meta.deleted_records",
@@ -2524,8 +2566,8 @@
     {
       "id": "strata.kernel.operations.invoke",
       "rust": "operations::invoke",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: reaches std.str.nfc, about 60 us a character"
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.operations.operation_of",
@@ -2561,13 +2603,13 @@
       "id": "strata.kernel.operations.valid_key",
       "rust": "operations::valid_key",
       "class": "called-by-rust",
-      "reason": "operations::stage_invoker stays Rust and calls it (used through operations::invoke)"
+      "reason": "operations::stage_invoker stays Rust and calls it (used through operations::preflight)"
     },
     {
       "id": "strata.kernel.products.apply",
       "rust": "products::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.products.exists",
@@ -2723,19 +2765,19 @@
       "id": "strata.kernel.query_plan.read_missing",
       "rust": "query_plan::read_missing",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): with the query_plan entries swapped, query_plan::an_index_read_examines_at_most_1600_candidates_and_its_cursor_is_a_position takes 35.5 s alone (0.30 s held; 46.9 s before the 2026-12-21 fixes: index_page and pair_page sorted by set insertion, Reader.index copied the rest of a page per candidate, Lookup.page_of read every record per page), and the three larger query_plan tests still take minutes (a_field_the_reader_may_not_read_does_not_show_through_rows_order_or_pages, every_sound_plan_and_every_statistics_choice_return_the_scan, every_plan_returns_the_rows_of_a_scan_in_the_same_order_across_pages; 4.9 s, 20 s and 8 s held). What is left is the emitted rule-language evaluation of each candidate's filter and read policy, which the Rust does too (docs/design/noema-swap-in.md, 'Translation speed')"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): with the five query_plan entries swapped (2026-12-21, Noema 7acec52e, emitted crates at opt-level 2): query_plan::a_field_the_reader_may_not_read_does_not_show_through_rows_order_or_pages 25.5 s (3.35 s held, 7.6 times), every_sound_plan_and_every_statistics_choice_return_the_scan 15.7 s (3.66 s), every_plan_returns_the_rows_of_a_scan_in_the_same_order_across_pages 12.2 s (3.0 s), an_index_read_examines_at_most_1600_candidates_and_its_cursor_is_a_position 2.06 s (0.29 s), and limits::a_scan_over_more_than_the_scan_bound_is_refused_after_loading_one_record_past_it 3.1 s (0.11 s, 28 times); at opt-level 0 (Noema 72c2f69) they took 35 s to minutes. Stack samples: per candidate, the emitted rule-language evaluation of the filter and read policy, the Debug text rules.authorize_needing builds (debug.str), record lookups (std.map.get, a binary search with int indices) and Arc::make_mut copies in Reader.keyed: work the Rust does, at the emitted code's cost (docs/design/noema-swap-in.md, 'Adopting Noema #29')"
     },
     {
       "id": "strata.kernel.query_plan.read_missing_with_stats",
       "rust": "query_plan::read_missing_with_stats",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan, 35 s to minutes per query_plan test against 0.3 to 20 s held"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan, 2 to 25 s per query_plan test against 0.1 to 3.7 s held (4 to 28 times)"
     },
     {
       "id": "strata.kernel.query_plan.read_named_planned",
       "rust": "query_plan::read_named_planned",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan, 35 s to minutes per query_plan test against 0.3 to 20 s held"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan, 2 to 25 s per query_plan test against 0.1 to 3.7 s held (4 to 28 times)"
     },
     {
       "id": "strata.kernel.query_plan.scan_warnings",
@@ -2831,7 +2873,7 @@
       "id": "strata.kernel.rewrite.moved_def",
       "rust": "rewrite::moved_def",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rewrite.plan_moves",
@@ -2843,13 +2885,13 @@
       "id": "strata.kernel.rewrite.rewrite_schema",
       "rust": "rewrite::rewrite_schema",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.Lookup.all_of",
       "rust": "rules::Lookup::all_of",
       "class": "called-by-rust",
-      "reason": "transition::plan_migration stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.Lookup.by_field",
@@ -2873,7 +2915,7 @@
       "id": "strata.kernel.rules.Lookup.record",
       "rust": "rules::Lookup::record",
       "class": "called-by-rust",
-      "reason": "transition::stored stays Rust and calls it (used through transition::delete_record <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "query_plan::read_missing_with_stats stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.Subject.stored",
@@ -2891,7 +2933,7 @@
       "id": "strata.kernel.rules.assigned_roles",
       "rust": "rules::assigned_roles",
       "class": "called-by-rust",
-      "reason": "transition::team_role stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "rules::roles_of stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.authorize",
@@ -2909,7 +2951,7 @@
       "id": "strata.kernel.rules.effective_permissions",
       "rust": "rules::effective_permissions",
       "class": "called-by-rust",
-      "reason": "rules::authorize_needing stays Rust and calls it (used through transition::Draft::require <- transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "rules::authorize_needing stays Rust and calls it (used through read::visible_in)"
     },
     {
       "id": "strata.kernel.rules.holds_any",
@@ -2963,7 +3005,7 @@
       "id": "strata.kernel.rules.roles_of",
       "rust": "rules::roles_of",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "query_plan::read_named_with stays Rust and calls it (used through query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.rules.validate_record",
@@ -2981,7 +3023,7 @@
       "id": "strata.kernel.schema.ObjectAction.of",
       "rust": "schema::ObjectAction::of",
       "class": "called-by-rust",
-      "reason": "rules::authorize_needing stays Rust and calls it (used through transition::Draft::require <- transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "rules::authorize_needing stays Rust and calls it (used through read::visible_in)"
     },
     {
       "id": "strata.kernel.schema.Permission.grants",
@@ -2993,7 +3035,7 @@
       "id": "strata.kernel.schema.TenantSchema.all_invitations",
       "rust": "schema::TenantSchema::all_invitations",
       "class": "called-by-rust",
-      "reason": "schema::TenantSchema::problems stays Rust and calls it"
+      "reason": "erasure::decide stays Rust and calls it"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.all_teams",
@@ -3005,13 +3047,13 @@
       "id": "strata.kernel.schema.TenantSchema.genesis",
       "rust": "schema::TenantSchema::genesis",
       "class": "called-by-rust",
-      "reason": "transition::create_tenant stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "transition::apply_delta stays Rust and calls it"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.grants_of",
       "rust": "schema::TenantSchema::grants_of",
       "class": "called-by-rust",
-      "reason": "rules::authorize_needing stays Rust and calls it (used through transition::Draft::require <- transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "rules::authorize_needing stays Rust and calls it (used through read::visible_in)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.invitation",
@@ -3053,7 +3095,7 @@
       "id": "strata.kernel.schema.TenantSchema.set_role_permissions",
       "rust": "schema::TenantSchema::set_role_permissions",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.team",
@@ -3083,7 +3125,7 @@
       "id": "strata.kernel.scoped.of",
       "rust": "scoped::of",
       "class": "called-by-rust",
-      "reason": "rules::authorize_needing stays Rust and calls it (used through transition::Draft::require <- transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "query_plan::Collector::new stays Rust and calls it (used through query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.scoped.predicate_problem",
@@ -3113,7 +3155,7 @@
       "id": "strata.kernel.search.apply",
       "rust": "search::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.search.candidates_in",
@@ -3167,55 +3209,13 @@
       "id": "strata.kernel.search.text_like",
       "rust": "search::text_like",
       "class": "called-by-rust",
-      "reason": "search::problems stays Rust and calls it"
+      "reason": "search::indexed_fields stays Rust and calls it"
     },
     {
       "id": "strata.kernel.search.tokens_of",
       "rust": "search::tokens_of",
       "class": "called-by-rust",
       "reason": "search::plan stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.analyze",
-      "rust": "segments::analyze",
-      "class": "called-by-rust",
-      "reason": "segments::reads_of stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.evaluate",
-      "rust": "segments::evaluate",
-      "class": "called-by-rust",
-      "reason": "segments::evaluate_all stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.evaluate_all",
-      "rust": "segments::evaluate_all",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): with it swapped, segments::incremental_membership_equals_a_fresh_evaluation_after_random_changes takes 43 s instead of 9.7 s (4.5 times; 2026-12-21, alone on the shared machine). It took 80 to 88 s before evaluate_all computed the segment's reads once (evaluate_reading); what is left is the emitted rule-language evaluation of the predicate per record, which the Rust does too (docs/design/noema-swap-in.md, 'Translation speed')"
-    },
-    {
-      "id": "strata.kernel.segments.indexable",
-      "rust": "segments::indexable",
-      "class": "called-by-rust",
-      "reason": "segments::analyze stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.next_wake",
-      "rust": "segments::next_wake",
-      "class": "called-by-rust",
-      "reason": "segments::evaluate stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.person_of",
-      "rust": "segments::person_of",
-      "class": "called-by-rust",
-      "reason": "segments::evaluate_all stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.reads_of",
-      "rust": "segments::reads_of",
-      "class": "called-by-rust",
-      "reason": "segments::evaluate stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.allowed_problem",
@@ -3227,19 +3227,19 @@
       "id": "strata.kernel.settings.apply_define",
       "rust": "settings::apply_define",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.settings.apply_op",
       "rust": "settings::apply_op",
       "class": "called-by-rust",
-      "reason": "operations::Run::write_setting stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
+      "reason": "transition::apply_delta stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.apply_remove",
       "rust": "settings::apply_remove",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.settings.definition",
@@ -3503,7 +3503,7 @@
       "id": "strata.kernel.templates.apply",
       "rust": "templates::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.templates.list",
@@ -3532,20 +3532,20 @@
     {
       "id": "strata.kernel.transition.plan_migration",
       "rust": "transition::plan_migration",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: reaches std.str.nfc, about 60 us a character"
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.transition.transition",
       "rust": "transition::transition",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised (std.str.nfc). The translation defect it also showed is fixed (2026-12-21): dependencies.impact_between ran its fixpoint for every dependent plus one pass, once per change, and limits::a_schema_of_500_named_queries_is_accepted_and_one_of_501_is_refused took 92 s instead of 0.15 s; with bound_between and impact_over it takes 2.3 s (0.07 s held), the rest spread over the emitted transition (docs/design/noema-swap-in.md, 'Translation speed')"
+      "class": "called-by-rust",
+      "reason": "world::World::step stays Rust and calls it"
     },
     {
       "id": "strata.kernel.transition.transition_pinned",
       "rust": "transition::transition_pinned",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as transition::transition"
+      "class": "called-by-rust",
+      "reason": "transition::transition stays Rust and calls it"
     },
     {
       "id": "strata.kernel.triggers.after_decision",
@@ -3617,13 +3617,13 @@
       "id": "strata.kernel.types.owner_role",
       "rust": "types::owner_role",
       "class": "called-by-rust",
-      "reason": "transition::require_owner_role_kept stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "rules::authorize_needing stays Rust and calls it (used through read::visible_in)"
     },
     {
       "id": "strata.kernel.types.public_role",
       "rust": "types::public_role",
       "class": "called-by-rust",
-      "reason": "transition::team_role stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
+      "reason": "rules::roles_of stays Rust and calls it"
     },
     {
       "id": "strata.kernel.types.refs_in",
@@ -3635,7 +3635,7 @@
       "id": "strata.kernel.ui.apply",
       "rust": "ui::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.ui.display_applies",
@@ -3695,13 +3695,13 @@
       "id": "strata.kernel.world.World.read",
       "rust": "world::World::read",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan, 35 s to minutes per query_plan test against 0.3 to 20 s held"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing; a swapped World::read also converts the whole World at each call, as World::step does"
     },
     {
       "id": "strata.kernel.world.World.search",
       "rust": "world::World::search",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan, 35 s to minutes per query_plan test against 0.3 to 20 s held"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing; a swapped World::search also converts the whole World at each call, as World::step does"
     },
     {
       "id": "strata.kernel.world.World.state",
@@ -3713,7 +3713,7 @@
       "id": "strata.kernel.world.World.step",
       "rust": "world::World::step",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as transition::transition: kernel_it without record_rules_differential takes 132 s with the seven nfc entries swapped, instead of 49 s"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): with it swapped (2026-12-21, Noema 7acec52e, emitted crates at opt-level 2), record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses takes 70 s instead of 3.1 s (22 times; 600 drafts of up to 70000 characters; it did not finish in 590 s at opt-level 0 with Noema 72c2f69): per character, normalise.emoji_form asks std.char.is_emoji and is_emoji_presentation (each a binary search over a hex-text table with int indices, in Noema's std) and std.str.nfc normalises the text not yet in NFC; the Rust asks the same per character, of compiled tables. computed::a_write_that_would_recompute_too_many_referring_records_is_refused takes 1.65 s instead of 0.09 s: a swapped World::step converts the whole World, every tenant, into Noema and back at each step, where the Rust shares the tenants it does not touch by Arc. Holding World::step keeps transition, transition_pinned, plan_migration, operations::invoke, normalise::normalised and normalise_fields in Rust (rule boundary-at-the-edge: World::step and operations::invoke call each other). Two translation costs were fixed on the way: model_core.tenant_rule_language.is_emoji split every grapheme of the text (the Rust reads two) and normalise.text_default_emoji looked up Emoji_Presentation for every character (130 s, then 78 s, then 70 s)"
     }
   ],
   "types": {
