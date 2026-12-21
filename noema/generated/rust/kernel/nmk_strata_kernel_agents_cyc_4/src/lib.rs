@@ -41,6 +41,17 @@ use nmk_strata_types_2::*;
 use nmk_strata_types_3::*;
 
 #[derive(Clone)]
+pub struct Tstd_Tuple2_3701589a {
+pub f_0: Tstrata_types_Result_bf6b37d9,
+pub f_1: Tstrata_kernel_transition_Draft,
+}
+
+impl Tstd_Tuple2_3701589a {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_3701589a { f_0: Tstrata_types_Result_bf6b37d9 { v: Arc::new(__nm_Tstrata_types_Result_bf6b37d9::C0(0u8)) }, f_1: Tstrata_kernel_transition_Draft { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Context { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Tstrata_types_Principal { v: Arc::new(__nm_Tstrata_types_Principal::C0) }, f_2: Tstd_Option_a1cfebd0 { v: Arc::new(__nm_Tstd_Option_a1cfebd0::C0) }, f_3: Tstrata_types_Timestamp { f_0: 0i64 }, f_4: Arc::new(String::new()), f_5: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_6: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_7: Tstd_Option_5db7c0d0 { v: Arc::new(__nm_Tstd_Option_5db7c0d0::C0) }, f_8: Tstd_Option_e029f5cd { v: Arc::new(__nm_Tstd_Option_e029f5cd::C0) }, f_9: Tstd_Option_b1f4c429 { v: Arc::new(__nm_Tstd_Option_b1f4c429::C0) } }, f_2: Tstrata_kernel_rules_Lookup { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) } }, f_3: Arc::new(Vec::new()), f_4: Arc::new(Vec::new()), f_5: Arc::new(Vec::new()), f_6: Arc::new(Vec::new()), f_7: 0u64 } } }
+}
+
+#[derive(Clone)]
 pub struct Tstd_Tuple2_4313eb96 {
 pub f_0: Tstrata_types_RoleId,
 pub f_1: Tstrata_kernel_rules_RolePower,
@@ -49,6 +60,29 @@ pub f_1: Tstrata_kernel_rules_RolePower,
 impl Tstd_Tuple2_4313eb96 {
 #[inline(never)]
 pub fn __nm_zero() -> Self { Tstd_Tuple2_4313eb96 { f_0: Tstrata_types_RoleId { f_0: Arc::new(String::new()) }, f_1: Tstrata_kernel_rules_RolePower { v: Arc::new(__nm_Tstrata_kernel_rules_RolePower::C0(Tstrata_types_Grant { v: Arc::new(__nm_Tstrata_types_Grant::C0(Arc::new(String::new()))) })) } } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_676a67dc {
+pub f_0: Tstrata_kernel_transition_Draft,
+pub f_1: Arc<Vec<Arc<String>>>,
+}
+
+impl Tstd_Tuple2_676a67dc {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_676a67dc { f_0: Tstrata_kernel_transition_Draft { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Context { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Tstrata_types_Principal { v: Arc::new(__nm_Tstrata_types_Principal::C0) }, f_2: Tstd_Option_a1cfebd0 { v: Arc::new(__nm_Tstd_Option_a1cfebd0::C0) }, f_3: Tstrata_types_Timestamp { f_0: 0i64 }, f_4: Arc::new(String::new()), f_5: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_6: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_7: Tstd_Option_5db7c0d0 { v: Arc::new(__nm_Tstd_Option_5db7c0d0::C0) }, f_8: Tstd_Option_e029f5cd { v: Arc::new(__nm_Tstd_Option_e029f5cd::C0) }, f_9: Tstd_Option_b1f4c429 { v: Arc::new(__nm_Tstd_Option_b1f4c429::C0) } }, f_2: Tstrata_kernel_rules_Lookup { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) } }, f_3: Arc::new(Vec::new()), f_4: Arc::new(Vec::new()), f_5: Arc::new(Vec::new()), f_6: Arc::new(Vec::new()), f_7: 0u64 }, f_1: Arc::new(Vec::new()) } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple3_4d7ab815 {
+pub f_0: u8,
+pub f_1: Tstrata_types_TenantSchema,
+pub f_2: Tstrata_kernel_transition_Draft,
+}
+
+impl Tstd_Tuple3_4d7ab815 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple3_4d7ab815 { f_0: 0u8, f_1: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_2: Tstrata_kernel_transition_Draft { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Context { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Tstrata_types_Principal { v: Arc::new(__nm_Tstrata_types_Principal::C0) }, f_2: Tstd_Option_a1cfebd0 { v: Arc::new(__nm_Tstd_Option_a1cfebd0::C0) }, f_3: Tstrata_types_Timestamp { f_0: 0i64 }, f_4: Arc::new(String::new()), f_5: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_6: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_7: Tstd_Option_5db7c0d0 { v: Arc::new(__nm_Tstd_Option_5db7c0d0::C0) }, f_8: Tstd_Option_e029f5cd { v: Arc::new(__nm_Tstd_Option_e029f5cd::C0) }, f_9: Tstd_Option_b1f4c429 { v: Arc::new(__nm_Tstd_Option_b1f4c429::C0) } }, f_2: Tstrata_kernel_rules_Lookup { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) } }, f_3: Arc::new(Vec::new()), f_4: Arc::new(Vec::new()), f_5: Arc::new(Vec::new()), f_6: Arc::new(Vec::new()), f_7: 0u64 } } }
 }
 
 #[derive(Clone)]
@@ -79,6 +113,19 @@ pub fn __nm_zero() -> Self { Tstrata_kernel_definitions_StepCheck { f_0: Tstrata
 }
 
 #[derive(Clone)]
+pub enum __nm_Tstrata_kernel_evolution_Verdict {
+C0,
+C1(Arc<String>),
+}
+#[derive(Clone)]
+pub struct Tstrata_kernel_evolution_Verdict { pub v: Arc<__nm_Tstrata_kernel_evolution_Verdict> }
+
+impl Tstrata_kernel_evolution_Verdict {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_kernel_evolution_Verdict { v: Arc::new(__nm_Tstrata_kernel_evolution_Verdict::C0) } }
+}
+
+#[derive(Clone)]
 pub struct Tstrata_kernel_expr_TypeEnv {
 pub f_0: Tstd_Map_32c06dab,
 pub f_1: Tstd_Set_284063f7,
@@ -102,6 +149,227 @@ pub struct Tstrata_kernel_rules_RolePower { pub v: Arc<__nm_Tstrata_kernel_rules
 impl Tstrata_kernel_rules_RolePower {
 #[inline(never)]
 pub fn __nm_zero() -> Self { Tstrata_kernel_rules_RolePower { v: Arc::new(__nm_Tstrata_kernel_rules_RolePower::C0(Tstrata_types_Grant { v: Arc::new(__nm_Tstrata_types_Grant::C0(Arc::new(String::new()))) })) } }
+}
+
+#[derive(Clone)]
+pub struct Tstrata_kernel_settings_SchemaEffects {
+pub f_0: Arc<Vec<Tstrata_types_DeltaOp>>,
+pub f_1: Arc<Vec<Tstrata_types_EventBody>>,
+}
+
+impl Tstrata_kernel_settings_SchemaEffects {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_kernel_settings_SchemaEffects { f_0: Arc::new(Vec::new()), f_1: Arc::new(Vec::new()) } }
+}
+
+#[derive(Clone)]
+pub struct Tstrata_kernel_transition_Migration {
+pub f_0: Tstrata_types_TenantSchema,
+pub f_1: Arc<Vec<Arc<String>>>,
+pub f_2: Arc<Vec<Tstd_Tuple2_2095af4f>>,
+pub f_3: Arc<Vec<Tstrata_kernel_transition_Violation>>,
+}
+
+impl Tstrata_kernel_transition_Migration {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_kernel_transition_Migration { f_0: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_1: Arc::new(Vec::new()), f_2: Arc::new(Vec::new()), f_3: Arc::new(Vec::new()) } }
+}
+
+#[derive(Clone)]
+pub struct Tstrata_kernel_transition_Violation {
+pub f_0: Tstrata_types_ObjectTypeId,
+pub f_1: Tstrata_types_RecordId,
+pub f_2: Tstrata_types_Check,
+pub f_3: Tstrata_types_ErrorKind,
+}
+
+impl Tstrata_kernel_transition_Violation {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_kernel_transition_Violation { f_0: Tstrata_types_ObjectTypeId { f_0: Arc::new(String::new()) }, f_1: Tstrata_types_RecordId { f_0: 0u64 }, f_2: Tstrata_types_Check { f_0: Arc::new(String::new()), f_1: 0u8, f_2: Arc::new(String::new()) }, f_3: Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C0) } } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstrata_types_Result_5b590681 {
+C0(Tstd_Tuple3_4d7ab815),
+C1(Tstrata_types_DomainError),
+}
+#[derive(Clone)]
+pub struct Tstrata_types_Result_5b590681 { pub v: Arc<__nm_Tstrata_types_Result_5b590681> }
+
+impl Tstrata_types_Result_5b590681 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_types_Result_5b590681 { v: Arc::new(__nm_Tstrata_types_Result_5b590681::C0(Tstd_Tuple3_4d7ab815 { f_0: 0u8, f_1: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_2: Tstrata_kernel_transition_Draft { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Context { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Tstrata_types_Principal { v: Arc::new(__nm_Tstrata_types_Principal::C0) }, f_2: Tstd_Option_a1cfebd0 { v: Arc::new(__nm_Tstd_Option_a1cfebd0::C0) }, f_3: Tstrata_types_Timestamp { f_0: 0i64 }, f_4: Arc::new(String::new()), f_5: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_6: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_7: Tstd_Option_5db7c0d0 { v: Arc::new(__nm_Tstd_Option_5db7c0d0::C0) }, f_8: Tstd_Option_e029f5cd { v: Arc::new(__nm_Tstd_Option_e029f5cd::C0) }, f_9: Tstd_Option_b1f4c429 { v: Arc::new(__nm_Tstd_Option_b1f4c429::C0) } }, f_2: Tstrata_kernel_rules_Lookup { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) } }, f_3: Arc::new(Vec::new()), f_4: Arc::new(Vec::new()), f_5: Arc::new(Vec::new()), f_6: Arc::new(Vec::new()), f_7: 0u64 } })) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstrata_types_Result_7bb33e90 {
+C0(Tstrata_kernel_transition_Migration),
+C1(Tstrata_types_DomainError),
+}
+#[derive(Clone)]
+pub struct Tstrata_types_Result_7bb33e90 { pub v: Arc<__nm_Tstrata_types_Result_7bb33e90> }
+
+impl Tstrata_types_Result_7bb33e90 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_types_Result_7bb33e90 { v: Arc::new(__nm_Tstrata_types_Result_7bb33e90::C0(Tstrata_kernel_transition_Migration { f_0: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_1: Arc::new(Vec::new()), f_2: Arc::new(Vec::new()), f_3: Arc::new(Vec::new()) })) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstrata_types_Result_7e8a13cb {
+C0(Tstrata_kernel_settings_SchemaEffects),
+C1(Arc<String>),
+}
+#[derive(Clone)]
+pub struct Tstrata_types_Result_7e8a13cb { pub v: Arc<__nm_Tstrata_types_Result_7e8a13cb> }
+
+impl Tstrata_types_Result_7e8a13cb {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_types_Result_7e8a13cb { v: Arc::new(__nm_Tstrata_types_Result_7e8a13cb::C0(Tstrata_kernel_settings_SchemaEffects { f_0: Arc::new(Vec::new()), f_1: Arc::new(Vec::new()) })) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstrata_types_Result_d1342142 {
+C0(Tstrata_kernel_transition_Draft),
+C1(Tstrata_types_DomainError),
+}
+#[derive(Clone)]
+pub struct Tstrata_types_Result_d1342142 { pub v: Arc<__nm_Tstrata_types_Result_d1342142> }
+
+impl Tstrata_types_Result_d1342142 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_types_Result_d1342142 { v: Arc::new(__nm_Tstrata_types_Result_d1342142::C0(Tstrata_kernel_transition_Draft { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Context { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Tstrata_types_Principal { v: Arc::new(__nm_Tstrata_types_Principal::C0) }, f_2: Tstd_Option_a1cfebd0 { v: Arc::new(__nm_Tstd_Option_a1cfebd0::C0) }, f_3: Tstrata_types_Timestamp { f_0: 0i64 }, f_4: Arc::new(String::new()), f_5: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_6: Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) }, f_7: Tstd_Option_5db7c0d0 { v: Arc::new(__nm_Tstd_Option_5db7c0d0::C0) }, f_8: Tstd_Option_e029f5cd { v: Arc::new(__nm_Tstd_Option_e029f5cd::C0) }, f_9: Tstd_Option_b1f4c429 { v: Arc::new(__nm_Tstd_Option_b1f4c429::C0) } }, f_2: Tstrata_kernel_rules_Lookup { f_0: Tstrata_types_TenantState { f_0: Tstrata_types_TenantId { f_0: Arc::new(String::new()) }, f_1: Arc::new(String::new()), f_2: Tstrata_types_StateRevision { f_0: 0u64 }, f_3: 0u64, f_4: 0u64, f_5: Tstrata_types_TenantSchema { f_0: Tstrata_types_SchemaVersion { f_0: 0u64 }, f_1: Tstd_Map_8000f1a8 { f_0: Arc::new(Vec::new()) }, f_2: Tstd_Map_d57eb5a3 { f_0: Arc::new(Vec::new()) }, f_3: Tstd_Option_d6ed177d { v: Arc::new(__nm_Tstd_Option_d6ed177d::C0) }, f_4: Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) }, f_5: Tstd_Option_e14a480e { v: Arc::new(__nm_Tstd_Option_e14a480e::C0) }, f_6: Tstd_Map_c09b7cca { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_c971934e { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Map_83000ed9 { f_0: Arc::new(Vec::new()) }, f_9: Tstd_Map_2cf67cf9 { f_0: Arc::new(Vec::new()) }, f_10: Tstd_Option_ebc7eed1 { v: Arc::new(__nm_Tstd_Option_ebc7eed1::C0) }, f_11: Tstd_Option_cd1e9084 { v: Arc::new(__nm_Tstd_Option_cd1e9084::C0) }, f_12: Tstd_Option_3723395b { v: Arc::new(__nm_Tstd_Option_3723395b::C0) }, f_13: Tstd_Option_d569fa66 { v: Arc::new(__nm_Tstd_Option_d569fa66::C0) }, f_14: Tstd_Option_036c948e { v: Arc::new(__nm_Tstd_Option_036c948e::C0) }, f_15: Tstd_Option_65b8b3a0 { v: Arc::new(__nm_Tstd_Option_65b8b3a0::C0) }, f_16: Tstd_Option_4aadd276 { v: Arc::new(__nm_Tstd_Option_4aadd276::C0) }, f_17: Tstd_Option_08182db2 { v: Arc::new(__nm_Tstd_Option_08182db2::C0) }, f_18: Tstd_Option_b7b7d024 { v: Arc::new(__nm_Tstd_Option_b7b7d024::C0) }, f_19: Tstd_Option_7acb0ed7 { v: Arc::new(__nm_Tstd_Option_7acb0ed7::C0) }, f_20: Tstd_Option_edc7e578 { v: Arc::new(__nm_Tstd_Option_edc7e578::C0) }, f_21: Tstd_Option_5ecd551b { v: Arc::new(__nm_Tstd_Option_5ecd551b::C0) }, f_22: Tstd_Option_ad3387a8 { v: Arc::new(__nm_Tstd_Option_ad3387a8::C0) }, f_23: Tstd_Option_8d0e0e39 { v: Arc::new(__nm_Tstd_Option_8d0e0e39::C0) }, f_24: Tstd_Option_a89b1db4 { v: Arc::new(__nm_Tstd_Option_a89b1db4::C0) } }, f_6: Tstd_Map_b4c7e4e8 { f_0: Arc::new(Vec::new()) }, f_7: Tstd_Map_4bb70482 { f_0: Arc::new(Vec::new()) }, f_8: Tstd_Option_f1560149 { v: Arc::new(__nm_Tstd_Option_f1560149::C0) }, f_9: Tstd_Option_7f437f1b { v: Arc::new(__nm_Tstd_Option_7f437f1b::C0) }, f_10: Tstd_Option_ac97cff9 { v: Arc::new(__nm_Tstd_Option_ac97cff9::C0) } }, f_1: Tstrata_types_Coverage { v: Arc::new(__nm_Tstrata_types_Coverage::C0) } }, f_3: Arc::new(Vec::new()), f_4: Arc::new(Vec::new()), f_5: Arc::new(Vec::new()), f_6: Arc::new(Vec::new()), f_7: 0u64 })) } }
+}
+
+pub fn k_std_array_bsearch_c132e0b8_u(mut a0: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_295394a8) -> Tstrata_kernel_dependencies_DependentId>, mut a2: Arc<Vec<Tstd_Tuple2_295394a8>>, mut a3: Tstrata_kernel_dependencies_DependentId) -> Big {
+let mut t_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+t_0 = Big::S(0i64);
+t_1 = __nm_bofu((((a2.len() as u64)) as u128));
+return k_std_array_bsearch_go_6bb949e5_u(a0, a1, a2, a3, t_0, t_1);
+}
+
+pub fn k_std_array_bsearch_go_6bb949e5_u(mut a0: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_295394a8) -> Tstrata_kernel_dependencies_DependentId>, mut a2: Arc<Vec<Tstd_Tuple2_295394a8>>, mut a3: Tstrata_kernel_dependencies_DependentId, mut a4: Big, mut a5: Big) -> Big {
+let mut t_0: u8 = 0u8;
+let mut t_1: Big = Big::default();
+let mut t_2: Big = Big::default();
+let mut t_3: Big = Big::default();
+let mut t_4: Big = Big::default();
+let mut x_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut t_7: Tstd_Tuple2_295394a8 = Tstd_Tuple2_295394a8::__nm_zero();
+let mut t_8: Tstrata_kernel_dependencies_DependentId = Tstrata_kernel_dependencies_DependentId::__nm_zero();
+let mut t_9: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> = (Arc::new(|_p0: Tstrata_kernel_dependencies_DependentId| -> Tstd_Ordering { __nm_trap() }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>);
+let mut t_10: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_11: Big = Big::default();
+let mut t_12: Big = Big::default();
+let mut r_13: Big = Big::default();
+let mut r_14: Big = Big::default();
+let mut tcp_a0: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>);
+let mut tcp_a1: Arc<dyn Fn(Tstd_Tuple2_295394a8) -> Tstrata_kernel_dependencies_DependentId> = (Arc::new(|_p0: Tstd_Tuple2_295394a8| -> Tstrata_kernel_dependencies_DependentId { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_295394a8) -> Tstrata_kernel_dependencies_DependentId>);
+let mut tcp_a2: Arc<Vec<Tstd_Tuple2_295394a8>> = Arc::new(Vec::new());
+let mut tcp_a3: Tstrata_kernel_dependencies_DependentId = Tstrata_kernel_dependencies_DependentId::__nm_zero();
+let mut tcp_a4: Big = Big::default();
+let mut tcp_a5: Big = Big::default();
+'l_tail: loop {
+__nm_tick("std.array.bsearch_go");
+t_0 = __nm_ble(a5.clone(), a4.clone());
+if (t_0) != 0 {
+t_1 = __nm_bneg(a4);
+t_2 = Big::S(1i64);
+r_14 = __nm_bsub(t_1, t_2);
+} else {
+t_3 = __nm_badd(a4.clone(), a5.clone());
+t_4 = Big::S(2i64);
+if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.array.bsearch_go", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+x_5 = __nm_bediv(t_3, t_4);
+t_6 = __nm_bofu((((a2.len() as u64)) as u128));
+if (((__nm_blt(x_5.clone(), Big::S(0i64))) | (__nm_ble(t_6, x_5.clone())))) != 0 {
+__nm_fail("std.array.bsearch_go", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+t_7 = a2[__nm_ix(((__nm_btos(x_5.clone())) as u64))].clone();
+t_8 = (&*(a1.clone()))(t_7);
+t_9 = (&*(a0.clone()))(t_8);
+t_10 = (&*(t_9))(a3.clone());
+{ let __nm_s = t_10;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Ordering::C0 => {
+t_11 = Big::S(1i64);
+t_12 = __nm_badd(x_5, t_11);
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = a2;
+tcp_a3 = a3;
+tcp_a4 = t_12;
+tcp_a5 = a5;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+a3 = tcp_a3;
+a4 = tcp_a4;
+a5 = tcp_a5;
+continue 'l_tail;
+}
+__nm_Tstd_Ordering::C1 => {
+r_13 = x_5;
+}
+__nm_Tstd_Ordering::C2 => {
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = a2;
+tcp_a3 = a3;
+tcp_a4 = a4;
+tcp_a5 = x_5;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+a3 = tcp_a3;
+a4 = tcp_a4;
+a5 = tcp_a5;
+continue 'l_tail;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_14 = r_13;
+}
+return r_14;
+}
+}
+
+pub fn k_std_fst_c149a84f(mut a0: Tstd_Tuple2_295394a8) -> Tstrata_kernel_dependencies_DependentId {
+return a0.f_0;
+}
+
+pub fn k_std_map_entries_ea108baa(mut a0: Tstd_Map_3fb0a56e) -> Arc<Vec<Tstd_Tuple2_295394a8>> {
+return a0.f_0;
+}
+
+pub fn k_std_map_has_0415908f_u(mut a0: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>, mut a1: Tstd_Map_3fb0a56e, mut a2: Tstrata_kernel_dependencies_DependentId) -> u8 {
+let mut t_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+t_0 = Big::S(0i64);
+t_1 = k_std_map_search_da43d36e_u(a0, a1, a2);
+return __nm_ble(t_0, t_1);
+}
+
+pub fn k_std_map_search_da43d36e_u(mut a0: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>, mut a1: Tstd_Map_3fb0a56e, mut a2: Tstrata_kernel_dependencies_DependentId) -> Big {
+let mut t_0: Arc<dyn Fn(Tstd_Tuple2_295394a8) -> Tstrata_kernel_dependencies_DependentId> = (Arc::new(|_p0: Tstd_Tuple2_295394a8| -> Tstrata_kernel_dependencies_DependentId { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_295394a8) -> Tstrata_kernel_dependencies_DependentId>);
+let mut t_1: Arc<Vec<Tstd_Tuple2_295394a8>> = Arc::new(Vec::new());
+t_0 = { (Arc::new(move |_a0: Tstd_Tuple2_295394a8| -> Tstrata_kernel_dependencies_DependentId { k_std_fst_c149a84f(_a0) }) as Arc<dyn Fn(Tstd_Tuple2_295394a8) -> Tstrata_kernel_dependencies_DependentId>) };
+t_1 = k_std_map_entries_ea108baa(a1);
+return k_std_array_bsearch_c132e0b8_u(a0, t_0, t_1, a2);
+}
+
+pub fn k_std_map_size_4fa37540(mut a0: Tstd_Map_3fb0a56e) -> Big {
+let mut t_0: Arc<Vec<Tstd_Tuple2_295394a8>> = Arc::new(Vec::new());
+t_0 = k_std_map_entries_ea108baa(a0);
+return __nm_bofu(((({t_0}.len() as u64)) as u128));
 }
 
 pub fn k_strata_kernel_aggregates_row_lookup_prob_f74e04e1_u(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<String>, mut a2: Tstrata_types_ObjectTypeId, mut a3: Tstd_Tuple4_4e479f68, mut a4: u8, mut a5: Arc<Vec<Arc<String>>>) -> Arc<Vec<Arc<String>>> {
@@ -4397,46 +4665,6 @@ return Arc::new(String::from(": the first retry delay is longer than the maximum
 
 pub fn k_strata_kernel_definitions_automation_pro_12d527e1_u_ked1b2a9b() -> Arc<String> { __nm_konst(10231687320940301153u64, "k_strata_kernel_definitions_automation_pro_12d527e1_u_ked1b2a9b", k_strata_kernel_definitions_automation_pro_12d527e1_u_ked1b2a9b__nm_init) }
 
-pub fn k_strata_kernel_definitions_capability_ref_7266ebaf_u(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<String>) -> Tstd_Option_ac72a09a {
-let mut t_0: u8 = 0u8;
-let mut t_1: u8 = 0u8;
-let mut r_2: u8 = 0u8;
-let mut x_3: u8 = 0u8;
-let mut t_4: u8 = 0u8;
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut r_7: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
-t_0 = k_strata_kernel_capabilities_is_product_fo_509ee255(a1.clone());
-t_1 = ((t_0) ^ (1u8));
-if (t_1) != 0 {
-r_2 = 1u8;
-} else {
-r_2 = k_strata_kernel_capabilities_is_declared_8719de03_u(a0, a1.clone());
-}
-x_3 = r_2;
-t_4 = ((x_3) ^ (1u8));
-if (t_4) != 0 {
-t_5 = k_strata_kernel_definitions_capability_ref_7266ebaf_u_k120da697();
-t_6 = __nm_cat(t_5, &*{a1});
-r_7 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_6)) };
-} else {
-r_7 = k_strata_kernel_definitions_capability_ref_7266ebaf_u_kdee89bf9();
-}
-return r_7;
-}
-
-fn k_strata_kernel_definitions_capability_ref_7266ebaf_u_k120da697__nm_init() -> Arc<String> {
-return Arc::new(String::from("unknown capability "));
-}
-
-pub fn k_strata_kernel_definitions_capability_ref_7266ebaf_u_k120da697() -> Arc<String> { __nm_konst(3705453401967076875u64, "k_strata_kernel_definitions_capability_ref_7266ebaf_u_k120da697", k_strata_kernel_definitions_capability_ref_7266ebaf_u_k120da697__nm_init) }
-
-fn k_strata_kernel_definitions_capability_ref_7266ebaf_u_kdee89bf9__nm_init() -> Tstd_Option_ac72a09a {
-return Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
-}
-
-pub fn k_strata_kernel_definitions_capability_ref_7266ebaf_u_kdee89bf9() -> Tstd_Option_ac72a09a { __nm_konst(18128865568296860195u64, "k_strata_kernel_definitions_capability_ref_7266ebaf_u_kdee89bf9", k_strata_kernel_definitions_capability_ref_7266ebaf_u_kdee89bf9__nm_init) }
-
 pub fn k_strata_kernel_definitions_check_expr_f11bd369_u(mut a0: Arc<Vec<Arc<String>>>, mut a1: Arc<String>, mut a2: Arc<String>, mut a3: Tstrata_types_Expr, mut a4: Tstrata_kernel_expr_TypeEnv, mut a5: u8) -> Arc<Vec<Arc<String>>> {
 let mut t_0: Tstrata_kernel_model_core_tenant_rule_language_TypeEnv = Tstrata_kernel_model_core_tenant_rule_language_TypeEnv::__nm_zero();
 let mut x_1: Tstrata_types_Result_5281cd8e = Tstrata_types_Result_5281cd8e::__nm_zero();
@@ -5320,136 +5548,6 @@ __nm_trap();
 }
 return r_119;
 }
-
-pub fn k_strata_kernel_definitions_find_problems_47705862_u(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<String>, mut a2: Tstrata_types_ObjectTypeId, mut a3: Tstrata_types_Expr, mut a4: Arc<String>, mut a5: Tstd_Set_284063f7, mut a6: Tstd_Set_a4e5261e, mut a7: Arc<Vec<Arc<String>>>) -> Arc<Vec<Arc<String>>> {
-let mut t_0: Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>);
-let mut t_1: Tstd_Option_c840c1c2 = Tstd_Option_c840c1c2::__nm_zero();
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut v_5: Tstrata_types_ObjectTypeDef = Tstrata_types_ObjectTypeDef::__nm_zero();
-let mut x_6: Big = Big::default();
-let mut t_7: Arc<String> = Arc::new(String::new());
-let mut t_8: Arc<String> = Arc::new(String::new());
-let mut t_9: u8 = 0u8;
-let mut t_10: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Arc<String> = Arc::new(String::new());
-let mut r_13: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_14: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_15: Big = Big::default();
-let mut t_16: u8 = 0u8;
-let mut t_17: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_18: Arc<String> = Arc::new(String::new());
-let mut t_19: Arc<String> = Arc::new(String::new());
-let mut t_20: Arc<String> = Arc::new(String::new());
-let mut t_21: Big = Big::default();
-let mut t_22: Arc<String> = Arc::new(String::new());
-let mut t_23: Arc<String> = Arc::new(String::new());
-let mut t_24: Arc<String> = Arc::new(String::new());
-let mut t_25: Arc<String> = Arc::new(String::new());
-let mut t_26: Arc<String> = Arc::new(String::new());
-let mut r_27: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_28: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_29: Arc<String> = Arc::new(String::new());
-let mut t_30: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut r_31: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-t_0 = { (Arc::new(move |_a0: Tstrata_types_ObjectTypeId| -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering> { k_strata_types_ObjectTypeId_cmp_311ec8bc(_a0) }) as Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Arc<dyn Fn(Tstrata_types_ObjectTypeId) -> Tstd_Ordering>>) };
-t_1 = k_std_map_get_72d7be2b_u(t_0, a0.f_1.clone(), a2.clone());
-{ let __nm_s = t_1;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Option_c840c1c2::C0 => {
-t_2 = k_strata_kernel_definitions_find_problems_47705862_u_kd7de6e2c();
-t_3 = __nm_cat(t_2, &*{a2.f_0});
-t_4 = __nm_cat(a1, &*{t_3});
-r_31 = { let mut __t = a7; let __v = t_4; __nm_push("strata.kernel.definitions.find_problems", &mut __t, __v); __t };
-}
-__nm_Tstd_Option_c840c1c2::C1(__f0) => {
-v_5 = __f0;
-x_6 = k_strata_kernel_definitions_expr_nodes_9ca76adc(a3.clone());
-t_7 = k_std_str_trim_f3b21b62(a4);
-t_8 = k_strata_kernel_definitions_find_problems_47705862_u_k093f9570();
-t_9 = k_std_eq_str_3d2bf7a2_u(t_7, t_8);
-if (t_9) != 0 {
-t_10 = k_strata_kernel_definitions_find_problems_47705862_u_kff98d394();
-t_11 = k_strata_kernel_definitions_find_problems_47705862_u_k1d6e7d4a();
-t_12 = __nm_cat(a1.clone(), &*{t_11});
-r_13 = { let mut __t = t_10; let __v = t_12; __nm_push("strata.kernel.definitions.find_problems", &mut __t, __v); __t };
-} else {
-r_13 = k_strata_kernel_definitions_find_problems_47705862_u_kff98d394();
-}
-t_14 = k_std_array_concat_2da9cacc_u(a7, r_13);
-t_15 = k_strata_kernel_limits_MAX_CONDITION_NODES_de8aa889(0u8);
-t_16 = __nm_blt(t_15, x_6.clone());
-if (t_16) != 0 {
-t_17 = k_strata_kernel_definitions_find_problems_47705862_u_kff98d394();
-t_18 = k_strata_kernel_definitions_find_problems_47705862_u_ka7210e00();
-t_19 = __nm_bdec(x_6);
-t_20 = k_strata_kernel_definitions_find_problems_47705862_u_k04e38982();
-t_21 = k_strata_kernel_limits_MAX_CONDITION_NODES_de8aa889(0u8);
-t_22 = __nm_bdec(t_21);
-t_23 = __nm_cat(t_20, &*{t_22});
-t_24 = __nm_cat(t_19, &*{t_23});
-t_25 = __nm_cat(t_18, &*{t_24});
-t_26 = __nm_cat(a1.clone(), &*{t_25});
-r_27 = { let mut __t = t_17; let __v = t_26; __nm_push("strata.kernel.definitions.find_problems", &mut __t, __v); __t };
-} else {
-r_27 = k_strata_kernel_definitions_find_problems_47705862_u_kff98d394();
-}
-t_28 = k_std_array_concat_2da9cacc_u(t_14, r_27);
-t_29 = k_strata_kernel_definitions_find_problems_47705862_u_k1332d999();
-t_30 = Tstrata_kernel_expr_TypeEnv { f_0: v_5.f_2, f_1: a5, f_2: a6, f_3: a0.f_1 };
-r_31 = k_strata_kernel_definitions_check_expr_f11bd369_u(t_28, a1, t_29, a3, t_30, 1u8);
-}
-_ => {
-__nm_trap();
-}
-}
-}
-return r_31;
-}
-
-fn k_strata_kernel_definitions_find_problems_47705862_u_k04e38982__nm_init() -> Arc<String> {
-return Arc::new(String::from(" nodes, more than the maximum of "));
-}
-
-pub fn k_strata_kernel_definitions_find_problems_47705862_u_k04e38982() -> Arc<String> { __nm_konst(9655543702544260892u64, "k_strata_kernel_definitions_find_problems_47705862_u_k04e38982", k_strata_kernel_definitions_find_problems_47705862_u_k04e38982__nm_init) }
-
-fn k_strata_kernel_definitions_find_problems_47705862_u_k093f9570__nm_init() -> Arc<String> {
-return Arc::new(String::new());
-}
-
-pub fn k_strata_kernel_definitions_find_problems_47705862_u_k093f9570() -> Arc<String> { __nm_konst(29598700792596552u64, "k_strata_kernel_definitions_find_problems_47705862_u_k093f9570", k_strata_kernel_definitions_find_problems_47705862_u_k093f9570__nm_init) }
-
-fn k_strata_kernel_definitions_find_problems_47705862_u_k1332d999__nm_init() -> Arc<String> {
-return Arc::new(String::from("predicate"));
-}
-
-pub fn k_strata_kernel_definitions_find_problems_47705862_u_k1332d999() -> Arc<String> { __nm_konst(9827371479542866287u64, "k_strata_kernel_definitions_find_problems_47705862_u_k1332d999", k_strata_kernel_definitions_find_problems_47705862_u_k1332d999__nm_init) }
-
-fn k_strata_kernel_definitions_find_problems_47705862_u_k1d6e7d4a__nm_init() -> Arc<String> {
-return Arc::new(String::from(": names no error code for more than one match"));
-}
-
-pub fn k_strata_kernel_definitions_find_problems_47705862_u_k1d6e7d4a() -> Arc<String> { __nm_konst(7338684487935377100u64, "k_strata_kernel_definitions_find_problems_47705862_u_k1d6e7d4a", k_strata_kernel_definitions_find_problems_47705862_u_k1d6e7d4a__nm_init) }
-
-fn k_strata_kernel_definitions_find_problems_47705862_u_ka7210e00__nm_init() -> Arc<String> {
-return Arc::new(String::from(": predicate has "));
-}
-
-pub fn k_strata_kernel_definitions_find_problems_47705862_u_ka7210e00() -> Arc<String> { __nm_konst(13216096652100289882u64, "k_strata_kernel_definitions_find_problems_47705862_u_ka7210e00", k_strata_kernel_definitions_find_problems_47705862_u_ka7210e00__nm_init) }
-
-fn k_strata_kernel_definitions_find_problems_47705862_u_kd7de6e2c__nm_init() -> Arc<String> {
-return Arc::new(String::from(": unknown object type "));
-}
-
-pub fn k_strata_kernel_definitions_find_problems_47705862_u_kd7de6e2c() -> Arc<String> { __nm_konst(7426903654318464292u64, "k_strata_kernel_definitions_find_problems_47705862_u_kd7de6e2c", k_strata_kernel_definitions_find_problems_47705862_u_kd7de6e2c__nm_init) }
-
-fn k_strata_kernel_definitions_find_problems_47705862_u_kff98d394__nm_init() -> Arc<Vec<Arc<String>>> {
-return Arc::new(Vec::<Arc<String>>::new());
-}
-
-pub fn k_strata_kernel_definitions_find_problems_47705862_u_kff98d394() -> Arc<Vec<Arc<String>>> { __nm_konst(8113494354326630375u64, "k_strata_kernel_definitions_find_problems_47705862_u_kff98d394", k_strata_kernel_definitions_find_problems_47705862_u_kff98d394__nm_init) }
 
 pub fn k_strata_kernel_definitions_invoke_operati_cc4e1581_u(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_AutomationDef, mut a2: Arc<String>, mut a3: Tstrata_types_AutomationStep, mut a4: Tstrata_kernel_expr_TypeEnv, mut a5: Arc<Vec<Arc<String>>>) -> Arc<Vec<Arc<String>>> {
 let mut v_0: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
@@ -6602,12 +6700,6 @@ return Arc::new(String::from(": subject input "));
 
 pub fn k_strata_kernel_definitions_operation_prob_0777cbb4_u_k71e5771f() -> Arc<String> { __nm_konst(10952420000210934806u64, "k_strata_kernel_definitions_operation_prob_0777cbb4_u_k71e5771f", k_strata_kernel_definitions_operation_prob_0777cbb4_u_k71e5771f__nm_init) }
 
-fn k_strata_kernel_definitions_operation_prob_0777cbb4_u_k7921fe7f__nm_init() -> Arc<String> {
-return Arc::new(String::from(": step "));
-}
-
-pub fn k_strata_kernel_definitions_operation_prob_0777cbb4_u_k7921fe7f() -> Arc<String> { __nm_konst(11735334355264138044u64, "k_strata_kernel_definitions_operation_prob_0777cbb4_u_k7921fe7f", k_strata_kernel_definitions_operation_prob_0777cbb4_u_k7921fe7f__nm_init) }
-
 fn k_strata_kernel_definitions_operation_prob_0777cbb4_u_k91fc8847__nm_init() -> Arc<String> {
 return Arc::new(String::from(" is not a reference to "));
 }
@@ -6966,10 +7058,6 @@ pub fn k_strata_kernel_definitions_operation_prob_0777cbb4_u_l_426(mut a0: Tstra
 return a0.f_0;
 }
 
-pub fn k_strata_kernel_definitions_operation_prob_0777cbb4_u_l_449(mut a0: Tstrata_types_TenantOperationStep) -> Arc<String> {
-return k_strata_kernel_definitions_step_id_65e9c68b(a0);
-}
-
 pub fn k_strata_kernel_definitions_operation_prob_0777cbb4_u_l_99(mut cp_117: Arc<String>, mut a0: Tstrata_types_TenantOperationStep) -> u8 {
 let mut v_100: Arc<String> = Arc::new(String::new());
 let mut v_101: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
@@ -7217,67 +7305,6 @@ t_14 = (t_14).wrapping_add(1u64);
 return t_12;
 }
 
-pub fn k_strata_kernel_definitions_repeated_65409d39(mut a0: Arc<Vec<Arc<String>>>) -> Arc<Vec<Arc<String>>> {
-let mut t_0: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_1: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u64 = 0u64;
-let mut t_4: u64 = 0u64;
-let mut t_8: Arc<dyn Fn(Arc<String>) -> u8> = (Arc::new(|_p0: Arc<String>| -> u8 { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> u8>);
-let mut t_9: u8 = 0u8;
-let mut t_10: u8 = 0u8;
-let mut t_11: Big = Big::default();
-let mut t_14: Arc<dyn Fn(Arc<String>) -> u8> = (Arc::new(|_p0: Arc<String>| -> u8 { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> u8>);
-let mut t_15: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_16: Big = Big::default();
-let mut t_17: u8 = 0u8;
-let mut t_18: u8 = 0u8;
-let mut r_19: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-t_0 = k_strata_kernel_definitions_repeated_65409d39_k56ce12d8();
-t_1 = t_0;
-t_3 = 0u64;
-t_4 = (a0.len() as u64);
-'l_L_5: loop {
-__nm_tick("strata.kernel.definitions.repeated");
-if ((((t_3) >= (t_4)) as u8)) != 0 {
-break 'l_L_5;
-} else {
-}
-t_2 = a0[__nm_ix(t_3)].clone();
-t_8 = { let __c0 = t_2.clone(); (Arc::new(move |_a0: Arc<String>| -> u8 { k_strata_kernel_definitions_repeated_65409d39_l_6(__c0.clone(), _a0) }) as Arc<dyn Fn(Arc<String>) -> u8>) };
-t_9 = k_std_array_any_2cbde623_u(t_8, t_1.clone());
-t_10 = ((t_9) ^ (1u8));
-t_11 = Big::S(1i64);
-t_14 = { let __c0 = t_2.clone(); (Arc::new(move |_a0: Arc<String>| -> u8 { k_strata_kernel_definitions_repeated_65409d39_l_12(__c0.clone(), _a0) }) as Arc<dyn Fn(Arc<String>) -> u8>) };
-t_15 = k_std_array_filter_f106dbf4_u(t_14, a0.clone());
-t_16 = __nm_bofu(((({t_15}.len() as u64)) as u128));
-t_17 = __nm_blt(t_11, t_16);
-t_18 = ((t_10) & (t_17));
-if (t_18) != 0 {
-r_19 = { let mut __t = t_1; let __v = t_2; __nm_push("strata.kernel.definitions.repeated", &mut __t, __v); __t };
-} else {
-r_19 = t_1;
-}
-t_1 = r_19;
-t_3 = (t_3).wrapping_add(1u64);
-}
-return t_1;
-}
-
-fn k_strata_kernel_definitions_repeated_65409d39_k56ce12d8__nm_init() -> Arc<Vec<Arc<String>>> {
-return Arc::new(Vec::<Arc<String>>::new());
-}
-
-pub fn k_strata_kernel_definitions_repeated_65409d39_k56ce12d8() -> Arc<Vec<Arc<String>>> { __nm_konst(7314651799681926310u64, "k_strata_kernel_definitions_repeated_65409d39_k56ce12d8", k_strata_kernel_definitions_repeated_65409d39_k56ce12d8__nm_init) }
-
-pub fn k_strata_kernel_definitions_repeated_65409d39_l_12(mut cp_13: Arc<String>, mut a0: Arc<String>) -> u8 {
-return k_std_eq_str_3d2bf7a2_u(a0, cp_13);
-}
-
-pub fn k_strata_kernel_definitions_repeated_65409d39_l_6(mut cp_7: Arc<String>, mut a0: Arc<String>) -> u8 {
-return k_std_eq_str_3d2bf7a2_u(a0, cp_7);
-}
-
 pub fn k_strata_kernel_definitions_report_85b650e6_u(mut a0: Tstrata_kernel_definitions_ReferenceCheck, mut a1: Arc<String>, mut a2: Arc<Vec<Arc<String>>>) -> Arc<Vec<Arc<String>>> {
 let mut v_0: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
 let mut v_1: Arc<String> = Arc::new(String::new());
@@ -7409,140 +7436,6 @@ pub fn k_strata_kernel_definitions_setting_refere_52ff3485_u_ke22ebdbe() -> Arc<
 pub fn k_strata_kernel_definitions_setting_refere_52ff3485_u_l_4(mut cp_5: Arc<String>, mut a0: Arc<String>) -> u8 {
 return __nm_seq(&*{a0}, &*{cp_5});
 }
-
-pub fn k_strata_kernel_definitions_setting_write__5434f66c_u(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<String>, mut a2: Tstrata_types_SettingId, mut a3: Tstrata_types_OperationSettingLevel, mut a4: Arc<Vec<Arc<String>>>) -> Arc<Vec<Arc<String>>> {
-let mut t_0: Tstd_Option_81423e43 = Tstd_Option_81423e43::__nm_zero();
-let mut t_1: Arc<String> = Arc::new(String::new());
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut v_6: Tstrata_types_SettingDef = Tstrata_types_SettingDef::__nm_zero();
-let mut r_7: Tstrata_types_SettingLevel = Tstrata_types_SettingLevel::__nm_zero();
-let mut t_8: u8 = 0u8;
-let mut t_9: u8 = 0u8;
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut r_12: Arc<String> = Arc::new(String::new());
-let mut t_13: Arc<String> = Arc::new(String::new());
-let mut t_14: Arc<String> = Arc::new(String::new());
-let mut t_15: Arc<String> = Arc::new(String::new());
-let mut t_16: Arc<String> = Arc::new(String::new());
-let mut t_17: Arc<String> = Arc::new(String::new());
-let mut t_18: Arc<String> = Arc::new(String::new());
-let mut r_19: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut r_20: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-t_0 = k_strata_kernel_settings_definition_4873b07d_u(a0, a2.clone());
-{ let __nm_s = t_0;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Option_81423e43::C0 => {
-t_1 = k_strata_kernel_definitions_setting_write__5434f66c_u_kb9a0cb61();
-t_2 = k_strata_kernel_definitions_setting_write__5434f66c_u_k29a51eb2();
-t_3 = __nm_cat(a2.f_0, &*{t_2});
-t_4 = __nm_cat(t_1, &*{t_3});
-t_5 = __nm_cat(a1, &*{t_4});
-r_20 = { let mut __t = a4; let __v = t_5; __nm_push("strata.kernel.definitions.setting_write_problems", &mut __t, __v); __t };
-}
-__nm_Tstd_Option_81423e43::C1(__f0) => {
-v_6 = __f0;
-{ let __nm_s = a3.clone();
-match &*__nm_s.v {
-__nm_Tstrata_types_OperationSettingLevel::C0 => {
-r_7 = k_strata_kernel_definitions_setting_write__5434f66c_u_k0558d04e();
-}
-__nm_Tstrata_types_OperationSettingLevel::C1 => {
-r_7 = k_strata_kernel_definitions_setting_write__5434f66c_u_k5ce87a97();
-}
-_ => {
-__nm_trap();
-}
-}
-}
-t_8 = k_strata_kernel_settings_is_open_4b796051_u(v_6, r_7);
-t_9 = ((t_8) ^ (1u8));
-if (t_9) != 0 {
-t_10 = k_strata_kernel_definitions_setting_write__5434f66c_u_kb9a0cb61();
-t_11 = k_strata_kernel_definitions_setting_write__5434f66c_u_kc16890dd();
-{ let __nm_s = a3;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstrata_types_OperationSettingLevel::C0 => {
-r_12 = k_strata_kernel_definitions_setting_write__5434f66c_u_k09e178df();
-}
-__nm_Tstrata_types_OperationSettingLevel::C1 => {
-r_12 = k_strata_kernel_definitions_setting_write__5434f66c_u_k7f14a840();
-}
-_ => {
-__nm_trap();
-}
-}
-}
-t_13 = k_strata_kernel_definitions_setting_write__5434f66c_u_kc6707a28();
-t_14 = __nm_cat(r_12, &*{t_13});
-t_15 = __nm_cat(t_11, &*{t_14});
-t_16 = __nm_cat(a2.f_0, &*{t_15});
-t_17 = __nm_cat(t_10, &*{t_16});
-t_18 = __nm_cat(a1, &*{t_17});
-r_19 = { let mut __t = a4; let __v = t_18; __nm_push("strata.kernel.definitions.setting_write_problems", &mut __t, __v); __t };
-} else {
-r_19 = a4;
-}
-r_20 = r_19;
-}
-_ => {
-__nm_trap();
-}
-}
-}
-return r_20;
-}
-
-fn k_strata_kernel_definitions_setting_write__5434f66c_u_k0558d04e__nm_init() -> Tstrata_types_SettingLevel {
-return Tstrata_types_SettingLevel { v: Arc::new(__nm_Tstrata_types_SettingLevel::C3) };
-}
-
-pub fn k_strata_kernel_definitions_setting_write__5434f66c_u_k0558d04e() -> Tstrata_types_SettingLevel { __nm_konst(1463744084179280477u64, "k_strata_kernel_definitions_setting_write__5434f66c_u_k0558d04e", k_strata_kernel_definitions_setting_write__5434f66c_u_k0558d04e__nm_init) }
-
-fn k_strata_kernel_definitions_setting_write__5434f66c_u_k09e178df__nm_init() -> Arc<String> {
-return Arc::new(String::from("person"));
-}
-
-pub fn k_strata_kernel_definitions_setting_write__5434f66c_u_k09e178df() -> Arc<String> { __nm_konst(18220576932030024541u64, "k_strata_kernel_definitions_setting_write__5434f66c_u_k09e178df", k_strata_kernel_definitions_setting_write__5434f66c_u_k09e178df__nm_init) }
-
-fn k_strata_kernel_definitions_setting_write__5434f66c_u_k29a51eb2__nm_init() -> Arc<String> {
-return Arc::new(String::from(", which the tenant does not define"));
-}
-
-pub fn k_strata_kernel_definitions_setting_write__5434f66c_u_k29a51eb2() -> Arc<String> { __nm_konst(12048874765445308392u64, "k_strata_kernel_definitions_setting_write__5434f66c_u_k29a51eb2", k_strata_kernel_definitions_setting_write__5434f66c_u_k29a51eb2__nm_init) }
-
-fn k_strata_kernel_definitions_setting_write__5434f66c_u_k5ce87a97__nm_init() -> Tstrata_types_SettingLevel {
-return Tstrata_types_SettingLevel { v: Arc::new(__nm_Tstrata_types_SettingLevel::C1) };
-}
-
-pub fn k_strata_kernel_definitions_setting_write__5434f66c_u_k5ce87a97() -> Tstrata_types_SettingLevel { __nm_konst(12931440277701186595u64, "k_strata_kernel_definitions_setting_write__5434f66c_u_k5ce87a97", k_strata_kernel_definitions_setting_write__5434f66c_u_k5ce87a97__nm_init) }
-
-fn k_strata_kernel_definitions_setting_write__5434f66c_u_k7f14a840__nm_init() -> Arc<String> {
-return Arc::new(String::from("tenant"));
-}
-
-pub fn k_strata_kernel_definitions_setting_write__5434f66c_u_k7f14a840() -> Arc<String> { __nm_konst(13560730359929096221u64, "k_strata_kernel_definitions_setting_write__5434f66c_u_k7f14a840", k_strata_kernel_definitions_setting_write__5434f66c_u_k7f14a840__nm_init) }
-
-fn k_strata_kernel_definitions_setting_write__5434f66c_u_kb9a0cb61__nm_init() -> Arc<String> {
-return Arc::new(String::from(": writes "));
-}
-
-pub fn k_strata_kernel_definitions_setting_write__5434f66c_u_kb9a0cb61() -> Arc<String> { __nm_konst(9344497102955756956u64, "k_strata_kernel_definitions_setting_write__5434f66c_u_kb9a0cb61", k_strata_kernel_definitions_setting_write__5434f66c_u_kb9a0cb61__nm_init) }
-
-fn k_strata_kernel_definitions_setting_write__5434f66c_u_kc16890dd__nm_init() -> Arc<String> {
-return Arc::new(String::from(" at the "));
-}
-
-pub fn k_strata_kernel_definitions_setting_write__5434f66c_u_kc16890dd() -> Arc<String> { __nm_konst(5579278439270805307u64, "k_strata_kernel_definitions_setting_write__5434f66c_u_kc16890dd", k_strata_kernel_definitions_setting_write__5434f66c_u_kc16890dd__nm_init) }
-
-fn k_strata_kernel_definitions_setting_write__5434f66c_u_kc6707a28__nm_init() -> Arc<String> {
-return Arc::new(String::from(" level, which its definition does not allow"));
-}
-
-pub fn k_strata_kernel_definitions_setting_write__5434f66c_u_kc6707a28() -> Arc<String> { __nm_konst(2107920592714963429u64, "k_strata_kernel_definitions_setting_write__5434f66c_u_kc6707a28", k_strata_kernel_definitions_setting_write__5434f66c_u_kc6707a28__nm_init) }
 
 pub fn k_strata_kernel_definitions_shape_fits_821e5d4e_u(mut a0: Tstrata_types_Shape, mut a1: Tstrata_types_FieldType) -> u8 {
 let mut v_0: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
@@ -7841,130 +7734,6 @@ __nm_trap();
 return r_42;
 }
 
-pub fn k_strata_kernel_definitions_step_id_65e9c68b(mut a0: Tstrata_types_TenantOperationStep) -> Arc<String> {
-let mut v_0: Arc<String> = Arc::new(String::new());
-let mut v_1: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_2: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
-let mut v_3: Arc<String> = Arc::new(String::new());
-let mut v_4: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_5: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_6: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
-let mut v_7: Arc<String> = Arc::new(String::new());
-let mut v_8: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_9: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_10: Arc<String> = Arc::new(String::new());
-let mut v_11: Tstrata_types_TenantOperationPostingOwner = Tstrata_types_TenantOperationPostingOwner::__nm_zero();
-let mut v_12: Tstrata_types_LedgerUnit = Tstrata_types_LedgerUnit::__nm_zero();
-let mut v_13: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut v_14: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_15: Arc<String> = Arc::new(String::new());
-let mut v_16: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut v_17: Arc<String> = Arc::new(String::new());
-let mut v_18: Arc<String> = Arc::new(String::new());
-let mut v_19: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_20: Arc<String> = Arc::new(String::new());
-let mut v_21: Arc<String> = Arc::new(String::new());
-let mut v_22: Arc<Vec<Tstrata_types_TenantOperationLeg>> = Arc::new(Vec::new());
-let mut v_23: Arc<String> = Arc::new(String::new());
-let mut v_24: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut v_25: Arc<String> = Arc::new(String::new());
-let mut v_26: Arc<String> = Arc::new(String::new());
-let mut v_27: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_28: Arc<String> = Arc::new(String::new());
-let mut v_29: Arc<String> = Arc::new(String::new());
-let mut v_30: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_31: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_32: Arc<String> = Arc::new(String::new());
-let mut v_33: Arc<String> = Arc::new(String::new());
-let mut v_34: Tstrata_types_BranchTest = Tstrata_types_BranchTest::__nm_zero();
-let mut v_35: Arc<Vec<Tstrata_types_TenantOperationStep>> = Arc::new(Vec::new());
-let mut v_36: Arc<Vec<Tstrata_types_TenantOperationStep>> = Arc::new(Vec::new());
-let mut v_37: Arc<String> = Arc::new(String::new());
-let mut v_38: Tstrata_types_SettingId = Tstrata_types_SettingId::__nm_zero();
-let mut v_39: Tstrata_types_OperationSettingLevel = Tstrata_types_OperationSettingLevel::__nm_zero();
-let mut v_40: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut r_41: Arc<String> = Arc::new(String::new());
-{ let __nm_s = a0;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstrata_types_TenantOperationStep::C0(__f0, __f1, __f2) => {
-v_0 = __f0;
-v_1 = __f1;
-v_2 = __f2;
-r_41 = v_0;
-}
-__nm_Tstrata_types_TenantOperationStep::C1(__f0, __f1, __f2, __f3) => {
-v_3 = __f0;
-v_4 = __f1;
-v_5 = __f2;
-v_6 = __f3;
-r_41 = v_3;
-}
-__nm_Tstrata_types_TenantOperationStep::C2(__f0, __f1, __f2) => {
-v_7 = __f0;
-v_8 = __f1;
-v_9 = __f2;
-r_41 = v_7;
-}
-__nm_Tstrata_types_TenantOperationStep::C3(__f0, __f1, __f2, __f3, __f4, __f5, __f6) => {
-v_10 = __f0;
-v_11 = __f1;
-v_12 = __f2;
-v_13 = __f3;
-v_14 = __f4;
-v_15 = __f5;
-v_16 = __f6;
-r_41 = v_10;
-}
-__nm_Tstrata_types_TenantOperationStep::C4(__f0, __f1, __f2, __f3) => {
-v_17 = __f0;
-v_18 = __f1;
-v_19 = __f2;
-v_20 = __f3;
-r_41 = v_17;
-}
-__nm_Tstrata_types_TenantOperationStep::C5(__f0, __f1, __f2, __f3) => {
-v_21 = __f0;
-v_22 = __f1;
-v_23 = __f2;
-v_24 = __f3;
-r_41 = v_21;
-}
-__nm_Tstrata_types_TenantOperationStep::C6(__f0, __f1, __f2, __f3) => {
-v_25 = __f0;
-v_26 = __f1;
-v_27 = __f2;
-v_28 = __f3;
-r_41 = v_25;
-}
-__nm_Tstrata_types_TenantOperationStep::C7(__f0, __f1, __f2, __f3) => {
-v_29 = __f0;
-v_30 = __f1;
-v_31 = __f2;
-v_32 = __f3;
-r_41 = v_29;
-}
-__nm_Tstrata_types_TenantOperationStep::C8(__f0, __f1, __f2, __f3) => {
-v_33 = __f0;
-v_34 = __f1;
-v_35 = __f2;
-v_36 = __f3;
-r_41 = v_33;
-}
-__nm_Tstrata_types_TenantOperationStep::C9(__f0, __f1, __f2, __f3) => {
-v_37 = __f0;
-v_38 = __f1;
-v_39 = __f2;
-v_40 = __f3;
-r_41 = v_37;
-}
-_ => {
-__nm_trap();
-}
-}
-}
-return r_41;
-}
-
 pub fn k_strata_kernel_definitions_step_outputs_074a3eea(mut a0: Tstrata_types_AutomationStep) -> Arc<Vec<Arc<String>>> {
 let mut v_0: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
 let mut v_1: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
@@ -8219,929 +7988,6 @@ return { let mut __t = t_1; let __v = Arc::new(String::from("balance")); __nm_pu
 }
 
 pub fn k_strata_kernel_definitions_step_outputs_074a3eea_kd4dce70d() -> Arc<Vec<Arc<String>>> { __nm_konst(8062049867708565522u64, "k_strata_kernel_definitions_step_outputs_074a3eea_kd4dce70d", k_strata_kernel_definitions_step_outputs_074a3eea_kd4dce70d__nm_init) }
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u(mut a0: Tstrata_kernel_definitions_StepCheck, mut a1: Arc<Vec<Tstrata_types_TenantOperationStep>>, mut a2: Tstd_Set_284063f7, mut a3: Tstd_Set_284063f7, mut a4: Arc<Vec<Arc<String>>>) -> Tstd_Tuple3_c152ec2d {
-let mut t_0: Tstd_Tuple3_c152ec2d = Tstd_Tuple3_c152ec2d::__nm_zero();
-let mut t_1: Tstd_Tuple3_c152ec2d = Tstd_Tuple3_c152ec2d::__nm_zero();
-let mut t_2: Tstrata_types_TenantOperationStep = Tstrata_types_TenantOperationStep::__nm_zero();
-let mut t_3: u64 = 0u64;
-let mut t_4: u64 = 0u64;
-let mut x_6: Arc<String> = Arc::new(String::new());
-let mut t_7: u8 = 0u8;
-let mut t_8: u8 = 0u8;
-let mut t_9: Arc<String> = Arc::new(String::new());
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Arc<String> = Arc::new(String::new());
-let mut t_13: Arc<String> = Arc::new(String::new());
-let mut t_14: Arc<String> = Arc::new(String::new());
-let mut r_15: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_16: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_17: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_18: u8 = 0u8;
-let mut t_19: Arc<String> = Arc::new(String::new());
-let mut t_20: Arc<String> = Arc::new(String::new());
-let mut t_21: Arc<String> = Arc::new(String::new());
-let mut t_22: Arc<String> = Arc::new(String::new());
-let mut t_23: Arc<String> = Arc::new(String::new());
-let mut r_24: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_25: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_26: Arc<String> = Arc::new(String::new());
-let mut v_27: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_28: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
-let mut t_29: Arc<String> = Arc::new(String::new());
-let mut t_30: Arc<String> = Arc::new(String::new());
-let mut x_31: Arc<String> = Arc::new(String::new());
-let mut t_32: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_33: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_34: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_35: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_36: Tstd_Set_284063f7 = Tstd_Set_284063f7::__nm_zero();
-let mut v_37: Arc<String> = Arc::new(String::new());
-let mut v_38: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_39: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_40: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
-let mut t_41: Arc<String> = Arc::new(String::new());
-let mut t_42: Arc<String> = Arc::new(String::new());
-let mut x_43: Arc<String> = Arc::new(String::new());
-let mut t_44: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_45: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_46: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_47: Arc<String> = Arc::new(String::new());
-let mut t_48: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_49: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_50: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_51: Arc<String> = Arc::new(String::new());
-let mut v_52: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_53: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_54: Arc<String> = Arc::new(String::new());
-let mut t_55: Arc<String> = Arc::new(String::new());
-let mut x_56: Arc<String> = Arc::new(String::new());
-let mut t_57: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
-let mut t_58: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_59: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_60: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_61: Arc<String> = Arc::new(String::new());
-let mut t_62: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_63: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_64: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_65: Arc<String> = Arc::new(String::new());
-let mut v_66: Tstrata_types_TenantOperationPostingOwner = Tstrata_types_TenantOperationPostingOwner::__nm_zero();
-let mut v_67: Tstrata_types_LedgerUnit = Tstrata_types_LedgerUnit::__nm_zero();
-let mut v_68: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut v_69: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_70: Arc<String> = Arc::new(String::new());
-let mut v_71: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut t_72: Arc<String> = Arc::new(String::new());
-let mut t_73: Arc<String> = Arc::new(String::new());
-let mut x_74: Arc<String> = Arc::new(String::new());
-let mut t_75: Tstrata_kernel_definitions_ReferenceCheck = Tstrata_kernel_definitions_ReferenceCheck::__nm_zero();
-let mut x_76: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_77: Tstrata_types_LedgerPoolName = Tstrata_types_LedgerPoolName::__nm_zero();
-let mut v_78: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_79: Arc<String> = Arc::new(String::new());
-let mut t_80: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_81: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut r_82: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_83: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_84: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_85: Arc<String> = Arc::new(String::new());
-let mut t_86: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_87: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut r_88: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_89: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_90: Arc<String> = Arc::new(String::new());
-let mut t_91: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_92: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_93: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_94: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_95: Arc<String> = Arc::new(String::new());
-let mut t_96: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_97: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut r_98: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_99: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_100: Arc<String> = Arc::new(String::new());
-let mut v_101: Arc<String> = Arc::new(String::new());
-let mut v_102: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_103: Arc<String> = Arc::new(String::new());
-let mut t_104: Arc<String> = Arc::new(String::new());
-let mut t_105: Arc<String> = Arc::new(String::new());
-let mut x_106: Arc<String> = Arc::new(String::new());
-let mut t_107: Arc<String> = Arc::new(String::new());
-let mut t_108: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_109: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_110: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_111: Big = Big::default();
-let mut t_112: Big = Big::default();
-let mut t_113: u8 = 0u8;
-let mut t_114: Arc<String> = Arc::new(String::new());
-let mut t_115: Arc<String> = Arc::new(String::new());
-let mut t_116: Big = Big::default();
-let mut t_117: Arc<String> = Arc::new(String::new());
-let mut t_118: Arc<String> = Arc::new(String::new());
-let mut t_119: Arc<String> = Arc::new(String::new());
-let mut t_120: Arc<String> = Arc::new(String::new());
-let mut r_121: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_122: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_123: Arc<String> = Arc::new(String::new());
-let mut v_124: Arc<Vec<Tstrata_types_TenantOperationLeg>> = Arc::new(Vec::new());
-let mut v_125: Arc<String> = Arc::new(String::new());
-let mut v_126: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut t_127: Arc<String> = Arc::new(String::new());
-let mut t_128: Arc<String> = Arc::new(String::new());
-let mut x_129: Arc<String> = Arc::new(String::new());
-let mut t_130: Big = Big::default();
-let mut t_131: Big = Big::default();
-let mut t_132: u8 = 0u8;
-let mut t_133: Big = Big::default();
-let mut t_134: Big = Big::default();
-let mut t_135: u8 = 0u8;
-let mut t_136: u8 = 0u8;
-let mut t_137: Arc<String> = Arc::new(String::new());
-let mut t_138: Arc<String> = Arc::new(String::new());
-let mut t_139: Big = Big::default();
-let mut t_140: Arc<String> = Arc::new(String::new());
-let mut t_141: Arc<String> = Arc::new(String::new());
-let mut t_142: Arc<String> = Arc::new(String::new());
-let mut t_143: Arc<String> = Arc::new(String::new());
-let mut t_144: Big = Big::default();
-let mut t_145: Arc<String> = Arc::new(String::new());
-let mut t_146: Arc<String> = Arc::new(String::new());
-let mut r_147: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_148: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_149: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_150: Tstrata_types_TenantOperationLeg = Tstrata_types_TenantOperationLeg::__nm_zero();
-let mut t_151: u64 = 0u64;
-let mut t_152: u64 = 0u64;
-let mut t_154: Tstrata_kernel_definitions_ReferenceCheck = Tstrata_kernel_definitions_ReferenceCheck::__nm_zero();
-let mut x_155: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_156: Tstrata_types_LedgerPoolName = Tstrata_types_LedgerPoolName::__nm_zero();
-let mut v_157: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_158: Arc<String> = Arc::new(String::new());
-let mut t_159: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_160: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut r_161: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_162: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_163: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_164: Arc<String> = Arc::new(String::new());
-let mut t_165: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_166: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut r_167: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_168: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_169: Arc<String> = Arc::new(String::new());
-let mut t_170: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_171: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_172: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_173: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_174: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_175: Arc<String> = Arc::new(String::new());
-let mut t_176: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_177: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut r_178: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_179: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_180: Arc<String> = Arc::new(String::new());
-let mut v_181: Arc<String> = Arc::new(String::new());
-let mut v_182: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_183: Arc<String> = Arc::new(String::new());
-let mut t_184: Arc<String> = Arc::new(String::new());
-let mut t_185: Arc<String> = Arc::new(String::new());
-let mut x_186: Arc<String> = Arc::new(String::new());
-let mut t_187: Arc<String> = Arc::new(String::new());
-let mut t_188: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_189: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_190: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_191: Arc<String> = Arc::new(String::new());
-let mut v_192: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_193: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_194: Arc<String> = Arc::new(String::new());
-let mut t_195: Arc<String> = Arc::new(String::new());
-let mut t_196: Arc<String> = Arc::new(String::new());
-let mut x_197: Arc<String> = Arc::new(String::new());
-let mut x_198: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_199: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_200: Tstd_Set_284063f7 = Tstd_Set_284063f7::__nm_zero();
-let mut t_201: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_202: Tstd_Set_284063f7 = Tstd_Set_284063f7::__nm_zero();
-let mut v_203: Arc<String> = Arc::new(String::new());
-let mut v_204: Tstrata_types_BranchTest = Tstrata_types_BranchTest::__nm_zero();
-let mut v_205: Arc<Vec<Tstrata_types_TenantOperationStep>> = Arc::new(Vec::new());
-let mut v_206: Arc<Vec<Tstrata_types_TenantOperationStep>> = Arc::new(Vec::new());
-let mut t_207: Arc<String> = Arc::new(String::new());
-let mut t_208: Arc<String> = Arc::new(String::new());
-let mut x_209: Arc<String> = Arc::new(String::new());
-let mut v_210: Arc<String> = Arc::new(String::new());
-let mut t_211: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_212: u8 = 0u8;
-let mut t_213: u8 = 0u8;
-let mut t_214: Arc<String> = Arc::new(String::new());
-let mut t_215: Arc<String> = Arc::new(String::new());
-let mut t_216: Arc<String> = Arc::new(String::new());
-let mut t_217: Arc<String> = Arc::new(String::new());
-let mut t_218: Arc<String> = Arc::new(String::new());
-let mut r_219: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_220: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_221: Arc<String> = Arc::new(String::new());
-let mut t_222: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_223: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut r_224: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_225: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_226: Arc<Vec<Tstrata_types_TenantOperationStep>> = Arc::new(Vec::new());
-let mut t_227: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_228: Tstrata_types_TenantOperationStep = Tstrata_types_TenantOperationStep::__nm_zero();
-let mut t_229: u64 = 0u64;
-let mut t_230: u64 = 0u64;
-let mut v_232: Arc<String> = Arc::new(String::new());
-let mut v_233: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_234: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
-let mut v_235: Arc<String> = Arc::new(String::new());
-let mut v_236: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_237: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_238: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
-let mut v_239: Arc<String> = Arc::new(String::new());
-let mut v_240: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_241: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_242: Arc<String> = Arc::new(String::new());
-let mut v_243: Tstrata_types_TenantOperationPostingOwner = Tstrata_types_TenantOperationPostingOwner::__nm_zero();
-let mut v_244: Tstrata_types_LedgerUnit = Tstrata_types_LedgerUnit::__nm_zero();
-let mut v_245: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut v_246: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_247: Arc<String> = Arc::new(String::new());
-let mut v_248: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut v_249: Arc<String> = Arc::new(String::new());
-let mut v_250: Arc<String> = Arc::new(String::new());
-let mut v_251: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_252: Arc<String> = Arc::new(String::new());
-let mut v_253: Arc<String> = Arc::new(String::new());
-let mut v_254: Arc<Vec<Tstrata_types_TenantOperationLeg>> = Arc::new(Vec::new());
-let mut v_255: Arc<String> = Arc::new(String::new());
-let mut v_256: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut v_257: Arc<String> = Arc::new(String::new());
-let mut v_258: Arc<String> = Arc::new(String::new());
-let mut v_259: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_260: Arc<String> = Arc::new(String::new());
-let mut v_261: Arc<String> = Arc::new(String::new());
-let mut v_262: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_263: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_264: Arc<String> = Arc::new(String::new());
-let mut t_265: Arc<String> = Arc::new(String::new());
-let mut t_266: Arc<String> = Arc::new(String::new());
-let mut t_267: Arc<String> = Arc::new(String::new());
-let mut t_268: Arc<String> = Arc::new(String::new());
-let mut t_269: Arc<String> = Arc::new(String::new());
-let mut t_270: Arc<String> = Arc::new(String::new());
-let mut v_271: Arc<String> = Arc::new(String::new());
-let mut v_272: Tstrata_types_BranchTest = Tstrata_types_BranchTest::__nm_zero();
-let mut v_273: Arc<Vec<Tstrata_types_TenantOperationStep>> = Arc::new(Vec::new());
-let mut v_274: Arc<Vec<Tstrata_types_TenantOperationStep>> = Arc::new(Vec::new());
-let mut t_275: Arc<String> = Arc::new(String::new());
-let mut t_276: Arc<String> = Arc::new(String::new());
-let mut t_277: Arc<String> = Arc::new(String::new());
-let mut t_278: Arc<String> = Arc::new(String::new());
-let mut t_279: Arc<String> = Arc::new(String::new());
-let mut t_280: Arc<String> = Arc::new(String::new());
-let mut v_281: Arc<String> = Arc::new(String::new());
-let mut v_282: Tstrata_types_SettingId = Tstrata_types_SettingId::__nm_zero();
-let mut v_283: Tstrata_types_OperationSettingLevel = Tstrata_types_OperationSettingLevel::__nm_zero();
-let mut v_284: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut r_285: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_286: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_287: Tstd_Tuple3_c152ec2d = Tstd_Tuple3_c152ec2d::__nm_zero();
-let mut x_288: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_289: Tstd_Tuple3_c152ec2d = Tstd_Tuple3_c152ec2d::__nm_zero();
-let mut x_290: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_291: Arc<String> = Arc::new(String::new());
-let mut v_292: Tstrata_types_SettingId = Tstrata_types_SettingId::__nm_zero();
-let mut v_293: Tstrata_types_OperationSettingLevel = Tstrata_types_OperationSettingLevel::__nm_zero();
-let mut v_294: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_295: Arc<String> = Arc::new(String::new());
-let mut t_296: Arc<String> = Arc::new(String::new());
-let mut x_297: Arc<String> = Arc::new(String::new());
-let mut t_298: Arc<String> = Arc::new(String::new());
-let mut t_299: Tstd_Map_8000f1a8 = Tstd_Map_8000f1a8::__nm_zero();
-let mut t_300: Tstrata_kernel_expr_TypeEnv = Tstrata_kernel_expr_TypeEnv::__nm_zero();
-let mut x_301: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut x_302: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut r_303: Tstd_Tuple3_c152ec2d = Tstd_Tuple3_c152ec2d::__nm_zero();
-t_0 = Tstd_Tuple3_c152ec2d { f_0: a2, f_1: a3, f_2: a4 };
-t_1 = t_0;
-t_3 = 0u64;
-t_4 = (a1.len() as u64);
-'l_L_5: loop {
-__nm_tick("strata.kernel.definitions.steps_problems");
-if ((((t_3) >= (t_4)) as u8)) != 0 {
-break 'l_L_5;
-} else {
-}
-t_2 = a1[__nm_ix(t_3)].clone();
-x_6 = k_strata_kernel_definitions_step_id_65e9c68b(t_2.clone());
-t_7 = k_strata_kernel_definitions_is_param_name_3394175b(x_6.clone());
-t_8 = ((t_7) ^ (1u8));
-if (t_8) != 0 {
-t_9 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k73e520b8();
-t_10 = __nm_cat(a0.f_3.clone(), &*{t_9});
-t_11 = k_strata_kernel_debug_str_366768f8(x_6.clone());
-t_12 = __nm_cat(t_10, &*{t_11});
-t_13 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k0f9b824b();
-t_14 = __nm_cat(t_12, &*{t_13});
-r_15 = { let mut __t = t_1.f_2; let __v = t_14; __nm_push("strata.kernel.definitions.steps_problems", &mut __t, __v); __t };
-} else {
-r_15 = t_1.f_2;
-}
-x_16 = r_15;
-t_17 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_18 = k_std_set_has_d3ea80de_u(t_17, a0.f_4.clone(), x_6.clone());
-if (t_18) != 0 {
-t_19 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k73e520b8();
-t_20 = __nm_cat(a0.f_3.clone(), &*{t_19});
-t_21 = __nm_cat(t_20, &*{x_6.clone()});
-t_22 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8db0afd2();
-t_23 = __nm_cat(t_21, &*{t_22});
-r_24 = { let mut __t = x_16; let __v = t_23; __nm_push("strata.kernel.definitions.steps_problems", &mut __t, __v); __t };
-} else {
-r_24 = x_16;
-}
-x_25 = r_24;
-{ let __nm_s = t_2;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstrata_types_TenantOperationStep::C0(__f0, __f1, __f2) => {
-v_26 = __f0;
-v_27 = __f1;
-v_28 = __f2;
-t_29 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_30 = __nm_cat(a0.f_3.clone(), &*{t_29});
-x_31 = __nm_cat(t_30, &*{x_6.clone()});
-t_32 = a0.f_0.f_1.clone();
-t_33 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_32 };
-x_34 = k_strata_kernel_definitions_written_proble_038c54d6_u(a0.f_0.clone(), x_31, v_27, v_28, t_33, x_25);
-t_35 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_36 = k_std_set_insert_9d1a40e7_u(t_35, t_1.f_0, x_6);
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_36, f_1: t_1.f_1, f_2: x_34 };
-}
-__nm_Tstrata_types_TenantOperationStep::C1(__f0, __f1, __f2, __f3) => {
-v_37 = __f0;
-v_38 = __f1;
-v_39 = __f2;
-v_40 = __f3;
-t_41 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_42 = __nm_cat(a0.f_3.clone(), &*{t_41});
-x_43 = __nm_cat(t_42, &*{x_6});
-t_44 = a0.f_0.f_1.clone();
-t_45 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_44 };
-x_46 = k_strata_kernel_definitions_written_proble_038c54d6_u(a0.f_0.clone(), x_43.clone(), v_38, v_40, t_45, x_25);
-t_47 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k95e946d3();
-t_48 = a0.f_0.f_1.clone();
-t_49 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_48 };
-x_50 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_46, x_43, t_47, v_39, t_49, 0u8);
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_1.f_0, f_1: t_1.f_1, f_2: x_50 };
-}
-__nm_Tstrata_types_TenantOperationStep::C2(__f0, __f1, __f2) => {
-v_51 = __f0;
-v_52 = __f1;
-v_53 = __f2;
-t_54 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_55 = __nm_cat(a0.f_3.clone(), &*{t_54});
-x_56 = __nm_cat(t_55, &*{x_6});
-t_57 = k_std_map_empty_d25071cb();
-t_58 = a0.f_0.f_1.clone();
-t_59 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_58 };
-x_60 = k_strata_kernel_definitions_written_proble_038c54d6_u(a0.f_0.clone(), x_56.clone(), v_52, t_57, t_59, x_25);
-t_61 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k95e946d3();
-t_62 = a0.f_0.f_1.clone();
-t_63 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_62 };
-x_64 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_60, x_56, t_61, v_53, t_63, 0u8);
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_1.f_0, f_1: t_1.f_1, f_2: x_64 };
-}
-__nm_Tstrata_types_TenantOperationStep::C3(__f0, __f1, __f2, __f3, __f4, __f5, __f6) => {
-v_65 = __f0;
-v_66 = __f1;
-v_67 = __f2;
-v_68 = __f3;
-v_69 = __f4;
-v_70 = __f5;
-v_71 = __f6;
-t_72 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_73 = __nm_cat(a0.f_3.clone(), &*{t_72});
-x_74 = __nm_cat(t_73, &*{x_6});
-t_75 = k_strata_kernel_definitions_ledger_unit_re_0e50094e_u(a0.f_0.clone(), v_67);
-x_76 = k_strata_kernel_definitions_report_85b650e6_u(t_75, x_74.clone(), x_25);
-{ let __nm_s = v_66;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstrata_types_TenantOperationPostingOwner::C0 => {
-r_82 = x_76;
-}
-__nm_Tstrata_types_TenantOperationPostingOwner::C1(__f0) => {
-v_77 = __f0;
-r_82 = x_76;
-}
-__nm_Tstrata_types_TenantOperationPostingOwner::C2(__f0) => {
-v_78 = __f0;
-t_79 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k47d4b889();
-t_80 = a0.f_0.f_1.clone();
-t_81 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_80 };
-r_82 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_76, x_74.clone(), t_79, v_78, t_81, 0u8);
-}
-_ => {
-__nm_trap();
-}
-}
-}
-x_83 = r_82;
-{ let __nm_s = v_68;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Option_28e54c83::C0 => {
-r_88 = x_83;
-}
-__nm_Tstd_Option_28e54c83::C1(__f0) => {
-v_84 = __f0;
-t_85 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k3537227b();
-t_86 = a0.f_0.f_1.clone();
-t_87 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_86 };
-r_88 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_83, x_74.clone(), t_85, v_84, t_87, 0u8);
-}
-_ => {
-__nm_trap();
-}
-}
-}
-x_89 = r_88;
-t_90 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k85af5e5e();
-t_91 = a0.f_0.f_1.clone();
-t_92 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_91 };
-x_93 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_89, x_74.clone(), t_90, v_69, t_92, 0u8);
-{ let __nm_s = v_71;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Option_28e54c83::C0 => {
-r_98 = x_93;
-}
-__nm_Tstd_Option_28e54c83::C1(__f0) => {
-v_94 = __f0;
-t_95 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k97f94088();
-t_96 = a0.f_0.f_1.clone();
-t_97 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_96 };
-r_98 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_93, x_74, t_95, v_94, t_97, 0u8);
-}
-_ => {
-__nm_trap();
-}
-}
-}
-x_99 = r_98;
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_1.f_0, f_1: t_1.f_1, f_2: x_99 };
-}
-__nm_Tstrata_types_TenantOperationStep::C4(__f0, __f1, __f2, __f3) => {
-v_100 = __f0;
-v_101 = __f1;
-v_102 = __f2;
-v_103 = __f3;
-t_104 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_105 = __nm_cat(a0.f_3.clone(), &*{t_104});
-x_106 = __nm_cat(t_105, &*{x_6});
-t_107 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k97f94088();
-t_108 = a0.f_0.f_1.clone();
-t_109 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_108 };
-x_110 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_25, x_106.clone(), t_107, v_102, t_109, 0u8);
-t_111 = k_strata_kernel_limits_MAX_LEDGER_REASON_B_be5c5555(0u8);
-t_112 = __nm_bofu(((__nm_sblen(&*{v_103})) as u128));
-t_113 = __nm_blt(t_111, t_112);
-if (t_113) != 0 {
-t_114 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k37343b85();
-t_115 = __nm_cat(x_106, &*{t_114});
-t_116 = k_strata_kernel_limits_MAX_LEDGER_REASON_B_be5c5555(0u8);
-t_117 = __nm_bdec(t_116);
-t_118 = __nm_cat(t_115, &*{t_117});
-t_119 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k70823b36();
-t_120 = __nm_cat(t_118, &*{t_119});
-r_121 = { let mut __t = x_110; let __v = t_120; __nm_push("strata.kernel.definitions.steps_problems", &mut __t, __v); __t };
-} else {
-r_121 = x_110;
-}
-x_122 = r_121;
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_1.f_0, f_1: t_1.f_1, f_2: x_122 };
-}
-__nm_Tstrata_types_TenantOperationStep::C5(__f0, __f1, __f2, __f3) => {
-v_123 = __f0;
-v_124 = __f1;
-v_125 = __f2;
-v_126 = __f3;
-t_127 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_128 = __nm_cat(a0.f_3.clone(), &*{t_127});
-x_129 = __nm_cat(t_128, &*{x_6});
-t_130 = __nm_bofu((((v_124.len() as u64)) as u128));
-t_131 = Big::S(2i64);
-t_132 = __nm_blt(t_130, t_131);
-t_133 = k_strata_kernel_limits_MAX_LEDGER_TRANSACT_14652963(0u8);
-t_134 = __nm_bofu((((v_124.len() as u64)) as u128));
-t_135 = __nm_blt(t_133, t_134);
-t_136 = ((t_132) | (t_135));
-if (t_136) != 0 {
-t_137 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_ke406cee6();
-t_138 = __nm_cat(x_129.clone(), &*{t_137});
-t_139 = k_strata_kernel_limits_MAX_LEDGER_TRANSACT_14652963(0u8);
-t_140 = __nm_bdec(t_139);
-t_141 = __nm_cat(t_138, &*{t_140});
-t_142 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_kbb114167();
-t_143 = __nm_cat(t_141, &*{t_142});
-t_144 = __nm_bofu((((v_124.len() as u64)) as u128));
-t_145 = __nm_bdec(t_144);
-t_146 = __nm_cat(t_143, &*{t_145});
-r_147 = { let mut __t = x_25; let __v = t_146; __nm_push("strata.kernel.definitions.steps_problems", &mut __t, __v); __t };
-} else {
-r_147 = x_25;
-}
-x_148 = r_147;
-t_149 = x_148;
-t_151 = 0u64;
-t_152 = (v_124.len() as u64);
-'l_L_153: loop {
-__nm_tick("strata.kernel.definitions.steps_problems");
-if ((((t_151) >= (t_152)) as u8)) != 0 {
-break 'l_L_153;
-} else {
-}
-t_150 = v_124[__nm_ix(t_151)].clone();
-t_154 = k_strata_kernel_definitions_ledger_unit_re_0e50094e_u(a0.f_0.clone(), t_150.f_1);
-x_155 = k_strata_kernel_definitions_report_85b650e6_u(t_154, x_129.clone(), t_149);
-{ let __nm_s = t_150.f_0;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstrata_types_TenantOperationPostingOwner::C0 => {
-r_161 = x_155;
-}
-__nm_Tstrata_types_TenantOperationPostingOwner::C1(__f0) => {
-v_156 = __f0;
-r_161 = x_155;
-}
-__nm_Tstrata_types_TenantOperationPostingOwner::C2(__f0) => {
-v_157 = __f0;
-t_158 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k47d4b889();
-t_159 = a0.f_0.f_1.clone();
-t_160 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_159 };
-r_161 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_155, x_129.clone(), t_158, v_157, t_160, 0u8);
-}
-_ => {
-__nm_trap();
-}
-}
-}
-x_162 = r_161;
-{ let __nm_s = t_150.f_2;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Option_28e54c83::C0 => {
-r_167 = x_162;
-}
-__nm_Tstd_Option_28e54c83::C1(__f0) => {
-v_163 = __f0;
-t_164 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k3537227b();
-t_165 = a0.f_0.f_1.clone();
-t_166 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_165 };
-r_167 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_162, x_129.clone(), t_164, v_163, t_166, 0u8);
-}
-_ => {
-__nm_trap();
-}
-}
-}
-x_168 = r_167;
-t_169 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k85af5e5e();
-t_170 = a0.f_0.f_1.clone();
-t_171 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_170 };
-x_172 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_168, x_129.clone(), t_169, t_150.f_3, t_171, 0u8);
-t_149 = x_172;
-t_151 = (t_151).wrapping_add(1u64);
-}
-x_173 = t_149;
-{ let __nm_s = v_126;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Option_28e54c83::C0 => {
-r_178 = x_173;
-}
-__nm_Tstd_Option_28e54c83::C1(__f0) => {
-v_174 = __f0;
-t_175 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k97f94088();
-t_176 = a0.f_0.f_1.clone();
-t_177 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_176 };
-r_178 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_173, x_129, t_175, v_174, t_177, 0u8);
-}
-_ => {
-__nm_trap();
-}
-}
-}
-x_179 = r_178;
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_1.f_0, f_1: t_1.f_1, f_2: x_179 };
-}
-__nm_Tstrata_types_TenantOperationStep::C6(__f0, __f1, __f2, __f3) => {
-v_180 = __f0;
-v_181 = __f1;
-v_182 = __f2;
-v_183 = __f3;
-t_184 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_185 = __nm_cat(a0.f_3.clone(), &*{t_184});
-x_186 = __nm_cat(t_185, &*{x_6});
-t_187 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k97f94088();
-t_188 = a0.f_0.f_1.clone();
-t_189 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_188 };
-x_190 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_25, x_186, t_187, v_182, t_189, 0u8);
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_1.f_0, f_1: t_1.f_1, f_2: x_190 };
-}
-__nm_Tstrata_types_TenantOperationStep::C7(__f0, __f1, __f2, __f3) => {
-v_191 = __f0;
-v_192 = __f1;
-v_193 = __f2;
-v_194 = __f3;
-t_195 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_196 = __nm_cat(a0.f_3.clone(), &*{t_195});
-x_197 = __nm_cat(t_196, &*{x_6.clone()});
-x_198 = k_strata_kernel_definitions_find_problems_47705862_u(a0.f_0.clone(), x_197, v_192, v_193, v_194, t_1.f_0.clone(), a0.f_1.clone(), x_25);
-t_199 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_200 = k_std_set_insert_9d1a40e7_u(t_199, t_1.f_0, x_6.clone());
-t_201 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_202 = k_std_set_insert_9d1a40e7_u(t_201, t_1.f_1, x_6);
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_200, f_1: t_202, f_2: x_198 };
-}
-__nm_Tstrata_types_TenantOperationStep::C8(__f0, __f1, __f2, __f3) => {
-v_203 = __f0;
-v_204 = __f1;
-v_205 = __f2;
-v_206 = __f3;
-t_207 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_208 = __nm_cat(a0.f_3.clone(), &*{t_207});
-x_209 = __nm_cat(t_208, &*{x_6});
-{ let __nm_s = v_204;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstrata_types_BranchTest::C0(__f0) => {
-v_210 = __f0;
-t_211 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_212 = k_std_set_has_d3ea80de_u(t_211, t_1.f_1.clone(), v_210.clone());
-t_213 = ((t_212) ^ (1u8));
-if (t_213) != 0 {
-t_214 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8bf7160f();
-t_215 = __nm_cat(x_209.clone(), &*{t_214});
-t_216 = __nm_cat(t_215, &*{v_210});
-t_217 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k74d05e86();
-t_218 = __nm_cat(t_216, &*{t_217});
-r_219 = { let mut __t = x_25; let __v = t_218; __nm_push("strata.kernel.definitions.steps_problems", &mut __t, __v); __t };
-} else {
-r_219 = x_25;
-}
-r_224 = r_219;
-}
-__nm_Tstrata_types_BranchTest::C1(__f0) => {
-v_220 = __f0;
-t_221 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k01b88750();
-t_222 = a0.f_0.f_1.clone();
-t_223 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_222 };
-r_224 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_25, x_209.clone(), t_221, v_220, t_223, 1u8);
-}
-_ => {
-__nm_trap();
-}
-}
-}
-x_225 = r_224;
-t_226 = k_std_array_concat_3be11c0c_u(v_205.clone(), v_206.clone());
-t_227 = x_225;
-t_229 = 0u64;
-t_230 = (t_226.len() as u64);
-'l_L_231: loop {
-__nm_tick("strata.kernel.definitions.steps_problems");
-if ((((t_229) >= (t_230)) as u8)) != 0 {
-break 'l_L_231;
-} else {
-}
-t_228 = t_226[__nm_ix(t_229)].clone();
-{ let __nm_s = t_228.clone();
-match &*__nm_s.v {
-__nm_Tstrata_types_TenantOperationStep::C0(__f0, __f1, __f2) => {
-v_232 = __f0.clone();
-v_233 = __f1.clone();
-v_234 = __f2.clone();
-r_285 = t_227;
-}
-__nm_Tstrata_types_TenantOperationStep::C1(__f0, __f1, __f2, __f3) => {
-v_235 = __f0.clone();
-v_236 = __f1.clone();
-v_237 = __f2.clone();
-v_238 = __f3.clone();
-r_285 = t_227;
-}
-__nm_Tstrata_types_TenantOperationStep::C2(__f0, __f1, __f2) => {
-v_239 = __f0.clone();
-v_240 = __f1.clone();
-v_241 = __f2.clone();
-r_285 = t_227;
-}
-__nm_Tstrata_types_TenantOperationStep::C3(__f0, __f1, __f2, __f3, __f4, __f5, __f6) => {
-v_242 = __f0.clone();
-v_243 = __f1.clone();
-v_244 = __f2.clone();
-v_245 = __f3.clone();
-v_246 = __f4.clone();
-v_247 = __f5.clone();
-v_248 = __f6.clone();
-r_285 = t_227;
-}
-__nm_Tstrata_types_TenantOperationStep::C4(__f0, __f1, __f2, __f3) => {
-v_249 = __f0.clone();
-v_250 = __f1.clone();
-v_251 = __f2.clone();
-v_252 = __f3.clone();
-r_285 = t_227;
-}
-__nm_Tstrata_types_TenantOperationStep::C5(__f0, __f1, __f2, __f3) => {
-v_253 = __f0.clone();
-v_254 = __f1.clone();
-v_255 = __f2.clone();
-v_256 = __f3.clone();
-r_285 = t_227;
-}
-__nm_Tstrata_types_TenantOperationStep::C6(__f0, __f1, __f2, __f3) => {
-v_257 = __f0.clone();
-v_258 = __f1.clone();
-v_259 = __f2.clone();
-v_260 = __f3.clone();
-r_285 = t_227;
-}
-__nm_Tstrata_types_TenantOperationStep::C7(__f0, __f1, __f2, __f3) => {
-v_261 = __f0.clone();
-v_262 = __f1.clone();
-v_263 = __f2.clone();
-v_264 = __f3.clone();
-t_265 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k73e520b8();
-t_266 = __nm_cat(x_209.clone(), &*{t_265});
-t_267 = k_strata_kernel_definitions_step_id_65e9c68b(t_228);
-t_268 = __nm_cat(t_266, &*{t_267});
-t_269 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_kc6cc8995();
-t_270 = __nm_cat(t_268, &*{t_269});
-r_285 = { let mut __t = t_227; let __v = t_270; __nm_push("strata.kernel.definitions.steps_problems", &mut __t, __v); __t };
-}
-__nm_Tstrata_types_TenantOperationStep::C8(__f0, __f1, __f2, __f3) => {
-v_271 = __f0.clone();
-v_272 = __f1.clone();
-v_273 = __f2.clone();
-v_274 = __f3.clone();
-t_275 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k73e520b8();
-t_276 = __nm_cat(x_209.clone(), &*{t_275});
-t_277 = k_strata_kernel_definitions_step_id_65e9c68b(t_228);
-t_278 = __nm_cat(t_276, &*{t_277});
-t_279 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_kc6cc8995();
-t_280 = __nm_cat(t_278, &*{t_279});
-r_285 = { let mut __t = t_227; let __v = t_280; __nm_push("strata.kernel.definitions.steps_problems", &mut __t, __v); __t };
-}
-__nm_Tstrata_types_TenantOperationStep::C9(__f0, __f1, __f2, __f3) => {
-v_281 = __f0.clone();
-v_282 = __f1.clone();
-v_283 = __f2.clone();
-v_284 = __f3.clone();
-r_285 = t_227;
-}
-_ => {
-__nm_trap();
-}
-}
-}
-t_227 = r_285;
-t_229 = (t_229).wrapping_add(1u64);
-}
-x_286 = t_227;
-t_287 = k_strata_kernel_definitions_steps_problems_37a0d63c_u(a0.clone(), v_205, t_1.f_0.clone(), t_1.f_1.clone(), x_286);
-x_288 = t_287.f_2;
-t_289 = k_strata_kernel_definitions_steps_problems_37a0d63c_u(a0.clone(), v_206, t_1.f_0.clone(), t_1.f_1.clone(), x_288);
-x_290 = t_289.f_2;
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_1.f_0, f_1: t_1.f_1, f_2: x_290 };
-}
-__nm_Tstrata_types_TenantOperationStep::C9(__f0, __f1, __f2, __f3) => {
-v_291 = __f0;
-v_292 = __f1;
-v_293 = __f2;
-v_294 = __f3;
-t_295 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff();
-t_296 = __nm_cat(a0.f_3.clone(), &*{t_295});
-x_297 = __nm_cat(t_296, &*{x_6});
-t_298 = k_strata_kernel_definitions_steps_problems_37a0d63c_u_k9e8dbd65();
-t_299 = a0.f_0.f_1.clone();
-t_300 = Tstrata_kernel_expr_TypeEnv { f_0: a0.f_2.clone(), f_1: t_1.f_0.clone(), f_2: a0.f_1.clone(), f_3: t_299 };
-x_301 = k_strata_kernel_definitions_check_expr_f11bd369_u(x_25, x_297.clone(), t_298, v_294, t_300, 0u8);
-x_302 = k_strata_kernel_definitions_setting_write__5434f66c_u(a0.f_0.clone(), x_297, v_292, v_293, x_301);
-r_303 = Tstd_Tuple3_c152ec2d { f_0: t_1.f_0, f_1: t_1.f_1, f_2: x_302 };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-t_1 = r_303;
-t_3 = (t_3).wrapping_add(1u64);
-}
-return t_1;
-}
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k01b88750__nm_init() -> Arc<String> {
-return Arc::new(String::from("condition"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k01b88750() -> Arc<String> { __nm_konst(832168620883202819u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k01b88750", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k01b88750__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k0f9b824b__nm_init() -> Arc<String> {
-return Arc::new(String::from(" is not a name"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k0f9b824b() -> Arc<String> { __nm_konst(9219658226106723511u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k0f9b824b", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k0f9b824b__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k3537227b__nm_init() -> Arc<String> {
-return Arc::new(String::from("scope"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k3537227b() -> Arc<String> { __nm_konst(13672771142623775293u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k3537227b", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k3537227b__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k37343b85__nm_init() -> Arc<String> {
-return Arc::new(String::from(": a reason is at most "));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k37343b85() -> Arc<String> { __nm_konst(16965801364249055859u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k37343b85", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k37343b85__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k47d4b889__nm_init() -> Arc<String> {
-return Arc::new(String::from("owner"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k47d4b889() -> Arc<String> { __nm_konst(5811819094736689844u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k47d4b889", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k47d4b889__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff__nm_init() -> Arc<String> {
-return Arc::new(String::from("."));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff() -> Arc<String> { __nm_konst(14692800590454296407u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k4c2549ff__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k70823b36__nm_init() -> Arc<String> {
-return Arc::new(String::from(" bytes"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k70823b36() -> Arc<String> { __nm_konst(14776601069504640859u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k70823b36", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k70823b36__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k73e520b8__nm_init() -> Arc<String> {
-return Arc::new(String::from(": step "));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k73e520b8() -> Arc<String> { __nm_konst(17970395618845399318u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k73e520b8", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k73e520b8__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k74d05e86__nm_init() -> Arc<String> {
-return Arc::new(String::from(", which is not a find-record step before it"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k74d05e86() -> Arc<String> { __nm_konst(17194842114266720275u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k74d05e86", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k74d05e86__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k85af5e5e__nm_init() -> Arc<String> {
-return Arc::new(String::from("amount"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k85af5e5e() -> Arc<String> { __nm_konst(16060325192211171164u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k85af5e5e", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k85af5e5e__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8bf7160f__nm_init() -> Arc<String> {
-return Arc::new(String::from(": tests "));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8bf7160f() -> Arc<String> { __nm_konst(8485859399921638019u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8bf7160f", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8bf7160f__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8db0afd2__nm_init() -> Arc<String> {
-return Arc::new(String::from(" has the name of an input"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8db0afd2() -> Arc<String> { __nm_konst(7068872840747441775u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8db0afd2", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k8db0afd2__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k95e946d3__nm_init() -> Arc<String> {
-return Arc::new(String::from("record"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k95e946d3() -> Arc<String> { __nm_konst(6710242069429754433u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k95e946d3", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k95e946d3__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k97f94088__nm_init() -> Arc<String> {
-return Arc::new(String::from("reference"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k97f94088() -> Arc<String> { __nm_konst(3608493513013576670u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k97f94088", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k97f94088__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k9e8dbd65__nm_init() -> Arc<String> {
-return Arc::new(String::from("value"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_k9e8dbd65() -> Arc<String> { __nm_konst(3384371429731786406u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_k9e8dbd65", k_strata_kernel_definitions_steps_problems_37a0d63c_u_k9e8dbd65__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_kbb114167__nm_init() -> Arc<String> {
-return Arc::new(String::from(" legs, not "));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_kbb114167() -> Arc<String> { __nm_konst(8925140313889686183u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_kbb114167", k_strata_kernel_definitions_steps_problems_37a0d63c_u_kbb114167__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_kc6cc8995__nm_init() -> Arc<String> {
-return Arc::new(String::from(" is a find or a branch, which a branch does not hold"));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_kc6cc8995() -> Arc<String> { __nm_konst(14313376312878674880u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_kc6cc8995", k_strata_kernel_definitions_steps_problems_37a0d63c_u_kc6cc8995__nm_init) }
-
-fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_ke406cee6__nm_init() -> Arc<String> {
-return Arc::new(String::from(": a transaction has 2 to "));
-}
-
-pub fn k_strata_kernel_definitions_steps_problems_37a0d63c_u_ke406cee6() -> Arc<String> { __nm_konst(10655960632829282540u64, "k_strata_kernel_definitions_steps_problems_37a0d63c_u_ke406cee6", k_strata_kernel_definitions_steps_problems_37a0d63c_u_ke406cee6__nm_init) }
 
 pub fn k_strata_kernel_definitions_successors_6c8b892d(mut a0: Tstrata_types_AutomationStepDef) -> Arc<Vec<Tstrata_types_StepName>> {
 let mut v_0: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
@@ -10619,6 +9465,12 @@ __nm_trap();
 }
 }
 return r_92;
+}
+
+pub fn k_strata_kernel_evolution_PinBook_is_pinne_251ff849_u(mut a0: Tstrata_kernel_evolution_PinBook, mut a1: Tstrata_kernel_dependencies_DependentId) -> u8 {
+let mut t_0: Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>);
+t_0 = { (Arc::new(move |_a0: Tstrata_kernel_dependencies_DependentId| -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering> { k_strata_kernel_dependencies_DependentId_c_aa439cae(_a0) }) as Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Arc<dyn Fn(Tstrata_kernel_dependencies_DependentId) -> Tstd_Ordering>>) };
+return k_std_map_has_0415908f_u(t_0, a0.f_1, a1);
 }
 
 pub fn k_strata_kernel_expr_TypeEnv_ancestor_of_1882583d(mut a0: Tstrata_kernel_expr_TypeEnv) -> Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstrata_types_Result_6525f067>> {
@@ -14382,6 +13234,12 @@ t_3 = (t_3).wrapping_add(1u64);
 return t_1;
 }
 
+fn k_strata_kernel_ledger_limit_ops_1111b436_k5291bc1f__nm_init() -> Arc<Vec<Tstrata_types_DeltaOp>> {
+return Arc::new(Vec::<Tstrata_types_DeltaOp>::new());
+}
+
+pub fn k_strata_kernel_ledger_limit_ops_1111b436_k5291bc1f() -> Arc<Vec<Tstrata_types_DeltaOp>> { __nm_konst(14109969817136394924u64, "k_strata_kernel_ledger_limit_ops_1111b436_k5291bc1f", k_strata_kernel_ledger_limit_ops_1111b436_k5291bc1f__nm_init) }
+
 pub fn k_strata_kernel_ledger_no_such_limit_124cbcd3_u(mut a0: Tstrata_types_LedgerUnit, mut a1: Arc<Vec<Tstrata_types_Check>>) -> Tstd_Tuple2_9d685bf5 {
 let mut t_0: Arc<String> = Arc::new(String::new());
 let mut x_1: Arc<String> = Arc::new(String::new());
@@ -17631,40 +16489,6 @@ return Tstd_Option_81423e43 { v: Arc::new(__nm_Tstd_Option_81423e43::C0) };
 
 pub fn k_strata_kernel_settings_definition_4873b07d_u_k42c17bab() -> Tstd_Option_81423e43 { __nm_konst(8298520881665469666u64, "k_strata_kernel_settings_definition_4873b07d_u_k42c17bab", k_strata_kernel_settings_definition_4873b07d_u_k42c17bab__nm_init) }
 
-pub fn k_strata_kernel_settings_is_open_4b796051_u(mut a0: Tstrata_types_SettingDef, mut a1: Tstrata_types_SettingLevel) -> u8 {
-let mut t_0: Arc<dyn Fn(Tstrata_types_SettingLevel) -> Arc<dyn Fn(Tstrata_types_SettingLevel) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_SettingLevel| -> Arc<dyn Fn(Tstrata_types_SettingLevel) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_SettingLevel) -> Arc<dyn Fn(Tstrata_types_SettingLevel) -> Tstd_Ordering>>);
-let mut t_1: u8 = 0u8;
-let mut v_2: Tstrata_types_SettingLevel = Tstrata_types_SettingLevel::__nm_zero();
-let mut t_3: u8 = 0u8;
-let mut t_4: u8 = 0u8;
-let mut r_5: u8 = 0u8;
-let mut r_6: u8 = 0u8;
-t_0 = { (Arc::new(move |_a0: Tstrata_types_SettingLevel| -> Arc<dyn Fn(Tstrata_types_SettingLevel) -> Tstd_Ordering> { k_strata_types_SettingLevel_cmp_2e4e54d7(_a0) }) as Arc<dyn Fn(Tstrata_types_SettingLevel) -> Arc<dyn Fn(Tstrata_types_SettingLevel) -> Tstd_Ordering>>) };
-t_1 = k_std_set_has_bc5e3875_u(t_0, a0.f_4, a1.clone());
-if (t_1) != 0 {
-{ let __nm_s = a0.f_5;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Option_0a901e80::C0 => {
-r_5 = 1u8;
-}
-__nm_Tstd_Option_0a901e80::C1(__f0) => {
-v_2 = __f0;
-t_3 = k_strata_kernel_settings_rank_94d462f4(a1);
-t_4 = k_strata_kernel_settings_rank_94d462f4(v_2);
-r_5 = (((t_3) <= (t_4)) as u8);
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_6 = r_5;
-} else {
-r_6 = 0u8;
-}
-return r_6;
-}
-
 pub fn k_strata_kernel_settings_is_setting_change_2af0567c(mut a0: Tstrata_types_SchemaChange) -> u8 {
 let mut v_0: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
 let mut v_1: Arc<String> = Arc::new(String::new());
@@ -18151,30 +16975,6 @@ return Arc::new(Vec::<Tstrata_types_SettingDef>::new());
 
 pub fn k_strata_kernel_settings_platform_definiti_0b489131_kead43e20() -> Arc<Vec<Tstrata_types_SettingDef>> { __nm_konst(12791437059552088268u64, "k_strata_kernel_settings_platform_definiti_0b489131_kead43e20", k_strata_kernel_settings_platform_definiti_0b489131_kead43e20__nm_init) }
 
-pub fn k_strata_kernel_settings_rank_94d462f4(mut a0: Tstrata_types_SettingLevel) -> u8 {
-let mut r_0: u8 = 0u8;
-{ let __nm_s = a0;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstrata_types_SettingLevel::C0 => {
-r_0 = 0u8;
-}
-__nm_Tstrata_types_SettingLevel::C1 => {
-r_0 = 1u8;
-}
-__nm_Tstrata_types_SettingLevel::C2 => {
-r_0 = 2u8;
-}
-__nm_Tstrata_types_SettingLevel::C3 => {
-r_0 = 3u8;
-}
-_ => {
-__nm_trap();
-}
-}
-}
-return r_0;
-}
-
 pub fn k_strata_kernel_settings_view_argument_pro_ad5724a0_u(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_SettingId) -> Tstd_Option_ac72a09a {
 return k_strata_kernel_definitions_setting_refere_52ff3485_u(a0, a1);
 }
@@ -18310,6 +17110,460 @@ return Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C3) }
 }
 
 pub fn k_strata_kernel_transition_Draft_require_932cbb15_u_kb2dada45() -> Tstrata_types_ErrorKind { __nm_konst(5705693705123695989u64, "k_strata_kernel_transition_Draft_require_932cbb15_u_kb2dada45", k_strata_kernel_transition_Draft_require_932cbb15_u_kb2dada45__nm_init) }
+
+pub fn k_strata_kernel_transition_assess_changes__4a28f3b6_u(mut a0: Big, mut a1: Arc<Vec<Tstrata_types_SchemaChange>>, mut a2: Tstd_Tuple3_a2a81e51) -> Arc<Vec<Tstd_Tuple5_c2e1e322>> {
+let mut t_0: u8 = 0u8;
+let mut t_1: Big = Big::default();
+let mut x_2: Tstrata_types_SchemaChange = Tstrata_types_SchemaChange::__nm_zero();
+let mut x_3: Tstrata_kernel_dependencies_ChangeClass = Tstrata_kernel_dependencies_ChangeClass::__nm_zero();
+let mut x_4: Tstrata_kernel_dependencies_Footprint = Tstrata_kernel_dependencies_Footprint::__nm_zero();
+let mut r_5: u8 = 0u8;
+let mut x_6: u8 = 0u8;
+let mut x_7: Tstrata_kernel_dependencies_DependencyGraph = Tstrata_kernel_dependencies_DependencyGraph::__nm_zero();
+let mut t_8: Tstd_Set_af8caed9 = Tstd_Set_af8caed9::__nm_zero();
+let mut r_9: Tstd_Option_feeb1bd6 = Tstd_Option_feeb1bd6::__nm_zero();
+let mut x_10: Tstd_Option_feeb1bd6 = Tstd_Option_feeb1bd6::__nm_zero();
+let mut t_11: Tstd_Tuple2_5af82ece = Tstd_Tuple2_5af82ece::__nm_zero();
+let mut v_12: Arc<Vec<Tstrata_kernel_dependencies_DependentId>> = Arc::new(Vec::new());
+let mut v_13: Arc<String> = Arc::new(String::new());
+let mut r_14: Arc<Vec<Tstrata_kernel_dependencies_DependentId>> = Arc::new(Vec::new());
+let mut r_15: Arc<Vec<Tstrata_kernel_dependencies_DependentId>> = Arc::new(Vec::new());
+let mut x_16: Arc<Vec<Tstrata_kernel_dependencies_DependentId>> = Arc::new(Vec::new());
+let mut x_17: Tstd_Tuple2_19b4253f = Tstd_Tuple2_19b4253f::__nm_zero();
+let mut v_18: Arc<String> = Arc::new(String::new());
+let mut t_19: Big = Big::default();
+let mut t_20: Big = Big::default();
+let mut t_21: Tstd_Tuple5_c2e1e322 = Tstd_Tuple5_c2e1e322::__nm_zero();
+let mut t_22: Arc<Vec<Tstd_Tuple5_c2e1e322>> = Arc::new(Vec::new());
+let mut t_23: Tstd_Tuple3_a2a81e51 = Tstd_Tuple3_a2a81e51::__nm_zero();
+let mut v_24: Arc<String> = Arc::new(String::new());
+let mut r_25: Arc<Vec<Tstd_Tuple5_c2e1e322>> = Arc::new(Vec::new());
+let mut r_26: Arc<Vec<Tstd_Tuple5_c2e1e322>> = Arc::new(Vec::new());
+let mut tcp_a0: Big = Big::default();
+let mut tcp_a1: Arc<Vec<Tstrata_types_SchemaChange>> = Arc::new(Vec::new());
+let mut tcp_a2: Tstd_Tuple3_a2a81e51 = Tstd_Tuple3_a2a81e51::__nm_zero();
+'l_tail: loop {
+__nm_tick("strata.kernel.transition.assess_changes/loop0");
+t_0 = __nm_ble(a0.clone(), a2.f_0.clone());
+if (t_0) != 0 {
+r_26 = a2.f_2;
+} else {
+t_1 = __nm_bofu((((a1.len() as u64)) as u128));
+if (((__nm_blt(a2.f_0.clone(), Big::S(0i64))) | (__nm_ble(t_1, a2.f_0.clone())))) != 0 {
+__nm_fail("strata.kernel.transition.assess_changes/loop0", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+x_2 = a1[__nm_ix(((__nm_btos(a2.f_0.clone())) as u64))].clone();
+x_3 = k_strata_kernel_dependencies_classify_e5e4b57f_u(x_2.clone(), a2.f_1.clone());
+x_4 = k_strata_kernel_dependencies_footprint_f71459f1_u(x_2.clone(), a2.f_1.clone());
+{ let __nm_s = x_3.clone();
+match &*__nm_s.v {
+__nm_Tstrata_kernel_dependencies_ChangeClass::C0 => {
+r_5 = 0u8;
+}
+__nm_Tstrata_kernel_dependencies_ChangeClass::C1 => {
+r_5 = 1u8;
+}
+__nm_Tstrata_kernel_dependencies_ChangeClass::C2 => {
+r_5 = 0u8;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+x_6 = r_5;
+if (x_6) != 0 {
+x_7 = k_strata_kernel_dependencies_DependencyGra_2f45dfad(a2.f_1.clone());
+t_8 = k_strata_kernel_dependencies_impact_betwee_82a95028_u(x_4.clone(), x_7.clone(), x_7.clone());
+r_9 = Tstd_Option_feeb1bd6 { v: Arc::new(__nm_Tstd_Option_feeb1bd6::C1(t_8)) };
+} else {
+r_9 = k_strata_kernel_transition_assess_changes__4a28f3b6_u_k781525da();
+}
+x_10 = r_9;
+if (x_6) != 0 {
+t_11 = k_strata_kernel_rewrite_rewrite_schema_09d560f4_u(x_2.clone(), a2.f_1.clone());
+{ let __nm_s = t_11.f_0;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstrata_types_Result_af8d8444::C0(__f0) => {
+v_12 = __f0;
+r_14 = v_12;
+}
+__nm_Tstrata_types_Result_af8d8444::C1(__f0) => {
+v_13 = __f0;
+r_14 = k_strata_kernel_transition_assess_changes__4a28f3b6_u_k998a151a();
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_15 = r_14;
+} else {
+r_15 = k_strata_kernel_transition_assess_changes__4a28f3b6_u_k998a151a();
+}
+x_16 = r_15;
+x_17 = k_strata_kernel_transition_apply_change_fec3a354_u(a2.f_1, x_2);
+{ let __nm_s = x_17.f_0;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstrata_types_Result_bf59562b::C0(__f0) => {
+v_18 = __f0;
+t_19 = Big::S(1i64);
+t_20 = __nm_badd(a2.f_0, t_19);
+t_21 = Tstd_Tuple5_c2e1e322 { f_0: v_18, f_1: x_3, f_2: x_4, f_3: x_10, f_4: x_16 };
+t_22 = { let mut __t = a2.f_2; let __v = t_21; __nm_push("strata.kernel.transition.assess_changes/loop0", &mut __t, __v); __t };
+t_23 = Tstd_Tuple3_a2a81e51 { f_0: t_20, f_1: x_17.f_1, f_2: t_22 };
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = t_23;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+continue 'l_tail;
+}
+__nm_Tstrata_types_Result_bf59562b::C1(__f0) => {
+v_24 = __f0;
+r_25 = a2.f_2;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_26 = r_25;
+}
+return r_26;
+}
+}
+
+pub fn k_strata_kernel_transition_assess_changes_d7975aed_u(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<Vec<Tstrata_types_SchemaChange>>, mut a2: Tstrata_types_TenantSchema) -> Arc<Vec<Tstrata_kernel_dependencies_Assessment>> {
+let mut x_0: Big = Big::default();
+let mut x_1: Tstrata_kernel_dependencies_DependencyGraph = Tstrata_kernel_dependencies_DependencyGraph::__nm_zero();
+let mut x_2: Tstrata_kernel_dependencies_DependencyGraph = Tstrata_kernel_dependencies_DependencyGraph::__nm_zero();
+let mut x_3: Arc<Vec<Tstd_Tuple4_6e012bfc>> = Arc::new(Vec::new());
+let mut t_4: Big = Big::default();
+let mut t_5: Arc<Vec<Tstd_Tuple5_c2e1e322>> = Arc::new(Vec::new());
+let mut t_6: Tstd_Tuple3_a2a81e51 = Tstd_Tuple3_a2a81e51::__nm_zero();
+let mut x_7: Arc<Vec<Tstd_Tuple5_c2e1e322>> = Arc::new(Vec::new());
+let mut t_12: Arc<dyn Fn(Tstd_Tuple5_c2e1e322) -> Tstrata_kernel_dependencies_Assessment> = (Arc::new(|_p0: Tstd_Tuple5_c2e1e322| -> Tstrata_kernel_dependencies_Assessment { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple5_c2e1e322) -> Tstrata_kernel_dependencies_Assessment>);
+let mut t_13: Arc<Vec<Tstrata_kernel_dependencies_Assessment>> = Arc::new(Vec::new());
+let mut t_14: u64 = 0u64;
+let mut t_15: u64 = 0u64;
+x_0 = __nm_bofu((((a1.len() as u64)) as u128));
+x_1 = k_strata_kernel_dependencies_DependencyGra_2f45dfad(a0.clone());
+x_2 = k_strata_kernel_dependencies_DependencyGra_2f45dfad(a2);
+x_3 = k_strata_kernel_dependencies_bound_between_02c538fa_u(x_1, x_2);
+t_4 = Big::S(0i64);
+t_5 = k_strata_kernel_transition_assess_changes_d7975aed_u_k0279c9cb();
+t_6 = Tstd_Tuple3_a2a81e51 { f_0: t_4, f_1: a0, f_2: t_5 };
+x_7 = k_strata_kernel_transition_assess_changes__4a28f3b6_u(x_0, a1, t_6);
+t_12 = { let __c0 = x_3; (Arc::new(move |_a0: Tstd_Tuple5_c2e1e322| -> Tstrata_kernel_dependencies_Assessment { k_strata_kernel_transition_assess_changes_d7975aed_u_l_8(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstd_Tuple5_c2e1e322) -> Tstrata_kernel_dependencies_Assessment>) };
+t_13 = Arc::new(Vec::<Tstrata_kernel_dependencies_Assessment>::new());
+t_14 = 0u64;
+t_15 = (x_7.len() as u64);
+'l_L_16: loop {
+__nm_tick("strata.kernel.transition.assess_changes");
+if ((((t_14) >= (t_15)) as u8)) != 0 {
+break 'l_L_16;
+} else {
+}
+{ let __v = (&*(t_12.clone()))(x_7[__nm_ix(t_14)].clone()); __nm_push("strata.kernel.transition.assess_changes", &mut t_13, __v); }
+t_14 = (t_14).wrapping_add(1u64);
+}
+return t_13;
+}
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k04c66f33__nm_init() -> Tstrata_kernel_rules_Subject {
+let mut t_0: Tstd_Option_f8e46209 = Tstd_Option_f8e46209::__nm_zero();
+let mut t_1: Tstd_Option_f8e46209 = Tstd_Option_f8e46209::__nm_zero();
+t_0 = Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) };
+t_1 = Tstd_Option_f8e46209 { v: Arc::new(__nm_Tstd_Option_f8e46209::C0) };
+return Tstrata_kernel_rules_Subject { f_0: t_0, f_1: t_1 };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k04c66f33() -> Tstrata_kernel_rules_Subject { __nm_konst(7063619219762192735u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k04c66f33", k_strata_kernel_transition_change_schema_546d09e2_u_k04c66f33__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k0fce97e9__nm_init() -> Arc<String> {
+return Arc::new(String::from(" existing record(s) would not conform to the new schema"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k0fce97e9() -> Arc<String> { __nm_konst(1163955232488613769u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k0fce97e9", k_strata_kernel_transition_change_schema_546d09e2_u_k0fce97e9__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k10390f98__nm_init() -> Tstrata_types_ErrorKind {
+return Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C17) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k10390f98() -> Tstrata_types_ErrorKind { __nm_konst(13954171272965080190u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k10390f98", k_strata_kernel_transition_change_schema_546d09e2_u_k10390f98__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k109aa0cb__nm_init() -> Arc<String> {
+return Arc::new(String::from("existing:"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k109aa0cb() -> Arc<String> { __nm_konst(16088275138111016427u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k109aa0cb", k_strata_kernel_transition_change_schema_546d09e2_u_k109aa0cb__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k1dd8cd8b__nm_init() -> Arc<String> {
+return Arc::new(String::from("schema:change"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k1dd8cd8b() -> Arc<String> { __nm_konst(7058640623930121179u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k1dd8cd8b", k_strata_kernel_transition_change_schema_546d09e2_u_k1dd8cd8b__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k22411295__nm_init() -> Arc<String> {
+return Arc::new(String::from(" is a breaking change that reaches "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k22411295() -> Arc<String> { __nm_konst(7184860728676327225u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k22411295", k_strata_kernel_transition_change_schema_546d09e2_u_k22411295__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k24b84f7d__nm_init() -> Arc<String> {
+return Arc::new(String::from("schema:impact"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k24b84f7d() -> Arc<String> { __nm_konst(606348049651744727u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k24b84f7d", k_strata_kernel_transition_change_schema_546d09e2_u_k24b84f7d__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k2caacd65__nm_init() -> Arc<String> {
+return Arc::new(String::from(", expected "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k2caacd65() -> Arc<String> { __nm_konst(1777078359959364925u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k2caacd65", k_strata_kernel_transition_change_schema_546d09e2_u_k2caacd65__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k2eb9f904__nm_init() -> Arc<String> {
+return Arc::new(String::from(" rewritten"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k2eb9f904() -> Arc<String> { __nm_konst(6875426725796236165u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k2eb9f904", k_strata_kernel_transition_change_schema_546d09e2_u_k2eb9f904__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k3a688f71__nm_init() -> Arc<String> {
+return Arc::new(String::from(" end (MIG-599)"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k3a688f71() -> Arc<String> { __nm_konst(2568511652111191849u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k3a688f71", k_strata_kernel_transition_change_schema_546d09e2_u_k3a688f71__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k3c24f330__nm_init() -> Arc<String> {
+return Arc::new(String::from(", "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k3c24f330() -> Arc<String> { __nm_konst(3564998233696277280u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k3c24f330", k_strata_kernel_transition_change_schema_546d09e2_u_k3c24f330__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k44434619__nm_init() -> Arc<String> {
+return Arc::new(String::from(": "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k44434619() -> Arc<String> { __nm_konst(13143758882024001776u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k44434619", k_strata_kernel_transition_change_schema_546d09e2_u_k44434619__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k448edf67__nm_init() -> Tstrata_kernel_dependencies_ChangeClass {
+return Tstrata_kernel_dependencies_ChangeClass { v: Arc::new(__nm_Tstrata_kernel_dependencies_ChangeClass::C2) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k448edf67() -> Tstrata_kernel_dependencies_ChangeClass { __nm_konst(12119106660450550548u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k448edf67", k_strata_kernel_transition_change_schema_546d09e2_u_k448edf67__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k4b90ab18__nm_init() -> Tstrata_types_ErrorKind {
+return Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C19) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k4b90ab18() -> Tstrata_types_ErrorKind { __nm_konst(4610954031151875234u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k4b90ab18", k_strata_kernel_transition_change_schema_546d09e2_u_k4b90ab18__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k52e51145__nm_init() -> Tstrata_types_Action {
+return Tstrata_types_Action { v: Arc::new(__nm_Tstrata_types_Action::C4) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k52e51145() -> Tstrata_types_Action { __nm_konst(3681368543267132232u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k52e51145", k_strata_kernel_transition_change_schema_546d09e2_u_k52e51145__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k59974dd2__nm_init() -> Arc<String> {
+return Arc::new(String::from("schema:projection"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k59974dd2() -> Arc<String> { __nm_konst(8974297736710279209u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k59974dd2", k_strata_kernel_transition_change_schema_546d09e2_u_k59974dd2__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k6cab0826__nm_init() -> Arc<String> {
+return Arc::new(String::from("/"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k6cab0826() -> Arc<String> { __nm_konst(4534913194875513824u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k6cab0826", k_strata_kernel_transition_change_schema_546d09e2_u_k6cab0826__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k6ec3807f__nm_init() -> Arc<Vec<Arc<String>>> {
+return Arc::new(Vec::<Arc<String>>::new());
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k6ec3807f() -> Arc<Vec<Arc<String>>> { __nm_konst(14790690467260304244u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k6ec3807f", k_strata_kernel_transition_change_schema_546d09e2_u_k6ec3807f__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k79cb8dd3__nm_init() -> Arc<String> {
+return Arc::new(String::from("schema:rewrite"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k79cb8dd3() -> Arc<String> { __nm_konst(12915204366666685425u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k79cb8dd3", k_strata_kernel_transition_change_schema_546d09e2_u_k79cb8dd3__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k7f0aca79__nm_init() -> Arc<String> {
+return Arc::new(String::from(" is pinned and reads through the projection"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k7f0aca79() -> Arc<String> { __nm_konst(16429605282612157870u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k7f0aca79", k_strata_kernel_transition_change_schema_546d09e2_u_k7f0aca79__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k8a3320c3__nm_init() -> Arc<String> {
+return Arc::new(String::from("schema is at version "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k8a3320c3() -> Arc<String> { __nm_konst(4734427328836450882u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k8a3320c3", k_strata_kernel_transition_change_schema_546d09e2_u_k8a3320c3__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k8cf8c652__nm_init() -> Arc<String> {
+return Arc::new(String::from("no changes given"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k8cf8c652() -> Arc<String> { __nm_konst(12628186231009809933u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k8cf8c652", k_strata_kernel_transition_change_schema_546d09e2_u_k8cf8c652__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k8e2fc33a__nm_init() -> Arc<String> {
+return Arc::new(String::from(" (MIG-597)"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k8e2fc33a() -> Arc<String> { __nm_konst(725649688831987863u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k8e2fc33a", k_strata_kernel_transition_change_schema_546d09e2_u_k8e2fc33a__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k9316ee07__nm_init() -> Arc<String> {
+return Arc::new(String::from("schema:pin"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k9316ee07() -> Arc<String> { __nm_konst(310713239770203996u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k9316ee07", k_strata_kernel_transition_change_schema_546d09e2_u_k9316ee07__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k9330554f__nm_init() -> Tstrata_types_ErrorKind {
+return Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C18) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k9330554f() -> Tstrata_types_ErrorKind { __nm_konst(14822931832798707336u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k9330554f", k_strata_kernel_transition_change_schema_546d09e2_u_k9330554f__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k99728a03__nm_init() -> Arc<String> {
+return Arc::new(String::new());
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k99728a03() -> Arc<String> { __nm_konst(14784829478594386373u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k99728a03", k_strata_kernel_transition_change_schema_546d09e2_u_k99728a03__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_k9bb0b03d__nm_init() -> Tstd_Option_ccceeea5 {
+return Tstd_Option_ccceeea5 { v: Arc::new(__nm_Tstd_Option_ccceeea5::C0) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_k9bb0b03d() -> Tstd_Option_ccceeea5 { __nm_konst(4239234367223926510u64, "k_strata_kernel_transition_change_schema_546d09e2_u_k9bb0b03d", k_strata_kernel_transition_change_schema_546d09e2_u_k9bb0b03d__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_ka044cf29__nm_init() -> Tstd_Option_ac72a09a {
+return Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_ka044cf29() -> Tstd_Option_ac72a09a { __nm_konst(17769670470476431782u64, "k_strata_kernel_transition_change_schema_546d09e2_u_ka044cf29", k_strata_kernel_transition_change_schema_546d09e2_u_ka044cf29__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_ka05330cb__nm_init() -> Arc<String> {
+return Arc::new(String::from("; "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_ka05330cb() -> Arc<String> { __nm_konst(4638437414320800035u64, "k_strata_kernel_transition_change_schema_546d09e2_u_ka05330cb", k_strata_kernel_transition_change_schema_546d09e2_u_ka05330cb__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_ka64de63e__nm_init() -> Arc<String> {
+return Arc::new(String::from(" changes in one schema change is more than the maximum of "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_ka64de63e() -> Arc<String> { __nm_konst(15610544943965712319u64, "k_strata_kernel_transition_change_schema_546d09e2_u_ka64de63e", k_strata_kernel_transition_change_schema_546d09e2_u_ka64de63e__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kb7ab5b43__nm_init() -> Arc<String> {
+return Arc::new(String::from(" has no left inverse (MIG-557), so it is not projected and waits until the pins of "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kb7ab5b43() -> Arc<String> { __nm_konst(3191015196006086313u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kb7ab5b43", k_strata_kernel_transition_change_schema_546d09e2_u_kb7ab5b43__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kb9d1f113__nm_init() -> Tstrata_types_ErrorKind {
+return Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C22) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kb9d1f113() -> Tstrata_types_ErrorKind { __nm_konst(8311686288218960871u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kb9d1f113", k_strata_kernel_transition_change_schema_546d09e2_u_kb9d1f113__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kbaa8faa5__nm_init() -> Tstrata_types_ExistingData {
+return Tstrata_types_ExistingData { v: Arc::new(__nm_Tstrata_types_ExistingData::C0) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kbaa8faa5() -> Tstrata_types_ExistingData { __nm_konst(7074650952336629776u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kbaa8faa5", k_strata_kernel_transition_change_schema_546d09e2_u_kbaa8faa5__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kbc2bf57d__nm_init() -> Arc<String> {
+return Arc::new(String::from(": decode undoes encode on the stored values"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kbc2bf57d() -> Arc<String> { __nm_konst(16094905865747469467u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kbc2bf57d", k_strata_kernel_transition_change_schema_546d09e2_u_kbc2bf57d__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kbd3715f2__nm_init() -> Tstrata_types_Resource {
+return Tstrata_types_Resource { v: Arc::new(__nm_Tstrata_types_Resource::C2) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kbd3715f2() -> Tstrata_types_Resource { __nm_konst(4092366414973851175u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kbd3715f2", k_strata_kernel_transition_change_schema_546d09e2_u_kbd3715f2__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kc7b3f099__nm_init() -> Arc<String> {
+return Arc::new(String::from(":"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kc7b3f099() -> Arc<String> { __nm_konst(11618675690621061247u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kc7b3f099", k_strata_kernel_transition_change_schema_546d09e2_u_kc7b3f099__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kd6e9b9c6__nm_init() -> Tstrata_types_ErrorKind {
+return Tstrata_types_ErrorKind { v: Arc::new(__nm_Tstrata_types_ErrorKind::C23) };
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kd6e9b9c6() -> Tstrata_types_ErrorKind { __nm_konst(14166702089727554115u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kd6e9b9c6", k_strata_kernel_transition_change_schema_546d09e2_u_kd6e9b9c6__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kebc2b400__nm_init() -> Arc<String> {
+return Arc::new(String::from(": no projection: "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kebc2b400() -> Arc<String> { __nm_konst(2221618960116323720u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kebc2b400", k_strata_kernel_transition_change_schema_546d09e2_u_kebc2b400__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kfc5d6611__nm_init() -> Arc<String> {
+return Arc::new(String::from(" is still bound to what the change removes or replaces"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kfc5d6611() -> Arc<String> { __nm_konst(7804212510422262978u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kfc5d6611", k_strata_kernel_transition_change_schema_546d09e2_u_kfc5d6611__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kfd8869ff__nm_init() -> Arc<String> {
+return Arc::new(String::from(", reaches "));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kfd8869ff() -> Arc<String> { __nm_konst(14941746767340245543u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kfd8869ff", k_strata_kernel_transition_change_schema_546d09e2_u_kfd8869ff__nm_init) }
+
+fn k_strata_kernel_transition_change_schema_546d09e2_u_kffc89e86__nm_init() -> Arc<String> {
+return Arc::new(String::from("schema:class"));
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_kffc89e86() -> Arc<String> { __nm_konst(11739982640682208665u64, "k_strata_kernel_transition_change_schema_546d09e2_u_kffc89e86", k_strata_kernel_transition_change_schema_546d09e2_u_kffc89e86__nm_init) }
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_166(mut cp_167: Tstrata_kernel_evolution_PinBook, mut a0: Tstrata_kernel_dependencies_DependentId) -> u8 {
+return k_strata_kernel_evolution_PinBook_is_pinne_251ff849_u(cp_167, a0);
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_172(mut a0: Tstrata_kernel_dependencies_DependentId) -> Arc<String> {
+return k_strata_kernel_dependencies_DependentId_d_e324a192(a0);
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_186(mut cp_187: Tstrata_kernel_evolution_PinBook, mut a0: Tstrata_kernel_dependencies_DependentId) -> u8 {
+return k_strata_kernel_evolution_PinBook_is_pinne_251ff849_u(cp_187, a0);
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_192(mut a0: Tstrata_kernel_dependencies_DependentId) -> Arc<String> {
+return k_strata_kernel_dependencies_DependentId_d_e324a192(a0);
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_251(mut a0: Tstrata_kernel_dependencies_DependentId) -> Arc<String> {
+return k_strata_kernel_dependencies_DependentId_d_e324a192(a0);
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_267(mut a0: Tstrata_kernel_dependencies_DependentId) -> Arc<String> {
+return k_strata_kernel_dependencies_DependentId_d_e324a192(a0);
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_414(mut a0: Tstrata_kernel_dependencies_DependentId) -> Arc<String> {
+return k_strata_kernel_dependencies_DependentId_d_e324a192(a0);
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_574(mut cp_575: Tstrata_types_FieldId, mut a0: Tstrata_types_Record) -> Tstrata_types_Value {
+return k_strata_kernel_state_Record_get_4ef205d7_u(a0, cp_575);
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_624(mut a0: Arc<String>) -> Tstrata_types_Check {
+let mut t_625: Arc<String> = Arc::new(String::new());
+t_625 = k_strata_kernel_transition_change_schema_546d09e2_u_k1dd8cd8b();
+return k_strata_kernel_intent_Check_pass_7f0fbc71_u(t_625, a0);
+}
+
+pub fn k_strata_kernel_transition_change_schema_546d09e2_u_l_641(mut a0: Tstrata_kernel_transition_Violation) -> Tstd_Tuple2_da862ef4 {
+return Tstd_Tuple2_da862ef4 { f_0: a0.f_0, f_1: a0.f_1 };
+}
 
 pub fn k_strata_kernel_transition_effective_owner_2b882dbe_u(mut a0: Tstd_Map_b4c7e4e8, mut a1: Tstrata_types_TenantSchema) -> Tstd_Set_129b97bf {
 let mut t_0: Arc<Vec<Tstrata_types_TeamDef>> = Arc::new(Vec::new());

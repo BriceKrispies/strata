@@ -147,6 +147,48 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C1) };
 
 pub fn k_std_cmp_i64_bee64939_u_ke39fac11() -> Tstd_Ordering { __nm_konst(7068551361816054569u64, "k_std_cmp_i64_bee64939_u_ke39fac11", k_std_cmp_i64_bee64939_u_ke39fac11__nm_init) }
 
+pub fn k_std_cmp_int_5ed9dfa4(mut a0: Big) -> Arc<dyn Fn(Big) -> Tstd_Ordering> {
+return { let __c0 = a0; (Arc::new(move |_a0: Big| -> Tstd_Ordering { k_std_cmp_int_5ed9dfa4_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Big) -> Tstd_Ordering>) };
+}
+
+fn k_std_cmp_int_5ed9dfa4_k3b1f3784__nm_init() -> Tstd_Ordering {
+return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C0) };
+}
+
+pub fn k_std_cmp_int_5ed9dfa4_k3b1f3784() -> Tstd_Ordering { __nm_konst(7305072420770627092u64, "k_std_cmp_int_5ed9dfa4_k3b1f3784", k_std_cmp_int_5ed9dfa4_k3b1f3784__nm_init) }
+
+fn k_std_cmp_int_5ed9dfa4_k54b1fa5b__nm_init() -> Tstd_Ordering {
+return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
+}
+
+pub fn k_std_cmp_int_5ed9dfa4_k54b1fa5b() -> Tstd_Ordering { __nm_konst(14772687291212367197u64, "k_std_cmp_int_5ed9dfa4_k54b1fa5b", k_std_cmp_int_5ed9dfa4_k54b1fa5b__nm_init) }
+
+fn k_std_cmp_int_5ed9dfa4_k5edc981f__nm_init() -> Tstd_Ordering {
+return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C1) };
+}
+
+pub fn k_std_cmp_int_5ed9dfa4_k5edc981f() -> Tstd_Ordering { __nm_konst(2752119309537260128u64, "k_std_cmp_int_5ed9dfa4_k5edc981f", k_std_cmp_int_5ed9dfa4_k5edc981f__nm_init) }
+
+pub fn k_std_cmp_int_5ed9dfa4_l_0(mut cp_1: Big, mut a0: Big) -> Tstd_Ordering {
+let mut t_2: u8 = 0u8;
+let mut t_3: u8 = 0u8;
+let mut r_4: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut r_5: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+t_2 = __nm_blt(cp_1.clone(), a0.clone());
+if (t_2) != 0 {
+r_5 = k_std_cmp_int_5ed9dfa4_k3b1f3784();
+} else {
+t_3 = __nm_blt(a0, cp_1);
+if (t_3) != 0 {
+r_4 = k_std_cmp_int_5ed9dfa4_k54b1fa5b();
+} else {
+r_4 = k_std_cmp_int_5ed9dfa4_k5edc981f();
+}
+r_5 = r_4;
+}
+return r_5;
+}
+
 pub fn k_std_cmp_str_ffdd67d4(mut a0: Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> {
 return { let __c0 = a0; (Arc::new(move |_a0: Arc<String>| -> Tstd_Ordering { k_std_cmp_str_ffdd67d4_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>) };
 }

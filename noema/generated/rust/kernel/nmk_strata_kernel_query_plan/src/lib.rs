@@ -6223,28 +6223,26 @@ pub fn k_strata_kernel_query_plan_index_page_b3ecd293_u(mut a0: Arc<Vec<Tstrata_
 let mut t_13: Arc<dyn Fn(Tstrata_types_Record) -> u8> = (Arc::new(|_p0: Tstrata_types_Record| -> u8 { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Record) -> u8>);
 let mut x_14: Arc<Vec<Tstrata_types_Record>> = Arc::new(Vec::new());
 let mut t_24: Arc<dyn Fn(Tstrata_types_Record) -> Arc<dyn Fn(Tstrata_types_Record) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_Record| -> Arc<dyn Fn(Tstrata_types_Record) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Record) -> Arc<dyn Fn(Tstrata_types_Record) -> Tstd_Ordering>>);
-let mut t_25: Tstd_Set_c175244e = Tstd_Set_c175244e::__nm_zero();
-let mut x_26: Arc<Vec<Tstrata_types_Record>> = Arc::new(Vec::new());
+let mut x_25: Arc<Vec<Tstrata_types_Record>> = Arc::new(Vec::new());
+let mut t_26: Big = Big::default();
 let mut t_27: Big = Big::default();
 let mut t_28: Big = Big::default();
 let mut t_29: Big = Big::default();
 let mut t_30: Big = Big::default();
-let mut t_31: Big = Big::default();
 t_13 = { let __c0 = a1.clone(); let __c1 = a2; let __c2 = a3; let __c3 = a5; let __c4 = a4; (Arc::new(move |_a0: Tstrata_types_Record| -> u8 { k_strata_kernel_query_plan_index_page_b3ecd293_u_l_0(__c0.clone(), __c1.clone(), __c2.clone(), __c3.clone(), __c4.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_Record) -> u8>) };
 x_14 = k_std_array_filter_7cea53a3_u(t_13, a0);
 t_24 = { let __c0 = a1; let __c1 = a4; (Arc::new(move |_a0: Tstrata_types_Record| -> Arc<dyn Fn(Tstrata_types_Record) -> Tstd_Ordering> { k_strata_kernel_query_plan_index_page_b3ecd293_u_l_15(__c0.clone(), __c1.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_Record) -> Arc<dyn Fn(Tstrata_types_Record) -> Tstd_Ordering>>) };
-t_25 = k_std_set_of_array_72b533e0_u(t_24, x_14);
-x_26 = k_std_set_elements_fa4cca79(t_25);
-t_27 = Big::S(0i64);
-t_28 = __nm_bofu(((a6) as u128));
-t_29 = __nm_bofu((((x_26.len() as u64)) as u128));
-t_30 = k_std_int_min_dc475d91_u(t_28, t_29);
-t_31 = __nm_bofu((((x_26.len() as u64)) as u128));
-if (((__nm_blt(t_27.clone(), Big::S(0i64))) | (((__nm_blt(t_30.clone(), Big::S(0i64))) | (((__nm_blt(t_31.clone(), t_27.clone())) | (__nm_blt(__nm_bsub(t_31.clone(), t_27.clone()), t_30.clone())))))))) != 0 {
+x_25 = k_std_array_sort_35bf9234_u(t_24, x_14);
+t_26 = Big::S(0i64);
+t_27 = __nm_bofu(((a6) as u128));
+t_28 = __nm_bofu((((x_25.len() as u64)) as u128));
+t_29 = k_std_int_min_dc475d91_u(t_27, t_28);
+t_30 = __nm_bofu((((x_25.len() as u64)) as u128));
+if (((__nm_blt(t_26.clone(), Big::S(0i64))) | (((__nm_blt(t_29.clone(), Big::S(0i64))) | (((__nm_blt(t_30.clone(), t_26.clone())) | (__nm_blt(__nm_bsub(t_30.clone(), t_26.clone()), t_29.clone())))))))) != 0 {
 __nm_fail("strata.kernel.query_plan.index_page", &*{Arc::new(String::from("array: out of bounds"))});
 } else {
 }
-return __nm_arr_slice("strata.kernel.query_plan.index_page", x_26, ((__nm_btos(t_27)) as u64), ((__nm_btos(t_30)) as u64));
+return __nm_arr_slice("strata.kernel.query_plan.index_page", x_25, ((__nm_btos(t_26)) as u64), ((__nm_btos(t_29)) as u64));
 }
 
 pub fn k_strata_kernel_query_plan_index_page_b3ecd293_u_l_0(mut cp_1: Tstrata_types_FieldId, mut cp_4: Tstrata_types_IndexBound, mut cp_5: Tstrata_types_IndexBound, mut cp_7: Tstd_Option_7793767e, mut cp_9: u8, mut a0: Tstrata_types_Record) -> u8 {

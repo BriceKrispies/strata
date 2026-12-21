@@ -7958,22 +7958,6 @@ impl<T: OfNm<nmk_app::Tstrata_types_RecordId> + Ord> OfNm<nmk_app::Tstd_Set_bfa2
     }
 }
 
-impl<T: ToNm<nmk_app::Tstrata_types_Record>> ToNm<nmk_app::Tstd_Set_c175244e> for BTreeSet<T> {
-    fn to_nm(&self) -> nmk_app::Tstd_Set_c175244e {
-        nmk_app::Tstd_Set_c175244e {
-            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
-        }
-    }
-}
-
-impl<T: OfNm<nmk_app::Tstrata_types_Record> + Ord> OfNm<nmk_app::Tstd_Set_c175244e>
-    for BTreeSet<T>
-{
-    fn of_nm(n: &nmk_app::Tstd_Set_c175244e) -> Self {
-        n.f_0.iter().map(T::of_nm).collect()
-    }
-}
-
 impl<T: ToNm<nmk_app::Tstrata_types_QueryId>> ToNm<nmk_app::Tstd_Set_c7d60269> for BTreeSet<T> {
     fn to_nm(&self) -> nmk_app::Tstd_Set_c7d60269 {
         nmk_app::Tstd_Set_c7d60269 {
@@ -8070,6 +8054,20 @@ impl<T: OfNm<nmk_app::Tstd_Tuple2_8b48a8ec> + Ord> OfNm<nmk_app::Tstd_Set_f60981
     for BTreeSet<T>
 {
     fn of_nm(n: &nmk_app::Tstd_Set_f609819e) -> Self {
+        n.f_0.iter().map(T::of_nm).collect()
+    }
+}
+
+impl<T: ToNm<Big>> ToNm<nmk_app::Tstd_Set_faa657b3> for BTreeSet<T> {
+    fn to_nm(&self) -> nmk_app::Tstd_Set_faa657b3 {
+        nmk_app::Tstd_Set_faa657b3 {
+            f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+        }
+    }
+}
+
+impl<T: OfNm<Big> + Ord> OfNm<nmk_app::Tstd_Set_faa657b3> for BTreeSet<T> {
+    fn of_nm(n: &nmk_app::Tstd_Set_faa657b3) -> Self {
         n.f_0.iter().map(T::of_nm).collect()
     }
 }
@@ -10218,6 +10216,24 @@ impl<R0: OfNm<Big>, R1: OfNm<Arc<Vec<nmk_app::Tstrata_types_LedgerLeg>>>>
     OfNm<nmk_app::Tstd_Tuple2_73c56a23> for (R0, R1)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple2_73c56a23) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nmk_app::Tstrata_kernel_dependencies_DependentId>, R1: ToNm<Big>>
+    ToNm<nmk_app::Tstd_Tuple2_742034e3> for (R0, R1)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_742034e3 {
+        nmk_app::Tstd_Tuple2_742034e3 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId>, R1: OfNm<Big>>
+    OfNm<nmk_app::Tstd_Tuple2_742034e3> for (R0, R1)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_742034e3) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -13317,31 +13333,6 @@ impl<R0: OfNm<Big>, R1: OfNm<Big>, R2: OfNm<Big>> OfNm<nmk_app::Tstd_Tuple3_91cd
 }
 
 impl<
-        R0: ToNm<nmk_app::Tstrata_kernel_dependencies_DependentId>,
-        R1: ToNm<u8>,
-        R2: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_DependentId>>>,
-    > ToNm<nmk_app::Tstd_Tuple3_9a256b7d> for (R0, R1, R2)
-{
-    fn to_nm(&self) -> nmk_app::Tstd_Tuple3_9a256b7d {
-        nmk_app::Tstd_Tuple3_9a256b7d {
-            f_0: self.0.to_nm(),
-            f_1: self.1.to_nm(),
-            f_2: self.2.to_nm(),
-        }
-    }
-}
-impl<
-        R0: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId>,
-        R1: OfNm<u8>,
-        R2: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_DependentId>>>,
-    > OfNm<nmk_app::Tstd_Tuple3_9a256b7d> for (R0, R1, R2)
-{
-    fn of_nm(n: &nmk_app::Tstd_Tuple3_9a256b7d) -> Self {
-        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
-    }
-}
-
-impl<
         R0: ToNm<Big>,
         R1: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_2095af4f>>>,
         R2: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_transition_Violation>>>,
@@ -13675,6 +13666,72 @@ impl<
     > OfNm<nmk_app::Tstd_Tuple4_4e479f68> for (R0, R1, R2, R3)
 {
     fn of_nm(n: &nmk_app::Tstd_Tuple4_4e479f68) -> Self {
+        (
+            R0::of_nm(&n.f_0),
+            R1::of_nm(&n.f_1),
+            R2::of_nm(&n.f_2),
+            R3::of_nm(&n.f_3),
+        )
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_kernel_dependencies_DependentId>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_8f02d251>>>,
+        R2: ToNm<Arc<Vec<nmk_app::Tstrata_types_ObjectTypeId>>>,
+        R3: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_742034e3>>>,
+    > ToNm<nmk_app::Tstd_Tuple4_6e012bfc> for (R0, R1, R2, R3)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple4_6e012bfc {
+        nmk_app::Tstd_Tuple4_6e012bfc {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+            f_3: self.3.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_8f02d251>>>,
+        R2: OfNm<Arc<Vec<nmk_app::Tstrata_types_ObjectTypeId>>>,
+        R3: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_742034e3>>>,
+    > OfNm<nmk_app::Tstd_Tuple4_6e012bfc> for (R0, R1, R2, R3)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple4_6e012bfc) -> Self {
+        (
+            R0::of_nm(&n.f_0),
+            R1::of_nm(&n.f_1),
+            R2::of_nm(&n.f_2),
+            R3::of_nm(&n.f_3),
+        )
+    }
+}
+
+impl<
+        R0: ToNm<nmk_app::Tstrata_kernel_dependencies_DependentId>,
+        R1: ToNm<Arc<Vec<nmk_app::Tstd_Tuple2_8f02d251>>>,
+        R2: ToNm<Arc<Vec<nmk_app::Tstrata_types_ObjectTypeId>>>,
+        R3: ToNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_DependentId>>>,
+    > ToNm<nmk_app::Tstd_Tuple4_957159a2> for (R0, R1, R2, R3)
+{
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple4_957159a2 {
+        nmk_app::Tstd_Tuple4_957159a2 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+            f_3: self.3.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nmk_app::Tstrata_kernel_dependencies_DependentId>,
+        R1: OfNm<Arc<Vec<nmk_app::Tstd_Tuple2_8f02d251>>>,
+        R2: OfNm<Arc<Vec<nmk_app::Tstrata_types_ObjectTypeId>>>,
+        R3: OfNm<Arc<Vec<nmk_app::Tstrata_kernel_dependencies_DependentId>>>,
+    > OfNm<nmk_app::Tstd_Tuple4_957159a2> for (R0, R1, R2, R3)
+{
+    fn of_nm(n: &nmk_app::Tstd_Tuple4_957159a2) -> Self {
         (
             R0::of_nm(&n.f_0),
             R1::of_nm(&n.f_1),
@@ -46998,6 +47055,20 @@ pub(crate) mod planted {
         }
     }
 
+    impl<T: ToNm<Big>> ToNm<nmkp_app::Tstd_Set_faa657b3> for BTreeSet<T> {
+        fn to_nm(&self) -> nmkp_app::Tstd_Set_faa657b3 {
+            nmkp_app::Tstd_Set_faa657b3 {
+                f_0: Arc::new(self.iter().map(ToNm::to_nm).collect()),
+            }
+        }
+    }
+
+    impl<T: OfNm<Big> + Ord> OfNm<nmkp_app::Tstd_Set_faa657b3> for BTreeSet<T> {
+        fn of_nm(n: &nmkp_app::Tstd_Set_faa657b3) -> Self {
+            n.f_0.iter().map(T::of_nm).collect()
+        }
+    }
+
     impl<R0: ToNm<Arc<String>>, R1: ToNm<nmkp_app::Tstrata_types_RowJoin>>
         ToNm<nmkp_app::Tstd_Tuple2_00fe6f7c> for (R0, R1)
     {
@@ -48738,6 +48809,24 @@ pub(crate) mod planted {
         OfNm<nmkp_app::Tstd_Tuple2_73c56a23> for (R0, R1)
     {
         fn of_nm(n: &nmkp_app::Tstd_Tuple2_73c56a23) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<nmkp_app::Tstrata_kernel_dependencies_DependentId>, R1: ToNm<Big>>
+        ToNm<nmkp_app::Tstd_Tuple2_742034e3> for (R0, R1)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_742034e3 {
+            nmkp_app::Tstd_Tuple2_742034e3 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<nmkp_app::Tstrata_kernel_dependencies_DependentId>, R1: OfNm<Big>>
+        OfNm<nmkp_app::Tstd_Tuple2_742034e3> for (R0, R1)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_742034e3) -> Self {
             (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
         }
     }
@@ -51155,31 +51244,6 @@ pub(crate) mod planted {
     }
 
     impl<
-            R0: ToNm<nmkp_app::Tstrata_kernel_dependencies_DependentId>,
-            R1: ToNm<u8>,
-            R2: ToNm<Arc<Vec<nmkp_app::Tstrata_kernel_dependencies_DependentId>>>,
-        > ToNm<nmkp_app::Tstd_Tuple3_9a256b7d> for (R0, R1, R2)
-    {
-        fn to_nm(&self) -> nmkp_app::Tstd_Tuple3_9a256b7d {
-            nmkp_app::Tstd_Tuple3_9a256b7d {
-                f_0: self.0.to_nm(),
-                f_1: self.1.to_nm(),
-                f_2: self.2.to_nm(),
-            }
-        }
-    }
-    impl<
-            R0: OfNm<nmkp_app::Tstrata_kernel_dependencies_DependentId>,
-            R1: OfNm<u8>,
-            R2: OfNm<Arc<Vec<nmkp_app::Tstrata_kernel_dependencies_DependentId>>>,
-        > OfNm<nmkp_app::Tstd_Tuple3_9a256b7d> for (R0, R1, R2)
-    {
-        fn of_nm(n: &nmkp_app::Tstd_Tuple3_9a256b7d) -> Self {
-            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
-        }
-    }
-
-    impl<
             R0: ToNm<Big>,
             R1: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_2095af4f>>>,
             R2: ToNm<Arc<Vec<nmkp_app::Tstrata_kernel_transition_Violation>>>,
@@ -51469,6 +51533,72 @@ pub(crate) mod planted {
         > OfNm<nmkp_app::Tstd_Tuple4_4e479f68> for (R0, R1, R2, R3)
     {
         fn of_nm(n: &nmkp_app::Tstd_Tuple4_4e479f68) -> Self {
+            (
+                R0::of_nm(&n.f_0),
+                R1::of_nm(&n.f_1),
+                R2::of_nm(&n.f_2),
+                R3::of_nm(&n.f_3),
+            )
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_kernel_dependencies_DependentId>,
+            R1: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_8f02d251>>>,
+            R2: ToNm<Arc<Vec<nmkp_app::Tstrata_types_ObjectTypeId>>>,
+            R3: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_742034e3>>>,
+        > ToNm<nmkp_app::Tstd_Tuple4_6e012bfc> for (R0, R1, R2, R3)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple4_6e012bfc {
+            nmkp_app::Tstd_Tuple4_6e012bfc {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+                f_2: self.2.to_nm(),
+                f_3: self.3.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_kernel_dependencies_DependentId>,
+            R1: OfNm<Arc<Vec<nmkp_app::Tstd_Tuple2_8f02d251>>>,
+            R2: OfNm<Arc<Vec<nmkp_app::Tstrata_types_ObjectTypeId>>>,
+            R3: OfNm<Arc<Vec<nmkp_app::Tstd_Tuple2_742034e3>>>,
+        > OfNm<nmkp_app::Tstd_Tuple4_6e012bfc> for (R0, R1, R2, R3)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple4_6e012bfc) -> Self {
+            (
+                R0::of_nm(&n.f_0),
+                R1::of_nm(&n.f_1),
+                R2::of_nm(&n.f_2),
+                R3::of_nm(&n.f_3),
+            )
+        }
+    }
+
+    impl<
+            R0: ToNm<nmkp_app::Tstrata_kernel_dependencies_DependentId>,
+            R1: ToNm<Arc<Vec<nmkp_app::Tstd_Tuple2_8f02d251>>>,
+            R2: ToNm<Arc<Vec<nmkp_app::Tstrata_types_ObjectTypeId>>>,
+            R3: ToNm<Arc<Vec<nmkp_app::Tstrata_kernel_dependencies_DependentId>>>,
+        > ToNm<nmkp_app::Tstd_Tuple4_957159a2> for (R0, R1, R2, R3)
+    {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple4_957159a2 {
+            nmkp_app::Tstd_Tuple4_957159a2 {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+                f_2: self.2.to_nm(),
+                f_3: self.3.to_nm(),
+            }
+        }
+    }
+    impl<
+            R0: OfNm<nmkp_app::Tstrata_kernel_dependencies_DependentId>,
+            R1: OfNm<Arc<Vec<nmkp_app::Tstd_Tuple2_8f02d251>>>,
+            R2: OfNm<Arc<Vec<nmkp_app::Tstrata_types_ObjectTypeId>>>,
+            R3: OfNm<Arc<Vec<nmkp_app::Tstrata_kernel_dependencies_DependentId>>>,
+        > OfNm<nmkp_app::Tstd_Tuple4_957159a2> for (R0, R1, R2, R3)
+    {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple4_957159a2) -> Self {
             (
                 R0::of_nm(&n.f_0),
                 R1::of_nm(&n.f_1),

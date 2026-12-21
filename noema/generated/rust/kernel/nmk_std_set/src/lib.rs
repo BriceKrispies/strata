@@ -3,7 +3,15 @@
 use std::sync::Arc;
 use nmk_rt::*;
 
+pub fn k_std_set_has_8170ac45_u_l_1(mut a0: Big) -> Big {
+return a0;
+}
+
 pub fn k_std_set_has_d3ea80de_u_l_1(mut a0: Arc<String>) -> Arc<String> {
+return a0;
+}
+
+pub fn k_std_set_insert_28153eaf_u_l_0(mut a0: Big) -> Big {
 return a0;
 }
 
