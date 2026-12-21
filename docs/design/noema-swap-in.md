@@ -56,8 +56,9 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
    - The emitted crates are committed under `noema/generated/rust/kernel/`. They build like every
      dependency, under `[profile.dev.package."*"]` (opt-level 2, the profile's debug information);
      until Noema #29 a generated profile block built them at opt-level 0 without debug information (see
-     the findings and *Adopting Noema #29*). The block now holds only the crates of `UNOPTIMISED` in
-     `swap.py` (a STOPGAP: one substrate crate LLVM takes ten minutes to optimise).
+     the findings and *Adopting Noema #29*). From #29 to #31 the block held one substrate crate
+     (STOPGAP `UNOPTIMISED`); since *Adopting Noema #31* there is no block and no emitted crate has a
+     profile of its own (`test_swap.py` refuses one).
 4. **Planted defects (built, owner decision 2026-12-20: plant them in Noema).** The kernel's
    `planted-bugs` feature plants defects its tests must catch. A planted defect lives in two places:
    in the Rust (`summary::keyed_time` under `cfg(feature = "planted-bugs")`, for the functions that
@@ -887,3 +888,115 @@ tests).
 4. Unchanged from #29: `std.char.is_emoji`/`is_emoji_presentation` search with `int` indices and
    `std.str.nfc` dominate `World::step`'s hold.
 
+
+## Adopting Noema #31 (WG-7259, WG-7260)
+
+Noema master `9c6fa897` brings PR #31: std's Unicode, emoji and `std.map` searches run on machine
+integers, read-only text arguments are borrowed, a curried definition is emitted once (no `_u`/`_l_N`
+twin), and `std.json` reads an object's members in a loop. `noema/core/noema-rev` pins it and all six
+crates are re-swapped; `swap.py <crate> --check` and `check.py <crate>` pass for each. The bridge and
+the rewritten Rust did not change; the emitted Rust shrank (284 files, 72,176 lines in, 140,616 out).
+
+### `UNOPTIMISED` removed: the UUID parse named once
+
+`nms_strata_substrate_subscribe` built at opt-level 0 (STOPGAP `UNOPTIMISED`, *Adopting Noema #29*).
+#31 halved it (576 KB to 316 KB: no twin bodies) and it then took 104 s at opt-level 2 (595-622 s
+before). What was left was the translation's own: `Selector::from_request` reads a segment id as
+`serde_json::from_value::<SegmentId>`, which is `uuid::Uuid::parse_str` (four forms: 32 hex digits,
+hyphenated, braced, `urn:uuid:` in any case) then `Uuid`'s `Display`. The translation wrote that out
+inline, in one expression: per form the hex check, then `lower_ascii` of the joined digits once per
+group (five times), the braced and URN forms re-slicing `strSlice(N, 1, 36)` or `strSlice(N, 9, 36)`
+about thirty times. The arms `o8`, `o13` and `o18` were 33-60 KB of straight-line code with a bounds
+check per slice.
+
+`noema/core/substrate/subscribe.nl` now names each part once: `uuid_text` (the four forms of an ASCII
+text), `uuid_hyphenated`, `uuid_simple` (lowers the digits once) and `uuid_hex`, each noted "no Rust
+counterpart", as `fold_find` is. Checked:
+
+- `check.py substrate` passes;
+- `agree.py` agrees on the 16 recorded calls and on 32 more, of every form and of near misses (wrong
+  braces, a misplaced hyphen, a non-hex digit, a non-ASCII text of the right length, the URN prefix in
+  mixed case), recorded from the uuid crate (1.29.3, Strata's lock) by a scratch program; the old
+  translation agrees on all 48 too, so the change keeps its meaning;
+- new test `subscribe::tests::a_segment_id_is_read_in_every_form_the_uuid_crate_reads` asks the uuid
+  crate itself for 23 texts, since the recorded calls held only the hyphenated form and one refusal.
+
+With the parse named, the substrate's namespaces weigh under Noema's crate bound (1 MB) together, so
+Noema's partition (`codegen/Codegen/Partition.lean`, step 2) groups them into `nms_strata_substrate_1`
+(1.09 MB) and `_2` (187 KB) instead of one crate per module. At opt-level 2 they build in 18 s and
+5 s. `UNOPTIMISED`, the generated profile block in the root `Cargo.toml` and the code that wrote it are
+removed; `test_swap.py` refuses any profile of an emitted crate's own, and a seeded manifest with the
+old lines shows the check is not vacuous.
+
+**What would catch the class next time.** Nothing at design time yet. Repeated subterms are common in
+the translations (a scan of every definition finds larger duplicated weight in
+`DependencyGraph.of`, `project_record` and `footprint`, which LLVM handles quickly), so a duplication
+lint would not single this one out; the cost came from duplicated text slicing with its bounds checks
+in one straight-line body. The guard that exists is the build itself: no emitted crate may be exempted
+from optimisation, so a crate LLVM chokes on shows up as a slow build, not as a quiet profile entry.
+A compile-time budget per emitted crate would make it a check (not built).
+
+### Holds retried
+
+Criterion as before (`speed.py kernel`), against a record taken with Noema #31 and the three holds
+(`kernel_it` 15.3 s). All three lifted together fail (`kernel_it` 55.6-63.5 s); narrowed:
+
+| Entry | Swapped, the worst test (held) | Verdict |
+| --- | --- | --- |
+| `composite::fold_char` | `composite::the_fold_is_the_simple_case_fold_of_unicode_16` 0.48-0.69 s (0.34 s); 2.2-2.5 s with #30 | **lifted** |
+| `world::World::read` | `query_plan::every_plan_returns_the_rows_of_a_scan_in_the_same_order_across_pages` 10.0-13.9 s (3.4 s; bound 11.2 s), over the bound in 2 of 5 runs; `query_plan::a_field_the_reader_may_not_read_..` 18.6-19.1 s (7.0 s), within | kept |
+| `world::World::step` | `record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses` 32.9-37.4 s (4.0 s), 8-9 times (14 with #30); `computed::a_write_that_would_recompute_..` 1.96-2.84 s (0.08 s) | kept |
+
+Kernel 221 of 574 swapped (was 220). `fold_char` lifted on #31's borrowed text: its table text is no
+longer cloned and dropped at each probe. `World::step` nearly halved with the machine-integer emoji
+searches but stays far over; what is left is `std.str.nfc` and the per-character table searches, and
+the whole `World` converted at each step. `World::read` is unchanged in kind: `std.array.sort`'s merge,
+which #31 did not touch. Both reasons in `held.json` carry the numbers; the #30 stack samples were not
+re-taken.
+
+### Measurements (Noema #31)
+
+Alone on the 4-core machine at load about 1 (debug build, emitted crates at opt-level 2, `-j 3`):
+
+| Binary, test or build | #30 | #31 |
+| --- | --- | --- |
+| `kernel_it` | 13.9 s (3 holds, 220 swapped) | 14.4-15.5 s (2 holds, 221 swapped); 15.3 s with 3 holds |
+| `projections_slow` `a_report_over_records_committed_through_the_store_completes_in_pages` | 20.2 s | 22.0 s (binary 22.0 s) |
+| verification lib `the_generator_places_schema_changes_the_kernel_reads` | 39.9-42.2 s | 48.9 s |
+| `verification_slow` | 79.4-83.7 s alone | 88 s alone; 166 s inside the full `cargo test` run below |
+| the substrate's emitted Rust at opt-level 2 | `nms_strata_substrate_subscribe` 595-622 s (kept at opt-level 0) | `nms_strata_substrate_1` 18.1 s, `_2` 4.6 s |
+| `cargo build -p strata-backend`, every crate cleaned (third-party included) | not measured | 651 s |
+
+- The backend build is not comparable with *Adopting Noema #29*'s 411 s and 886 s, which cleaned only
+  the local crates: `cargo clean -p` of the local packages rebuilt the third-party crates too (444 of
+  638 units, 780 s of their compile time), and touching sources did not force a rebuild. Its largest
+  units are emitted kernel and verification crates of 28-35 s each; no emitted crate is near the
+  minutes the stopgap was for.
+- `verification_slow` is within its 90 s cap alone by 2 s: its longest tests are Lean
+  (`the_lean_proofs_check_with_only_standard_axioms` 79.9 s, three model runs of 60-67 s), not the swap.
+  Inside a full run it is far over. This predates the work (*Adopting Noema #30*); `scripts/test-tiers.json`
+  still records 7.97 s for it.
+- The verification lib test and `projections_slow` are 10-20 % slower than #30's record; neither path
+  changed in this work (no hold there moved), and the machine's load varied across the session, so the
+  difference is not attributed.
+
+### Gates
+
+`swap.py <crate> --check` and `check.py <crate>` pass for all six; `cargo test` of the six crates and
+the backend (`--features strata-backend/development`, verification with `lake`, Lean 4.36.0) passes
+(528 s); `cargo clippy --no-deps --all-targets -D warnings` on the six and the gate's
+`cargo fmt --check` on the hand-written crates pass; `speed.py kernel` and `speed.py substrate` pass
+(records re-taken with the committed swap); `npm run test:scripts` passes (150 tests).
+
+### Noema findings (not changed here)
+
+1. Unchanged from #30: `std.array.sort`/`merge` keeps `World::read` held; `std.str.nfc` and the
+   per-character emoji table searches keep `World::step` held.
+2. Unchanged from #30: a `case` whose arm returns its scrutinee whole clones it (`Reader.keyed`).
+3. The partition's grouping depends on the weight of a whole namespace subtree, so a smaller
+   translation of one module can regroup its neighbours (here seven substrate crates became two).
+   Not a defect, but the emitted crate names are not stable across translation changes; anything that
+   names an emitted crate (as `UNOPTIMISED` did) breaks on unrelated edits.
+4. The emitter does not share repeated pure subterms of one body (no common-subexpression step), so a
+   translation that repeats a text operation pays for it in code size and LLVM time; Strata names
+   such parts by hand.

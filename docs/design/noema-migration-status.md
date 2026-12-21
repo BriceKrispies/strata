@@ -259,3 +259,30 @@ Found since:
   are shared and appends copy (47 such arms remain in the kernel translation, none measured slow);
   text arguments passed by value (an `Arc` clone per call); unchanged: `std.char.is_emoji` and
   `std.str.nfc`.
+
+## 2026-12-21: Noema #31 adopted; STOPGAP `UNOPTIMISED` removed
+
+- **Pin.** `noema/core/noema-rev` moves to Noema master `9c6fa897` (PR #31: std's Unicode, emoji and map
+  searches in machine integers, borrowed read-only text, one body per curried definition, `std.json`'s
+  object loop). All six crates are re-swapped; `swap.py <crate> --check` and `check.py <crate>` pass for
+  each. Swapped counts unchanged by the pin (kernel 220, substrate 48, protocol 3, storage-api 16,
+  projections 5, verification 13). Details: `docs/design/noema-swap-in.md`, "Adopting Noema #31".
+- **Stopgap removed.** `nms_strata_substrate_subscribe` no longer builds at opt-level 0. Its cost was
+  the translation's: `Selector::from_request`'s UUID parse was written out inline, `lower_ascii` and
+  `strSlice(N, 1, 36)` repeated about thirty times in one expression. It is now named once (`uuid_text`
+  and three helpers in `noema/core/substrate/subscribe.nl`), checked by `agree.py` on 48 calls (32 new,
+  of every form the uuid crate reads, recorded from it) and by a new substrate test that asks the uuid
+  crate. The substrate's emitted Rust now builds in 18 s + 5 s at opt-level 2 (the crate alone took
+  595-622 s with #30, 104 s with #31 before the change). `UNOPTIMISED` and the generated profile block
+  are removed; `test_swap.py` refuses any profile of an emitted crate's own. No design-time check would
+  catch the class yet (a duplication lint does not single it out): noted as open.
+- **Holds.** Kernel 221 of 574 swapped (was 220): `composite::fold_char` lifts (0.48-0.69 s against
+  0.34 s held; 2.2-2.5 s with #30). Kept with fresh numbers in `held.json`: `World::step` (8-9 times,
+  was 14) and `World::read` (`every_plan_..` 10.0-13.9 s against 3.4 s, over its 11.2 s bound in 2 of 5
+  runs).
+- **Times** (alone): `kernel_it` 14.4-15.5 s; `projections_slow` commit path 22.0 s; verification lib
+  test 48.9 s; `verification_slow` 88 s (cap 90 s; 166 s inside a full `cargo test`; mostly Lean); a
+  backend build with every crate cleaned 651 s (not comparable with the earlier local-only numbers).
+- **Noema findings:** unchanged `std.array.sort` and `std.str.nfc`/emoji searches behind the two holds;
+  the partition regroups neighbouring modules when one translation shrinks (seven substrate crates
+  became two), so emitted crate names are not stable; no common-subexpression sharing in emitted bodies.
