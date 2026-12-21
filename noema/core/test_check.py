@@ -26,8 +26,6 @@ class Diagnostics(unittest.TestCase):
         self.assertFalse(any("[hole:" in line for line in d))
 
 
-
-
 class QuotedVariables(unittest.TestCase):
     def test_a_variable_written_as_text_is_refused(self):
         text = '$reverse(Self, Step) := prim(strAppend, [lit(str("step ")), lit(str("Step"))]).\n'
@@ -60,9 +58,6 @@ class Dependencies(unittest.TestCase):
 
     def test_the_kernel_has_no_dependency(self):
         self.assertEqual(check.dependency_files("kernel"), [])
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class NoemaRevision(unittest.TestCase):
@@ -129,3 +124,7 @@ class SortsByInsertion(unittest.TestCase):
     def test_a_set_of_a_type_with_its_order_passes(self):
         text = "$ids(Xs) := app(app(ref(std.set.of_array, [str]), cmp(str)), Xs).\n"
         self.assertEqual(check.sorts_by_insertion("rules.nl", text), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

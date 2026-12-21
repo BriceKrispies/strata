@@ -39,10 +39,6 @@ class StringLiterals(unittest.TestCase):
         self.assertEqual(agree.nl_str("a\x01\r\x7f\"\\\n\t"), '"a\\x01\\r\\x7f\\"\\\\\\n\\t"')
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class JsonDebug(unittest.TestCase):
     """serde_json::Value's Debug: `Array [..]` and `Object {"k": v}`, nested in each other and in a struct."""
 
@@ -77,3 +73,7 @@ class MissingEquality(unittest.TestCase):
             types = agree.Types([f])
             res = agree.parse_ty("adt(strata.types.Result, [adt(strata.x.m.Outer, []), str])")
             self.assertEqual(agree.missing_eq(res, types, []), ["strata.x.m.Outer", "strata.x.m.Inner"])
+
+
+if __name__ == "__main__":
+    unittest.main()
