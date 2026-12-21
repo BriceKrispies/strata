@@ -4,9 +4,9 @@ use std::sync::Arc;
 use nmkp_rt::*;
 
 pub fn k_std_int_abs_033b994f(mut a0: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut r_2: Big = Big::default();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_2: Big;
 t_0 = Big::S(0i64);
 t_1 = __nm_blt(a0.clone(), t_0);
 if (t_1) != 0 {
@@ -18,14 +18,14 @@ return r_2;
 }
 
 pub fn k_std_int_clamp_4947f762_u(mut a0: Big, mut a1: Big, mut a2: Big) -> Big {
-let mut t_0: u8 = 0u8;
-let mut t_1: u8 = 0u8;
-let mut r_2: Big = Big::default();
-let mut r_3: Big = Big::default();
+let mut t_0: u8;
+let mut r_3: Big;
 t_0 = __nm_blt(a0.clone(), a1.clone());
 if (t_0) != 0 {
 r_3 = a1;
 } else {
+let mut t_1: u8;
+let mut r_2: Big;
 t_1 = __nm_blt(a2.clone(), a0.clone());
 if (t_1) != 0 {
 r_2 = a2;
@@ -46,26 +46,13 @@ return __nm_bediv(a0, a1);
 }
 
 pub fn k_std_int_div_trunc_aa261f63_u(mut a0: Big, mut a1: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut r_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut r_8: Big = Big::default();
-let mut x_9: Big = Big::default();
-let mut t_10: Big = Big::default();
-let mut t_11: u8 = 0u8;
-let mut t_12: Big = Big::default();
-let mut t_13: u8 = 0u8;
-let mut t_14: u8 = 0u8;
-let mut r_15: Big = Big::default();
-let mut r_16: Big = Big::default();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_16: Big;
 t_0 = Big::S(0i64);
 t_1 = __nm_beq(a1.clone(), t_0);
 if (t_1) != 0 {
+let mut t_2: Big;
 t_2 = Big::S(1i64);
 if (__nm_beq(a1.clone(), Big::S(0i64))) != 0 {
 __nm_fail("std.int.div_trunc", &*{Arc::new(String::from("division by zero"))});
@@ -73,6 +60,19 @@ __nm_fail("std.int.div_trunc", &*{Arc::new(String::from("division by zero"))});
 }
 r_16 = __nm_bediv(t_2, a1);
 } else {
+let mut t_3: Big;
+let mut t_4: u8;
+let mut r_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_8: Big;
+let mut x_9: Big;
+let mut t_10: Big;
+let mut t_11: u8;
+let mut t_12: Big;
+let mut t_13: u8;
+let mut t_14: u8;
+let mut r_15: Big;
 t_3 = Big::S(0i64);
 t_4 = __nm_blt(a0.clone(), t_3);
 if (t_4) != 0 {
@@ -108,8 +108,8 @@ return r_16;
 }
 
 pub fn k_std_int_max_e3d80f03_u(mut a0: Big, mut a1: Big) -> Big {
-let mut t_0: u8 = 0u8;
-let mut r_1: Big = Big::default();
+let mut t_0: u8;
+let mut r_1: Big;
 t_0 = __nm_ble(a1.clone(), a0.clone());
 if (t_0) != 0 {
 r_1 = a0;
@@ -120,8 +120,8 @@ return r_1;
 }
 
 pub fn k_std_int_min_dc475d91_u(mut a0: Big, mut a1: Big) -> Big {
-let mut t_0: u8 = 0u8;
-let mut r_1: Big = Big::default();
+let mut t_0: u8;
+let mut r_1: Big;
 t_0 = __nm_ble(a0.clone(), a1.clone());
 if (t_0) != 0 {
 r_1 = a0;
@@ -132,16 +132,16 @@ return r_1;
 }
 
 pub fn k_std_int_pow2_817abaa9(mut a0: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut r_4: Big = Big::default();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_4: Big;
 t_0 = Big::S(0i64);
 t_1 = __nm_blt(a0.clone(), t_0);
 if (t_1) != 0 {
 r_4 = Big::S(0i64);
 } else {
+let mut t_2: Big;
+let mut t_3: Big;
 t_2 = Big::S(1i64);
 t_3 = Big::S(2i64);
 r_4 = k_std_int_pow_go_36eadf15_u(a0, t_2, t_3);
@@ -150,15 +150,15 @@ return r_4;
 }
 
 pub fn k_std_int_pow_4110ee14_u(mut a0: Big, mut a1: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut r_3: Big = Big::default();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_3: Big;
 t_0 = Big::S(0i64);
 t_1 = __nm_blt(a1.clone(), t_0);
 if (t_1) != 0 {
 r_3 = Big::S(0i64);
 } else {
+let mut t_2: Big;
 t_2 = Big::S(1i64);
 r_3 = k_std_int_pow_go_36eadf15_u(a1, t_2, a0);
 }
@@ -166,27 +166,27 @@ return r_3;
 }
 
 pub fn k_std_int_pow_go_36eadf15_u(mut a0: Big, mut a1: Big, mut a2: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: Big = Big::default();
-let mut t_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut r_8: Big = Big::default();
-let mut t_9: Big = Big::default();
-let mut r_10: Big = Big::default();
-let mut tcp_a0: Big = Big::default();
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.int.pow_go");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_10: Big;
 t_0 = Big::S(0i64);
 t_1 = __nm_ble(a0.clone(), t_0);
 if (t_1) != 0 {
 r_10 = a1;
 } else {
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: Big;
+let mut t_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_8: Big;
+let mut t_9: Big;
+let mut tcp_a0: Big;
+let mut tcp_a1: Big;
+let mut tcp_a2: Big;
 t_2 = Big::S(2i64);
 if (__nm_beq(t_2.clone(), Big::S(0i64))) != 0 {
 __nm_fail("std.int.pow_go", &*{Arc::new(String::from("division by zero"))});

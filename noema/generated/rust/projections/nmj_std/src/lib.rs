@@ -31,6 +31,17 @@ pub fn __nm_zero() -> Self { Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C0)
 }
 
 #[derive(Clone)]
+pub struct Tstd_Tuple2_d28609fd {
+pub f_0: Arc<Vec<u8>>,
+pub f_1: Big,
+}
+
+impl Tstd_Tuple2_d28609fd {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_d28609fd { f_0: Arc::new(Vec::new()), f_1: Big::default() } }
+}
+
+#[derive(Clone)]
 pub struct Tstd_Tuple2_df812b3d {
 pub f_0: Arc<String>,
 pub f_1: u8,
@@ -60,15 +71,15 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
 pub fn k_std_Tuple2_cmp_6654bcb9_kd19c7fd1() -> Tstd_Ordering { __nm_konst(7976230184490361513u64, "k_std_Tuple2_cmp_6654bcb9_kd19c7fd1", k_std_Tuple2_cmp_6654bcb9_kd19c7fd1__nm_init) }
 
 pub fn k_std_array_concat_83910b24_u(mut a0: Arc<Vec<u8>>, mut a1: Arc<Vec<u8>>) -> Arc<Vec<u8>> {
-let mut t_0: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: u64 = 0u64;
-let mut t_3: u64 = 0u64;
+let mut t_0: Arc<Vec<u8>>;
+let mut t_2: u64;
+let mut t_3: u64;
 t_0 = a0;
 t_2 = 0u64;
 t_3 = (a1.len() as u64);
 'l_L_4: loop {
 __nm_tick("std.array.concat");
+let mut t_1: u8;
 if ((((t_2) >= (t_3)) as u8)) != 0 {
 break 'l_L_4;
 } else {
@@ -81,24 +92,21 @@ return t_0;
 }
 
 pub fn k_std_array_range_b5e8a0dd_u(mut a0: Big, mut a1: Big) -> Arc<Vec<Big>> {
-let mut x_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: u8 = 0u8;
-let mut t_3: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_4: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_5: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_6: u8 = 0u8;
-let mut t_7: u64 = 0u64;
-let mut t_8: u64 = 0u64;
-let mut t_10: Big = Big::default();
-let mut t_11: Big = Big::default();
-let mut r_12: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut x_0: Big;
+let mut t_1: Big;
+let mut t_2: u8;
+let mut r_12: Arc<Vec<Big>>;
 x_0 = __nm_bsub(a1, a0.clone());
 t_1 = Big::S(0i64);
 t_2 = __nm_ble(x_0.clone(), t_1);
 if (t_2) != 0 {
 r_12 = k_std_array_range_b5e8a0dd_u_k4a77f26e();
 } else {
+let mut t_3: Arc<Vec<u8>>;
+let mut t_4: Arc<Vec<Big>>;
+let mut t_5: Arc<Vec<Big>>;
+let mut t_7: u64;
+let mut t_8: u64;
 if (__nm_blt(x_0.clone(), Big::S(0i64))) != 0 {
 __nm_fail("std.array.range", &*{Arc::new(String::from("array: negative length"))});
 } else {
@@ -114,6 +122,9 @@ t_7 = 0u64;
 t_8 = (t_3.len() as u64);
 'l_L_9: loop {
 __nm_tick("std.array.range");
+let mut t_6: u8;
+let mut t_10: Big;
+let mut t_11: Big;
 if ((((t_7) >= (t_8)) as u8)) != 0 {
 break 'l_L_9;
 } else {
@@ -136,19 +147,19 @@ return Arc::new(Vec::<Big>::new());
 pub fn k_std_array_range_b5e8a0dd_u_k4a77f26e() -> Arc<Vec<Big>> { __nm_konst(17327428293228462651u64, "k_std_array_range_b5e8a0dd_u_k4a77f26e", k_std_array_range_b5e8a0dd_u_k4a77f26e__nm_init) }
 
 pub fn k_std_array_tabulate_29d1614a_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> Big>) -> Arc<Vec<Big>> {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_4: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_5: u64 = 0u64;
-let mut t_6: u64 = 0u64;
-let mut r_8: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_8: Arc<Vec<Big>>;
 t_0 = Big::S(0i64);
 t_1 = __nm_blt(a0.clone(), t_0);
 if (t_1) != 0 {
 r_8 = k_std_array_tabulate_29d1614a_u_kd7f070d8();
 } else {
+let mut t_2: Big;
+let mut t_3: Arc<Vec<Big>>;
+let mut t_4: Arc<Vec<Big>>;
+let mut t_5: u64;
+let mut t_6: u64;
 t_2 = Big::S(0i64);
 t_3 = k_std_array_range_b5e8a0dd_u(t_2, a0);
 t_4 = Arc::new(Vec::<Big>::new());
@@ -175,19 +186,19 @@ return Arc::new(Vec::<Big>::new());
 pub fn k_std_array_tabulate_29d1614a_u_kd7f070d8() -> Arc<Vec<Big>> { __nm_konst(5290367757805861135u64, "k_std_array_tabulate_29d1614a_u_kd7f070d8", k_std_array_tabulate_29d1614a_u_kd7f070d8__nm_init) }
 
 pub fn k_std_array_tabulate_bd59c5d5_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> u8>) -> Arc<Vec<u8>> {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_4: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_5: u64 = 0u64;
-let mut t_6: u64 = 0u64;
-let mut r_8: Arc<Vec<u8>> = Arc::new(Vec::new());
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_8: Arc<Vec<u8>>;
 t_0 = Big::S(0i64);
 t_1 = __nm_blt(a0.clone(), t_0);
 if (t_1) != 0 {
 r_8 = k_std_array_tabulate_bd59c5d5_u_kc07c7b96();
 } else {
+let mut t_2: Big;
+let mut t_3: Arc<Vec<Big>>;
+let mut t_4: Arc<Vec<u8>>;
+let mut t_5: u64;
+let mut t_6: u64;
 t_2 = Big::S(0i64);
 t_3 = k_std_array_range_b5e8a0dd_u(t_2, a0);
 t_4 = Arc::new(Vec::<u8>::new());
@@ -214,19 +225,19 @@ return Arc::new(Vec::<u8>::new());
 pub fn k_std_array_tabulate_bd59c5d5_u_kc07c7b96() -> Arc<Vec<u8>> { __nm_konst(15956653816210833617u64, "k_std_array_tabulate_bd59c5d5_u_kc07c7b96", k_std_array_tabulate_bd59c5d5_u_kc07c7b96__nm_init) }
 
 pub fn k_std_array_tabulate_c22c5a41_u(mut a0: Big, mut a1: Arc<dyn Fn(Big) -> u32>) -> Arc<Vec<u32>> {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_4: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_5: u64 = 0u64;
-let mut t_6: u64 = 0u64;
-let mut r_8: Arc<Vec<u32>> = Arc::new(Vec::new());
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_8: Arc<Vec<u32>>;
 t_0 = Big::S(0i64);
 t_1 = __nm_blt(a0.clone(), t_0);
 if (t_1) != 0 {
 r_8 = k_std_array_tabulate_c22c5a41_u_k83dbedd1();
 } else {
+let mut t_2: Big;
+let mut t_3: Arc<Vec<Big>>;
+let mut t_4: Arc<Vec<u32>>;
+let mut t_5: u64;
+let mut t_6: u64;
 t_2 = Big::S(0i64);
 t_3 = k_std_array_range_b5e8a0dd_u(t_2, a0);
 t_4 = Arc::new(Vec::<u32>::new());
@@ -279,14 +290,14 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
 pub fn k_std_cmp_str_ffdd67d4_kc69e3180() -> Tstd_Ordering { __nm_konst(17325312099311772382u64, "k_std_cmp_str_ffdd67d4_kc69e3180", k_std_cmp_str_ffdd67d4_kc69e3180__nm_init) }
 
 pub fn k_std_cmp_str_ffdd67d4_l_0(mut cp_1: Arc<String>, mut a0: Arc<String>) -> Tstd_Ordering {
-let mut t_2: u8 = 0u8;
-let mut t_3: u8 = 0u8;
-let mut r_4: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_5: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_2: u8;
+let mut r_5: Tstd_Ordering;
 t_2 = __nm_slt(&*{cp_1.clone()}, &*{a0.clone()});
 if (t_2) != 0 {
 r_5 = k_std_cmp_str_ffdd67d4_k35cfdf92();
 } else {
+let mut t_3: u8;
+let mut r_4: Tstd_Ordering;
 t_3 = __nm_slt(&*{a0}, &*{cp_1});
 if (t_3) != 0 {
 r_4 = k_std_cmp_str_ffdd67d4_kc69e3180();
@@ -299,14 +310,14 @@ return r_5;
 }
 
 pub fn k_std_cmp_str_ffdd67d4_u(mut a0: Arc<String>, mut a1: Arc<String>) -> Tstd_Ordering {
-let mut t_0: u8 = 0u8;
-let mut t_1: u8 = 0u8;
-let mut r_2: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_3: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_0: u8;
+let mut r_3: Tstd_Ordering;
 t_0 = __nm_slt(&*{a0.clone()}, &*{a1.clone()});
 if (t_0) != 0 {
 r_3 = k_std_cmp_str_ffdd67d4_u_kfe65b106();
 } else {
+let mut t_1: u8;
+let mut r_2: Tstd_Ordering;
 t_1 = __nm_slt(&*{a1}, &*{a0});
 if (t_1) != 0 {
 r_2 = k_std_cmp_str_ffdd67d4_u_k9378074e();
@@ -359,14 +370,14 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
 pub fn k_std_cmp_u64_e16f91d7_kc036f9b2() -> Tstd_Ordering { __nm_konst(2620992712593180970u64, "k_std_cmp_u64_e16f91d7_kc036f9b2", k_std_cmp_u64_e16f91d7_kc036f9b2__nm_init) }
 
 pub fn k_std_cmp_u64_e16f91d7_l_0(mut cp_1: u64, mut a0: u64) -> Tstd_Ordering {
-let mut t_2: u8 = 0u8;
-let mut t_3: u8 = 0u8;
-let mut r_4: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_5: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_2: u8;
+let mut r_5: Tstd_Ordering;
 t_2 = (((cp_1) < (a0)) as u8);
 if (t_2) != 0 {
 r_5 = k_std_cmp_u64_e16f91d7_k7d629856();
 } else {
+let mut t_3: u8;
+let mut r_4: Tstd_Ordering;
 t_3 = (((a0) < (cp_1)) as u8);
 if (t_3) != 0 {
 r_4 = k_std_cmp_u64_e16f91d7_kc036f9b2();
@@ -379,20 +390,19 @@ return r_5;
 }
 
 pub fn k_std_crypto_sha256_49443120(mut a0: Arc<Vec<u8>>) -> Arc<Vec<u8>> {
-let mut x_0: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_1: Big = Big::default();
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: Big = Big::default();
-let mut t_5: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_6: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_7: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_8: Big = Big::default();
-let mut t_9: u64 = 0u64;
-let mut t_10: u64 = 0u64;
-let mut x_12: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_13: Big = Big::default();
-let mut t_28: Arc<dyn Fn(Big) -> u8> = (Arc::new(|_p0: Big| -> u8 { __nm_trap() }) as Arc<dyn Fn(Big) -> u8>);
+let mut x_0: Arc<Vec<u8>>;
+let mut t_1: Big;
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: Big;
+let mut t_5: Arc<Vec<Big>>;
+let mut t_6: Arc<Vec<u32>>;
+let mut t_7: Arc<Vec<u32>>;
+let mut t_9: u64;
+let mut t_10: u64;
+let mut x_12: Arc<Vec<u32>>;
+let mut t_13: Big;
+let mut t_28: Arc<dyn Fn(Big) -> u8>;
 x_0 = k_std_crypto_sha256_pad_abed9ce4(a0);
 t_1 = Big::S(0i64);
 t_2 = __nm_bofu((((x_0.len() as u64)) as u128));
@@ -409,6 +419,7 @@ t_9 = 0u64;
 t_10 = (t_5.len() as u64);
 'l_L_11: loop {
 __nm_tick("std.crypto.sha256");
+let mut t_8: Big;
 if ((((t_9) >= (t_10)) as u8)) != 0 {
 break 'l_L_11;
 } else {
@@ -424,14 +435,14 @@ return k_std_array_tabulate_bd59c5d5_u(t_13, t_28);
 }
 
 fn k_std_crypto_sha256_49443120_k8e1f1e5e__nm_init() -> Arc<Vec<u32>> {
-let mut t_0: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_1: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_2: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_3: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_4: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_5: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_6: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_7: Arc<Vec<u32>> = Arc::new(Vec::new());
+let mut t_0: Arc<Vec<u32>>;
+let mut t_1: Arc<Vec<u32>>;
+let mut t_2: Arc<Vec<u32>>;
+let mut t_3: Arc<Vec<u32>>;
+let mut t_4: Arc<Vec<u32>>;
+let mut t_5: Arc<Vec<u32>>;
+let mut t_6: Arc<Vec<u32>>;
+let mut t_7: Arc<Vec<u32>>;
 t_0 = Arc::new(Vec::<u32>::new());
 t_1 = { let mut __t = t_0; let __v = 1779033703u32; __nm_push("std.crypto.sha256", &mut __t, __v); __t };
 t_2 = { let mut __t = t_1; let __v = 3144134277u32; __nm_push("std.crypto.sha256", &mut __t, __v); __t };
@@ -446,18 +457,18 @@ return { let mut __t = t_7; let __v = 1541459225u32; __nm_push("std.crypto.sha25
 pub fn k_std_crypto_sha256_49443120_k8e1f1e5e() -> Arc<Vec<u32>> { __nm_konst(8880392499415808336u64, "k_std_crypto_sha256_49443120_k8e1f1e5e", k_std_crypto_sha256_49443120_k8e1f1e5e__nm_init) }
 
 pub fn k_std_crypto_sha256_49443120_l_14(mut cp_15: Arc<Vec<u32>>, mut a0: Big) -> u8 {
-let mut t_16: Big = Big::default();
-let mut t_17: Big = Big::default();
-let mut t_18: Big = Big::default();
-let mut t_19: u32 = 0u32;
-let mut t_20: Big = Big::default();
-let mut t_21: Big = Big::default();
-let mut t_22: Big = Big::default();
-let mut t_23: Big = Big::default();
-let mut t_24: Big = Big::default();
-let mut t_25: Big = Big::default();
-let mut t_26: u32 = 0u32;
-let mut t_27: u32 = 0u32;
+let mut t_16: Big;
+let mut t_17: Big;
+let mut t_18: Big;
+let mut t_19: u32;
+let mut t_20: Big;
+let mut t_21: Big;
+let mut t_22: Big;
+let mut t_23: Big;
+let mut t_24: Big;
+let mut t_25: Big;
+let mut t_26: u32;
+let mut t_27: u32;
 t_16 = Big::S(4i64);
 if (__nm_beq(t_16.clone(), Big::S(0i64))) != 0 {
 __nm_fail("std.crypto.sha256", &*{Arc::new(String::from("division by zero"))});
@@ -494,110 +505,17 @@ return ((t_27) as u8);
 }
 
 pub fn k_std_crypto_sha256_block_9116e492_u(mut a0: Arc<Vec<u32>>, mut a1: Arc<Vec<u8>>, mut a2: Big) -> Arc<Vec<u32>> {
-let mut x_0: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut x_1: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_5: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_6: Big = Big::default();
-let mut t_7: u64 = 0u64;
-let mut t_8: u64 = 0u64;
-let mut t_10: Big = Big::default();
-let mut t_11: Big = Big::default();
-let mut x_12: u32 = 0u32;
-let mut t_13: Big = Big::default();
-let mut t_14: Big = Big::default();
-let mut x_15: u32 = 0u32;
-let mut t_16: Big = Big::default();
-let mut t_17: Big = Big::default();
-let mut t_18: u32 = 0u32;
-let mut t_19: u32 = 0u32;
-let mut t_20: u32 = 0u32;
-let mut t_21: u32 = 0u32;
-let mut t_22: u32 = 0u32;
-let mut t_23: u32 = 0u32;
-let mut t_24: u32 = 0u32;
-let mut t_25: u32 = 0u32;
-let mut t_26: u32 = 0u32;
-let mut t_27: u32 = 0u32;
-let mut t_28: u32 = 0u32;
-let mut t_29: u32 = 0u32;
-let mut t_30: u32 = 0u32;
-let mut t_31: Big = Big::default();
-let mut t_32: Big = Big::default();
-let mut t_33: u32 = 0u32;
-let mut t_34: u32 = 0u32;
-let mut t_35: u32 = 0u32;
-let mut t_36: Big = Big::default();
-let mut t_37: Big = Big::default();
-let mut t_38: u32 = 0u32;
-let mut t_39: u32 = 0u32;
-let mut t_40: u32 = 0u32;
-let mut t_41: Big = Big::default();
-let mut t_42: u32 = 0u32;
-let mut t_43: u32 = 0u32;
-let mut t_44: u32 = 0u32;
-let mut t_45: Big = Big::default();
-let mut t_46: u32 = 0u32;
-let mut x_47: u32 = 0u32;
-let mut t_48: u32 = 0u32;
-let mut t_49: u32 = 0u32;
-let mut t_50: u32 = 0u32;
-let mut t_51: u32 = 0u32;
-let mut t_52: u32 = 0u32;
-let mut t_53: u32 = 0u32;
-let mut t_54: u32 = 0u32;
-let mut t_55: u32 = 0u32;
-let mut t_56: u32 = 0u32;
-let mut t_57: u32 = 0u32;
-let mut t_58: u32 = 0u32;
-let mut t_59: Big = Big::default();
-let mut t_60: Big = Big::default();
-let mut t_61: u32 = 0u32;
-let mut t_62: u32 = 0u32;
-let mut t_63: Big = Big::default();
-let mut t_64: Big = Big::default();
-let mut t_65: u32 = 0u32;
-let mut t_66: u32 = 0u32;
-let mut t_67: u32 = 0u32;
-let mut t_68: Big = Big::default();
-let mut t_69: Big = Big::default();
-let mut t_70: u32 = 0u32;
-let mut t_71: Big = Big::default();
-let mut t_72: Big = Big::default();
-let mut t_73: u32 = 0u32;
-let mut t_74: u32 = 0u32;
-let mut t_75: u32 = 0u32;
-let mut x_76: u32 = 0u32;
-let mut t_77: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_78: u32 = 0u32;
-let mut t_79: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_80: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_81: Big = Big::default();
-let mut t_82: Big = Big::default();
-let mut t_83: u32 = 0u32;
-let mut t_84: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_85: Big = Big::default();
-let mut t_86: Big = Big::default();
-let mut t_87: u32 = 0u32;
-let mut t_88: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_89: Big = Big::default();
-let mut t_90: Big = Big::default();
-let mut t_91: u32 = 0u32;
-let mut t_92: u32 = 0u32;
-let mut t_93: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_94: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_95: Big = Big::default();
-let mut t_96: Big = Big::default();
-let mut t_97: u32 = 0u32;
-let mut t_98: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_99: Big = Big::default();
-let mut t_100: Big = Big::default();
-let mut t_101: u32 = 0u32;
-let mut x_102: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_103: Big = Big::default();
-let mut t_111: Arc<dyn Fn(Big) -> u32> = (Arc::new(|_p0: Big| -> u32 { __nm_trap() }) as Arc<dyn Fn(Big) -> u32>);
+let mut x_0: Arc<Vec<u32>>;
+let mut x_1: Arc<Vec<u32>>;
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: Arc<Vec<Big>>;
+let mut t_5: Arc<Vec<u32>>;
+let mut t_7: u64;
+let mut t_8: u64;
+let mut x_102: Arc<Vec<u32>>;
+let mut t_103: Big;
+let mut t_111: Arc<dyn Fn(Big) -> u32>;
 x_0 = k_std_crypto_sha256_schedule_c731fb30_u(a1, a2);
 x_1 = k_std_crypto_sha256_k_c7c1ed65();
 t_2 = Big::S(0i64);
@@ -608,6 +526,99 @@ t_7 = 0u64;
 t_8 = (t_4.len() as u64);
 'l_L_9: loop {
 __nm_tick("std.crypto.sha256_block");
+let mut t_6: Big;
+let mut t_10: Big;
+let mut t_11: Big;
+let mut x_12: u32;
+let mut t_13: Big;
+let mut t_14: Big;
+let mut x_15: u32;
+let mut t_16: Big;
+let mut t_17: Big;
+let mut t_18: u32;
+let mut t_19: u32;
+let mut t_20: u32;
+let mut t_21: u32;
+let mut t_22: u32;
+let mut t_23: u32;
+let mut t_24: u32;
+let mut t_25: u32;
+let mut t_26: u32;
+let mut t_27: u32;
+let mut t_28: u32;
+let mut t_29: u32;
+let mut t_30: u32;
+let mut t_31: Big;
+let mut t_32: Big;
+let mut t_33: u32;
+let mut t_34: u32;
+let mut t_35: u32;
+let mut t_36: Big;
+let mut t_37: Big;
+let mut t_38: u32;
+let mut t_39: u32;
+let mut t_40: u32;
+let mut t_41: Big;
+let mut t_42: u32;
+let mut t_43: u32;
+let mut t_44: u32;
+let mut t_45: Big;
+let mut t_46: u32;
+let mut x_47: u32;
+let mut t_48: u32;
+let mut t_49: u32;
+let mut t_50: u32;
+let mut t_51: u32;
+let mut t_52: u32;
+let mut t_53: u32;
+let mut t_54: u32;
+let mut t_55: u32;
+let mut t_56: u32;
+let mut t_57: u32;
+let mut t_58: u32;
+let mut t_59: Big;
+let mut t_60: Big;
+let mut t_61: u32;
+let mut t_62: u32;
+let mut t_63: Big;
+let mut t_64: Big;
+let mut t_65: u32;
+let mut t_66: u32;
+let mut t_67: u32;
+let mut t_68: Big;
+let mut t_69: Big;
+let mut t_70: u32;
+let mut t_71: Big;
+let mut t_72: Big;
+let mut t_73: u32;
+let mut t_74: u32;
+let mut t_75: u32;
+let mut x_76: u32;
+let mut t_77: Arc<Vec<u32>>;
+let mut t_78: u32;
+let mut t_79: Arc<Vec<u32>>;
+let mut t_80: Arc<Vec<u32>>;
+let mut t_81: Big;
+let mut t_82: Big;
+let mut t_83: u32;
+let mut t_84: Arc<Vec<u32>>;
+let mut t_85: Big;
+let mut t_86: Big;
+let mut t_87: u32;
+let mut t_88: Arc<Vec<u32>>;
+let mut t_89: Big;
+let mut t_90: Big;
+let mut t_91: u32;
+let mut t_92: u32;
+let mut t_93: Arc<Vec<u32>>;
+let mut t_94: Arc<Vec<u32>>;
+let mut t_95: Big;
+let mut t_96: Big;
+let mut t_97: u32;
+let mut t_98: Arc<Vec<u32>>;
+let mut t_99: Big;
+let mut t_100: Big;
+let mut t_101: u32;
 if ((((t_7) >= (t_8)) as u8)) != 0 {
 break 'l_L_9;
 } else {
@@ -833,10 +844,10 @@ return Arc::new(Vec::<u32>::new());
 pub fn k_std_crypto_sha256_block_9116e492_u_kd64a4f10() -> Arc<Vec<u32>> { __nm_konst(9494245687803446307u64, "k_std_crypto_sha256_block_9116e492_u_kd64a4f10", k_std_crypto_sha256_block_9116e492_u_kd64a4f10__nm_init) }
 
 pub fn k_std_crypto_sha256_block_9116e492_u_l_104(mut cp_105: Arc<Vec<u32>>, mut cp_108: Arc<Vec<u32>>, mut a0: Big) -> u32 {
-let mut t_106: Big = Big::default();
-let mut t_107: u32 = 0u32;
-let mut t_109: Big = Big::default();
-let mut t_110: u32 = 0u32;
+let mut t_106: Big;
+let mut t_107: u32;
+let mut t_109: Big;
+let mut t_110: u32;
 t_106 = __nm_bofu((((cp_105.len() as u64)) as u128));
 if (((__nm_blt(a0.clone(), Big::S(0i64))) | (__nm_ble(t_106, a0.clone())))) != 0 {
 __nm_fail("std.crypto.sha256_block", &*{Arc::new(String::from("array: out of bounds"))});
@@ -853,10 +864,10 @@ return (t_107).wrapping_add(t_110);
 }
 
 pub fn k_std_crypto_sha256_hex_cef905c1(mut a0: Arc<Vec<u8>>) -> Arc<String> {
-let mut x_0: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_1: Big = Big::default();
-let mut t_22: Arc<dyn Fn(Big) -> Big> = (Arc::new(|_p0: Big| -> Big { __nm_trap() }) as Arc<dyn Fn(Big) -> Big>);
-let mut t_23: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut x_0: Arc<Vec<u8>>;
+let mut t_1: Big;
+let mut t_22: Arc<dyn Fn(Big) -> Big>;
+let mut t_23: Arc<Vec<Big>>;
 x_0 = k_std_crypto_sha256_49443120(a0);
 t_1 = Big::S(64i64);
 t_22 = { let __c0 = x_0; (Arc::new(move |_a0: Big| -> Big { k_std_crypto_sha256_hex_cef905c1_l_2(__c0.clone(), _a0) }) as Arc<dyn Fn(Big) -> Big>) };
@@ -865,24 +876,20 @@ return k_std_unicode_encode_7dd1ca56(t_23);
 }
 
 pub fn k_std_crypto_sha256_hex_cef905c1_l_2(mut cp_3: Arc<Vec<u8>>, mut a0: Big) -> Big {
-let mut t_4: Big = Big::default();
-let mut t_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut x_8: Big = Big::default();
-let mut t_9: Big = Big::default();
-let mut t_10: Big = Big::default();
-let mut t_11: Big = Big::default();
-let mut t_12: u8 = 0u8;
-let mut t_13: Big = Big::default();
-let mut t_14: Big = Big::default();
-let mut r_15: Big = Big::default();
-let mut x_16: Big = Big::default();
-let mut t_17: Big = Big::default();
-let mut t_18: u8 = 0u8;
-let mut t_19: Big = Big::default();
-let mut t_20: Big = Big::default();
-let mut r_21: Big = Big::default();
+let mut t_4: Big;
+let mut t_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut x_8: Big;
+let mut t_9: Big;
+let mut t_10: Big;
+let mut t_11: Big;
+let mut t_12: u8;
+let mut r_15: Big;
+let mut x_16: Big;
+let mut t_17: Big;
+let mut t_18: u8;
+let mut r_21: Big;
 t_4 = Big::S(2i64);
 if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
 __nm_fail("std.crypto.sha256_hex", &*{Arc::new(String::from("division by zero"))});
@@ -905,6 +912,7 @@ t_10 = __nm_bemod(a0, t_9);
 t_11 = Big::S(0i64);
 t_12 = __nm_beq(t_10, t_11);
 if (t_12) != 0 {
+let mut t_13: Big;
 t_13 = Big::S(16i64);
 if (__nm_beq(t_13.clone(), Big::S(0i64))) != 0 {
 __nm_fail("std.crypto.sha256_hex", &*{Arc::new(String::from("division by zero"))});
@@ -912,6 +920,7 @@ __nm_fail("std.crypto.sha256_hex", &*{Arc::new(String::from("division by zero"))
 }
 r_15 = __nm_bediv(x_8, t_13);
 } else {
+let mut t_14: Big;
 t_14 = Big::S(16i64);
 if (__nm_beq(t_14.clone(), Big::S(0i64))) != 0 {
 __nm_fail("std.crypto.sha256_hex", &*{Arc::new(String::from("division by zero"))});
@@ -923,9 +932,11 @@ x_16 = r_15;
 t_17 = Big::S(10i64);
 t_18 = __nm_blt(x_16.clone(), t_17);
 if (t_18) != 0 {
+let mut t_19: Big;
 t_19 = Big::S(48i64);
 r_21 = __nm_badd(x_16, t_19);
 } else {
+let mut t_20: Big;
 t_20 = Big::S(87i64);
 r_21 = __nm_badd(x_16, t_20);
 }
@@ -939,70 +950,70 @@ return k_std_crypto_sha256_k_c7c1ed65_ka511b44b();
 pub fn k_std_crypto_sha256_k_c7c1ed65() -> Arc<Vec<u32>> { __nm_konst(15293364147343305632u64, "k_std_crypto_sha256_k_c7c1ed65", k_std_crypto_sha256_k_c7c1ed65__nm_init) }
 
 fn k_std_crypto_sha256_k_c7c1ed65_ka511b44b__nm_init() -> Arc<Vec<u32>> {
-let mut t_0: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_1: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_2: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_3: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_4: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_5: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_6: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_7: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_8: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_9: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_10: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_11: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_12: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_13: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_14: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_15: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_16: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_17: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_18: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_19: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_20: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_21: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_22: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_23: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_24: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_25: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_26: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_27: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_28: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_29: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_30: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_31: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_32: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_33: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_34: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_35: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_36: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_37: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_38: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_39: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_40: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_41: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_42: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_43: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_44: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_45: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_46: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_47: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_48: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_49: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_50: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_51: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_52: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_53: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_54: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_55: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_56: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_57: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_58: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_59: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_60: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_61: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_62: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_63: Arc<Vec<u32>> = Arc::new(Vec::new());
+let mut t_0: Arc<Vec<u32>>;
+let mut t_1: Arc<Vec<u32>>;
+let mut t_2: Arc<Vec<u32>>;
+let mut t_3: Arc<Vec<u32>>;
+let mut t_4: Arc<Vec<u32>>;
+let mut t_5: Arc<Vec<u32>>;
+let mut t_6: Arc<Vec<u32>>;
+let mut t_7: Arc<Vec<u32>>;
+let mut t_8: Arc<Vec<u32>>;
+let mut t_9: Arc<Vec<u32>>;
+let mut t_10: Arc<Vec<u32>>;
+let mut t_11: Arc<Vec<u32>>;
+let mut t_12: Arc<Vec<u32>>;
+let mut t_13: Arc<Vec<u32>>;
+let mut t_14: Arc<Vec<u32>>;
+let mut t_15: Arc<Vec<u32>>;
+let mut t_16: Arc<Vec<u32>>;
+let mut t_17: Arc<Vec<u32>>;
+let mut t_18: Arc<Vec<u32>>;
+let mut t_19: Arc<Vec<u32>>;
+let mut t_20: Arc<Vec<u32>>;
+let mut t_21: Arc<Vec<u32>>;
+let mut t_22: Arc<Vec<u32>>;
+let mut t_23: Arc<Vec<u32>>;
+let mut t_24: Arc<Vec<u32>>;
+let mut t_25: Arc<Vec<u32>>;
+let mut t_26: Arc<Vec<u32>>;
+let mut t_27: Arc<Vec<u32>>;
+let mut t_28: Arc<Vec<u32>>;
+let mut t_29: Arc<Vec<u32>>;
+let mut t_30: Arc<Vec<u32>>;
+let mut t_31: Arc<Vec<u32>>;
+let mut t_32: Arc<Vec<u32>>;
+let mut t_33: Arc<Vec<u32>>;
+let mut t_34: Arc<Vec<u32>>;
+let mut t_35: Arc<Vec<u32>>;
+let mut t_36: Arc<Vec<u32>>;
+let mut t_37: Arc<Vec<u32>>;
+let mut t_38: Arc<Vec<u32>>;
+let mut t_39: Arc<Vec<u32>>;
+let mut t_40: Arc<Vec<u32>>;
+let mut t_41: Arc<Vec<u32>>;
+let mut t_42: Arc<Vec<u32>>;
+let mut t_43: Arc<Vec<u32>>;
+let mut t_44: Arc<Vec<u32>>;
+let mut t_45: Arc<Vec<u32>>;
+let mut t_46: Arc<Vec<u32>>;
+let mut t_47: Arc<Vec<u32>>;
+let mut t_48: Arc<Vec<u32>>;
+let mut t_49: Arc<Vec<u32>>;
+let mut t_50: Arc<Vec<u32>>;
+let mut t_51: Arc<Vec<u32>>;
+let mut t_52: Arc<Vec<u32>>;
+let mut t_53: Arc<Vec<u32>>;
+let mut t_54: Arc<Vec<u32>>;
+let mut t_55: Arc<Vec<u32>>;
+let mut t_56: Arc<Vec<u32>>;
+let mut t_57: Arc<Vec<u32>>;
+let mut t_58: Arc<Vec<u32>>;
+let mut t_59: Arc<Vec<u32>>;
+let mut t_60: Arc<Vec<u32>>;
+let mut t_61: Arc<Vec<u32>>;
+let mut t_62: Arc<Vec<u32>>;
+let mut t_63: Arc<Vec<u32>>;
 t_0 = Arc::new(Vec::<u32>::new());
 t_1 = { let mut __t = t_0; let __v = 1116352408u32; __nm_push("std.crypto.sha256_k", &mut __t, __v); __t };
 t_2 = { let mut __t = t_1; let __v = 1899447441u32; __nm_push("std.crypto.sha256_k", &mut __t, __v); __t };
@@ -1073,16 +1084,16 @@ return { let mut __t = t_63; let __v = 3329325298u32; __nm_push("std.crypto.sha2
 pub fn k_std_crypto_sha256_k_c7c1ed65_ka511b44b() -> Arc<Vec<u32>> { __nm_konst(16962108619203523794u64, "k_std_crypto_sha256_k_c7c1ed65_ka511b44b", k_std_crypto_sha256_k_c7c1ed65_ka511b44b__nm_init) }
 
 pub fn k_std_crypto_sha256_pad_abed9ce4(mut a0: Arc<Vec<u8>>) -> Arc<Vec<u8>> {
-let mut x_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: Big = Big::default();
-let mut t_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: Big = Big::default();
-let mut x_8: Big = Big::default();
-let mut t_32: Arc<dyn Fn(Big) -> u8> = (Arc::new(|_p0: Big| -> u8 { __nm_trap() }) as Arc<dyn Fn(Big) -> u8>);
+let mut x_0: Big;
+let mut t_1: Big;
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: Big;
+let mut t_5: Big;
+let mut t_6: Big;
+let mut t_7: Big;
+let mut x_8: Big;
+let mut t_32: Arc<dyn Fn(Big) -> u8>;
 x_0 = __nm_bofu((((a0.len() as u64)) as u128));
 t_1 = Big::S(8i64);
 t_2 = __nm_badd(x_0.clone(), t_1);
@@ -1101,27 +1112,11 @@ return k_std_array_tabulate_bd59c5d5_u(x_8, t_32);
 }
 
 pub fn k_std_crypto_sha256_pad_abed9ce4_l_9(mut cp_10: Big, mut cp_12: Arc<Vec<u8>>, mut cp_15: Big, mut a0: Big) -> u8 {
-let mut t_11: u8 = 0u8;
-let mut t_13: Big = Big::default();
-let mut t_14: u8 = 0u8;
-let mut t_16: Big = Big::default();
-let mut t_17: Big = Big::default();
-let mut t_18: u8 = 0u8;
-let mut t_19: Big = Big::default();
-let mut t_20: Big = Big::default();
-let mut t_21: Big = Big::default();
-let mut t_22: Big = Big::default();
-let mut t_23: Big = Big::default();
-let mut t_24: Big = Big::default();
-let mut t_25: Big = Big::default();
-let mut t_26: Big = Big::default();
-let mut t_27: Big = Big::default();
-let mut t_28: Big = Big::default();
-let mut r_29: u8 = 0u8;
-let mut r_30: u8 = 0u8;
-let mut r_31: u8 = 0u8;
+let mut t_11: u8;
+let mut r_31: u8;
 t_11 = __nm_blt(a0.clone(), cp_10.clone());
 if (t_11) != 0 {
+let mut t_13: Big;
 t_13 = __nm_bofu((((cp_12.len() as u64)) as u128));
 if (((__nm_blt(a0.clone(), Big::S(0i64))) | (__nm_ble(t_13, a0.clone())))) != 0 {
 __nm_fail("std.crypto.sha256_pad", &*{Arc::new(String::from("array: out of bounds"))});
@@ -1129,16 +1124,32 @@ __nm_fail("std.crypto.sha256_pad", &*{Arc::new(String::from("array: out of bound
 }
 r_31 = {cp_12}[__nm_ix(((__nm_btos(a0)) as u64))].clone();
 } else {
+let mut t_14: u8;
+let mut r_30: u8;
 t_14 = __nm_beq(a0.clone(), cp_10.clone());
 if (t_14) != 0 {
 r_30 = 128u8;
 } else {
+let mut t_16: Big;
+let mut t_17: Big;
+let mut t_18: u8;
+let mut r_29: u8;
 t_16 = Big::S(8i64);
 t_17 = __nm_bsub(cp_15.clone(), t_16);
 t_18 = __nm_blt(a0.clone(), t_17);
 if (t_18) != 0 {
 r_29 = 0u8;
 } else {
+let mut t_19: Big;
+let mut t_20: Big;
+let mut t_21: Big;
+let mut t_22: Big;
+let mut t_23: Big;
+let mut t_24: Big;
+let mut t_25: Big;
+let mut t_26: Big;
+let mut t_27: Big;
+let mut t_28: Big;
 t_19 = Big::S(8i64);
 t_20 = __nm_bmul(cp_10, t_19);
 t_21 = Big::S(256i64);
@@ -1171,83 +1182,13 @@ return r_31;
 }
 
 pub fn k_std_crypto_sha256_schedule_c731fb30_u(mut a0: Arc<Vec<u8>>, mut a1: Big) -> Arc<Vec<u32>> {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_3: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_4: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut t_5: Big = Big::default();
-let mut t_6: u64 = 0u64;
-let mut t_7: u64 = 0u64;
-let mut t_9: Big = Big::default();
-let mut t_10: u8 = 0u8;
-let mut t_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: Big = Big::default();
-let mut t_14: Big = Big::default();
-let mut x_15: Big = Big::default();
-let mut t_16: Big = Big::default();
-let mut t_17: Big = Big::default();
-let mut t_18: Big = Big::default();
-let mut t_19: u8 = 0u8;
-let mut t_20: u32 = 0u32;
-let mut t_21: u32 = 0u32;
-let mut t_22: Big = Big::default();
-let mut t_23: Big = Big::default();
-let mut t_24: Big = Big::default();
-let mut t_25: u8 = 0u8;
-let mut t_26: u32 = 0u32;
-let mut t_27: u32 = 0u32;
-let mut t_28: Big = Big::default();
-let mut t_29: Big = Big::default();
-let mut t_30: Big = Big::default();
-let mut t_31: u8 = 0u8;
-let mut t_32: u32 = 0u32;
-let mut t_33: u32 = 0u32;
-let mut t_34: Big = Big::default();
-let mut t_35: Big = Big::default();
-let mut t_36: Big = Big::default();
-let mut t_37: u8 = 0u8;
-let mut t_38: u32 = 0u32;
-let mut t_39: u32 = 0u32;
-let mut t_40: u32 = 0u32;
-let mut t_41: Big = Big::default();
-let mut t_42: Big = Big::default();
-let mut t_43: Big = Big::default();
-let mut x_44: u32 = 0u32;
-let mut t_45: Big = Big::default();
-let mut t_46: Big = Big::default();
-let mut t_47: Big = Big::default();
-let mut x_48: u32 = 0u32;
-let mut t_49: u32 = 0u32;
-let mut t_50: u32 = 0u32;
-let mut t_51: u32 = 0u32;
-let mut t_52: u32 = 0u32;
-let mut t_53: u32 = 0u32;
-let mut t_54: u32 = 0u32;
-let mut t_55: u32 = 0u32;
-let mut t_56: u32 = 0u32;
-let mut t_57: u32 = 0u32;
-let mut t_58: Big = Big::default();
-let mut t_59: Big = Big::default();
-let mut t_60: Big = Big::default();
-let mut t_61: u32 = 0u32;
-let mut t_62: u32 = 0u32;
-let mut t_63: u32 = 0u32;
-let mut t_64: u32 = 0u32;
-let mut t_65: u32 = 0u32;
-let mut t_66: u32 = 0u32;
-let mut t_67: u32 = 0u32;
-let mut t_68: u32 = 0u32;
-let mut t_69: u32 = 0u32;
-let mut t_70: u32 = 0u32;
-let mut t_71: u32 = 0u32;
-let mut t_72: Big = Big::default();
-let mut t_73: Big = Big::default();
-let mut t_74: Big = Big::default();
-let mut t_75: u32 = 0u32;
-let mut t_76: u32 = 0u32;
-let mut r_77: u32 = 0u32;
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: Arc<Vec<Big>>;
+let mut t_3: Arc<Vec<u32>>;
+let mut t_4: Arc<Vec<u32>>;
+let mut t_6: u64;
+let mut t_7: u64;
 t_0 = Big::S(0i64);
 t_1 = Big::S(64i64);
 t_2 = k_std_array_range_b5e8a0dd_u(t_0, t_1);
@@ -1257,6 +1198,10 @@ t_6 = 0u64;
 t_7 = (t_2.len() as u64);
 'l_L_8: loop {
 __nm_tick("std.crypto.sha256_schedule");
+let mut t_5: Big;
+let mut t_9: Big;
+let mut t_10: u8;
+let mut r_77: u32;
 if ((((t_6) >= (t_7)) as u8)) != 0 {
 break 'l_L_8;
 } else {
@@ -1265,8 +1210,56 @@ t_5 = t_2[__nm_ix(t_6)].clone();
 t_9 = Big::S(16i64);
 t_10 = __nm_blt(t_5.clone(), t_9);
 if (t_10) != 0 {
+r_77 = k_std_crypto_sha256_schedule_c731fb30_u_o0(a1.clone(), t_5, a0.clone());
+} else {
+r_77 = k_std_crypto_sha256_schedule_c731fb30_u_o1(t_5, t_4.clone());
+}
+{ let __v = r_77; __nm_push("std.crypto.sha256_schedule", &mut t_4, __v); }
+t_6 = (t_6).wrapping_add(1u64);
+}
+return t_4;
+}
+
+fn k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e__nm_init() -> Arc<Vec<u32>> {
+return Arc::new(Vec::<u32>::new());
+}
+
+pub fn k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e() -> Arc<Vec<u32>> { __nm_konst(5807948240824640750u64, "k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e", k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e__nm_init) }
+
+pub fn k_std_crypto_sha256_schedule_c731fb30_u_o0(mut a1: Big, mut t_5: Big, mut a0: Arc<Vec<u8>>) -> u32 {
+let mut t_11: Big;
+let mut t_12: Big;
+let mut t_13: Big;
+let mut t_14: Big;
+let mut x_15: Big;
+let mut t_16: Big;
+let mut t_17: Big;
+let mut t_18: Big;
+let mut t_19: u8;
+let mut t_20: u32;
+let mut t_21: u32;
+let mut t_22: Big;
+let mut t_23: Big;
+let mut t_24: Big;
+let mut t_25: u8;
+let mut t_26: u32;
+let mut t_27: u32;
+let mut t_28: Big;
+let mut t_29: Big;
+let mut t_30: Big;
+let mut t_31: u8;
+let mut t_32: u32;
+let mut t_33: u32;
+let mut t_34: Big;
+let mut t_35: Big;
+let mut t_36: Big;
+let mut t_37: u8;
+let mut t_38: u32;
+let mut t_39: u32;
+let mut t_40: u32;
+let mut r_77: u32;
 t_11 = Big::S(64i64);
-t_12 = __nm_bmul(a1.clone(), t_11);
+t_12 = __nm_bmul(a1, t_11);
 t_13 = Big::S(4i64);
 t_14 = __nm_bmul(t_5, t_13);
 x_15 = __nm_badd(t_12, t_14);
@@ -1319,12 +1312,52 @@ if (((__nm_blt(t_35.clone(), Big::S(0i64))) | (__nm_ble(t_36, t_35.clone())))) !
 __nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
 } else {
 }
-t_37 = a0[__nm_ix(((__nm_btos(t_35)) as u64))].clone();
+t_37 = {a0}[__nm_ix(((__nm_btos(t_35)) as u64))].clone();
 t_38 = ((t_37) as u32);
 t_39 = ((t_33) | (t_38));
 t_40 = ((t_27) | (t_39));
 r_77 = ((t_21) | (t_40));
-} else {
+return r_77;
+}
+
+pub fn k_std_crypto_sha256_schedule_c731fb30_u_o1(mut t_5: Big, mut t_4: Arc<Vec<u32>>) -> u32 {
+let mut t_41: Big;
+let mut t_42: Big;
+let mut t_43: Big;
+let mut x_44: u32;
+let mut t_45: Big;
+let mut t_46: Big;
+let mut t_47: Big;
+let mut x_48: u32;
+let mut t_49: u32;
+let mut t_50: u32;
+let mut t_51: u32;
+let mut t_52: u32;
+let mut t_53: u32;
+let mut t_54: u32;
+let mut t_55: u32;
+let mut t_56: u32;
+let mut t_57: u32;
+let mut t_58: Big;
+let mut t_59: Big;
+let mut t_60: Big;
+let mut t_61: u32;
+let mut t_62: u32;
+let mut t_63: u32;
+let mut t_64: u32;
+let mut t_65: u32;
+let mut t_66: u32;
+let mut t_67: u32;
+let mut t_68: u32;
+let mut t_69: u32;
+let mut t_70: u32;
+let mut t_71: u32;
+let mut t_72: Big;
+let mut t_73: Big;
+let mut t_74: Big;
+let mut t_75: u32;
+let mut t_76: u32;
+let mut r_77: u32;
 t_41 = Big::S(2i64);
 t_42 = __nm_bsub(t_5.clone(), t_41);
 t_43 = __nm_bofu((((t_4.len() as u64)) as u128));
@@ -1415,36 +1448,26 @@ if (((__nm_blt(t_73.clone(), Big::S(0i64))) | (__nm_ble(t_74, t_73.clone())))) !
 __nm_fail("std.crypto.sha256_schedule", &*{Arc::new(String::from("array: out of bounds"))});
 } else {
 }
-t_75 = t_4[__nm_ix(((__nm_btos(t_73)) as u64))].clone();
+t_75 = {t_4}[__nm_ix(((__nm_btos(t_73)) as u64))].clone();
 t_76 = (t_71).wrapping_add(t_75);
 r_77 = (t_62).wrapping_add(t_76);
+return r_77;
 }
-{ let __v = r_77; __nm_push("std.crypto.sha256_schedule", &mut t_4, __v); }
-t_6 = (t_6).wrapping_add(1u64);
-}
-return t_4;
-}
-
-fn k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e__nm_init() -> Arc<Vec<u32>> {
-return Arc::new(Vec::<u32>::new());
-}
-
-pub fn k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e() -> Arc<Vec<u32>> { __nm_konst(5807948240824640750u64, "k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e", k_std_crypto_sha256_schedule_c731fb30_u_kc7f98a8e__nm_init) }
 
 pub fn k_std_eq_str_3d2bf7a2_u(mut a0: Arc<String>, mut a1: Arc<String>) -> u8 {
 return __nm_seq(&*{a0}, &*{a1});
 }
 
 pub fn k_std_int_pow_4110ee14_u(mut a0: Big, mut a1: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut r_3: Big = Big::default();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_3: Big;
 t_0 = Big::S(0i64);
 t_1 = __nm_blt(a1.clone(), t_0);
 if (t_1) != 0 {
 r_3 = Big::S(0i64);
 } else {
+let mut t_2: Big;
 t_2 = Big::S(1i64);
 r_3 = k_std_int_pow_go_36eadf15_u(a1, t_2, a0);
 }
@@ -1452,27 +1475,27 @@ return r_3;
 }
 
 pub fn k_std_int_pow_go_36eadf15_u(mut a0: Big, mut a1: Big, mut a2: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: Big = Big::default();
-let mut t_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut r_8: Big = Big::default();
-let mut t_9: Big = Big::default();
-let mut r_10: Big = Big::default();
-let mut tcp_a0: Big = Big::default();
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.int.pow_go");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_10: Big;
 t_0 = Big::S(0i64);
 t_1 = __nm_ble(a0.clone(), t_0);
 if (t_1) != 0 {
 r_10 = a1;
 } else {
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: Big;
+let mut t_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_8: Big;
+let mut t_9: Big;
+let mut tcp_a0: Big;
+let mut tcp_a1: Big;
+let mut tcp_a2: Big;
 t_2 = Big::S(2i64);
 if (__nm_beq(t_2.clone(), Big::S(0i64))) != 0 {
 __nm_fail("std.int.pow_go", &*{Arc::new(String::from("division by zero"))});
@@ -1506,15 +1529,15 @@ return r_10;
 }
 
 pub fn k_std_str_bytes_33c0a508(mut a0: Arc<String>) -> Arc<Vec<u8>> {
-let mut t_0: Big = Big::default();
-let mut t_4: Arc<dyn Fn(Big) -> u8> = (Arc::new(|_p0: Big| -> u8 { __nm_trap() }) as Arc<dyn Fn(Big) -> u8>);
+let mut t_0: Big;
+let mut t_4: Arc<dyn Fn(Big) -> u8>;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_4 = { let __c0 = a0; (Arc::new(move |_a0: Big| -> u8 { k_std_str_bytes_33c0a508_l_1(__c0.clone(), _a0) }) as Arc<dyn Fn(Big) -> u8>) };
 return k_std_array_tabulate_bd59c5d5_u(t_0, t_4);
 }
 
 pub fn k_std_str_bytes_33c0a508_l_1(mut cp_2: Arc<String>, mut a0: Big) -> u8 {
-let mut t_3: Big = Big::default();
+let mut t_3: Big;
 t_3 = __nm_bofu(((__nm_sblen(&*{cp_2.clone()})) as u128));
 if (((__nm_blt(a0.clone(), Big::S(0i64))) | (__nm_ble(t_3, a0.clone())))) != 0 {
 __nm_fail("std.str.bytes", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -1524,83 +1547,14 @@ return __nm_sbat(&*{cp_2}, ((__nm_btos(a0)) as u64));
 }
 
 pub fn k_std_str_char_at_1cb2f1fd_u(mut a0: Arc<String>, mut a1: Big) -> u32 {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut x_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut t_5: Big = Big::default();
-let mut t_6: u8 = 0u8;
-let mut t_7: Big = Big::default();
-let mut t_8: Big = Big::default();
-let mut t_9: Big = Big::default();
-let mut t_10: Big = Big::default();
-let mut t_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: Big = Big::default();
-let mut t_14: u8 = 0u8;
-let mut t_15: Big = Big::default();
-let mut t_16: Big = Big::default();
-let mut t_17: Big = Big::default();
-let mut t_18: Big = Big::default();
-let mut t_19: u8 = 0u8;
-let mut t_20: Big = Big::default();
-let mut t_21: Big = Big::default();
-let mut t_22: Big = Big::default();
-let mut t_23: Big = Big::default();
-let mut t_24: Big = Big::default();
-let mut t_25: Big = Big::default();
-let mut t_26: Big = Big::default();
-let mut t_27: u8 = 0u8;
-let mut t_28: Big = Big::default();
-let mut t_29: Big = Big::default();
-let mut t_30: Big = Big::default();
-let mut t_31: Big = Big::default();
-let mut t_32: Big = Big::default();
-let mut t_33: Big = Big::default();
-let mut t_34: Big = Big::default();
-let mut t_35: Big = Big::default();
-let mut t_36: Big = Big::default();
-let mut t_37: u8 = 0u8;
-let mut t_38: Big = Big::default();
-let mut t_39: Big = Big::default();
-let mut t_40: Big = Big::default();
-let mut t_41: Big = Big::default();
-let mut t_42: Big = Big::default();
-let mut t_43: Big = Big::default();
-let mut t_44: Big = Big::default();
-let mut t_45: Big = Big::default();
-let mut t_46: Big = Big::default();
-let mut t_47: Big = Big::default();
-let mut t_48: u8 = 0u8;
-let mut t_49: Big = Big::default();
-let mut t_50: Big = Big::default();
-let mut t_51: Big = Big::default();
-let mut t_52: Big = Big::default();
-let mut t_53: Big = Big::default();
-let mut t_54: Big = Big::default();
-let mut t_55: Big = Big::default();
-let mut t_56: Big = Big::default();
-let mut t_57: Big = Big::default();
-let mut t_58: u8 = 0u8;
-let mut t_59: Big = Big::default();
-let mut t_60: Big = Big::default();
-let mut t_61: Big = Big::default();
-let mut t_62: Big = Big::default();
-let mut t_63: Big = Big::default();
-let mut t_64: Big = Big::default();
-let mut t_65: Big = Big::default();
-let mut t_66: Big = Big::default();
-let mut t_67: Big = Big::default();
-let mut t_68: u8 = 0u8;
-let mut t_69: Big = Big::default();
-let mut t_70: Big = Big::default();
-let mut t_71: Big = Big::default();
-let mut r_72: Big = Big::default();
-let mut r_73: Big = Big::default();
-let mut r_74: Big = Big::default();
-let mut x_75: Big = Big::default();
-let mut t_76: u32 = 0u32;
+let mut t_0: Big;
+let mut t_1: u8;
+let mut x_2: Big;
+let mut t_3: Big;
+let mut t_4: u8;
+let mut r_74: Big;
+let mut x_75: Big;
+let mut t_76: u32;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_0, a1.clone())))) != 0 {
 __nm_fail("std.str.char_at", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -1613,9 +1567,23 @@ t_4 = __nm_blt(x_2.clone(), t_3);
 if (t_4) != 0 {
 r_74 = x_2;
 } else {
+let mut t_5: Big;
+let mut t_6: u8;
+let mut r_73: Big;
 t_5 = Big::S(224i64);
 t_6 = __nm_blt(x_2.clone(), t_5);
 if (t_6) != 0 {
+let mut t_7: Big;
+let mut t_8: Big;
+let mut t_9: Big;
+let mut t_10: Big;
+let mut t_11: Big;
+let mut t_12: Big;
+let mut t_13: Big;
+let mut t_14: u8;
+let mut t_15: Big;
+let mut t_16: Big;
+let mut t_17: Big;
 t_7 = Big::S(192i64);
 t_8 = __nm_bsub(x_2, t_7);
 t_9 = Big::S(64i64);
@@ -1633,9 +1601,33 @@ t_16 = Big::S(128i64);
 t_17 = __nm_bsub(t_15, t_16);
 r_73 = __nm_badd(t_10, t_17);
 } else {
+let mut t_18: Big;
+let mut t_19: u8;
+let mut r_72: Big;
 t_18 = Big::S(240i64);
 t_19 = __nm_blt(x_2.clone(), t_18);
 if (t_19) != 0 {
+let mut t_20: Big;
+let mut t_21: Big;
+let mut t_22: Big;
+let mut t_23: Big;
+let mut t_24: Big;
+let mut t_25: Big;
+let mut t_26: Big;
+let mut t_27: u8;
+let mut t_28: Big;
+let mut t_29: Big;
+let mut t_30: Big;
+let mut t_31: Big;
+let mut t_32: Big;
+let mut t_33: Big;
+let mut t_34: Big;
+let mut t_35: Big;
+let mut t_36: Big;
+let mut t_37: u8;
+let mut t_38: Big;
+let mut t_39: Big;
+let mut t_40: Big;
 t_20 = Big::S(224i64);
 t_21 = __nm_bsub(x_2, t_20);
 t_22 = Big::S(4096i64);
@@ -1667,6 +1659,37 @@ t_39 = Big::S(128i64);
 t_40 = __nm_bsub(t_38, t_39);
 r_72 = __nm_badd(t_33, t_40);
 } else {
+let mut t_41: Big;
+let mut t_42: Big;
+let mut t_43: Big;
+let mut t_44: Big;
+let mut t_45: Big;
+let mut t_46: Big;
+let mut t_47: Big;
+let mut t_48: u8;
+let mut t_49: Big;
+let mut t_50: Big;
+let mut t_51: Big;
+let mut t_52: Big;
+let mut t_53: Big;
+let mut t_54: Big;
+let mut t_55: Big;
+let mut t_56: Big;
+let mut t_57: Big;
+let mut t_58: u8;
+let mut t_59: Big;
+let mut t_60: Big;
+let mut t_61: Big;
+let mut t_62: Big;
+let mut t_63: Big;
+let mut t_64: Big;
+let mut t_65: Big;
+let mut t_66: Big;
+let mut t_67: Big;
+let mut t_68: u8;
+let mut t_69: Big;
+let mut t_70: Big;
+let mut t_71: Big;
 t_41 = Big::S(240i64);
 t_42 = __nm_bsub(x_2, t_41);
 t_43 = Big::S(262144i64);
@@ -1730,8 +1753,8 @@ return t_76;
 }
 
 pub fn k_std_str_chars_34ebed42(mut a0: Arc<String>) -> Arc<Vec<u32>> {
-let mut t_0: Big = Big::default();
-let mut t_1: Arc<Vec<u32>> = Arc::new(Vec::new());
+let mut t_0: Big;
+let mut t_1: Arc<Vec<u32>>;
 t_0 = Big::S(0i64);
 t_1 = k_std_str_chars_34ebed42_k96ed048c();
 return k_std_str_chars_from_e370c812_u(a0, t_0, t_1);
@@ -1744,23 +1767,23 @@ return Arc::new(Vec::<u32>::new());
 pub fn k_std_str_chars_34ebed42_k96ed048c() -> Arc<Vec<u32>> { __nm_konst(1758749056874923914u64, "k_std_str_chars_34ebed42_k96ed048c", k_std_str_chars_34ebed42_k96ed048c__nm_init) }
 
 pub fn k_std_str_chars_from_e370c812_u(mut a0: Arc<String>, mut a1: Big, mut a2: Arc<Vec<u32>>) -> Arc<Vec<u32>> {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: u32 = 0u32;
-let mut t_5: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut r_6: Arc<Vec<u32>> = Arc::new(Vec::new());
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: Arc<Vec<u32>> = Arc::new(Vec::new());
 'l_tail: loop {
 __nm_tick("std.str.chars_from");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_6: Arc<Vec<u32>>;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_ble(t_0, a1.clone());
 if (t_1) != 0 {
 r_6 = a2;
 } else {
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: u32;
+let mut t_5: Arc<Vec<u32>>;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: Arc<Vec<u32>>;
 t_2 = k_std_utf8_width_51d15399_u(a0.clone(), a1.clone());
 t_3 = __nm_badd(a1.clone(), t_2);
 t_4 = k_std_str_char_at_1cb2f1fd_u(a0.clone(), a1);
@@ -1778,20 +1801,14 @@ return r_6;
 }
 
 pub fn k_std_unicode_bytes_of_93048f3a(mut a0: Arc<Vec<u8>>) -> Arc<Vec<u8>> {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_3: Big = Big::default();
-let mut t_4: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_5: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_6: Big = Big::default();
-let mut t_7: u64 = 0u64;
-let mut t_8: u64 = 0u64;
-let mut t_10: Big = Big::default();
-let mut t_11: u8 = 0u8;
-let mut t_12: u64 = 0u64;
-let mut t_13: u8 = 0u8;
-let mut t_14: Arc<Vec<u8>> = Arc::new(Vec::new());
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: Arc<Vec<Big>>;
+let mut t_3: Big;
+let mut t_4: Arc<Vec<u8>>;
+let mut t_5: Arc<Vec<u8>>;
+let mut t_7: u64;
+let mut t_8: u64;
 t_0 = Big::S(0i64);
 t_1 = __nm_bofu((((a0.len() as u64)) as u128));
 t_2 = k_std_array_range_b5e8a0dd_u(t_0, t_1);
@@ -1810,6 +1827,12 @@ t_7 = 0u64;
 t_8 = (t_2.len() as u64);
 'l_L_9: loop {
 __nm_tick("std.unicode.bytes_of");
+let mut t_6: Big;
+let mut t_10: Big;
+let mut t_11: u8;
+let mut t_12: u64;
+let mut t_13: u8;
+let mut t_14: Arc<Vec<u8>>;
 if ((((t_7) >= (t_8)) as u8)) != 0 {
 break 'l_L_9;
 } else {
@@ -1836,100 +1859,27 @@ return t_5;
 }
 
 pub fn k_std_unicode_encode_7dd1ca56(mut a0: Arc<Vec<Big>>) -> Arc<String> {
-let mut t_0: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_1: Arc<Vec<u8>> = Arc::new(Vec::new());
-t_0 = k_std_unicode_utf8_all_ad14e277(a0);
-t_1 = k_std_unicode_bytes_of_93048f3a(t_0);
-if (((((std::str::from_utf8(&*{t_1.clone()}).is_ok() as u8)) == (0u8)) as u8)) != 0 {
-__nm_fail("std.unicode.encode", &*{Arc::new(String::from("str.ofBytes: not valid UTF-8"))});
-} else {
-}
-return (match std::str::from_utf8(&*{t_1}) { Ok(__nm_s) => { __nm_alloc(__nm_s.len()); Arc::new(String::from(__nm_s)) }, Err(_) => __nm_trap() });
-}
-
-pub fn k_std_unicode_utf8_all_ad14e277(mut a0: Arc<Vec<Big>>) -> Arc<Vec<u8>> {
-let mut t_0: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_1: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_2: Big = Big::default();
-let mut t_3: u64 = 0u64;
-let mut t_4: u64 = 0u64;
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut t_8: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_9: u8 = 0u8;
-let mut t_10: Big = Big::default();
-let mut t_11: u8 = 0u8;
-let mut t_12: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_13: Big = Big::default();
-let mut t_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut t_16: Big = Big::default();
-let mut t_17: u8 = 0u8;
-let mut t_18: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_19: Big = Big::default();
-let mut t_20: Big = Big::default();
-let mut t_21: Big = Big::default();
-let mut t_22: Big = Big::default();
-let mut t_23: u8 = 0u8;
-let mut t_24: Big = Big::default();
-let mut t_25: u8 = 0u8;
-let mut t_26: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_27: Big = Big::default();
-let mut t_28: Big = Big::default();
-let mut t_29: Big = Big::default();
-let mut t_30: Big = Big::default();
-let mut t_31: u8 = 0u8;
-let mut t_32: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_33: Big = Big::default();
-let mut t_34: Big = Big::default();
-let mut t_35: Big = Big::default();
-let mut t_36: Big = Big::default();
-let mut t_37: Big = Big::default();
-let mut t_38: Big = Big::default();
-let mut t_39: u8 = 0u8;
-let mut t_40: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_41: Big = Big::default();
-let mut t_42: Big = Big::default();
-let mut t_43: Big = Big::default();
-let mut t_44: Big = Big::default();
-let mut t_45: u8 = 0u8;
-let mut t_46: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_47: Big = Big::default();
-let mut t_48: Big = Big::default();
-let mut t_49: Big = Big::default();
-let mut t_50: Big = Big::default();
-let mut t_51: u8 = 0u8;
-let mut t_52: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_53: Big = Big::default();
-let mut t_54: Big = Big::default();
-let mut t_55: Big = Big::default();
-let mut t_56: Big = Big::default();
-let mut t_57: Big = Big::default();
-let mut t_58: Big = Big::default();
-let mut t_59: u8 = 0u8;
-let mut t_60: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_61: Big = Big::default();
-let mut t_62: Big = Big::default();
-let mut t_63: Big = Big::default();
-let mut t_64: Big = Big::default();
-let mut t_65: Big = Big::default();
-let mut t_66: Big = Big::default();
-let mut t_67: u8 = 0u8;
-let mut t_68: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_69: Big = Big::default();
-let mut t_70: Big = Big::default();
-let mut t_71: Big = Big::default();
-let mut t_72: Big = Big::default();
-let mut t_73: u8 = 0u8;
-let mut r_74: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_75: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_76: Arc<Vec<u8>> = Arc::new(Vec::new());
-t_0 = k_std_unicode_utf8_all_ad14e277_k9d2358cd();
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_3: u64;
+let mut t_4: u64;
+let mut x_15: Big;
+let mut t_16: Arc<Vec<u8>>;
+let mut t_17: Big;
+let mut t_18: Tstd_Tuple2_d28609fd;
+let mut t_19: Tstd_Tuple2_d28609fd;
+let mut t_21: u64;
+let mut t_22: u64;
+t_0 = Big::S(0i64);
 t_1 = t_0;
 t_3 = 0u64;
 t_4 = (a0.len() as u64);
 'l_L_5: loop {
-__nm_tick("std.unicode.utf8_all");
+__nm_tick("std.unicode.encode");
+let mut t_2: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_14: Big;
 if ((((t_3) >= (t_4)) as u8)) != 0 {
 break 'l_L_5;
 } else {
@@ -1938,199 +1888,501 @@ t_2 = a0[__nm_ix(t_3)].clone();
 t_6 = Big::S(128i64);
 t_7 = __nm_blt(t_2.clone(), t_6);
 if (t_7) != 0 {
-t_8 = k_std_unicode_utf8_all_ad14e277_k9d2358cd();
-if (((__nm_blt(t_2.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_2.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
+r_14 = Big::S(1i64);
 } else {
-}
-t_9 = ((__nm_btos(t_2)) as u8);
-r_76 = { let mut __t = t_8; let __v = t_9; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
+let mut t_8: Big;
+let mut t_9: u8;
+let mut r_13: Big;
+t_8 = Big::S(2048i64);
+t_9 = __nm_blt(t_2.clone(), t_8);
+if (t_9) != 0 {
+r_13 = Big::S(2i64);
 } else {
-t_10 = Big::S(2048i64);
-t_11 = __nm_blt(t_2.clone(), t_10);
+let mut t_10: Big;
+let mut t_11: u8;
+let mut r_12: Big;
+t_10 = Big::S(65536i64);
+t_11 = __nm_blt(t_2, t_10);
 if (t_11) != 0 {
-t_12 = k_std_unicode_utf8_all_ad14e277_k9d2358cd();
-t_13 = Big::S(192i64);
-t_14 = Big::S(64i64);
-if (__nm_beq(t_14.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
+r_12 = Big::S(3i64);
 } else {
+r_12 = Big::S(4i64);
 }
-t_15 = __nm_bediv(t_2.clone(), t_14);
-t_16 = __nm_badd(t_13, t_15);
-if (((__nm_blt(t_16.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_16.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
-} else {
+r_13 = r_12;
 }
-t_17 = ((__nm_btos(t_16)) as u8);
-t_18 = { let mut __t = t_12; let __v = t_17; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
-t_19 = Big::S(128i64);
-t_20 = Big::S(64i64);
-if (__nm_beq(t_20.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
+r_14 = r_13;
 }
-t_21 = __nm_bemod(t_2, t_20);
-t_22 = __nm_badd(t_19, t_21);
-if (((__nm_blt(t_22.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_22.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_23 = ((__nm_btos(t_22)) as u8);
-r_75 = { let mut __t = t_18; let __v = t_23; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
-} else {
-t_24 = Big::S(65536i64);
-t_25 = __nm_blt(t_2.clone(), t_24);
-if (t_25) != 0 {
-t_26 = k_std_unicode_utf8_all_ad14e277_k9d2358cd();
-t_27 = Big::S(224i64);
-t_28 = Big::S(4096i64);
-if (__nm_beq(t_28.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_29 = __nm_bediv(t_2.clone(), t_28);
-t_30 = __nm_badd(t_27, t_29);
-if (((__nm_blt(t_30.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_30.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_31 = ((__nm_btos(t_30)) as u8);
-t_32 = { let mut __t = t_26; let __v = t_31; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
-t_33 = Big::S(128i64);
-t_34 = Big::S(64i64);
-if (__nm_beq(t_34.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_35 = __nm_bediv(t_2.clone(), t_34);
-t_36 = Big::S(64i64);
-if (__nm_beq(t_36.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_37 = __nm_bemod(t_35, t_36);
-t_38 = __nm_badd(t_33, t_37);
-if (((__nm_blt(t_38.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_38.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_39 = ((__nm_btos(t_38)) as u8);
-t_40 = { let mut __t = t_32; let __v = t_39; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
-t_41 = Big::S(128i64);
-t_42 = Big::S(64i64);
-if (__nm_beq(t_42.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_43 = __nm_bemod(t_2, t_42);
-t_44 = __nm_badd(t_41, t_43);
-if (((__nm_blt(t_44.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_44.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_45 = ((__nm_btos(t_44)) as u8);
-r_74 = { let mut __t = t_40; let __v = t_45; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
-} else {
-t_46 = k_std_unicode_utf8_all_ad14e277_k9d2358cd();
-t_47 = Big::S(240i64);
-t_48 = Big::S(262144i64);
-if (__nm_beq(t_48.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_49 = __nm_bediv(t_2.clone(), t_48);
-t_50 = __nm_badd(t_47, t_49);
-if (((__nm_blt(t_50.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_50.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_51 = ((__nm_btos(t_50)) as u8);
-t_52 = { let mut __t = t_46; let __v = t_51; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
-t_53 = Big::S(128i64);
-t_54 = Big::S(4096i64);
-if (__nm_beq(t_54.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_55 = __nm_bediv(t_2.clone(), t_54);
-t_56 = Big::S(64i64);
-if (__nm_beq(t_56.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_57 = __nm_bemod(t_55, t_56);
-t_58 = __nm_badd(t_53, t_57);
-if (((__nm_blt(t_58.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_58.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_59 = ((__nm_btos(t_58)) as u8);
-t_60 = { let mut __t = t_52; let __v = t_59; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
-t_61 = Big::S(128i64);
-t_62 = Big::S(64i64);
-if (__nm_beq(t_62.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_63 = __nm_bediv(t_2.clone(), t_62);
-t_64 = Big::S(64i64);
-if (__nm_beq(t_64.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_65 = __nm_bemod(t_63, t_64);
-t_66 = __nm_badd(t_61, t_65);
-if (((__nm_blt(t_66.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_66.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_67 = ((__nm_btos(t_66)) as u8);
-t_68 = { let mut __t = t_60; let __v = t_67; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
-t_69 = Big::S(128i64);
-t_70 = Big::S(64i64);
-if (__nm_beq(t_70.clone(), Big::S(0i64))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("division by zero"))});
-} else {
-}
-t_71 = __nm_bemod(t_2, t_70);
-t_72 = __nm_badd(t_69, t_71);
-if (((__nm_blt(t_72.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_72.clone())))) != 0 {
-__nm_fail("std.unicode.utf8_all", &*{Arc::new(String::from("u8 out of range"))});
-} else {
-}
-t_73 = ((__nm_btos(t_72)) as u8);
-r_74 = { let mut __t = t_68; let __v = t_73; __nm_push("std.unicode.utf8_all", &mut __t, __v); __t };
-}
-r_75 = r_74;
-}
-r_76 = r_75;
-}
-t_1 = k_std_array_concat_83910b24_u(t_1, r_76);
+t_1 = __nm_badd(t_1, r_14);
 t_3 = (t_3).wrapping_add(1u64);
 }
-return t_1;
+x_15 = t_1;
+if (__nm_blt(x_15.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.encode", &*{Arc::new(String::from("bytes: negative length"))});
+} else {
+}
+if (__nm_blt(Big::S(1073741824i64), x_15.clone())) != 0 {
+__nm_fail("std.unicode.encode", &*{Arc::new(String::from("alloc.size"))});
+} else {
+}
+t_16 = __nm_arr_make("std.unicode.encode", ((__nm_btos(x_15)) as u64), 0u8);
+t_17 = Big::S(0i64);
+t_18 = Tstd_Tuple2_d28609fd { f_0: t_16, f_1: t_17 };
+t_19 = t_18;
+t_21 = 0u64;
+t_22 = (a0.len() as u64);
+'l_L_23: loop {
+__nm_tick("std.unicode.encode");
+let mut t_20: Big;
+if ((((t_21) >= (t_22)) as u8)) != 0 {
+break 'l_L_23;
+} else {
+}
+t_20 = a0[__nm_ix(t_21)].clone();
+t_19 = k_std_unicode_put_utf8_b17713e1_u(t_19, t_20);
+t_21 = (t_21).wrapping_add(1u64);
+}
+if (((((std::str::from_utf8(&*{t_19.f_0.clone()}).is_ok() as u8)) == (0u8)) as u8)) != 0 {
+__nm_fail("std.unicode.encode", &*{Arc::new(String::from("str.ofBytes: not valid UTF-8"))});
+} else {
+}
+return (match std::str::from_utf8(&*{t_19.f_0}) { Ok(__nm_s) => { __nm_alloc(__nm_s.len()); Arc::new(String::from(__nm_s)) }, Err(_) => __nm_trap() });
 }
 
-fn k_std_unicode_utf8_all_ad14e277_k9d2358cd__nm_init() -> Arc<Vec<u8>> {
-return Arc::new(Vec::<u8>::new());
+pub fn k_std_unicode_put_utf8_b17713e1_u(mut a0: Tstd_Tuple2_d28609fd, mut a1: Big) -> Tstd_Tuple2_d28609fd {
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_118: Tstd_Tuple2_d28609fd;
+t_0 = Big::S(128i64);
+t_1 = __nm_blt(a1.clone(), t_0);
+if (t_1) != 0 {
+r_118 = k_std_unicode_put_utf8_b17713e1_u_o0(a0, a1);
+} else {
+r_118 = k_std_unicode_put_utf8_b17713e1_u_o1(a1, a0);
+}
+return r_118;
 }
 
-pub fn k_std_unicode_utf8_all_ad14e277_k9d2358cd() -> Arc<Vec<u8>> { __nm_konst(6865529753363346966u64, "k_std_unicode_utf8_all_ad14e277_k9d2358cd", k_std_unicode_utf8_all_ad14e277_k9d2358cd__nm_init) }
+pub fn k_std_unicode_put_utf8_b17713e1_u_o0(mut a0: Tstd_Tuple2_d28609fd, mut a1: Big) -> Tstd_Tuple2_d28609fd {
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: u8;
+let mut t_5: u64;
+let mut t_6: u8;
+let mut t_7: Arc<Vec<u8>>;
+let mut t_8: Big;
+let mut t_9: Big;
+let mut r_118: Tstd_Tuple2_d28609fd;
+t_2 = Big::S(0i64);
+t_3 = __nm_badd(a0.f_1.clone(), t_2);
+if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), a1.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_4 = ((__nm_btos(a1)) as u8);
+if (((__nm_blt(t_3.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((a0.f_0.len() as u64)) as u128)), __nm_badd(t_3.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_5 = ((__nm_btos(t_3)) as u64);
+t_6 = ((t_4) as u8) as u8;
+t_7 = a0.f_0;
+{ let __i = __nm_ix((t_5).wrapping_add(0u64)); let __v = (((t_6).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_7, __i, __v); }
+t_8 = Big::S(1i64);
+t_9 = __nm_badd(a0.f_1, t_8);
+r_118 = Tstd_Tuple2_d28609fd { f_0: t_7, f_1: t_9 };
+return r_118;
+}
+
+pub fn k_std_unicode_put_utf8_b17713e1_u_o1(mut a1: Big, mut a0: Tstd_Tuple2_d28609fd) -> Tstd_Tuple2_d28609fd {
+let mut t_10: Big;
+let mut t_11: u8;
+let mut r_117: Tstd_Tuple2_d28609fd;
+let mut r_118: Tstd_Tuple2_d28609fd;
+t_10 = Big::S(2048i64);
+t_11 = __nm_blt(a1.clone(), t_10);
+if (t_11) != 0 {
+r_117 = k_std_unicode_put_utf8_b17713e1_u_o2(a0, a1);
+} else {
+r_117 = k_std_unicode_put_utf8_b17713e1_u_o3(a1, a0);
+}
+r_118 = r_117;
+return r_118;
+}
+
+pub fn k_std_unicode_put_utf8_b17713e1_u_o2(mut a0: Tstd_Tuple2_d28609fd, mut a1: Big) -> Tstd_Tuple2_d28609fd {
+let mut t_12: Big;
+let mut t_13: Big;
+let mut t_14: Big;
+let mut t_15: Big;
+let mut t_16: Big;
+let mut t_17: Big;
+let mut t_18: u8;
+let mut t_19: u64;
+let mut t_20: u8;
+let mut t_21: Arc<Vec<u8>>;
+let mut t_22: Big;
+let mut t_23: Big;
+let mut t_24: Big;
+let mut t_25: Big;
+let mut t_26: Big;
+let mut t_27: Big;
+let mut t_28: u8;
+let mut t_29: u64;
+let mut t_30: u8;
+let mut t_31: Arc<Vec<u8>>;
+let mut t_32: Big;
+let mut t_33: Big;
+let mut r_117: Tstd_Tuple2_d28609fd;
+t_12 = Big::S(0i64);
+t_13 = __nm_badd(a0.f_1.clone(), t_12);
+t_14 = Big::S(192i64);
+t_15 = Big::S(64i64);
+if (__nm_beq(t_15.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_16 = __nm_bediv(a1.clone(), t_15);
+t_17 = __nm_badd(t_14, t_16);
+if (((__nm_blt(t_17.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_17.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_18 = ((__nm_btos(t_17)) as u8);
+if (((__nm_blt(t_13.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((a0.f_0.len() as u64)) as u128)), __nm_badd(t_13.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_19 = ((__nm_btos(t_13)) as u64);
+t_20 = ((t_18) as u8) as u8;
+t_21 = a0.f_0;
+{ let __i = __nm_ix((t_19).wrapping_add(0u64)); let __v = (((t_20).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_21, __i, __v); }
+t_22 = Big::S(1i64);
+t_23 = __nm_badd(a0.f_1.clone(), t_22);
+t_24 = Big::S(128i64);
+t_25 = Big::S(64i64);
+if (__nm_beq(t_25.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_26 = __nm_bemod(a1, t_25);
+t_27 = __nm_badd(t_24, t_26);
+if (((__nm_blt(t_27.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_27.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_28 = ((__nm_btos(t_27)) as u8);
+if (((__nm_blt(t_23.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((t_21.len() as u64)) as u128)), __nm_badd(t_23.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_29 = ((__nm_btos(t_23)) as u64);
+t_30 = ((t_28) as u8) as u8;
+t_31 = t_21;
+{ let __i = __nm_ix((t_29).wrapping_add(0u64)); let __v = (((t_30).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_31, __i, __v); }
+t_32 = Big::S(2i64);
+t_33 = __nm_badd(a0.f_1, t_32);
+r_117 = Tstd_Tuple2_d28609fd { f_0: t_31, f_1: t_33 };
+return r_117;
+}
+
+pub fn k_std_unicode_put_utf8_b17713e1_u_o3(mut a1: Big, mut a0: Tstd_Tuple2_d28609fd) -> Tstd_Tuple2_d28609fd {
+let mut t_34: Big;
+let mut t_35: u8;
+let mut r_116: Tstd_Tuple2_d28609fd;
+let mut r_117: Tstd_Tuple2_d28609fd;
+t_34 = Big::S(65536i64);
+t_35 = __nm_blt(a1.clone(), t_34);
+if (t_35) != 0 {
+r_116 = k_std_unicode_put_utf8_b17713e1_u_o4(a0, a1);
+} else {
+r_116 = k_std_unicode_put_utf8_b17713e1_u_o5(a0, a1);
+}
+r_117 = r_116;
+return r_117;
+}
+
+pub fn k_std_unicode_put_utf8_b17713e1_u_o4(mut a0: Tstd_Tuple2_d28609fd, mut a1: Big) -> Tstd_Tuple2_d28609fd {
+let mut t_36: Big;
+let mut t_37: Big;
+let mut t_38: Big;
+let mut t_39: Big;
+let mut t_40: Big;
+let mut t_41: Big;
+let mut t_42: u8;
+let mut t_43: u64;
+let mut t_44: u8;
+let mut t_45: Arc<Vec<u8>>;
+let mut t_46: Big;
+let mut t_47: Big;
+let mut t_48: Big;
+let mut t_49: Big;
+let mut t_50: Big;
+let mut t_51: Big;
+let mut t_52: Big;
+let mut t_53: Big;
+let mut t_54: u8;
+let mut t_55: u64;
+let mut t_56: u8;
+let mut t_57: Arc<Vec<u8>>;
+let mut t_58: Big;
+let mut t_59: Big;
+let mut t_60: Big;
+let mut t_61: Big;
+let mut t_62: Big;
+let mut t_63: Big;
+let mut t_64: u8;
+let mut t_65: u64;
+let mut t_66: u8;
+let mut t_67: Arc<Vec<u8>>;
+let mut t_68: Big;
+let mut t_69: Big;
+let mut r_116: Tstd_Tuple2_d28609fd;
+t_36 = Big::S(0i64);
+t_37 = __nm_badd(a0.f_1.clone(), t_36);
+t_38 = Big::S(224i64);
+t_39 = Big::S(4096i64);
+if (__nm_beq(t_39.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_40 = __nm_bediv(a1.clone(), t_39);
+t_41 = __nm_badd(t_38, t_40);
+if (((__nm_blt(t_41.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_41.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_42 = ((__nm_btos(t_41)) as u8);
+if (((__nm_blt(t_37.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((a0.f_0.len() as u64)) as u128)), __nm_badd(t_37.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_43 = ((__nm_btos(t_37)) as u64);
+t_44 = ((t_42) as u8) as u8;
+t_45 = a0.f_0;
+{ let __i = __nm_ix((t_43).wrapping_add(0u64)); let __v = (((t_44).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_45, __i, __v); }
+t_46 = Big::S(1i64);
+t_47 = __nm_badd(a0.f_1.clone(), t_46);
+t_48 = Big::S(128i64);
+t_49 = Big::S(64i64);
+if (__nm_beq(t_49.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_50 = __nm_bediv(a1.clone(), t_49);
+t_51 = Big::S(64i64);
+if (__nm_beq(t_51.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_52 = __nm_bemod(t_50, t_51);
+t_53 = __nm_badd(t_48, t_52);
+if (((__nm_blt(t_53.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_53.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_54 = ((__nm_btos(t_53)) as u8);
+if (((__nm_blt(t_47.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((t_45.len() as u64)) as u128)), __nm_badd(t_47.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_55 = ((__nm_btos(t_47)) as u64);
+t_56 = ((t_54) as u8) as u8;
+t_57 = t_45;
+{ let __i = __nm_ix((t_55).wrapping_add(0u64)); let __v = (((t_56).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_57, __i, __v); }
+t_58 = Big::S(2i64);
+t_59 = __nm_badd(a0.f_1.clone(), t_58);
+t_60 = Big::S(128i64);
+t_61 = Big::S(64i64);
+if (__nm_beq(t_61.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_62 = __nm_bemod(a1, t_61);
+t_63 = __nm_badd(t_60, t_62);
+if (((__nm_blt(t_63.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_63.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_64 = ((__nm_btos(t_63)) as u8);
+if (((__nm_blt(t_59.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((t_57.len() as u64)) as u128)), __nm_badd(t_59.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_65 = ((__nm_btos(t_59)) as u64);
+t_66 = ((t_64) as u8) as u8;
+t_67 = t_57;
+{ let __i = __nm_ix((t_65).wrapping_add(0u64)); let __v = (((t_66).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_67, __i, __v); }
+t_68 = Big::S(3i64);
+t_69 = __nm_badd(a0.f_1, t_68);
+r_116 = Tstd_Tuple2_d28609fd { f_0: t_67, f_1: t_69 };
+return r_116;
+}
+
+pub fn k_std_unicode_put_utf8_b17713e1_u_o5(mut a0: Tstd_Tuple2_d28609fd, mut a1: Big) -> Tstd_Tuple2_d28609fd {
+let mut t_70: Big;
+let mut t_71: Big;
+let mut t_72: Big;
+let mut t_73: Big;
+let mut t_74: Big;
+let mut t_75: Big;
+let mut t_76: u8;
+let mut t_77: u64;
+let mut t_78: u8;
+let mut t_79: Arc<Vec<u8>>;
+let mut t_80: Big;
+let mut t_81: Big;
+let mut t_82: Big;
+let mut t_83: Big;
+let mut t_84: Big;
+let mut t_85: Big;
+let mut t_86: Big;
+let mut t_87: Big;
+let mut t_88: u8;
+let mut t_89: u64;
+let mut t_90: u8;
+let mut t_91: Arc<Vec<u8>>;
+let mut t_92: Big;
+let mut t_93: Big;
+let mut t_94: Big;
+let mut t_95: Big;
+let mut t_96: Big;
+let mut t_97: Big;
+let mut t_98: Big;
+let mut t_99: Big;
+let mut t_100: u8;
+let mut t_101: u64;
+let mut t_102: u8;
+let mut t_103: Arc<Vec<u8>>;
+let mut t_104: Big;
+let mut t_105: Big;
+let mut t_106: Big;
+let mut t_107: Big;
+let mut t_108: Big;
+let mut t_109: Big;
+let mut t_110: u8;
+let mut t_111: u64;
+let mut t_112: u8;
+let mut t_113: Arc<Vec<u8>>;
+let mut t_114: Big;
+let mut t_115: Big;
+let mut r_116: Tstd_Tuple2_d28609fd;
+t_70 = Big::S(0i64);
+t_71 = __nm_badd(a0.f_1.clone(), t_70);
+t_72 = Big::S(240i64);
+t_73 = Big::S(262144i64);
+if (__nm_beq(t_73.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_74 = __nm_bediv(a1.clone(), t_73);
+t_75 = __nm_badd(t_72, t_74);
+if (((__nm_blt(t_75.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_75.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_76 = ((__nm_btos(t_75)) as u8);
+if (((__nm_blt(t_71.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((a0.f_0.len() as u64)) as u128)), __nm_badd(t_71.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_77 = ((__nm_btos(t_71)) as u64);
+t_78 = ((t_76) as u8) as u8;
+t_79 = a0.f_0;
+{ let __i = __nm_ix((t_77).wrapping_add(0u64)); let __v = (((t_78).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_79, __i, __v); }
+t_80 = Big::S(1i64);
+t_81 = __nm_badd(a0.f_1.clone(), t_80);
+t_82 = Big::S(128i64);
+t_83 = Big::S(4096i64);
+if (__nm_beq(t_83.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_84 = __nm_bediv(a1.clone(), t_83);
+t_85 = Big::S(64i64);
+if (__nm_beq(t_85.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_86 = __nm_bemod(t_84, t_85);
+t_87 = __nm_badd(t_82, t_86);
+if (((__nm_blt(t_87.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_87.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_88 = ((__nm_btos(t_87)) as u8);
+if (((__nm_blt(t_81.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((t_79.len() as u64)) as u128)), __nm_badd(t_81.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_89 = ((__nm_btos(t_81)) as u64);
+t_90 = ((t_88) as u8) as u8;
+t_91 = t_79;
+{ let __i = __nm_ix((t_89).wrapping_add(0u64)); let __v = (((t_90).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_91, __i, __v); }
+t_92 = Big::S(2i64);
+t_93 = __nm_badd(a0.f_1.clone(), t_92);
+t_94 = Big::S(128i64);
+t_95 = Big::S(64i64);
+if (__nm_beq(t_95.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_96 = __nm_bediv(a1.clone(), t_95);
+t_97 = Big::S(64i64);
+if (__nm_beq(t_97.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_98 = __nm_bemod(t_96, t_97);
+t_99 = __nm_badd(t_94, t_98);
+if (((__nm_blt(t_99.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_99.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_100 = ((__nm_btos(t_99)) as u8);
+if (((__nm_blt(t_93.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((t_91.len() as u64)) as u128)), __nm_badd(t_93.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_101 = ((__nm_btos(t_93)) as u64);
+t_102 = ((t_100) as u8) as u8;
+t_103 = t_91;
+{ let __i = __nm_ix((t_101).wrapping_add(0u64)); let __v = (((t_102).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_103, __i, __v); }
+t_104 = Big::S(3i64);
+t_105 = __nm_badd(a0.f_1.clone(), t_104);
+t_106 = Big::S(128i64);
+t_107 = Big::S(64i64);
+if (__nm_beq(t_107.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("division by zero"))});
+} else {
+}
+t_108 = __nm_bemod(a1, t_107);
+t_109 = __nm_badd(t_106, t_108);
+if (((__nm_blt(t_109.clone(), Big::S(0i64))) | (__nm_blt(Big::S(255i64), t_109.clone())))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("u8 out of range"))});
+} else {
+}
+t_110 = ((__nm_btos(t_109)) as u8);
+if (((__nm_blt(t_105.clone(), Big::S(0i64))) | (((__nm_blt(Big::S(1i64), Big::S(0i64))) | (__nm_blt(__nm_bofu((((t_103.len() as u64)) as u128)), __nm_badd(t_105.clone(), Big::S(1i64)))))))) != 0 {
+__nm_fail("std.unicode.put_utf8", &*{Arc::new(String::from("bytes: out of bounds"))});
+} else {
+}
+t_111 = ((__nm_btos(t_105)) as u64);
+t_112 = ((t_110) as u8) as u8;
+t_113 = t_103;
+{ let __i = __nm_ix((t_111).wrapping_add(0u64)); let __v = (((t_112).wrapping_shr((0u8) as u32)) as u8); __nm_set("std.unicode.put_utf8", &mut t_113, __i, __v); }
+t_114 = Big::S(4i64);
+t_115 = __nm_badd(a0.f_1, t_114);
+r_116 = Tstd_Tuple2_d28609fd { f_0: t_113, f_1: t_115 };
+return r_116;
+}
 
 pub fn k_std_utf8_width_51d15399_u(mut a0: Arc<String>, mut a1: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut x_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut t_5: Big = Big::default();
-let mut t_6: u8 = 0u8;
-let mut t_7: Big = Big::default();
-let mut t_8: u8 = 0u8;
-let mut r_9: Big = Big::default();
-let mut r_10: Big = Big::default();
-let mut r_11: Big = Big::default();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut x_2: Big;
+let mut t_3: Big;
+let mut t_4: u8;
+let mut r_11: Big;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_0, a1.clone())))) != 0 {
 __nm_fail("std.utf8.width", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2143,11 +2395,17 @@ t_4 = __nm_blt(x_2.clone(), t_3);
 if (t_4) != 0 {
 r_11 = Big::S(1i64);
 } else {
+let mut t_5: Big;
+let mut t_6: u8;
+let mut r_10: Big;
 t_5 = Big::S(224i64);
 t_6 = __nm_blt(x_2.clone(), t_5);
 if (t_6) != 0 {
 r_10 = Big::S(2i64);
 } else {
+let mut t_7: Big;
+let mut t_8: u8;
+let mut r_9: Big;
 t_7 = Big::S(240i64);
 t_8 = __nm_blt(x_2, t_7);
 if (t_8) != 0 {

@@ -21,8 +21,6 @@ pub use nmkp_strata_kernel_agents_cyc_3::*;
 pub use nmkp_strata_kernel_agents_cyc_4::*;
 pub use nmkp_strata_kernel_agents_cyc_5::*;
 pub use nmkp_strata_kernel_agents_cyc_6::*;
-pub use nmkp_strata_kernel_agents_cyc_7::*;
-pub use nmkp_strata_kernel_agents_cyc_8::*;
 pub use nmkp_strata_kernel_append_only::*;
 pub use nmkp_strata_kernel_approvals::*;
 pub use nmkp_strata_kernel_automation::*;
@@ -51,7 +49,6 @@ pub use nmkp_strata_kernel_ui::*;
 pub use nmkp_strata_kernel_world::*;
 pub use nmkp_strata_types_1::*;
 pub use nmkp_strata_types_2::*;
-pub use nmkp_strata_types_3::*;
 
 pub fn nm_export_aggregates__run(mut a0: Tstrata_types_State, mut a1: Tstrata_types_AggregateRequest, mut a2: Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24 {
 return k_strata_kernel_aggregates_run_aae142fb_u(a0, a1, a2);

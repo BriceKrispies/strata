@@ -23,30 +23,16 @@ use nmk_strata_kernel_agents_cyc_5::*;
 use nmk_strata_kernel_agents_cyc_6::*;
 use nmk_strata_kernel_agents_cyc_7::*;
 use nmk_strata_kernel_agents_cyc_8::*;
-use nmk_strata_kernel_agents_cyc_9::*;
 use nmk_strata_kernel_append_only::*;
 use nmk_strata_kernel_automation::*;
-use nmk_strata_kernel_blocks::*;
-use nmk_strata_kernel_canon::*;
-use nmk_strata_kernel_capabilities::*;
 use nmk_strata_kernel_debug_cyc_1::*;
 use nmk_strata_kernel_debug_cyc_2::*;
-use nmk_strata_kernel_declared_types::*;
 use nmk_strata_kernel_intent::*;
 use nmk_strata_kernel_json::*;
-use nmk_strata_kernel_json_de::*;
-use nmk_strata_kernel_json_decodes::*;
-use nmk_strata_kernel_json_str::*;
-use nmk_strata_kernel_json_types_1::*;
-use nmk_strata_kernel_ledger_chain::*;
-use nmk_strata_kernel_limits::*;
 use nmk_strata_kernel_model::*;
 use nmk_strata_kernel_normalise::*;
 use nmk_strata_kernel_products::*;
-use nmk_strata_kernel_query_plan::*;
-use nmk_strata_kernel_search::*;
 use nmk_strata_kernel_state::*;
-use nmk_strata_kernel_templates::*;
 use nmk_strata_kernel_types::*;
 use nmk_strata_kernel_ui::*;
 use nmk_strata_types_1::*;
@@ -54,47 +40,46 @@ use nmk_strata_types_2::*;
 use nmk_strata_types_3::*;
 
 pub fn k_strata_kernel_segments_SegmentWrite_is_e_7d350312(mut a0: Tstrata_kernel_segments_SegmentWrite) -> u8 {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: u8 = 0u8;
-let mut t_3: Big = Big::default();
-let mut t_4: Big = Big::default();
-let mut t_5: u8 = 0u8;
-let mut t_6: Big = Big::default();
-let mut t_7: Big = Big::default();
-let mut t_8: u8 = 0u8;
-let mut t_9: Big = Big::default();
-let mut t_10: Big = Big::default();
-let mut t_11: u8 = 0u8;
-let mut t_12: Big = Big::default();
-let mut t_13: Big = Big::default();
-let mut t_14: u8 = 0u8;
-let mut t_15: Big = Big::default();
-let mut t_16: Big = Big::default();
-let mut t_17: u8 = 0u8;
-let mut t_18: Big = Big::default();
-let mut t_19: Big = Big::default();
-let mut t_20: u8 = 0u8;
-let mut t_21: Big = Big::default();
-let mut t_22: Big = Big::default();
-let mut t_23: u8 = 0u8;
-let mut t_24: Big = Big::default();
-let mut t_25: Big = Big::default();
-let mut t_26: u8 = 0u8;
-let mut t_27: Big = Big::default();
-let mut t_28: Big = Big::default();
-let mut t_29: u8 = 0u8;
-let mut v_30: Tstd_Tuple2_e9b2764b = Tstd_Tuple2_e9b2764b::__nm_zero();
-let mut r_31: u8 = 0u8;
-let mut t_32: u8 = 0u8;
-let mut t_33: u8 = 0u8;
-let mut t_34: u8 = 0u8;
-let mut t_35: u8 = 0u8;
-let mut t_36: u8 = 0u8;
-let mut t_37: u8 = 0u8;
-let mut t_38: u8 = 0u8;
-let mut t_39: u8 = 0u8;
-let mut t_40: u8 = 0u8;
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: u8;
+let mut t_3: Big;
+let mut t_4: Big;
+let mut t_5: u8;
+let mut t_6: Big;
+let mut t_7: Big;
+let mut t_8: u8;
+let mut t_9: Big;
+let mut t_10: Big;
+let mut t_11: u8;
+let mut t_12: Big;
+let mut t_13: Big;
+let mut t_14: u8;
+let mut t_15: Big;
+let mut t_16: Big;
+let mut t_17: u8;
+let mut t_18: Big;
+let mut t_19: Big;
+let mut t_20: u8;
+let mut t_21: Big;
+let mut t_22: Big;
+let mut t_23: u8;
+let mut t_24: Big;
+let mut t_25: Big;
+let mut t_26: u8;
+let mut t_27: Big;
+let mut t_28: Big;
+let mut t_29: u8;
+let mut r_31: u8;
+let mut t_32: u8;
+let mut t_33: u8;
+let mut t_34: u8;
+let mut t_35: u8;
+let mut t_36: u8;
+let mut t_37: u8;
+let mut t_38: u8;
+let mut t_39: u8;
+let mut t_40: u8;
 t_0 = __nm_bofu(((({a0.f_1}.len() as u64)) as u128));
 t_1 = Big::S(0i64);
 t_2 = __nm_beq(t_0, t_1);
@@ -131,7 +116,6 @@ __nm_Tstd_Option_52fe3950::C0 => {
 r_31 = 1u8;
 }
 __nm_Tstd_Option_52fe3950::C1(__f0) => {
-v_30 = __f0;
 r_31 = 0u8;
 }
 _ => {
@@ -156,33 +140,31 @@ return { let __c0 = a0; (Arc::new(move |_a0: Tstrata_kernel_segments_SegmentWrit
 }
 
 pub fn k_strata_kernel_segments_SegmentWrite_merg_8f21a5c4_l_0(mut cp_1: Tstrata_kernel_segments_SegmentWrite, mut a0: Tstrata_kernel_segments_SegmentWrite) -> Tstrata_kernel_segments_SegmentWrite {
-let mut t_2: Arc<Vec<Tstd_Tuple2_c648422f>> = Arc::new(Vec::new());
-let mut t_3: Tstd_Map_b7f1bec7 = Tstd_Map_b7f1bec7::__nm_zero();
-let mut t_4: Tstd_Tuple2_c648422f = Tstd_Tuple2_c648422f::__nm_zero();
-let mut t_5: u64 = 0u64;
-let mut t_6: u64 = 0u64;
-let mut t_8: Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_SegmentId| -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>);
-let mut t_9: u8 = 0u8;
-let mut t_10: Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_SegmentId| -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>);
-let mut r_11: Tstd_Map_b7f1bec7 = Tstd_Map_b7f1bec7::__nm_zero();
-let mut t_12: Arc<Vec<Tstrata_kernel_segments_Seen>> = Arc::new(Vec::new());
-let mut t_13: Arc<Vec<Tstrata_kernel_segments_SegmentEvent>> = Arc::new(Vec::new());
-let mut t_14: Arc<Vec<Tstrata_kernel_segments_Segment>> = Arc::new(Vec::new());
-let mut t_15: Arc<Vec<Tstrata_types_SegmentId>> = Arc::new(Vec::new());
-let mut t_16: Arc<Vec<Tstrata_kernel_segments_MembershipChange>> = Arc::new(Vec::new());
-let mut t_17: Arc<Vec<Tstrata_kernel_segments_WakeChange>> = Arc::new(Vec::new());
-let mut t_18: Arc<Vec<Tstrata_types_SegmentId>> = Arc::new(Vec::new());
-let mut t_19: Arc<Vec<Tstrata_kernel_segments_BatchChange>> = Arc::new(Vec::new());
-let mut t_20: Arc<Vec<Tstrata_types_PrincipalId>> = Arc::new(Vec::new());
-let mut t_21: Arc<Vec<Tstd_Tuple2_34d9bee5>> = Arc::new(Vec::new());
-let mut v_22: Tstd_Tuple2_e9b2764b = Tstd_Tuple2_e9b2764b::__nm_zero();
-let mut r_23: Tstd_Option_52fe3950 = Tstd_Option_52fe3950::__nm_zero();
+let mut t_2: Arc<Vec<Tstd_Tuple2_c648422f>>;
+let mut t_3: Tstd_Map_b7f1bec7;
+let mut t_5: u64;
+let mut t_6: u64;
+let mut t_12: Arc<Vec<Tstrata_kernel_segments_Seen>>;
+let mut t_13: Arc<Vec<Tstrata_kernel_segments_SegmentEvent>>;
+let mut t_14: Arc<Vec<Tstrata_kernel_segments_Segment>>;
+let mut t_15: Arc<Vec<Tstrata_types_SegmentId>>;
+let mut t_16: Arc<Vec<Tstrata_kernel_segments_MembershipChange>>;
+let mut t_17: Arc<Vec<Tstrata_kernel_segments_WakeChange>>;
+let mut t_18: Arc<Vec<Tstrata_types_SegmentId>>;
+let mut t_19: Arc<Vec<Tstrata_kernel_segments_BatchChange>>;
+let mut t_20: Arc<Vec<Tstrata_types_PrincipalId>>;
+let mut t_21: Arc<Vec<Tstd_Tuple2_34d9bee5>>;
+let mut r_23: Tstd_Option_52fe3950;
 t_2 = k_std_map_entries_3845c0df(a0.f_0);
 t_3 = cp_1.f_0;
 t_5 = 0u64;
 t_6 = (t_2.len() as u64);
 'l_L_7: loop {
 __nm_tick("strata.kernel.segments.SegmentWrite.merge");
+let mut t_4: Tstd_Tuple2_c648422f;
+let mut t_8: Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>;
+let mut t_9: u8;
+let mut r_11: Tstd_Map_b7f1bec7;
 if ((((t_5) >= (t_6)) as u8)) != 0 {
 break 'l_L_7;
 } else {
@@ -193,6 +175,7 @@ t_9 = k_std_map_has_44c3bb35_u(t_8, t_3.clone(), t_4.f_0.clone());
 if (t_9) != 0 {
 r_11 = t_3;
 } else {
+let mut t_10: Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>;
 t_10 = { (Arc::new(move |_a0: Tstrata_types_SegmentId| -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering> { k_strata_types_SegmentId_cmp_c8179957(_a0) }) as Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>) };
 r_11 = k_std_map_insert_7ddb8aa8_u(t_10, t_3, t_4.f_0, t_4.f_1);
 }
@@ -215,7 +198,6 @@ __nm_Tstd_Option_52fe3950::C0 => {
 r_23 = cp_1.f_11;
 }
 __nm_Tstd_Option_52fe3950::C1(__f0) => {
-v_22 = __f0.clone();
 r_23 = a0.f_11;
 }
 _ => {
@@ -227,33 +209,31 @@ return Tstrata_kernel_segments_SegmentWrite { f_0: t_3, f_1: t_12, f_2: t_13, f_
 }
 
 pub fn k_strata_kernel_segments_SegmentWrite_merg_8f21a5c4_u(mut a0: Tstrata_kernel_segments_SegmentWrite, mut a1: Tstrata_kernel_segments_SegmentWrite) -> Tstrata_kernel_segments_SegmentWrite {
-let mut t_0: Arc<Vec<Tstd_Tuple2_c648422f>> = Arc::new(Vec::new());
-let mut t_1: Tstd_Map_b7f1bec7 = Tstd_Map_b7f1bec7::__nm_zero();
-let mut t_2: Tstd_Tuple2_c648422f = Tstd_Tuple2_c648422f::__nm_zero();
-let mut t_3: u64 = 0u64;
-let mut t_4: u64 = 0u64;
-let mut t_6: Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_SegmentId| -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>);
-let mut t_7: u8 = 0u8;
-let mut t_8: Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_SegmentId| -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>);
-let mut r_9: Tstd_Map_b7f1bec7 = Tstd_Map_b7f1bec7::__nm_zero();
-let mut t_10: Arc<Vec<Tstrata_kernel_segments_Seen>> = Arc::new(Vec::new());
-let mut t_11: Arc<Vec<Tstrata_kernel_segments_SegmentEvent>> = Arc::new(Vec::new());
-let mut t_12: Arc<Vec<Tstrata_kernel_segments_Segment>> = Arc::new(Vec::new());
-let mut t_13: Arc<Vec<Tstrata_types_SegmentId>> = Arc::new(Vec::new());
-let mut t_14: Arc<Vec<Tstrata_kernel_segments_MembershipChange>> = Arc::new(Vec::new());
-let mut t_15: Arc<Vec<Tstrata_kernel_segments_WakeChange>> = Arc::new(Vec::new());
-let mut t_16: Arc<Vec<Tstrata_types_SegmentId>> = Arc::new(Vec::new());
-let mut t_17: Arc<Vec<Tstrata_kernel_segments_BatchChange>> = Arc::new(Vec::new());
-let mut t_18: Arc<Vec<Tstrata_types_PrincipalId>> = Arc::new(Vec::new());
-let mut t_19: Arc<Vec<Tstd_Tuple2_34d9bee5>> = Arc::new(Vec::new());
-let mut v_20: Tstd_Tuple2_e9b2764b = Tstd_Tuple2_e9b2764b::__nm_zero();
-let mut r_21: Tstd_Option_52fe3950 = Tstd_Option_52fe3950::__nm_zero();
+let mut t_0: Arc<Vec<Tstd_Tuple2_c648422f>>;
+let mut t_1: Tstd_Map_b7f1bec7;
+let mut t_3: u64;
+let mut t_4: u64;
+let mut t_10: Arc<Vec<Tstrata_kernel_segments_Seen>>;
+let mut t_11: Arc<Vec<Tstrata_kernel_segments_SegmentEvent>>;
+let mut t_12: Arc<Vec<Tstrata_kernel_segments_Segment>>;
+let mut t_13: Arc<Vec<Tstrata_types_SegmentId>>;
+let mut t_14: Arc<Vec<Tstrata_kernel_segments_MembershipChange>>;
+let mut t_15: Arc<Vec<Tstrata_kernel_segments_WakeChange>>;
+let mut t_16: Arc<Vec<Tstrata_types_SegmentId>>;
+let mut t_17: Arc<Vec<Tstrata_kernel_segments_BatchChange>>;
+let mut t_18: Arc<Vec<Tstrata_types_PrincipalId>>;
+let mut t_19: Arc<Vec<Tstd_Tuple2_34d9bee5>>;
+let mut r_21: Tstd_Option_52fe3950;
 t_0 = k_std_map_entries_3845c0df(a1.f_0);
 t_1 = a0.f_0;
 t_3 = 0u64;
 t_4 = (t_0.len() as u64);
 'l_L_5: loop {
 __nm_tick("strata.kernel.segments.SegmentWrite.merge");
+let mut t_2: Tstd_Tuple2_c648422f;
+let mut t_6: Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>;
+let mut t_7: u8;
+let mut r_9: Tstd_Map_b7f1bec7;
 if ((((t_3) >= (t_4)) as u8)) != 0 {
 break 'l_L_5;
 } else {
@@ -264,6 +244,7 @@ t_7 = k_std_map_has_44c3bb35_u(t_6, t_1.clone(), t_2.f_0.clone());
 if (t_7) != 0 {
 r_9 = t_1;
 } else {
+let mut t_8: Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>;
 t_8 = { (Arc::new(move |_a0: Tstrata_types_SegmentId| -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering> { k_strata_types_SegmentId_cmp_c8179957(_a0) }) as Arc<dyn Fn(Tstrata_types_SegmentId) -> Arc<dyn Fn(Tstrata_types_SegmentId) -> Tstd_Ordering>>) };
 r_9 = k_std_map_insert_7ddb8aa8_u(t_8, t_1, t_2.f_0, t_2.f_1);
 }
@@ -286,7 +267,6 @@ __nm_Tstd_Option_52fe3950::C0 => {
 r_21 = a0.f_11;
 }
 __nm_Tstd_Option_52fe3950::C1(__f0) => {
-v_20 = __f0.clone();
 r_21 = a1.f_11;
 }
 _ => {

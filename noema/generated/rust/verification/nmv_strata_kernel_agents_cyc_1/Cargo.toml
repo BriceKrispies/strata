@@ -20,12 +20,16 @@ nmv_std_int = { path = "../nmv_std_int" }
 nmv_std_json = { path = "../nmv_std_json" }
 nmv_std_set = { path = "../nmv_std_set" }
 nmv_std_utf8 = { path = "../nmv_std_utf8" }
+nmv_strata_kernel_aggregates = { path = "../nmv_strata_kernel_aggregates" }
+nmv_strata_kernel_automation = { path = "../nmv_strata_kernel_automation" }
 nmv_strata_kernel_capabilities = { path = "../nmv_strata_kernel_capabilities" }
 nmv_strata_kernel_debug_cyc_1 = { path = "../nmv_strata_kernel_debug_cyc_1" }
 nmv_strata_kernel_declared_types = { path = "../nmv_strata_kernel_declared_types" }
+nmv_strata_kernel_intent = { path = "../nmv_strata_kernel_intent" }
 nmv_strata_kernel_json = { path = "../nmv_strata_kernel_json" }
 nmv_strata_kernel_limits = { path = "../nmv_strata_kernel_limits" }
 nmv_strata_kernel_model = { path = "../nmv_strata_kernel_model" }
+nmv_strata_kernel_state = { path = "../nmv_strata_kernel_state" }
 nmv_strata_kernel_types = { path = "../nmv_strata_kernel_types" }
 nmv_strata_types_1 = { path = "../nmv_strata_types_1" }
 nmv_strata_types_2 = { path = "../nmv_strata_types_2" }

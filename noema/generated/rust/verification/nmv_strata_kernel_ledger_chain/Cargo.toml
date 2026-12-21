@@ -26,4 +26,3 @@ nmv_strata_kernel_json = { path = "../nmv_strata_kernel_json" }
 nmv_strata_kernel_model = { path = "../nmv_strata_kernel_model" }
 nmv_strata_types_1 = { path = "../nmv_strata_types_1" }
 nmv_strata_types_2 = { path = "../nmv_strata_types_2" }
-nmv_strata_types_3 = { path = "../nmv_strata_types_3" }

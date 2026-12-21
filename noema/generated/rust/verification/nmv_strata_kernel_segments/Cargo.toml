@@ -21,4 +21,3 @@ nmv_std_set = { path = "../nmv_std_set" }
 nmv_std_utf8 = { path = "../nmv_std_utf8" }
 nmv_strata_types_1 = { path = "../nmv_strata_types_1" }
 nmv_strata_types_2 = { path = "../nmv_strata_types_2" }
-nmv_strata_types_3 = { path = "../nmv_strata_types_3" }

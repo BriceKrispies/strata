@@ -13,20 +13,16 @@ use nms_strata_kernel_schema::*;
 use nms_strata_kernel_scoped::*;
 use nms_strata_kernel_state::*;
 use nms_strata_kernel_types::*;
-use nms_strata_types_1::*;
-use nms_strata_types_2::*;
+use nms_strata_types::*;
 
 pub fn k_strata_kernel_read_visible_in_a16c2a52_u(mut a0: Tstrata_kernel_rules_Lookup, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_Record, mut a3: Tstrata_types_Timestamp) -> Tstrata_types_Result_c4a3b3f7 {
-let mut t_0: Tstrata_types_TenantSchema = Tstrata_types_TenantSchema::__nm_zero();
-let mut t_1: Tstrata_types_Action = Tstrata_types_Action::__nm_zero();
-let mut t_2: Tstrata_types_Resource = Tstrata_types_Resource::__nm_zero();
-let mut t_3: Tstrata_kernel_rules_Subject = Tstrata_kernel_rules_Subject::__nm_zero();
-let mut t_4: Tstd_Option_af2ab5ca = Tstd_Option_af2ab5ca::__nm_zero();
-let mut t_5: Tstd_Tuple3_77dd2460 = Tstd_Tuple3_77dd2460::__nm_zero();
-let mut v_6: Tstrata_types_StateNeed = Tstrata_types_StateNeed::__nm_zero();
-let mut t_7: Tstrata_types_DomainError = Tstrata_types_DomainError::__nm_zero();
-let mut r_8: Tstrata_types_Result_c4a3b3f7 = Tstrata_types_Result_c4a3b3f7::__nm_zero();
-let mut r_9: Tstrata_types_Result_c4a3b3f7 = Tstrata_types_Result_c4a3b3f7::__nm_zero();
+let mut t_0: Tstrata_types_TenantSchema;
+let mut t_1: Tstrata_types_Action;
+let mut t_2: Tstrata_types_Resource;
+let mut t_3: Tstrata_kernel_rules_Subject;
+let mut t_4: Tstd_Option_af2ab5ca;
+let mut t_5: Tstd_Tuple3_77dd2460;
+let mut r_9: Tstrata_types_Result_c4a3b3f7;
 t_0 = a0.f_0.f_5.clone();
 t_1 = k_strata_kernel_read_visible_in_a16c2a52_u_k0786e64a();
 t_2 = Tstrata_types_Resource { v: Arc::new(__nm_Tstrata_types_Resource::C0(a2.f_1.clone())) };
@@ -39,10 +35,13 @@ __nm_Tstd_Option_d7d56b19::C0 => {
 r_9 = Tstrata_types_Result_c4a3b3f7 { v: Arc::new(__nm_Tstrata_types_Result_c4a3b3f7::C0(t_5.f_0)) };
 }
 __nm_Tstd_Option_d7d56b19::C1(__f0) => {
+let mut v_6: Tstrata_types_StateNeed;
+let mut r_8: Tstrata_types_Result_c4a3b3f7;
 v_6 = __f0;
 if (t_5.f_0.clone()) != 0 {
 r_8 = Tstrata_types_Result_c4a3b3f7 { v: Arc::new(__nm_Tstrata_types_Result_c4a3b3f7::C0(t_5.f_0)) };
 } else {
+let mut t_7: Tstrata_types_DomainError;
 t_7 = k_strata_kernel_rules_insufficient_f1fa08ec(v_6);
 r_8 = Tstrata_types_Result_c4a3b3f7 { v: Arc::new(__nm_Tstrata_types_Result_c4a3b3f7::C1(t_7)) };
 }

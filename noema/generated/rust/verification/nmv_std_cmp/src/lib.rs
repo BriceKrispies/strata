@@ -28,12 +28,9 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
 pub fn k_std_cmp_bool_a94df41e_k49ee1bca() -> Tstd_Ordering { __nm_konst(8117952092589769846u64, "k_std_cmp_bool_a94df41e_k49ee1bca", k_std_cmp_bool_a94df41e_k49ee1bca__nm_init) }
 
 pub fn k_std_cmp_bool_a94df41e_l_0(mut cp_1: u8, mut a0: u8) -> Tstd_Ordering {
-let mut t_2: u8 = 0u8;
-let mut r_3: u8 = 0u8;
-let mut t_4: u8 = 0u8;
-let mut r_5: u8 = 0u8;
-let mut r_6: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_7: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_2: u8;
+let mut r_3: u8;
+let mut r_7: Tstd_Ordering;
 t_2 = ((cp_1) ^ (1u8));
 if (t_2) != 0 {
 r_3 = a0;
@@ -43,6 +40,9 @@ r_3 = 0u8;
 if (r_3) != 0 {
 r_7 = k_std_cmp_bool_a94df41e_k197419f4();
 } else {
+let mut t_4: u8;
+let mut r_5: u8;
+let mut r_6: Tstd_Ordering;
 t_4 = ((a0) ^ (1u8));
 if (t_4) != 0 {
 r_5 = cp_1;
@@ -60,12 +60,9 @@ return r_7;
 }
 
 pub fn k_std_cmp_bool_a94df41e_u(mut a0: u8, mut a1: u8) -> Tstd_Ordering {
-let mut t_0: u8 = 0u8;
-let mut r_1: u8 = 0u8;
-let mut t_2: u8 = 0u8;
-let mut r_3: u8 = 0u8;
-let mut r_4: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_5: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_0: u8;
+let mut r_1: u8;
+let mut r_5: Tstd_Ordering;
 t_0 = ((a0) ^ (1u8));
 if (t_0) != 0 {
 r_1 = a1;
@@ -75,6 +72,9 @@ r_1 = 0u8;
 if (r_1) != 0 {
 r_5 = k_std_cmp_bool_a94df41e_u_k35a46533();
 } else {
+let mut t_2: u8;
+let mut r_3: u8;
+let mut r_4: Tstd_Ordering;
 t_2 = ((a1) ^ (1u8));
 if (t_2) != 0 {
 r_3 = a0;
@@ -110,14 +110,14 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C1) };
 pub fn k_std_cmp_bool_a94df41e_u_kd747508e() -> Tstd_Ordering { __nm_konst(11133735809102995804u64, "k_std_cmp_bool_a94df41e_u_kd747508e", k_std_cmp_bool_a94df41e_u_kd747508e__nm_init) }
 
 pub fn k_std_cmp_i64_bee64939_u(mut a0: i64, mut a1: i64) -> Tstd_Ordering {
-let mut t_0: u8 = 0u8;
-let mut t_1: u8 = 0u8;
-let mut r_2: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_3: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_0: u8;
+let mut r_3: Tstd_Ordering;
 t_0 = (((a0) < (a1)) as u8);
 if (t_0) != 0 {
 r_3 = k_std_cmp_i64_bee64939_u_k8cdd766f();
 } else {
+let mut t_1: u8;
+let mut r_2: Tstd_Ordering;
 t_1 = (((a1) < (a0)) as u8);
 if (t_1) != 0 {
 r_2 = k_std_cmp_i64_bee64939_u_k40e35a32();
@@ -170,14 +170,14 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C1) };
 pub fn k_std_cmp_int_5ed9dfa4_k5edc981f() -> Tstd_Ordering { __nm_konst(2752119309537260128u64, "k_std_cmp_int_5ed9dfa4_k5edc981f", k_std_cmp_int_5ed9dfa4_k5edc981f__nm_init) }
 
 pub fn k_std_cmp_int_5ed9dfa4_l_0(mut cp_1: Big, mut a0: Big) -> Tstd_Ordering {
-let mut t_2: u8 = 0u8;
-let mut t_3: u8 = 0u8;
-let mut r_4: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_5: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_2: u8;
+let mut r_5: Tstd_Ordering;
 t_2 = __nm_blt(cp_1.clone(), a0.clone());
 if (t_2) != 0 {
 r_5 = k_std_cmp_int_5ed9dfa4_k3b1f3784();
 } else {
+let mut t_3: u8;
+let mut r_4: Tstd_Ordering;
 t_3 = __nm_blt(a0, cp_1);
 if (t_3) != 0 {
 r_4 = k_std_cmp_int_5ed9dfa4_k54b1fa5b();
@@ -212,14 +212,14 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
 pub fn k_std_cmp_str_ffdd67d4_kc69e3180() -> Tstd_Ordering { __nm_konst(17325312099311772382u64, "k_std_cmp_str_ffdd67d4_kc69e3180", k_std_cmp_str_ffdd67d4_kc69e3180__nm_init) }
 
 pub fn k_std_cmp_str_ffdd67d4_l_0(mut cp_1: Arc<String>, mut a0: Arc<String>) -> Tstd_Ordering {
-let mut t_2: u8 = 0u8;
-let mut t_3: u8 = 0u8;
-let mut r_4: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_5: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_2: u8;
+let mut r_5: Tstd_Ordering;
 t_2 = __nm_slt(&*{cp_1.clone()}, &*{a0.clone()});
 if (t_2) != 0 {
 r_5 = k_std_cmp_str_ffdd67d4_k35cfdf92();
 } else {
+let mut t_3: u8;
+let mut r_4: Tstd_Ordering;
 t_3 = __nm_slt(&*{a0}, &*{cp_1});
 if (t_3) != 0 {
 r_4 = k_std_cmp_str_ffdd67d4_kc69e3180();
@@ -232,14 +232,14 @@ return r_5;
 }
 
 pub fn k_std_cmp_str_ffdd67d4_u(mut a0: Arc<String>, mut a1: Arc<String>) -> Tstd_Ordering {
-let mut t_0: u8 = 0u8;
-let mut t_1: u8 = 0u8;
-let mut r_2: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_3: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_0: u8;
+let mut r_3: Tstd_Ordering;
 t_0 = __nm_slt(&*{a0.clone()}, &*{a1.clone()});
 if (t_0) != 0 {
 r_3 = k_std_cmp_str_ffdd67d4_u_kfe65b106();
 } else {
+let mut t_1: u8;
+let mut r_2: Tstd_Ordering;
 t_1 = __nm_slt(&*{a1}, &*{a0});
 if (t_1) != 0 {
 r_2 = k_std_cmp_str_ffdd67d4_u_k9378074e();
@@ -270,14 +270,14 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C0) };
 pub fn k_std_cmp_str_ffdd67d4_u_kfe65b106() -> Tstd_Ordering { __nm_konst(8615066113181240789u64, "k_std_cmp_str_ffdd67d4_u_kfe65b106", k_std_cmp_str_ffdd67d4_u_kfe65b106__nm_init) }
 
 pub fn k_std_cmp_u32_05485ef5_u(mut a0: u32, mut a1: u32) -> Tstd_Ordering {
-let mut t_0: u8 = 0u8;
-let mut t_1: u8 = 0u8;
-let mut r_2: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_3: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_0: u8;
+let mut r_3: Tstd_Ordering;
 t_0 = (((a0) < (a1)) as u8);
 if (t_0) != 0 {
 r_3 = k_std_cmp_u32_05485ef5_u_kd8abfbdf();
 } else {
+let mut t_1: u8;
+let mut r_2: Tstd_Ordering;
 t_1 = (((a1) < (a0)) as u8);
 if (t_1) != 0 {
 r_2 = k_std_cmp_u32_05485ef5_u_k59d33450();
@@ -330,14 +330,14 @@ return Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
 pub fn k_std_cmp_u64_e16f91d7_kc036f9b2() -> Tstd_Ordering { __nm_konst(2620992712593180970u64, "k_std_cmp_u64_e16f91d7_kc036f9b2", k_std_cmp_u64_e16f91d7_kc036f9b2__nm_init) }
 
 pub fn k_std_cmp_u64_e16f91d7_l_0(mut cp_1: u64, mut a0: u64) -> Tstd_Ordering {
-let mut t_2: u8 = 0u8;
-let mut t_3: u8 = 0u8;
-let mut r_4: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_5: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_2: u8;
+let mut r_5: Tstd_Ordering;
 t_2 = (((cp_1) < (a0)) as u8);
 if (t_2) != 0 {
 r_5 = k_std_cmp_u64_e16f91d7_k7d629856();
 } else {
+let mut t_3: u8;
+let mut r_4: Tstd_Ordering;
 t_3 = (((a0) < (cp_1)) as u8);
 if (t_3) != 0 {
 r_4 = k_std_cmp_u64_e16f91d7_kc036f9b2();
@@ -350,14 +350,14 @@ return r_5;
 }
 
 pub fn k_std_cmp_u64_e16f91d7_u(mut a0: u64, mut a1: u64) -> Tstd_Ordering {
-let mut t_0: u8 = 0u8;
-let mut t_1: u8 = 0u8;
-let mut r_2: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut r_3: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_0: u8;
+let mut r_3: Tstd_Ordering;
 t_0 = (((a0) < (a1)) as u8);
 if (t_0) != 0 {
 r_3 = k_std_cmp_u64_e16f91d7_u_kd93f17df();
 } else {
+let mut t_1: u8;
+let mut r_2: Tstd_Ordering;
 t_1 = (((a1) < (a0)) as u8);
 if (t_1) != 0 {
 r_2 = k_std_cmp_u64_e16f91d7_u_kddbac509();

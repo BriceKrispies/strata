@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
-use nms_strata_types_1::*;
+use nms_strata_types::*;
 
 pub fn k_strata_kernel_intent_Check_fail_a37ca752_u(mut a0: Arc<String>, mut a1: Arc<String>) -> Tstrata_types_Check {
 return Tstrata_types_Check { f_0: a0, f_1: 0u8, f_2: a1 };
@@ -14,8 +14,8 @@ return Tstrata_types_Check { f_0: a0, f_1: 1u8, f_2: a1 };
 }
 
 pub fn k_strata_kernel_intent_DomainError_new_996df661_u(mut a0: Tstrata_types_ErrorKind, mut a1: Arc<String>) -> Tstrata_types_DomainError {
-let mut t_0: Arc<Vec<Tstrata_types_Check>> = Arc::new(Vec::new());
-let mut t_1: Tstd_Option_d7d56b19 = Tstd_Option_d7d56b19::__nm_zero();
+let mut t_0: Arc<Vec<Tstrata_types_Check>>;
+let mut t_1: Tstd_Option_d7d56b19;
 t_0 = k_strata_kernel_intent_DomainError_new_996df661_u_kefbcffd0();
 t_1 = k_strata_kernel_intent_DomainError_new_996df661_u_kbf1f9a11();
 return Tstrata_types_DomainError { f_0: a0, f_1: a1, f_2: t_0, f_3: t_1 };

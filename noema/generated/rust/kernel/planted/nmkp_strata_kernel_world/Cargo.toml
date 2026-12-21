@@ -40,4 +40,3 @@ nmkp_strata_kernel_types = { path = "../nmkp_strata_kernel_types" }
 nmkp_strata_kernel_ui = { path = "../nmkp_strata_kernel_ui" }
 nmkp_strata_types_1 = { path = "../nmkp_strata_types_1" }
 nmkp_strata_types_2 = { path = "../nmkp_strata_types_2" }
-nmkp_strata_types_3 = { path = "../nmkp_strata_types_3" }

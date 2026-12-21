@@ -15,56 +15,55 @@ use nmkp_std_utf8::*;
 use nmkp_strata_kernel_model::*;
 use nmkp_strata_types_1::*;
 use nmkp_strata_types_2::*;
-use nmkp_strata_types_3::*;
 
 pub fn k_strata_kernel_json_bool_34b91b0e(mut a0: u8) -> Tstrata_types_Json {
 return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C1(a0)) };
 }
 
 pub fn k_strata_kernel_json_decodes_types_Aggrega_c54ee43a(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: u8 = 0u8;
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: u8 = 0u8;
-let mut t_8: Arc<String> = Arc::new(String::new());
-let mut t_9: u8 = 0u8;
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: u8 = 0u8;
-let mut r_12: u8 = 0u8;
-let mut r_13: u8 = 0u8;
-let mut r_14: u8 = 0u8;
-let mut r_15: u8 = 0u8;
-let mut r_16: u8 = 0u8;
-let mut r_17: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_17: u8;
 t_0 = k_strata_kernel_json_decodes_types_Aggrega_c54ee43a_kbb4fd47f();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_17 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_16: u8;
 t_2 = k_strata_kernel_json_decodes_types_Aggrega_c54ee43a_kcee99b29();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_2);
 if (t_3) != 0 {
 r_16 = 1u8;
 } else {
+let mut t_4: Arc<String>;
+let mut t_5: u8;
+let mut r_15: u8;
 t_4 = k_strata_kernel_json_decodes_types_Aggrega_c54ee43a_k14b054df();
 t_5 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_4);
 if (t_5) != 0 {
 r_15 = 1u8;
 } else {
+let mut t_6: Arc<String>;
+let mut t_7: u8;
+let mut r_14: u8;
 t_6 = k_strata_kernel_json_decodes_types_Aggrega_c54ee43a_k4072fa79();
 t_7 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_6);
 if (t_7) != 0 {
 r_14 = 1u8;
 } else {
+let mut t_8: Arc<String>;
+let mut t_9: u8;
+let mut r_13: u8;
 t_8 = k_strata_kernel_json_decodes_types_Aggrega_c54ee43a_k07d9a711();
 t_9 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_8);
 if (t_9) != 0 {
 r_13 = 1u8;
 } else {
+let mut t_10: Arc<String>;
+let mut t_11: u8;
+let mut r_12: u8;
 t_10 = k_strata_kernel_json_decodes_types_Aggrega_c54ee43a_k2cb25b28();
 t_11 = k_std_eq_str_3d2bf7a2_u(a0, t_10);
 if (t_11) != 0 {
@@ -126,17 +125,17 @@ return 1u8;
 }
 
 pub fn k_strata_kernel_json_decodes_types_DigestP_acf69dd7(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut r_4: u8 = 0u8;
-let mut r_5: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_5: u8;
 t_0 = k_strata_kernel_json_decodes_types_DigestP_acf69dd7_k615c8b04();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_5 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_4: u8;
 t_2 = k_strata_kernel_json_decodes_types_DigestP_acf69dd7_k51e6b3f3();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0, t_2);
 if (t_3) != 0 {
@@ -174,17 +173,17 @@ return 1u8;
 }
 
 pub fn k_strata_kernel_json_decodes_types_LedgerO_bf2bc67b(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut r_4: u8 = 0u8;
-let mut r_5: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_5: u8;
 t_0 = k_strata_kernel_json_decodes_types_LedgerO_bf2bc67b_kd5515a62();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_5 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_4: u8;
 t_2 = k_strata_kernel_json_decodes_types_LedgerO_bf2bc67b_kd56db007();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0, t_2);
 if (t_3) != 0 {
@@ -210,19 +209,15 @@ return Arc::new(String::from("greatest-first"));
 pub fn k_strata_kernel_json_decodes_types_LedgerO_bf2bc67b_kd56db007() -> Arc<String> { __nm_konst(4800242891445642681u64, "k_strata_kernel_json_decodes_types_LedgerO_bf2bc67b_kd56db007", k_strata_kernel_json_decodes_types_LedgerO_bf2bc67b_kd56db007__nm_init) }
 
 pub fn k_strata_kernel_json_decodes_types_LedgerP_cb93af77(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_6fd7a52f = Tstrata_types_Result_6fd7a52f::__nm_zero();
-let mut v_1: Tstrata_types_LedgerPoolName = Tstrata_types_LedgerPoolName::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_6fd7a52f;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_LedgerPoolName_new_6ca8aa04(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_6fd7a52f::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_6fd7a52f::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -234,33 +229,33 @@ return r_3;
 }
 
 pub fn k_strata_kernel_json_decodes_types_LedgerP_d4142bc4(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: u8 = 0u8;
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: u8 = 0u8;
-let mut r_8: u8 = 0u8;
-let mut r_9: u8 = 0u8;
-let mut r_10: u8 = 0u8;
-let mut r_11: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_11: u8;
 t_0 = k_strata_kernel_json_decodes_types_LedgerP_d4142bc4_k1585eb15();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_11 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_10: u8;
 t_2 = k_strata_kernel_json_decodes_types_LedgerP_d4142bc4_k4eba9b60();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_2);
 if (t_3) != 0 {
 r_10 = 1u8;
 } else {
+let mut t_4: Arc<String>;
+let mut t_5: u8;
+let mut r_9: u8;
 t_4 = k_strata_kernel_json_decodes_types_LedgerP_d4142bc4_k334a0777();
 t_5 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_4);
 if (t_5) != 0 {
 r_9 = 1u8;
 } else {
+let mut t_6: Arc<String>;
+let mut t_7: u8;
+let mut r_8: u8;
 t_6 = k_strata_kernel_json_decodes_types_LedgerP_d4142bc4_k06fb990f();
 t_7 = k_std_eq_str_3d2bf7a2_u(a0, t_6);
 if (t_7) != 0 {
@@ -302,19 +297,15 @@ return Arc::new(String::from("week"));
 pub fn k_strata_kernel_json_decodes_types_LedgerP_d4142bc4_k4eba9b60() -> Arc<String> { __nm_konst(12536497276246833835u64, "k_strata_kernel_json_decodes_types_LedgerP_d4142bc4_k4eba9b60", k_strata_kernel_json_decodes_types_LedgerP_d4142bc4_k4eba9b60__nm_init) }
 
 pub fn k_strata_kernel_json_decodes_types_LedgerU_b7cfc1ad(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_46ef12a2 = Tstrata_types_Result_46ef12a2::__nm_zero();
-let mut v_1: Tstrata_types_LedgerUnit = Tstrata_types_LedgerUnit::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_46ef12a2;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_LedgerUnit_new_c8a82c08(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_46ef12a2::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_46ef12a2::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -326,19 +317,15 @@ return r_3;
 }
 
 pub fn k_strata_kernel_json_decodes_types_Message_b9d39e28(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_16813634 = Tstrata_types_Result_16813634::__nm_zero();
-let mut v_1: Tstrata_types_MessageCategoryId = Tstrata_types_MessageCategoryId::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_16813634;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_MessageCategoryId_ne_9cf1ded2(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_16813634::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_16813634::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -350,25 +337,25 @@ return r_3;
 }
 
 pub fn k_strata_kernel_json_decodes_types_Message_f6a1393d(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: u8 = 0u8;
-let mut r_6: u8 = 0u8;
-let mut r_7: u8 = 0u8;
-let mut r_8: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_8: u8;
 t_0 = k_strata_kernel_json_decodes_types_Message_f6a1393d_kb3a5dd90();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_8 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_7: u8;
 t_2 = k_strata_kernel_json_decodes_types_Message_f6a1393d_k3a1bc189();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_2);
 if (t_3) != 0 {
 r_7 = 1u8;
 } else {
+let mut t_4: Arc<String>;
+let mut t_5: u8;
+let mut r_6: u8;
 t_4 = k_strata_kernel_json_decodes_types_Message_f6a1393d_kf4599829();
 t_5 = k_std_eq_str_3d2bf7a2_u(a0, t_4);
 if (t_5) != 0 {
@@ -402,17 +389,17 @@ return Arc::new(String::from("required"));
 pub fn k_strata_kernel_json_decodes_types_Message_f6a1393d_kf4599829() -> Arc<String> { __nm_konst(13923358216963841173u64, "k_strata_kernel_json_decodes_types_Message_f6a1393d_kf4599829", k_strata_kernel_json_decodes_types_Message_f6a1393d_kf4599829__nm_init) }
 
 pub fn k_strata_kernel_json_decodes_types_Notific_8c60218f(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut r_4: u8 = 0u8;
-let mut r_5: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_5: u8;
 t_0 = k_strata_kernel_json_decodes_types_Notific_8c60218f_k3f44d206();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_5 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_4: u8;
 t_2 = k_strata_kernel_json_decodes_types_Notific_8c60218f_ked6aced0();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0, t_2);
 if (t_3) != 0 {
@@ -438,25 +425,25 @@ return Arc::new(String::from("mail"));
 pub fn k_strata_kernel_json_decodes_types_Notific_8c60218f_ked6aced0() -> Arc<String> { __nm_konst(1796078699767882004u64, "k_strata_kernel_json_decodes_types_Notific_8c60218f_ked6aced0", k_strata_kernel_json_decodes_types_Notific_8c60218f_ked6aced0__nm_init) }
 
 pub fn k_strata_kernel_json_decodes_types_Notific_c1e6d674(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: u8 = 0u8;
-let mut r_6: u8 = 0u8;
-let mut r_7: u8 = 0u8;
-let mut r_8: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_8: u8;
 t_0 = k_strata_kernel_json_decodes_types_Notific_c1e6d674_k0818f289();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_8 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_7: u8;
 t_2 = k_strata_kernel_json_decodes_types_Notific_c1e6d674_keb7e373d();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_2);
 if (t_3) != 0 {
 r_7 = 1u8;
 } else {
+let mut t_4: Arc<String>;
+let mut t_5: u8;
+let mut r_6: u8;
 t_4 = k_strata_kernel_json_decodes_types_Notific_c1e6d674_k04f7d564();
 t_5 = k_std_eq_str_3d2bf7a2_u(a0, t_4);
 if (t_5) != 0 {
@@ -490,33 +477,33 @@ return Arc::new(String::from("off"));
 pub fn k_strata_kernel_json_decodes_types_Notific_c1e6d674_keb7e373d() -> Arc<String> { __nm_konst(8964410371723117630u64, "k_strata_kernel_json_decodes_types_Notific_c1e6d674_keb7e373d", k_strata_kernel_json_decodes_types_Notific_c1e6d674_keb7e373d__nm_init) }
 
 pub fn k_strata_kernel_json_decodes_types_ObjectA_2cc67e69(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: u8 = 0u8;
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: u8 = 0u8;
-let mut r_8: u8 = 0u8;
-let mut r_9: u8 = 0u8;
-let mut r_10: u8 = 0u8;
-let mut r_11: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_11: u8;
 t_0 = k_strata_kernel_json_decodes_types_ObjectA_2cc67e69_k67f537b8();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_11 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_10: u8;
 t_2 = k_strata_kernel_json_decodes_types_ObjectA_2cc67e69_kae02431b();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_2);
 if (t_3) != 0 {
 r_10 = 1u8;
 } else {
+let mut t_4: Arc<String>;
+let mut t_5: u8;
+let mut r_9: u8;
 t_4 = k_strata_kernel_json_decodes_types_ObjectA_2cc67e69_k741e1586();
 t_5 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_4);
 if (t_5) != 0 {
 r_9 = 1u8;
 } else {
+let mut t_6: Arc<String>;
+let mut t_7: u8;
+let mut r_8: u8;
 t_6 = k_strata_kernel_json_decodes_types_ObjectA_2cc67e69_k2539bcb2();
 t_7 = k_std_eq_str_3d2bf7a2_u(a0, t_6);
 if (t_7) != 0 {
@@ -558,19 +545,15 @@ return Arc::new(String::from("update"));
 pub fn k_strata_kernel_json_decodes_types_ObjectA_2cc67e69_kae02431b() -> Arc<String> { __nm_konst(9661265202931185236u64, "k_strata_kernel_json_decodes_types_ObjectA_2cc67e69_kae02431b", k_strata_kernel_json_decodes_types_ObjectA_2cc67e69_kae02431b__nm_init) }
 
 pub fn k_strata_kernel_json_decodes_types_ObjectT_f3e1f430(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_7a93bc8b = Tstrata_types_Result_7a93bc8b::__nm_zero();
-let mut v_1: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_7a93bc8b;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_ObjectTypeId_new_a0bd6147(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_7a93bc8b::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_7a93bc8b::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -582,97 +565,97 @@ return r_3;
 }
 
 pub fn k_strata_kernel_json_decodes_types_Persona_fff35ebf(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: u8 = 0u8;
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: u8 = 0u8;
-let mut t_8: Arc<String> = Arc::new(String::new());
-let mut t_9: u8 = 0u8;
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: u8 = 0u8;
-let mut t_12: Arc<String> = Arc::new(String::new());
-let mut t_13: u8 = 0u8;
-let mut t_14: Arc<String> = Arc::new(String::new());
-let mut t_15: u8 = 0u8;
-let mut t_16: Arc<String> = Arc::new(String::new());
-let mut t_17: u8 = 0u8;
-let mut t_18: Arc<String> = Arc::new(String::new());
-let mut t_19: u8 = 0u8;
-let mut t_20: Arc<String> = Arc::new(String::new());
-let mut t_21: u8 = 0u8;
-let mut t_22: Arc<String> = Arc::new(String::new());
-let mut t_23: u8 = 0u8;
-let mut r_24: u8 = 0u8;
-let mut r_25: u8 = 0u8;
-let mut r_26: u8 = 0u8;
-let mut r_27: u8 = 0u8;
-let mut r_28: u8 = 0u8;
-let mut r_29: u8 = 0u8;
-let mut r_30: u8 = 0u8;
-let mut r_31: u8 = 0u8;
-let mut r_32: u8 = 0u8;
-let mut r_33: u8 = 0u8;
-let mut r_34: u8 = 0u8;
-let mut r_35: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_35: u8;
 t_0 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_kbd778de4();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_35 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_34: u8;
 t_2 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_kc775270b();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_2);
 if (t_3) != 0 {
 r_34 = 1u8;
 } else {
+let mut t_4: Arc<String>;
+let mut t_5: u8;
+let mut r_33: u8;
 t_4 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_k96740e3c();
 t_5 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_4);
 if (t_5) != 0 {
 r_33 = 1u8;
 } else {
+let mut t_6: Arc<String>;
+let mut t_7: u8;
+let mut r_32: u8;
 t_6 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_kb42d986e();
 t_7 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_6);
 if (t_7) != 0 {
 r_32 = 1u8;
 } else {
+let mut t_8: Arc<String>;
+let mut t_9: u8;
+let mut r_31: u8;
 t_8 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_ke20c1a4d();
 t_9 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_8);
 if (t_9) != 0 {
 r_31 = 1u8;
 } else {
+let mut t_10: Arc<String>;
+let mut t_11: u8;
+let mut r_30: u8;
 t_10 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_k00f58467();
 t_11 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_10);
 if (t_11) != 0 {
 r_30 = 1u8;
 } else {
+let mut t_12: Arc<String>;
+let mut t_13: u8;
+let mut r_29: u8;
 t_12 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_keb3cd7bc();
 t_13 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_12);
 if (t_13) != 0 {
 r_29 = 1u8;
 } else {
+let mut t_14: Arc<String>;
+let mut t_15: u8;
+let mut r_28: u8;
 t_14 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_k4834b695();
 t_15 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_14);
 if (t_15) != 0 {
 r_28 = 1u8;
 } else {
+let mut t_16: Arc<String>;
+let mut t_17: u8;
+let mut r_27: u8;
 t_16 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_k4ceb4a0d();
 t_17 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_16);
 if (t_17) != 0 {
 r_27 = 1u8;
 } else {
+let mut t_18: Arc<String>;
+let mut t_19: u8;
+let mut r_26: u8;
 t_18 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_k61d27c64();
 t_19 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_18);
 if (t_19) != 0 {
 r_26 = 1u8;
 } else {
+let mut t_20: Arc<String>;
+let mut t_21: u8;
+let mut r_25: u8;
 t_20 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_k15217217();
 t_21 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_20);
 if (t_21) != 0 {
 r_25 = 1u8;
 } else {
+let mut t_22: Arc<String>;
+let mut t_23: u8;
+let mut r_24: u8;
 t_22 = k_strata_kernel_json_decodes_types_Persona_fff35ebf_ka382cd46();
 t_23 = k_std_eq_str_3d2bf7a2_u(a0, t_22);
 if (t_23) != 0 {
@@ -778,19 +761,15 @@ return Arc::new(String::from("date-of-birth"));
 pub fn k_strata_kernel_json_decodes_types_Persona_fff35ebf_keb3cd7bc() -> Arc<String> { __nm_konst(14351485304858075534u64, "k_strata_kernel_json_decodes_types_Persona_fff35ebf_keb3cd7bc", k_strata_kernel_json_decodes_types_Persona_fff35ebf_keb3cd7bc__nm_init) }
 
 pub fn k_strata_kernel_json_decodes_types_Princip_703f2730(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_a974e693 = Tstrata_types_Result_a974e693::__nm_zero();
-let mut v_1: Tstrata_types_PrincipalId = Tstrata_types_PrincipalId::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_a974e693;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_PrincipalId_new_005520f9(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_a974e693::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_a974e693::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -802,19 +781,15 @@ return r_3;
 }
 
 pub fn k_strata_kernel_json_decodes_types_Product_5ebed97a(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_5f6c40d2 = Tstrata_types_Result_5f6c40d2::__nm_zero();
-let mut v_1: Tstrata_types_ProductId = Tstrata_types_ProductId::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_5f6c40d2;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_ProductId_new_fad5771e(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_5f6c40d2::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_5f6c40d2::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -826,17 +801,17 @@ return r_3;
 }
 
 pub fn k_strata_kernel_json_decodes_types_Registr_e15be195(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut r_4: u8 = 0u8;
-let mut r_5: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_5: u8;
 t_0 = k_strata_kernel_json_decodes_types_Registr_e15be195_k9932f289();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_5 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_4: u8;
 t_2 = k_strata_kernel_json_decodes_types_Registr_e15be195_k7d9e60a9();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0, t_2);
 if (t_3) != 0 {
@@ -862,19 +837,15 @@ return Arc::new(String::from("closed"));
 pub fn k_strata_kernel_json_decodes_types_Registr_e15be195_k9932f289() -> Arc<String> { __nm_konst(12628660353970179156u64, "k_strata_kernel_json_decodes_types_Registr_e15be195_k9932f289", k_strata_kernel_json_decodes_types_Registr_e15be195_k9932f289__nm_init) }
 
 pub fn k_strata_kernel_json_decodes_types_RoleId_5a48a42b(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_6609bc17 = Tstrata_types_Result_6609bc17::__nm_zero();
-let mut v_1: Tstrata_types_RoleId = Tstrata_types_RoleId::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_6609bc17;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_RoleId_new_e9c8ab63(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_6609bc17::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_6609bc17::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -886,25 +857,25 @@ return r_3;
 }
 
 pub fn k_strata_kernel_json_decodes_types_SendCha_dc60b219(mut a0: Arc<String>) -> u8 {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: u8 = 0u8;
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u8 = 0u8;
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: u8 = 0u8;
-let mut r_6: u8 = 0u8;
-let mut r_7: u8 = 0u8;
-let mut r_8: u8 = 0u8;
+let mut t_0: Arc<String>;
+let mut t_1: u8;
+let mut r_8: u8;
 t_0 = k_strata_kernel_json_decodes_types_SendCha_dc60b219_k9ee0478d();
 t_1 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_0);
 if (t_1) != 0 {
 r_8 = 1u8;
 } else {
+let mut t_2: Arc<String>;
+let mut t_3: u8;
+let mut r_7: u8;
 t_2 = k_strata_kernel_json_decodes_types_SendCha_dc60b219_k79de47c1();
 t_3 = k_std_eq_str_3d2bf7a2_u(a0.clone(), t_2);
 if (t_3) != 0 {
 r_7 = 1u8;
 } else {
+let mut t_4: Arc<String>;
+let mut t_5: u8;
+let mut r_6: u8;
 t_4 = k_strata_kernel_json_decodes_types_SendCha_dc60b219_k076f8946();
 t_5 = k_std_eq_str_3d2bf7a2_u(a0, t_4);
 if (t_5) != 0 {
@@ -938,19 +909,15 @@ return Arc::new(String::from("both"));
 pub fn k_strata_kernel_json_decodes_types_SendCha_dc60b219_k9ee0478d() -> Arc<String> { __nm_konst(8156511847692307410u64, "k_strata_kernel_json_decodes_types_SendCha_dc60b219_k9ee0478d", k_strata_kernel_json_decodes_types_SendCha_dc60b219_k9ee0478d__nm_init) }
 
 pub fn k_strata_kernel_json_decodes_types_Setting_e79e50ce(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_05a957b3 = Tstrata_types_Result_05a957b3::__nm_zero();
-let mut v_1: Tstrata_types_SettingId = Tstrata_types_SettingId::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_05a957b3;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_SettingId_new_27e44e8a(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_05a957b3::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_05a957b3::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -962,19 +929,15 @@ return r_3;
 }
 
 pub fn k_strata_kernel_json_decodes_types_TeamId_39487081(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_a3385c0e = Tstrata_types_Result_a3385c0e::__nm_zero();
-let mut v_1: Tstrata_types_TeamId = Tstrata_types_TeamId::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_a3385c0e;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_TeamId_new_a5683375(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_a3385c0e::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_a3385c0e::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -994,19 +957,15 @@ return 1u8;
 }
 
 pub fn k_strata_kernel_json_decodes_types_Workflo_a8c3d99c(mut a0: Arc<String>) -> u8 {
-let mut t_0: Tstrata_types_Result_0b321b9f = Tstrata_types_Result_0b321b9f::__nm_zero();
-let mut v_1: Tstrata_types_WorkflowId = Tstrata_types_WorkflowId::__nm_zero();
-let mut v_2: Tstrata_kernel_model_TypeConstraintViolation = Tstrata_kernel_model_TypeConstraintViolation::__nm_zero();
-let mut r_3: u8 = 0u8;
+let mut t_0: Tstrata_types_Result_0b321b9f;
+let mut r_3: u8;
 t_0 = k_strata_kernel_model_WorkflowId_new_3c628c64(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Result_0b321b9f::C0(__f0) => {
-v_1 = __f0;
 r_3 = 1u8;
 }
 __nm_Tstrata_types_Result_0b321b9f::C1(__f0) => {
-v_2 = __f0;
 r_3 = 0u8;
 }
 _ => {
@@ -1018,53 +977,12 @@ return r_3;
 }
 
 pub fn k_strata_kernel_json_escape_to_a41e4b36_u(mut a0: Arc<Vec<u8>>, mut a1: Arc<String>) -> Arc<Vec<u8>> {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_3: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_4: Big = Big::default();
-let mut t_5: u64 = 0u64;
-let mut t_6: u64 = 0u64;
-let mut t_8: Big = Big::default();
-let mut x_9: u8 = 0u8;
-let mut t_10: u8 = 0u8;
-let mut t_11: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_12: u8 = 0u8;
-let mut t_13: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_14: u8 = 0u8;
-let mut t_15: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_16: u8 = 0u8;
-let mut t_17: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_18: u8 = 0u8;
-let mut t_19: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_20: u8 = 0u8;
-let mut t_21: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_22: u8 = 0u8;
-let mut t_23: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_24: u8 = 0u8;
-let mut t_25: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_26: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_27: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_28: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_29: u8 = 0u8;
-let mut t_30: u8 = 0u8;
-let mut t_31: u8 = 0u8;
-let mut r_32: u8 = 0u8;
-let mut t_33: u8 = 0u8;
-let mut t_34: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_35: u8 = 0u8;
-let mut t_36: u8 = 0u8;
-let mut t_37: u8 = 0u8;
-let mut r_38: u8 = 0u8;
-let mut t_39: u8 = 0u8;
-let mut r_40: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_41: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_42: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_43: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_44: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_45: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_46: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_47: Arc<Vec<u8>> = Arc::new(Vec::new());
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: Arc<Vec<Big>>;
+let mut t_3: Arc<Vec<u8>>;
+let mut t_5: u64;
+let mut t_6: u64;
 t_0 = Big::S(0i64);
 t_1 = __nm_bofu(((__nm_sblen(&*{a1.clone()})) as u128));
 t_2 = k_std_array_range_b5e8a0dd_u(t_0, t_1);
@@ -1073,6 +991,11 @@ t_5 = 0u64;
 t_6 = (t_2.len() as u64);
 'l_L_7: loop {
 __nm_tick("strata.kernel.json.escape_to");
+let mut t_4: Big;
+let mut t_8: Big;
+let mut x_9: u8;
+let mut t_10: u8;
+let mut r_47: Arc<Vec<u8>>;
 if ((((t_5) >= (t_6)) as u8)) != 0 {
 break 'l_L_7;
 } else {
@@ -1086,41 +1009,77 @@ __nm_fail("strata.kernel.json.escape_to", &*{Arc::new(String::from("str.byteAt: 
 x_9 = __nm_sbat(&*{a1.clone()}, ((__nm_btos(t_4)) as u64));
 t_10 = (((x_9) == (34u8)) as u8);
 if (t_10) != 0 {
+let mut t_11: Arc<Vec<u8>>;
 t_11 = { let mut __t = t_3; let __v = 92u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 r_47 = { let mut __t = t_11; let __v = 34u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 } else {
+let mut t_12: u8;
+let mut r_46: Arc<Vec<u8>>;
 t_12 = (((x_9) == (92u8)) as u8);
 if (t_12) != 0 {
+let mut t_13: Arc<Vec<u8>>;
 t_13 = { let mut __t = t_3; let __v = 92u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 r_46 = { let mut __t = t_13; let __v = 92u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 } else {
+let mut t_14: u8;
+let mut r_45: Arc<Vec<u8>>;
 t_14 = (((x_9) == (8u8)) as u8);
 if (t_14) != 0 {
+let mut t_15: Arc<Vec<u8>>;
 t_15 = { let mut __t = t_3; let __v = 92u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 r_45 = { let mut __t = t_15; let __v = 98u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 } else {
+let mut t_16: u8;
+let mut r_44: Arc<Vec<u8>>;
 t_16 = (((x_9) == (12u8)) as u8);
 if (t_16) != 0 {
+let mut t_17: Arc<Vec<u8>>;
 t_17 = { let mut __t = t_3; let __v = 92u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 r_44 = { let mut __t = t_17; let __v = 102u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 } else {
+let mut t_18: u8;
+let mut r_43: Arc<Vec<u8>>;
 t_18 = (((x_9) == (10u8)) as u8);
 if (t_18) != 0 {
+let mut t_19: Arc<Vec<u8>>;
 t_19 = { let mut __t = t_3; let __v = 92u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 r_43 = { let mut __t = t_19; let __v = 110u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 } else {
+let mut t_20: u8;
+let mut r_42: Arc<Vec<u8>>;
 t_20 = (((x_9) == (13u8)) as u8);
 if (t_20) != 0 {
+let mut t_21: Arc<Vec<u8>>;
 t_21 = { let mut __t = t_3; let __v = 92u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 r_42 = { let mut __t = t_21; let __v = 114u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 } else {
+let mut t_22: u8;
+let mut r_41: Arc<Vec<u8>>;
 t_22 = (((x_9) == (9u8)) as u8);
 if (t_22) != 0 {
+let mut t_23: Arc<Vec<u8>>;
 t_23 = { let mut __t = t_3; let __v = 92u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 r_41 = { let mut __t = t_23; let __v = 116u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 } else {
+let mut t_24: u8;
+let mut r_40: Arc<Vec<u8>>;
 t_24 = (((x_9) < (32u8)) as u8);
 if (t_24) != 0 {
+let mut t_25: Arc<Vec<u8>>;
+let mut t_26: Arc<Vec<u8>>;
+let mut t_27: Arc<Vec<u8>>;
+let mut t_28: Arc<Vec<u8>>;
+let mut t_29: u8;
+let mut t_30: u8;
+let mut t_31: u8;
+let mut r_32: u8;
+let mut t_33: u8;
+let mut t_34: Arc<Vec<u8>>;
+let mut t_35: u8;
+let mut t_36: u8;
+let mut t_37: u8;
+let mut r_38: u8;
+let mut t_39: u8;
 t_25 = { let mut __t = t_3; let __v = 92u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 t_26 = { let mut __t = t_25; let __v = 117u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
 t_27 = { let mut __t = t_26; let __v = 48u8; __nm_push("strata.kernel.json.escape_to", &mut __t, __v); __t };
@@ -1177,21 +1136,21 @@ return t_3;
 }
 
 pub fn k_strata_kernel_json_from_str_23ac16b2(mut a0: Arc<String>) -> Tstrata_types_Result_9fb7268b {
-let mut t_0: Tstd_Result_84f52bec = Tstd_Result_84f52bec::__nm_zero();
-let mut v_1: Tstd_json_Value = Tstd_json_Value::__nm_zero();
-let mut t_2: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut v_3: Tstd_json_Error = Tstd_json_Error::__nm_zero();
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut r_5: Tstrata_types_Result_9fb7268b = Tstrata_types_Result_9fb7268b::__nm_zero();
+let mut t_0: Tstd_Result_84f52bec;
+let mut r_5: Tstrata_types_Result_9fb7268b;
 t_0 = k_std_json_parse_885eab89(a0);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_84f52bec::C0(__f0) => {
+let mut v_1: Tstd_json_Value;
+let mut t_2: Tstrata_types_Json;
 v_1 = __f0;
 t_2 = k_strata_kernel_json_of_std_287cb633(v_1);
 r_5 = Tstrata_types_Result_9fb7268b { v: Arc::new(__nm_Tstrata_types_Result_9fb7268b::C0(t_2)) };
 }
 __nm_Tstd_Result_84f52bec::C1(__f0) => {
+let mut v_3: Tstd_json_Error;
+let mut t_4: Arc<String>;
 v_3 = __f0;
 t_4 = k_std_json_error_text_30cf8c79(v_3);
 r_5 = Tstrata_types_Result_9fb7268b { v: Arc::new(__nm_Tstrata_types_Result_9fb7268b::C1(t_4)) };
@@ -1205,50 +1164,44 @@ return r_5;
 }
 
 pub fn k_strata_kernel_json_i64_7274323c(mut a0: i64) -> Tstrata_types_Json {
-let mut t_0: Big = Big::default();
-let mut t_1: Arc<String> = Arc::new(String::new());
+let mut t_0: Big;
+let mut t_1: Arc<String>;
 t_0 = __nm_bofs(((a0) as i128));
 t_1 = __nm_bdec(t_0);
 return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C2(t_1)) };
 }
 
 pub fn k_strata_kernel_json_key_6b191010(mut a0: Tstrata_types_Json) -> Arc<String> {
-let mut r_0: Arc<String> = Arc::new(String::new());
-let mut v_1: u8 = 0u8;
-let mut r_2: Arc<String> = Arc::new(String::new());
-let mut v_3: Arc<String> = Arc::new(String::new());
-let mut v_4: Arc<String> = Arc::new(String::new());
-let mut v_5: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut r_6: Arc<String> = Arc::new(String::new());
-let mut v_7: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut r_8: Arc<String> = Arc::new(String::new());
-let mut r_9: Arc<String> = Arc::new(String::new());
+let mut r_9: Arc<String>;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Json::C0 => {
+let mut r_0: Arc<String>;
 __nm_fail("strata.kernel.json.key", &*{Arc::new(String::from("key must be a string"))});
 r_9 = r_0;
 }
 __nm_Tstrata_types_Json::C1(__f0) => {
-v_1 = __f0;
+let mut r_2: Arc<String>;
 __nm_fail("strata.kernel.json.key", &*{Arc::new(String::from("key must be a string"))});
 r_9 = r_2;
 }
 __nm_Tstrata_types_Json::C2(__f0) => {
+let mut v_3: Arc<String>;
 v_3 = __f0;
 r_9 = v_3;
 }
 __nm_Tstrata_types_Json::C3(__f0) => {
+let mut v_4: Arc<String>;
 v_4 = __f0;
 r_9 = v_4;
 }
 __nm_Tstrata_types_Json::C4(__f0) => {
-v_5 = __f0;
+let mut r_6: Arc<String>;
 __nm_fail("strata.kernel.json.key", &*{Arc::new(String::from("key must be a string"))});
 r_9 = r_6;
 }
 __nm_Tstrata_types_Json::C5(__f0) => {
-v_7 = __f0;
+let mut r_8: Arc<String>;
 __nm_fail("strata.kernel.json.key", &*{Arc::new(String::from("key must be a string"))});
 r_9 = r_8;
 }
@@ -1261,16 +1214,11 @@ return r_9;
 }
 
 pub fn k_strata_kernel_json_map_089c358e_u(mut a0: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>, mut a1: Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>, mut a2: Tstd_Map_7ba94ddd) -> Tstrata_types_Json {
-let mut t_0: Arc<Vec<Tstd_Tuple2_21f6e423>> = Arc::new(Vec::new());
-let mut t_1: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_2: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_3: Tstd_Tuple2_21f6e423 = Tstd_Tuple2_21f6e423::__nm_zero();
-let mut t_4: u64 = 0u64;
-let mut t_5: u64 = 0u64;
-let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_8: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_9: Arc<String> = Arc::new(String::new());
-let mut t_10: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut t_0: Arc<Vec<Tstd_Tuple2_21f6e423>>;
+let mut t_1: Tstd_Map_3e2222ea;
+let mut t_2: Tstd_Map_3e2222ea;
+let mut t_4: u64;
+let mut t_5: u64;
 t_0 = k_std_map_entries_a322c2ae(a2);
 t_1 = k_std_map_empty_0cbb3f3c();
 t_2 = t_1;
@@ -1278,6 +1226,11 @@ t_4 = 0u64;
 t_5 = (t_0.len() as u64);
 'l_L_6: loop {
 __nm_tick("strata.kernel.json.map");
+let mut t_3: Tstd_Tuple2_21f6e423;
+let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_8: Tstrata_types_Json;
+let mut t_9: Arc<String>;
+let mut t_10: Tstrata_types_Json;
 if ((((t_4) >= (t_5)) as u8)) != 0 {
 break 'l_L_6;
 } else {
@@ -1294,16 +1247,11 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_2)) };
 }
 
 pub fn k_strata_kernel_json_map_4ec21cea_u(mut a0: Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>, mut a1: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>, mut a2: Tstd_Map_43abfc77) -> Tstrata_types_Json {
-let mut t_0: Arc<Vec<Tstd_Tuple2_a2ca5eaf>> = Arc::new(Vec::new());
-let mut t_1: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_2: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_3: Tstd_Tuple2_a2ca5eaf = Tstd_Tuple2_a2ca5eaf::__nm_zero();
-let mut t_4: u64 = 0u64;
-let mut t_5: u64 = 0u64;
-let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_8: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_9: Arc<String> = Arc::new(String::new());
-let mut t_10: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut t_0: Arc<Vec<Tstd_Tuple2_a2ca5eaf>>;
+let mut t_1: Tstd_Map_3e2222ea;
+let mut t_2: Tstd_Map_3e2222ea;
+let mut t_4: u64;
+let mut t_5: u64;
 t_0 = k_std_map_entries_72a575c4(a2);
 t_1 = k_std_map_empty_0cbb3f3c();
 t_2 = t_1;
@@ -1311,6 +1259,11 @@ t_4 = 0u64;
 t_5 = (t_0.len() as u64);
 'l_L_6: loop {
 __nm_tick("strata.kernel.json.map");
+let mut t_3: Tstd_Tuple2_a2ca5eaf;
+let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_8: Tstrata_types_Json;
+let mut t_9: Arc<String>;
+let mut t_10: Tstrata_types_Json;
 if ((((t_4) >= (t_5)) as u8)) != 0 {
 break 'l_L_6;
 } else {
@@ -1327,66 +1280,45 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_2)) };
 }
 
 pub fn k_strata_kernel_json_of_std_287cb633(mut a0: Tstd_json_Value) -> Tstrata_types_Json {
-let mut v_0: u8 = 0u8;
-let mut v_1: Tstd_json_Number = Tstd_json_Number::__nm_zero();
-let mut v_2: u64 = 0u64;
-let mut v_3: Arc<String> = Arc::new(String::new());
-let mut t_4: Big = Big::default();
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut v_6: i64 = 0i64;
-let mut v_7: Arc<String> = Arc::new(String::new());
-let mut t_8: Big = Big::default();
-let mut t_9: Arc<String> = Arc::new(String::new());
-let mut v_10: f64 = 0.0f64;
-let mut v_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Arc<String> = Arc::new(String::new());
-let mut r_13: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut v_14: Arc<String> = Arc::new(String::new());
-let mut v_15: Arc<Vec<Tstd_json_Value>> = Arc::new(Vec::new());
-let mut t_16: Arc<dyn Fn(Tstd_json_Value) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstd_json_Value| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstd_json_Value) -> Tstrata_types_Json>);
-let mut t_17: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_18: u64 = 0u64;
-let mut t_19: u64 = 0u64;
-let mut v_21: Tstd_Map_17adf611 = Tstd_Map_17adf611::__nm_zero();
-let mut t_22: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
-let mut t_23: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_24: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_25: Tstd_Tuple2_1fa7a4d5 = Tstd_Tuple2_1fa7a4d5::__nm_zero();
-let mut t_26: u64 = 0u64;
-let mut t_27: u64 = 0u64;
-let mut t_29: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_30: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_31: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_31: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_json_Value::C0 => {
 r_31 = k_strata_kernel_json_of_std_287cb633_k2fdb66a0();
 }
 __nm_Tstd_json_Value::C1(__f0) => {
+let mut v_0: u8;
 v_0 = __f0;
 r_31 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C1(v_0)) };
 }
 __nm_Tstd_json_Value::C2(__f0) => {
+let mut v_1: Tstd_json_Number;
+let mut r_13: Tstrata_types_Json;
 v_1 = __f0;
 { let __nm_s = v_1;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_json_Number::C0(__f0, __f1) => {
+let mut v_2: u64;
+let mut t_4: Big;
+let mut t_5: Arc<String>;
 v_2 = __f0;
-v_3 = __f1;
 t_4 = __nm_bofu(((v_2) as u128));
 t_5 = __nm_bdec(t_4);
 r_13 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C2(t_5)) };
 }
 __nm_Tstd_json_Number::C1(__f0, __f1) => {
+let mut v_6: i64;
+let mut t_8: Big;
+let mut t_9: Arc<String>;
 v_6 = __f0;
-v_7 = __f1;
 t_8 = __nm_bofs(((v_6) as i128));
 t_9 = __nm_bdec(t_8);
 r_13 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C2(t_9)) };
 }
 __nm_Tstd_json_Number::C2(__f0, __f1) => {
+let mut v_10: f64;
+let mut t_12: Arc<String>;
 v_10 = __f0;
-v_11 = __f1;
 t_12 = k_std_json_f64_text_d68158e4(v_10);
 r_13 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C2(t_12)) };
 }
@@ -1398,10 +1330,16 @@ __nm_trap();
 r_31 = r_13;
 }
 __nm_Tstd_json_Value::C3(__f0) => {
+let mut v_14: Arc<String>;
 v_14 = __f0;
 r_31 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(v_14)) };
 }
 __nm_Tstd_json_Value::C4(__f0) => {
+let mut v_15: Arc<Vec<Tstd_json_Value>>;
+let mut t_16: Arc<dyn Fn(Tstd_json_Value) -> Tstrata_types_Json>;
+let mut t_17: Arc<Vec<Tstrata_types_Json>>;
+let mut t_18: u64;
+let mut t_19: u64;
 v_15 = __f0;
 t_16 = { (Arc::new(move |_a0: Tstd_json_Value| -> Tstrata_types_Json { k_strata_kernel_json_of_std_287cb633(_a0) }) as Arc<dyn Fn(Tstd_json_Value) -> Tstrata_types_Json>) };
 t_17 = Arc::new(Vec::<Tstrata_types_Json>::new());
@@ -1419,6 +1357,12 @@ t_18 = (t_18).wrapping_add(1u64);
 r_31 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_17)) };
 }
 __nm_Tstd_json_Value::C5(__f0) => {
+let mut v_21: Tstd_Map_17adf611;
+let mut t_22: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
+let mut t_23: Tstd_Map_3e2222ea;
+let mut t_24: Tstd_Map_3e2222ea;
+let mut t_26: u64;
+let mut t_27: u64;
 v_21 = __f0;
 t_22 = k_std_map_entries_aac2429e(v_21);
 t_23 = k_std_map_empty_0cbb3f3c();
@@ -1427,6 +1371,9 @@ t_26 = 0u64;
 t_27 = (t_22.len() as u64);
 'l_L_28: loop {
 __nm_tick("strata.kernel.json.of_std");
+let mut t_25: Tstd_Tuple2_1fa7a4d5;
+let mut t_29: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_30: Tstrata_types_Json;
 if ((((t_26) >= (t_27)) as u8)) != 0 {
 break 'l_L_28;
 } else {
@@ -1458,11 +1405,11 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(a0)) };
 }
 
 pub fn k_strata_kernel_json_str_array_aed2592a_u(mut a0: Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>>, mut a1: Arc<Vec<Tstrata_types_Value>>) -> Arc<String> {
-let mut t_0: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_1: u64 = 0u64;
-let mut t_2: u64 = 0u64;
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: Arc<String> = Arc::new(String::new());
+let mut t_0: Arc<Vec<Arc<String>>>;
+let mut t_1: u64;
+let mut t_2: u64;
+let mut t_4: Arc<String>;
+let mut t_5: Arc<String>;
 t_0 = Arc::new(Vec::<Arc<String>>::new());
 t_1 = 0u64;
 t_2 = (a1.len() as u64);
@@ -1493,24 +1440,22 @@ return Arc::new(String::from("]"));
 pub fn k_strata_kernel_json_str_array_aed2592a_u_ka9267d8e() -> Arc<String> { __nm_konst(7783111878405848444u64, "k_strata_kernel_json_str_array_aed2592a_u_ka9267d8e", k_strata_kernel_json_str_array_aed2592a_u_ka9267d8e__nm_init) }
 
 pub fn k_strata_kernel_json_str_join_b483ab00_u(mut a0: Arc<Vec<Arc<String>>>, mut a1: Arc<String>, mut a2: Arc<String>) -> Arc<String> {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: Arc<String> = Arc::new(String::new());
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: u64 = 0u64;
-let mut t_4: u64 = 0u64;
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: u8 = 0u8;
-let mut t_8: Arc<String> = Arc::new(String::new());
-let mut t_9: Arc<String> = Arc::new(String::new());
-let mut r_10: Arc<String> = Arc::new(String::new());
-let mut x_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Arc<String> = Arc::new(String::new());
+let mut t_0: Arc<String>;
+let mut t_1: Arc<String>;
+let mut t_3: u64;
+let mut t_4: u64;
+let mut x_11: Arc<String>;
+let mut t_12: Arc<String>;
 t_0 = k_strata_kernel_json_str_join_b483ab00_u_k772b894f();
 t_1 = t_0;
 t_3 = 0u64;
 t_4 = (a0.len() as u64);
 'l_L_5: loop {
 __nm_tick("strata.kernel.json.str.join");
+let mut t_2: Arc<String>;
+let mut t_6: Arc<String>;
+let mut t_7: u8;
+let mut r_10: Arc<String>;
 if ((((t_3) >= (t_4)) as u8)) != 0 {
 break 'l_L_5;
 } else {
@@ -1521,6 +1466,8 @@ t_7 = __nm_seq(&*{t_1.clone()}, &*{t_6});
 if (t_7) != 0 {
 r_10 = t_2;
 } else {
+let mut t_8: Arc<String>;
+let mut t_9: Arc<String>;
 t_8 = k_strata_kernel_json_str_join_b483ab00_u_kb3a49d54();
 t_9 = __nm_cat(t_1, &*{t_8});
 r_10 = __nm_cat(t_9, &*{t_2});
@@ -1546,13 +1493,13 @@ return Arc::new(String::from(","));
 pub fn k_strata_kernel_json_str_join_b483ab00_u_kb3a49d54() -> Arc<String> { __nm_konst(428183611112487685u64, "k_strata_kernel_json_str_join_b483ab00_u_kb3a49d54", k_strata_kernel_json_str_join_b483ab00_u_kb3a49d54__nm_init) }
 
 pub fn k_strata_kernel_json_str_map_96923a8a_u(mut a0: Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>, mut a1: Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>>, mut a2: Tstd_Map_53439446) -> Arc<String> {
-let mut t_0: Arc<Vec<Tstd_Tuple2_dbd99d95>> = Arc::new(Vec::new());
-let mut t_11: Arc<dyn Fn(Tstd_Tuple2_dbd99d95) -> Arc<String>> = (Arc::new(|_p0: Tstd_Tuple2_dbd99d95| -> Arc<String> { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_dbd99d95) -> Arc<String>>);
-let mut t_12: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_13: u64 = 0u64;
-let mut t_14: u64 = 0u64;
-let mut t_16: Arc<String> = Arc::new(String::new());
-let mut t_17: Arc<String> = Arc::new(String::new());
+let mut t_0: Arc<Vec<Tstd_Tuple2_dbd99d95>>;
+let mut t_11: Arc<dyn Fn(Tstd_Tuple2_dbd99d95) -> Arc<String>>;
+let mut t_12: Arc<Vec<Arc<String>>>;
+let mut t_13: u64;
+let mut t_14: u64;
+let mut t_16: Arc<String>;
+let mut t_17: Arc<String>;
 t_0 = k_std_map_entries_53c3aff2(a2);
 t_11 = { let __c0 = a0; let __c1 = a1; (Arc::new(move |_a0: Tstd_Tuple2_dbd99d95| -> Arc<String> { k_strata_kernel_json_str_map_96923a8a_u_l_1(__c0.clone(), __c1.clone(), _a0) }) as Arc<dyn Fn(Tstd_Tuple2_dbd99d95) -> Arc<String>>) };
 t_12 = Arc::new(Vec::<Arc<String>>::new());
@@ -1591,13 +1538,13 @@ return Arc::new(String::from("}"));
 pub fn k_strata_kernel_json_str_map_96923a8a_u_ka3f6a306() -> Arc<String> { __nm_konst(4623846843100907341u64, "k_strata_kernel_json_str_map_96923a8a_u_ka3f6a306", k_strata_kernel_json_str_map_96923a8a_u_ka3f6a306__nm_init) }
 
 pub fn k_strata_kernel_json_str_map_96923a8a_u_l_1(mut cp_2: Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>, mut cp_9: Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>>, mut a0: Tstd_Tuple2_dbd99d95) -> Arc<String> {
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Arc<String> = Arc::new(String::new());
-let mut t_8: Arc<String> = Arc::new(String::new());
-let mut t_10: Arc<String> = Arc::new(String::new());
+let mut t_3: Tstrata_types_Json;
+let mut t_4: Arc<String>;
+let mut t_5: Tstrata_types_Json;
+let mut t_6: Arc<String>;
+let mut t_7: Arc<String>;
+let mut t_8: Arc<String>;
+let mut t_10: Arc<String>;
 t_3 = (&*(cp_2))(a0.f_0);
 t_4 = k_strata_kernel_json_key_6b191010(t_3);
 t_5 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(t_4)) };
@@ -1609,14 +1556,14 @@ return __nm_cat(t_8, &*{t_10});
 }
 
 pub fn k_strata_kernel_json_str_option_d6342559_u(mut a0: Arc<dyn Fn(Tstrata_types_PrincipalId) -> Arc<String>>, mut a1: Tstd_Option_1e1b3699) -> Arc<String> {
-let mut v_0: Tstrata_types_PrincipalId = Tstrata_types_PrincipalId::__nm_zero();
-let mut r_1: Arc<String> = Arc::new(String::new());
+let mut r_1: Arc<String>;
 { let __nm_s = a1;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_1e1b3699::C0 => {
 r_1 = k_strata_kernel_json_str_option_d6342559_u_k90a7d461();
 }
 __nm_Tstd_Option_1e1b3699::C1(__f0) => {
+let mut v_0: Tstrata_types_PrincipalId;
 v_0 = __f0;
 r_1 = (&*(a0))(v_0);
 }
@@ -1635,59 +1582,59 @@ return Arc::new(String::from("null"));
 pub fn k_strata_kernel_json_str_option_d6342559_u_k90a7d461() -> Arc<String> { __nm_konst(16598435397337257733u64, "k_strata_kernel_json_str_option_d6342559_u_k90a7d461", k_strata_kernel_json_str_option_d6342559_u_k90a7d461__nm_init) }
 
 pub fn k_strata_kernel_json_str_types_ObjectTypeI_9c4fc3ab(mut a0: Tstrata_types_ObjectTypeId) -> Arc<String> {
-let mut t_0: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json> = (Arc::new(|_p0: Arc<String>| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>);
+let mut t_0: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>;
 t_0 = { (Arc::new(move |_a0: Arc<String>| -> Tstrata_types_Json { k_strata_kernel_json_str_a5e0b490(_a0) }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>) };
 return k_strata_kernel_json_str_via_633b9aef_u(t_0, a0.f_0);
 }
 
 pub fn k_strata_kernel_json_str_types_PrincipalId_464e2c8e(mut a0: Tstrata_types_PrincipalId) -> Arc<String> {
-let mut t_0: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json> = (Arc::new(|_p0: Arc<String>| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>);
+let mut t_0: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>;
 t_0 = { (Arc::new(move |_a0: Arc<String>| -> Tstrata_types_Json { k_strata_kernel_json_str_a5e0b490(_a0) }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>) };
 return k_strata_kernel_json_str_via_633b9aef_u(t_0, a0.f_0);
 }
 
 pub fn k_strata_kernel_json_str_types_RecordId_d5579923(mut a0: Tstrata_types_RecordId) -> Arc<String> {
-let mut t_0: Arc<dyn Fn(u64) -> Tstrata_types_Json> = (Arc::new(|_p0: u64| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(u64) -> Tstrata_types_Json>);
+let mut t_0: Arc<dyn Fn(u64) -> Tstrata_types_Json>;
 t_0 = { (Arc::new(move |_a0: u64| -> Tstrata_types_Json { k_strata_kernel_json_u64_08c95e84(_a0) }) as Arc<dyn Fn(u64) -> Tstrata_types_Json>) };
 return k_strata_kernel_json_str_via_557ae7ec_u(t_0, a0.f_0);
 }
 
 pub fn k_strata_kernel_json_str_types_Record_07f4e56f(mut a0: Tstrata_types_Record) -> Arc<String> {
-let mut x_0: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_1: Arc<String> = Arc::new(String::new());
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut x_4: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Arc<String> = Arc::new(String::new());
-let mut x_8: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_9: Arc<String> = Arc::new(String::new());
-let mut t_10: Arc<dyn Fn(u64) -> Tstrata_types_Json> = (Arc::new(|_p0: u64| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(u64) -> Tstrata_types_Json>);
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Arc<String> = Arc::new(String::new());
-let mut x_13: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_14: Arc<String> = Arc::new(String::new());
-let mut t_15: Arc<dyn Fn(Tstrata_types_PrincipalId) -> Arc<String>> = (Arc::new(|_p0: Tstrata_types_PrincipalId| -> Arc<String> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_PrincipalId) -> Arc<String>>);
-let mut t_16: Arc<String> = Arc::new(String::new());
-let mut t_17: Arc<String> = Arc::new(String::new());
-let mut x_18: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_19: Arc<String> = Arc::new(String::new());
-let mut t_20: Arc<String> = Arc::new(String::new());
-let mut t_21: Arc<String> = Arc::new(String::new());
-let mut x_22: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_23: Arc<String> = Arc::new(String::new());
-let mut t_24: Arc<String> = Arc::new(String::new());
-let mut t_25: Arc<String> = Arc::new(String::new());
-let mut x_26: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_27: Arc<String> = Arc::new(String::new());
-let mut t_28: Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_FieldId| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>);
-let mut t_29: Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>> = (Arc::new(|_p0: Tstrata_types_Value| -> Arc<String> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>>);
-let mut t_30: Arc<String> = Arc::new(String::new());
-let mut t_31: Arc<String> = Arc::new(String::new());
-let mut x_32: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut t_33: Arc<String> = Arc::new(String::new());
-let mut t_34: Arc<String> = Arc::new(String::new());
+let mut x_0: Arc<Vec<Arc<String>>>;
+let mut t_1: Arc<String>;
+let mut t_2: Arc<String>;
+let mut t_3: Arc<String>;
+let mut x_4: Arc<Vec<Arc<String>>>;
+let mut t_5: Arc<String>;
+let mut t_6: Arc<String>;
+let mut t_7: Arc<String>;
+let mut x_8: Arc<Vec<Arc<String>>>;
+let mut t_9: Arc<String>;
+let mut t_10: Arc<dyn Fn(u64) -> Tstrata_types_Json>;
+let mut t_11: Arc<String>;
+let mut t_12: Arc<String>;
+let mut x_13: Arc<Vec<Arc<String>>>;
+let mut t_14: Arc<String>;
+let mut t_15: Arc<dyn Fn(Tstrata_types_PrincipalId) -> Arc<String>>;
+let mut t_16: Arc<String>;
+let mut t_17: Arc<String>;
+let mut x_18: Arc<Vec<Arc<String>>>;
+let mut t_19: Arc<String>;
+let mut t_20: Arc<String>;
+let mut t_21: Arc<String>;
+let mut x_22: Arc<Vec<Arc<String>>>;
+let mut t_23: Arc<String>;
+let mut t_24: Arc<String>;
+let mut t_25: Arc<String>;
+let mut x_26: Arc<Vec<Arc<String>>>;
+let mut t_27: Arc<String>;
+let mut t_28: Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>;
+let mut t_29: Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>>;
+let mut t_30: Arc<String>;
+let mut t_31: Arc<String>;
+let mut x_32: Arc<Vec<Arc<String>>>;
+let mut t_33: Arc<String>;
+let mut t_34: Arc<String>;
 x_0 = k_strata_kernel_json_str_types_Record_07f4e56f_kb3c672dc();
 t_1 = k_strata_kernel_json_str_types_Record_07f4e56f_ke55dee18();
 t_2 = k_strata_kernel_json_str_types_RecordId_d5579923(a0.f_0);
@@ -1787,54 +1734,25 @@ return Arc::new(String::from("\"id\":"));
 pub fn k_strata_kernel_json_str_types_Record_07f4e56f_ke55dee18() -> Arc<String> { __nm_konst(2610200782231907585u64, "k_strata_kernel_json_str_types_Record_07f4e56f_ke55dee18", k_strata_kernel_json_str_types_Record_07f4e56f_ke55dee18__nm_init) }
 
 pub fn k_strata_kernel_json_str_types_Timestamp_321239bf(mut a0: Tstrata_types_Timestamp) -> Arc<String> {
-let mut t_0: Arc<dyn Fn(i64) -> Tstrata_types_Json> = (Arc::new(|_p0: i64| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(i64) -> Tstrata_types_Json>);
+let mut t_0: Arc<dyn Fn(i64) -> Tstrata_types_Json>;
 t_0 = { (Arc::new(move |_a0: i64| -> Tstrata_types_Json { k_strata_kernel_json_i64_7274323c(_a0) }) as Arc<dyn Fn(i64) -> Tstrata_types_Json>) };
 return k_strata_kernel_json_str_via_a1ced0dd_u(t_0, a0.f_0);
 }
 
 pub fn k_strata_kernel_json_str_types_Value_7f808bc4(mut a0: Tstrata_types_Value) -> Arc<String> {
-let mut v_0: u8 = 0u8;
-let mut t_1: Arc<String> = Arc::new(String::new());
-let mut t_2: Arc<dyn Fn(u8) -> Tstrata_types_Json> = (Arc::new(|_p0: u8| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(u8) -> Tstrata_types_Json>);
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut v_6: i64 = 0i64;
-let mut t_7: Arc<String> = Arc::new(String::new());
-let mut t_8: Arc<dyn Fn(i64) -> Tstrata_types_Json> = (Arc::new(|_p0: i64| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(i64) -> Tstrata_types_Json>);
-let mut t_9: Arc<String> = Arc::new(String::new());
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut v_12: Arc<String> = Arc::new(String::new());
-let mut t_13: Arc<String> = Arc::new(String::new());
-let mut t_14: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json> = (Arc::new(|_p0: Arc<String>| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>);
-let mut t_15: Arc<String> = Arc::new(String::new());
-let mut t_16: Arc<String> = Arc::new(String::new());
-let mut t_17: Arc<String> = Arc::new(String::new());
-let mut v_18: i64 = 0i64;
-let mut t_19: Arc<String> = Arc::new(String::new());
-let mut t_20: Arc<dyn Fn(i64) -> Tstrata_types_Json> = (Arc::new(|_p0: i64| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(i64) -> Tstrata_types_Json>);
-let mut t_21: Arc<String> = Arc::new(String::new());
-let mut t_22: Arc<String> = Arc::new(String::new());
-let mut t_23: Arc<String> = Arc::new(String::new());
-let mut v_24: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
-let mut t_25: Arc<String> = Arc::new(String::new());
-let mut t_26: Arc<String> = Arc::new(String::new());
-let mut t_27: Arc<String> = Arc::new(String::new());
-let mut t_28: Arc<String> = Arc::new(String::new());
-let mut v_29: Arc<Vec<Tstrata_types_Value>> = Arc::new(Vec::new());
-let mut t_30: Arc<String> = Arc::new(String::new());
-let mut t_31: Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>> = (Arc::new(|_p0: Tstrata_types_Value| -> Arc<String> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>>);
-let mut t_32: Arc<String> = Arc::new(String::new());
-let mut t_33: Arc<String> = Arc::new(String::new());
-let mut t_34: Arc<String> = Arc::new(String::new());
-let mut r_35: Arc<String> = Arc::new(String::new());
+let mut r_35: Arc<String>;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Value::C0 => {
 r_35 = k_strata_kernel_json_str_types_Value_7f808bc4_k7daf507a();
 }
 __nm_Tstrata_types_Value::C1(__f0) => {
+let mut v_0: u8;
+let mut t_1: Arc<String>;
+let mut t_2: Arc<dyn Fn(u8) -> Tstrata_types_Json>;
+let mut t_3: Arc<String>;
+let mut t_4: Arc<String>;
+let mut t_5: Arc<String>;
 v_0 = __f0;
 t_1 = k_strata_kernel_json_str_types_Value_7f808bc4_k5f258baa();
 t_2 = { (Arc::new(move |_a0: u8| -> Tstrata_types_Json { k_strata_kernel_json_bool_34b91b0e(_a0) }) as Arc<dyn Fn(u8) -> Tstrata_types_Json>) };
@@ -1844,6 +1762,12 @@ t_5 = k_strata_kernel_json_str_types_Value_7f808bc4_k77520cd9();
 r_35 = __nm_cat(t_4, &*{t_5});
 }
 __nm_Tstrata_types_Value::C2(__f0) => {
+let mut v_6: i64;
+let mut t_7: Arc<String>;
+let mut t_8: Arc<dyn Fn(i64) -> Tstrata_types_Json>;
+let mut t_9: Arc<String>;
+let mut t_10: Arc<String>;
+let mut t_11: Arc<String>;
 v_6 = __f0;
 t_7 = k_strata_kernel_json_str_types_Value_7f808bc4_k4bbd1022();
 t_8 = { (Arc::new(move |_a0: i64| -> Tstrata_types_Json { k_strata_kernel_json_i64_7274323c(_a0) }) as Arc<dyn Fn(i64) -> Tstrata_types_Json>) };
@@ -1853,6 +1777,12 @@ t_11 = k_strata_kernel_json_str_types_Value_7f808bc4_k77520cd9();
 r_35 = __nm_cat(t_10, &*{t_11});
 }
 __nm_Tstrata_types_Value::C3(__f0) => {
+let mut v_12: Arc<String>;
+let mut t_13: Arc<String>;
+let mut t_14: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>;
+let mut t_15: Arc<String>;
+let mut t_16: Arc<String>;
+let mut t_17: Arc<String>;
 v_12 = __f0;
 t_13 = k_strata_kernel_json_str_types_Value_7f808bc4_ka283ddb8();
 t_14 = { (Arc::new(move |_a0: Arc<String>| -> Tstrata_types_Json { k_strata_kernel_json_str_a5e0b490(_a0) }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>) };
@@ -1862,6 +1792,12 @@ t_17 = k_strata_kernel_json_str_types_Value_7f808bc4_k77520cd9();
 r_35 = __nm_cat(t_16, &*{t_17});
 }
 __nm_Tstrata_types_Value::C4(__f0) => {
+let mut v_18: i64;
+let mut t_19: Arc<String>;
+let mut t_20: Arc<dyn Fn(i64) -> Tstrata_types_Json>;
+let mut t_21: Arc<String>;
+let mut t_22: Arc<String>;
+let mut t_23: Arc<String>;
 v_18 = __f0;
 t_19 = k_strata_kernel_json_str_types_Value_7f808bc4_keed2f8d3();
 t_20 = { (Arc::new(move |_a0: i64| -> Tstrata_types_Json { k_strata_kernel_json_i64_7274323c(_a0) }) as Arc<dyn Fn(i64) -> Tstrata_types_Json>) };
@@ -1871,6 +1807,11 @@ t_23 = k_strata_kernel_json_str_types_Value_7f808bc4_k77520cd9();
 r_35 = __nm_cat(t_22, &*{t_23});
 }
 __nm_Tstrata_types_Value::C5(__f0) => {
+let mut v_24: Tstrata_types_RecordId;
+let mut t_25: Arc<String>;
+let mut t_26: Arc<String>;
+let mut t_27: Arc<String>;
+let mut t_28: Arc<String>;
 v_24 = __f0;
 t_25 = k_strata_kernel_json_str_types_Value_7f808bc4_k24bf2f50();
 t_26 = k_strata_kernel_json_str_types_RecordId_d5579923(v_24);
@@ -1879,6 +1820,12 @@ t_28 = k_strata_kernel_json_str_types_Value_7f808bc4_k77520cd9();
 r_35 = __nm_cat(t_27, &*{t_28});
 }
 __nm_Tstrata_types_Value::C6(__f0) => {
+let mut v_29: Arc<Vec<Tstrata_types_Value>>;
+let mut t_30: Arc<String>;
+let mut t_31: Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>>;
+let mut t_32: Arc<String>;
+let mut t_33: Arc<String>;
+let mut t_34: Arc<String>;
 v_29 = __f0;
 t_30 = k_strata_kernel_json_str_types_Value_7f808bc4_k6a596c5d();
 t_31 = { (Arc::new(move |_a0: Tstrata_types_Value| -> Arc<String> { k_strata_kernel_json_str_types_Value_7f808bc4(_a0) }) as Arc<dyn Fn(Tstrata_types_Value) -> Arc<String>>) };
@@ -1944,33 +1891,33 @@ return Arc::new(String::from("{\"Time\":"));
 pub fn k_strata_kernel_json_str_types_Value_7f808bc4_keed2f8d3() -> Arc<String> { __nm_konst(2625571476710534919u64, "k_strata_kernel_json_str_types_Value_7f808bc4_keed2f8d3", k_strata_kernel_json_str_types_Value_7f808bc4_keed2f8d3__nm_init) }
 
 pub fn k_strata_kernel_json_str_via_557ae7ec_u(mut a0: Arc<dyn Fn(u64) -> Tstrata_types_Json>, mut a1: u64) -> Arc<String> {
-let mut t_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut t_0: Tstrata_types_Json;
 t_0 = (&*(a0))(a1);
 return k_strata_kernel_json_text_9f83c7e0(t_0);
 }
 
 pub fn k_strata_kernel_json_str_via_633b9aef_u(mut a0: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>, mut a1: Arc<String>) -> Arc<String> {
-let mut t_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut t_0: Tstrata_types_Json;
 t_0 = (&*(a0))(a1);
 return k_strata_kernel_json_text_9f83c7e0(t_0);
 }
 
 pub fn k_strata_kernel_json_str_via_a1ced0dd_u(mut a0: Arc<dyn Fn(i64) -> Tstrata_types_Json>, mut a1: i64) -> Arc<String> {
-let mut t_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut t_0: Tstrata_types_Json;
 t_0 = (&*(a0))(a1);
 return k_strata_kernel_json_text_9f83c7e0(t_0);
 }
 
 pub fn k_strata_kernel_json_str_via_eee8bc13_u(mut a0: Arc<dyn Fn(u8) -> Tstrata_types_Json>, mut a1: u8) -> Arc<String> {
-let mut t_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut t_0: Tstrata_types_Json;
 t_0 = (&*(a0))(a1);
 return k_strata_kernel_json_text_9f83c7e0(t_0);
 }
 
 pub fn k_strata_kernel_json_text_9f83c7e0(mut a0: Tstrata_types_Json) -> Arc<String> {
-let mut t_0: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_1: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_2: Arc<Vec<u8>> = Arc::new(Vec::new());
+let mut t_0: Arc<Vec<u8>>;
+let mut t_1: Arc<Vec<u8>>;
+let mut t_2: Arc<Vec<u8>>;
 t_0 = k_strata_kernel_json_text_9f83c7e0_k1aca4643();
 t_1 = k_strata_kernel_json_text_to_21d367a0_u(a0, t_0);
 t_2 = k_std_unicode_bytes_of_93048f3a(t_1);
@@ -1988,67 +1935,29 @@ return Arc::new(Vec::<u8>::new());
 pub fn k_strata_kernel_json_text_9f83c7e0_k1aca4643() -> Arc<Vec<u8>> { __nm_konst(9004163288216368895u64, "k_strata_kernel_json_text_9f83c7e0_k1aca4643", k_strata_kernel_json_text_9f83c7e0_k1aca4643__nm_init) }
 
 pub fn k_strata_kernel_json_text_to_21d367a0_u(mut a0: Tstrata_types_Json, mut a1: Arc<Vec<u8>>) -> Arc<Vec<u8>> {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut v_2: u8 = 0u8;
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut t_4: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut t_6: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_7: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut v_8: Arc<String> = Arc::new(String::new());
-let mut t_9: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut v_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_12: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut v_13: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_14: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_15: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_16: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_17: u64 = 0u64;
-let mut t_18: u64 = 0u64;
-let mut t_20: Big = Big::default();
-let mut t_21: Big = Big::default();
-let mut t_22: Big = Big::default();
-let mut t_23: Big = Big::default();
-let mut t_24: u8 = 0u8;
-let mut t_25: u8 = 0u8;
-let mut r_26: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut x_27: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut v_28: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_29: Arc<Vec<Tstd_Tuple2_10f8778a>> = Arc::new(Vec::new());
-let mut t_30: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_31: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_32: Tstd_Tuple2_10f8778a = Tstd_Tuple2_10f8778a::__nm_zero();
-let mut t_33: u64 = 0u64;
-let mut t_34: u64 = 0u64;
-let mut t_36: Big = Big::default();
-let mut t_37: Big = Big::default();
-let mut t_38: Big = Big::default();
-let mut t_39: Big = Big::default();
-let mut t_40: u8 = 0u8;
-let mut t_41: u8 = 0u8;
-let mut r_42: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut x_43: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_44: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_45: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_46: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_47: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut r_48: Arc<Vec<u8>> = Arc::new(Vec::new());
+let mut r_48: Arc<Vec<u8>>;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Json::C0 => {
+let mut t_0: Arc<String>;
+let mut t_1: Arc<Vec<u8>>;
 t_0 = k_strata_kernel_json_text_to_21d367a0_u_ke9ee2d13();
 t_1 = k_std_str_bytes_33c0a508(t_0);
 r_48 = k_std_array_concat_83910b24_u(a1, t_1);
 }
 __nm_Tstrata_types_Json::C1(__f0) => {
+let mut v_2: u8;
+let mut r_7: Arc<Vec<u8>>;
 v_2 = __f0;
 if (v_2) != 0 {
+let mut t_3: Arc<String>;
+let mut t_4: Arc<Vec<u8>>;
 t_3 = k_strata_kernel_json_text_to_21d367a0_u_k7c3046c2();
 t_4 = k_std_str_bytes_33c0a508(t_3);
 r_7 = k_std_array_concat_83910b24_u(a1, t_4);
 } else {
+let mut t_5: Arc<String>;
+let mut t_6: Arc<Vec<u8>>;
 t_5 = k_strata_kernel_json_text_to_21d367a0_u_ke2f0247b();
 t_6 = k_std_str_bytes_33c0a508(t_5);
 r_7 = k_std_array_concat_83910b24_u(a1, t_6);
@@ -2056,17 +1965,27 @@ r_7 = k_std_array_concat_83910b24_u(a1, t_6);
 r_48 = r_7;
 }
 __nm_Tstrata_types_Json::C2(__f0) => {
+let mut v_8: Arc<String>;
+let mut t_9: Arc<Vec<u8>>;
 v_8 = __f0;
 t_9 = k_std_str_bytes_33c0a508(v_8);
 r_48 = k_std_array_concat_83910b24_u(a1, t_9);
 }
 __nm_Tstrata_types_Json::C3(__f0) => {
+let mut v_10: Arc<String>;
+let mut t_11: Arc<Vec<u8>>;
+let mut t_12: Arc<Vec<u8>>;
 v_10 = __f0;
 t_11 = { let mut __t = a1; let __v = 34u8; __nm_push("strata.kernel.json.text_to", &mut __t, __v); __t };
 t_12 = k_strata_kernel_json_escape_to_a41e4b36_u(t_11, v_10);
 r_48 = { let mut __t = t_12; let __v = 34u8; __nm_push("strata.kernel.json.text_to", &mut __t, __v); __t };
 }
 __nm_Tstrata_types_Json::C4(__f0) => {
+let mut v_13: Arc<Vec<Tstrata_types_Json>>;
+let mut t_14: Arc<Vec<u8>>;
+let mut t_15: Arc<Vec<u8>>;
+let mut t_17: u64;
+let mut t_18: u64;
 v_13 = __f0;
 t_14 = { let mut __t = a1; let __v = 91u8; __nm_push("strata.kernel.json.text_to", &mut __t, __v); __t };
 t_15 = t_14;
@@ -2074,6 +1993,15 @@ t_17 = 0u64;
 t_18 = (v_13.len() as u64);
 'l_L_19: loop {
 __nm_tick("strata.kernel.json.text_to");
+let mut t_16: Tstrata_types_Json;
+let mut t_20: Big;
+let mut t_21: Big;
+let mut t_22: Big;
+let mut t_23: Big;
+let mut t_24: u8;
+let mut t_25: u8;
+let mut r_26: Arc<Vec<u8>>;
+let mut x_27: Arc<Vec<u8>>;
 if ((((t_17) >= (t_18)) as u8)) != 0 {
 break 'l_L_19;
 } else {
@@ -2101,6 +2029,12 @@ t_17 = (t_17).wrapping_add(1u64);
 r_48 = { let mut __t = t_15; let __v = 93u8; __nm_push("strata.kernel.json.text_to", &mut __t, __v); __t };
 }
 __nm_Tstrata_types_Json::C5(__f0) => {
+let mut v_28: Tstd_Map_3e2222ea;
+let mut t_29: Arc<Vec<Tstd_Tuple2_10f8778a>>;
+let mut t_30: Arc<Vec<u8>>;
+let mut t_31: Arc<Vec<u8>>;
+let mut t_33: u64;
+let mut t_34: u64;
 v_28 = __f0;
 t_29 = k_std_map_entries_cdcfb600(v_28);
 t_30 = { let mut __t = a1; let __v = 123u8; __nm_push("strata.kernel.json.text_to", &mut __t, __v); __t };
@@ -2109,6 +2043,19 @@ t_33 = 0u64;
 t_34 = (t_29.len() as u64);
 'l_L_35: loop {
 __nm_tick("strata.kernel.json.text_to");
+let mut t_32: Tstd_Tuple2_10f8778a;
+let mut t_36: Big;
+let mut t_37: Big;
+let mut t_38: Big;
+let mut t_39: Big;
+let mut t_40: u8;
+let mut t_41: u8;
+let mut r_42: Arc<Vec<u8>>;
+let mut x_43: Arc<Vec<u8>>;
+let mut t_44: Arc<Vec<u8>>;
+let mut t_45: Arc<Vec<u8>>;
+let mut t_46: Arc<Vec<u8>>;
+let mut t_47: Arc<Vec<u8>>;
 if ((((t_33) >= (t_34)) as u8)) != 0 {
 break 'l_L_35;
 } else {
@@ -2166,7 +2113,7 @@ return Arc::new(String::from("null"));
 pub fn k_strata_kernel_json_text_to_21d367a0_u_ke9ee2d13() -> Arc<String> { __nm_konst(16335713081178502093u64, "k_strata_kernel_json_text_to_21d367a0_u_ke9ee2d13", k_strata_kernel_json_text_to_21d367a0_u_ke9ee2d13__nm_init) }
 
 pub fn k_strata_kernel_json_types_AgentPolicy_768f4c28(mut a0: Tstrata_types_AgentPolicy) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_AgentPolicy::C0 => {
@@ -2214,59 +2161,35 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(Arc::new(Str
 pub fn k_strata_kernel_json_types_AgentPolicy_768f4c28_kfa579ba8() -> Tstrata_types_Json { __nm_konst(16527553820152265624u64, "k_strata_kernel_json_types_AgentPolicy_768f4c28_kfa579ba8", k_strata_kernel_json_types_AgentPolicy_768f4c28_kfa579ba8__nm_init) }
 
 pub fn k_strata_kernel_json_types_AggregateDef_b87d28b2(mut a0: Tstrata_types_AggregateDef) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_9: Tstrata_types_FieldId = Tstrata_types_FieldId::__nm_zero();
-let mut t_10: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_13: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_14: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_15: Tstrata_types_FieldId = Tstrata_types_FieldId::__nm_zero();
-let mut t_16: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_17: Arc<String> = Arc::new(String::new());
-let mut t_18: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_19: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_20: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_21: Tstrata_types_FieldId = Tstrata_types_FieldId::__nm_zero();
-let mut t_22: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_23: Arc<String> = Arc::new(String::new());
-let mut t_24: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_25: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_26: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_27: u32 = 0u32;
-let mut t_28: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_29: Arc<String> = Arc::new(String::new());
-let mut t_30: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_31: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_32: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_33: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_34: Arc<String> = Arc::new(String::new());
-let mut t_35: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_36: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_37: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_38: Arc<String> = Arc::new(String::new());
-let mut t_39: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_40: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_41: Tstrata_types_TimeBucket = Tstrata_types_TimeBucket::__nm_zero();
-let mut t_42: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_43: Arc<String> = Arc::new(String::new());
-let mut t_44: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_45: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_46: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_47: Tstrata_types_SummaryDecl = Tstrata_types_SummaryDecl::__nm_zero();
-let mut t_48: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_49: Arc<String> = Arc::new(String::new());
-let mut t_50: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_51: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_52: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut r_13: Tstd_Map_3e2222ea;
+let mut x_14: Tstd_Map_3e2222ea;
+let mut r_19: Tstd_Map_3e2222ea;
+let mut x_20: Tstd_Map_3e2222ea;
+let mut r_25: Tstd_Map_3e2222ea;
+let mut x_26: Tstd_Map_3e2222ea;
+let mut r_31: Tstd_Map_3e2222ea;
+let mut x_32: Tstd_Map_3e2222ea;
+let mut t_33: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_34: Arc<String>;
+let mut t_35: Tstrata_types_Json;
+let mut x_36: Tstd_Map_3e2222ea;
+let mut t_37: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_38: Arc<String>;
+let mut t_39: Tstrata_types_Json;
+let mut x_40: Tstd_Map_3e2222ea;
+let mut r_45: Tstd_Map_3e2222ea;
+let mut x_46: Tstd_Map_3e2222ea;
+let mut r_51: Tstd_Map_3e2222ea;
+let mut x_52: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_AggregateDef_b87d28b2_k98253ea1();
@@ -2282,6 +2205,10 @@ __nm_Tstd_Option_e67dac91::C0 => {
 r_13 = x_8;
 }
 __nm_Tstd_Option_e67dac91::C1(__f0) => {
+let mut v_9: Tstrata_types_FieldId;
+let mut t_10: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_11: Arc<String>;
+let mut t_12: Tstrata_types_Json;
 v_9 = __f0;
 t_10 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_11 = k_strata_kernel_json_types_AggregateDef_b87d28b2_k22776540();
@@ -2300,6 +2227,10 @@ __nm_Tstd_Option_e67dac91::C0 => {
 r_19 = x_14;
 }
 __nm_Tstd_Option_e67dac91::C1(__f0) => {
+let mut v_15: Tstrata_types_FieldId;
+let mut t_16: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_17: Arc<String>;
+let mut t_18: Tstrata_types_Json;
 v_15 = __f0;
 t_16 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_17 = k_strata_kernel_json_types_AggregateDef_b87d28b2_k8a6477b0();
@@ -2318,6 +2249,10 @@ __nm_Tstd_Option_e67dac91::C0 => {
 r_25 = x_20;
 }
 __nm_Tstd_Option_e67dac91::C1(__f0) => {
+let mut v_21: Tstrata_types_FieldId;
+let mut t_22: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_23: Arc<String>;
+let mut t_24: Tstrata_types_Json;
 v_21 = __f0;
 t_22 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_23 = k_strata_kernel_json_types_AggregateDef_b87d28b2_k120e553f();
@@ -2336,6 +2271,10 @@ __nm_Tstd_Option_e029f5cd::C0 => {
 r_31 = x_26;
 }
 __nm_Tstd_Option_e029f5cd::C1(__f0) => {
+let mut v_27: u32;
+let mut t_28: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_29: Arc<String>;
+let mut t_30: Tstrata_types_Json;
 v_27 = __f0;
 t_28 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_29 = k_strata_kernel_json_types_AggregateDef_b87d28b2_k251fb58b();
@@ -2362,6 +2301,10 @@ __nm_Tstd_Option_d2b846bf::C0 => {
 r_45 = x_40;
 }
 __nm_Tstd_Option_d2b846bf::C1(__f0) => {
+let mut v_41: Tstrata_types_TimeBucket;
+let mut t_42: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_43: Arc<String>;
+let mut t_44: Tstrata_types_Json;
 v_41 = __f0;
 t_42 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_43 = k_strata_kernel_json_types_AggregateDef_b87d28b2_ka1f97acf();
@@ -2380,6 +2323,10 @@ __nm_Tstd_Option_2ff8609c::C0 => {
 r_51 = x_46;
 }
 __nm_Tstd_Option_2ff8609c::C1(__f0) => {
+let mut v_47: Tstrata_types_SummaryDecl;
+let mut t_48: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_49: Arc<String>;
+let mut t_50: Tstrata_types_Json;
 v_47 = __f0;
 t_48 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_49 = k_strata_kernel_json_types_AggregateDef_b87d28b2_k095849a3();
@@ -2460,7 +2407,7 @@ return k_strata_kernel_json_str_a5e0b490(a0.f_0);
 }
 
 pub fn k_strata_kernel_json_types_AggregateKind_7a90d894(mut a0: Tstrata_types_AggregateKind) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_AggregateKind::C0 => {
@@ -2526,7 +2473,7 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(Arc::new(Str
 pub fn k_strata_kernel_json_types_AggregateKind_7a90d894_kbf73edfe() -> Tstrata_types_Json { __nm_konst(4066501111410391405u64, "k_strata_kernel_json_types_AggregateKind_7a90d894_kbf73edfe", k_strata_kernel_json_types_AggregateKind_7a90d894_kbf73edfe__nm_init) }
 
 pub fn k_strata_kernel_json_types_ArithOp_14a2a37e(mut a0: Tstrata_types_ArithOp) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_ArithOp::C0 => {
@@ -2565,32 +2512,21 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(Arc::new(Str
 pub fn k_strata_kernel_json_types_ArithOp_14a2a37e_k7d274f72() -> Tstrata_types_Json { __nm_konst(10876919509632647369u64, "k_strata_kernel_json_types_ArithOp_14a2a37e_k7d274f72", k_strata_kernel_json_types_ArithOp_14a2a37e_k7d274f72__nm_init) }
 
 pub fn k_strata_kernel_json_types_BranchTest_f5c6328b(mut a0: Tstrata_types_BranchTest) -> Tstrata_types_Json {
-let mut v_0: Arc<String> = Arc::new(String::new());
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_10: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_11: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_12: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_13: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_14: Arc<String> = Arc::new(String::new());
-let mut x_15: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_16: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_17: Arc<String> = Arc::new(String::new());
-let mut t_18: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_19: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_20: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_21: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut r_22: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_22: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_BranchTest::C0(__f0) => {
+let mut v_0: Arc<String>;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Tstd_Map_3e2222ea;
+let mut t_3: Arc<String>;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut t_9: Tstrata_types_Json;
+let mut t_10: Tstd_Map_3e2222ea;
 v_0 = __f0;
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_std_map_empty_0cbb3f3c();
@@ -2605,6 +2541,17 @@ t_10 = k_std_map_insert_a965dc39_u(t_1, t_2, t_3, t_9);
 r_22 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_10)) };
 }
 __nm_Tstrata_types_BranchTest::C1(__f0) => {
+let mut v_11: Tstrata_types_Expr;
+let mut t_12: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_13: Tstd_Map_3e2222ea;
+let mut t_14: Arc<String>;
+let mut x_15: Tstd_Map_3e2222ea;
+let mut t_16: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_17: Arc<String>;
+let mut t_18: Tstrata_types_Json;
+let mut x_19: Tstd_Map_3e2222ea;
+let mut t_20: Tstrata_types_Json;
+let mut t_21: Tstd_Map_3e2222ea;
 v_11 = __f0;
 t_12 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_13 = k_std_map_empty_0cbb3f3c();
@@ -2651,7 +2598,7 @@ return Arc::new(String::from("Condition"));
 pub fn k_strata_kernel_json_types_BranchTest_f5c6328b_kdd4eb4d4() -> Arc<String> { __nm_konst(13693495611524283095u64, "k_strata_kernel_json_types_BranchTest_f5c6328b_kdd4eb4d4", k_strata_kernel_json_types_BranchTest_f5c6328b_kdd4eb4d4__nm_init) }
 
 pub fn k_strata_kernel_json_types_CmpOp_88f73682(mut a0: Tstrata_types_CmpOp) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_CmpOp::C0 => {
@@ -2717,7 +2664,7 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(Arc::new(Str
 pub fn k_strata_kernel_json_types_CmpOp_88f73682_kb01c8ee1() -> Tstrata_types_Json { __nm_konst(12739325528073118212u64, "k_strata_kernel_json_types_CmpOp_88f73682_kb01c8ee1", k_strata_kernel_json_types_CmpOp_88f73682_kb01c8ee1__nm_init) }
 
 pub fn k_strata_kernel_json_types_DurationUnit_59f13873(mut a0: Tstrata_types_DurationUnit) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_DurationUnit::C0 => {
@@ -2756,301 +2703,34 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(Arc::new(Str
 pub fn k_strata_kernel_json_types_DurationUnit_59f13873_kd5358071() -> Tstrata_types_Json { __nm_konst(17632482361423059792u64, "k_strata_kernel_json_types_DurationUnit_59f13873_kd5358071", k_strata_kernel_json_types_DurationUnit_59f13873_kd5358071__nm_init) }
 
 pub fn k_strata_kernel_json_types_Expr_91450e05(mut a0: Tstrata_types_Expr) -> Tstrata_types_Json {
-let mut v_0: Tstrata_types_Value = Tstrata_types_Value::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut t_4: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_5: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_6: Tstrata_types_Scope = Tstrata_types_Scope::__nm_zero();
-let mut v_7: Arc<String> = Arc::new(String::new());
-let mut t_8: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_9: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_12: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_13: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_14: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_15: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_16: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_17: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_18: Tstrata_types_Scope = Tstrata_types_Scope::__nm_zero();
-let mut v_19: Arc<String> = Arc::new(String::new());
-let mut v_20: Arc<String> = Arc::new(String::new());
-let mut t_21: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_22: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_23: Arc<String> = Arc::new(String::new());
-let mut t_24: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_25: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_26: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_27: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_28: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_29: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_30: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_31: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_32: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_33: Arc<String> = Arc::new(String::new());
-let mut t_34: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_35: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_36: Arc<String> = Arc::new(String::new());
-let mut t_37: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_38: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_39: Tstrata_types_RoleId = Tstrata_types_RoleId::__nm_zero();
-let mut t_40: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_41: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_42: Arc<String> = Arc::new(String::new());
-let mut t_43: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_44: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_45: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_46: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_47: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_48: Arc<String> = Arc::new(String::new());
-let mut t_49: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_50: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_51: Arc<Vec<Tstrata_types_Expr>> = Arc::new(Vec::new());
-let mut t_52: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_53: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_54: Arc<String> = Arc::new(String::new());
-let mut t_55: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Expr| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>);
-let mut t_56: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_57: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_58: Arc<Vec<Tstrata_types_Expr>> = Arc::new(Vec::new());
-let mut t_59: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_60: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_61: Arc<String> = Arc::new(String::new());
-let mut t_62: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Expr| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>);
-let mut t_63: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_64: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_65: Tstrata_types_CmpOp = Tstrata_types_CmpOp::__nm_zero();
-let mut v_66: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_67: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_68: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_69: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_70: Arc<String> = Arc::new(String::new());
-let mut t_71: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_72: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_73: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_74: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_75: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_76: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_77: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_78: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_79: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_80: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_81: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_82: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_83: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_84: Arc<String> = Arc::new(String::new());
-let mut t_85: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_86: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_87: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_88: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_89: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_90: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_91: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_92: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_93: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_94: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_95: Arc<String> = Arc::new(String::new());
-let mut t_96: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_97: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_98: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_99: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_100: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_101: Arc<String> = Arc::new(String::new());
-let mut t_102: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_103: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_104: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_105: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_106: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_107: Arc<String> = Arc::new(String::new());
-let mut t_108: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_109: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_110: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_111: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_112: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_113: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_114: Arc<String> = Arc::new(String::new());
-let mut t_115: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_116: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_117: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_118: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_119: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_120: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_121: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_122: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_123: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_124: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_125: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_126: Arc<String> = Arc::new(String::new());
-let mut t_127: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_128: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_129: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_130: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_131: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_132: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_133: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_134: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_135: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_136: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_137: Arc<String> = Arc::new(String::new());
-let mut t_138: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_139: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_140: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_141: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_142: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_143: Arc<String> = Arc::new(String::new());
-let mut t_144: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_145: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_146: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_147: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_148: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_149: Arc<String> = Arc::new(String::new());
-let mut t_150: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_151: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_152: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_153: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_154: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_155: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_156: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_157: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_158: Arc<String> = Arc::new(String::new());
-let mut t_159: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_160: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_161: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_162: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_163: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_164: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_165: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_166: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_167: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_168: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_169: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_170: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_171: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_172: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_173: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_174: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_175: Arc<String> = Arc::new(String::new());
-let mut t_176: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_177: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_178: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_179: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_180: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_181: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_182: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_183: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_184: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_185: Tstrata_types_ArithOp = Tstrata_types_ArithOp::__nm_zero();
-let mut v_186: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_187: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_188: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_189: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_190: Arc<String> = Arc::new(String::new());
-let mut t_191: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_192: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_193: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_194: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_195: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_196: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_197: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_198: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_199: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_200: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_201: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_202: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_203: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_204: Arc<String> = Arc::new(String::new());
-let mut t_205: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_206: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_207: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_208: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_209: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_210: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_211: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_212: Tstrata_types_DurationUnit = Tstrata_types_DurationUnit::__nm_zero();
-let mut v_213: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_214: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_215: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_216: Arc<String> = Arc::new(String::new());
-let mut t_217: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_218: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_219: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_220: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_221: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_222: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_223: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_224: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_225: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_226: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_227: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_228: Arc<String> = Arc::new(String::new());
-let mut t_229: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_230: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_231: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_232: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_233: Arc<Vec<Tstrata_types_Json>> = Arc::new(Vec::new());
-let mut t_234: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_235: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_236: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_237: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_238: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_239: Arc<String> = Arc::new(String::new());
-let mut t_240: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_241: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut r_242: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_242: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Expr::C0(__f0) => {
+let mut v_0: Tstrata_types_Value;
 v_0 = __f0;
-t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_2 = k_std_map_empty_0cbb3f3c();
-t_3 = k_strata_kernel_json_types_Expr_91450e05_k6caa6fbc();
-t_4 = k_strata_kernel_json_types_Value_9f8198f0(v_0);
-t_5 = k_std_map_insert_a965dc39_u(t_1, t_2, t_3, t_4);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_5)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o5(v_0);
 }
 __nm_Tstrata_types_Expr::C1(__f0, __f1) => {
+let mut v_6: Tstrata_types_Scope;
+let mut v_7: Arc<String>;
 v_6 = __f0;
 v_7 = __f1;
-t_8 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_9 = k_std_map_empty_0cbb3f3c();
-t_10 = k_strata_kernel_json_types_Expr_91450e05_ke8538d9f();
-t_11 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_12 = k_strata_kernel_json_types_Scope_465ae664(v_6);
-t_13 = { let mut __t = t_11; let __v = t_12; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_14 = k_strata_kernel_json_str_a5e0b490(v_7);
-t_15 = { let mut __t = t_13; let __v = t_14; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_16 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_15)) };
-t_17 = k_std_map_insert_a965dc39_u(t_8, t_9, t_10, t_16);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_17)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o6(v_6, v_7);
 }
 __nm_Tstrata_types_Expr::C2(__f0, __f1, __f2) => {
+let mut v_18: Tstrata_types_Scope;
+let mut v_19: Arc<String>;
+let mut v_20: Arc<String>;
 v_18 = __f0;
 v_19 = __f1;
 v_20 = __f2;
-t_21 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_22 = k_std_map_empty_0cbb3f3c();
-t_23 = k_strata_kernel_json_types_Expr_91450e05_kecfeb701();
-t_24 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_25 = k_strata_kernel_json_types_Scope_465ae664(v_18);
-t_26 = { let mut __t = t_24; let __v = t_25; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_27 = k_strata_kernel_json_str_a5e0b490(v_19);
-t_28 = { let mut __t = t_26; let __v = t_27; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_29 = k_strata_kernel_json_str_a5e0b490(v_20);
-t_30 = { let mut __t = t_28; let __v = t_29; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_31 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_30)) };
-t_32 = k_std_map_insert_a965dc39_u(t_21, t_22, t_23, t_31);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_32)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o0(v_18, v_19, v_20);
 }
 __nm_Tstrata_types_Expr::C3(__f0) => {
+let mut v_33: Arc<String>;
 v_33 = __f0;
-t_34 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_35 = k_std_map_empty_0cbb3f3c();
-t_36 = k_strata_kernel_json_types_Expr_91450e05_kea4e97a4();
-t_37 = k_strata_kernel_json_str_a5e0b490(v_33);
-t_38 = k_std_map_insert_a965dc39_u(t_34, t_35, t_36, t_37);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_38)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o7(v_33);
 }
 __nm_Tstrata_types_Expr::C4 => {
 r_242 = k_strata_kernel_json_types_Expr_91450e05_k490051a6();
@@ -3059,270 +2739,139 @@ __nm_Tstrata_types_Expr::C5 => {
 r_242 = k_strata_kernel_json_types_Expr_91450e05_ke5ed4614();
 }
 __nm_Tstrata_types_Expr::C6(__f0) => {
+let mut v_39: Tstrata_types_RoleId;
 v_39 = __f0;
-t_40 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_41 = k_std_map_empty_0cbb3f3c();
-t_42 = k_strata_kernel_json_types_Expr_91450e05_kd3101c5f();
-t_43 = k_strata_kernel_json_types_RoleId_1a2b3752(v_39);
-t_44 = k_std_map_insert_a965dc39_u(t_40, t_41, t_42, t_43);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_44)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o8(v_39);
 }
 __nm_Tstrata_types_Expr::C7(__f0) => {
+let mut v_45: Tstrata_types_Expr;
 v_45 = __f0;
-t_46 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_47 = k_std_map_empty_0cbb3f3c();
-t_48 = k_strata_kernel_json_types_Expr_91450e05_k3c40cd6f();
-t_49 = k_strata_kernel_json_types_Expr_91450e05(v_45);
-t_50 = k_std_map_insert_a965dc39_u(t_46, t_47, t_48, t_49);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_50)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o9(v_45);
 }
 __nm_Tstrata_types_Expr::C8(__f0) => {
+let mut v_51: Arc<Vec<Tstrata_types_Expr>>;
 v_51 = __f0;
-t_52 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_53 = k_std_map_empty_0cbb3f3c();
-t_54 = k_strata_kernel_json_types_Expr_91450e05_k49087a62();
-t_55 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
-t_56 = k_strata_kernel_json_array_98bedeb1_u(t_55, v_51);
-t_57 = k_std_map_insert_a965dc39_u(t_52, t_53, t_54, t_56);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_57)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o10(v_51);
 }
 __nm_Tstrata_types_Expr::C9(__f0) => {
+let mut v_58: Arc<Vec<Tstrata_types_Expr>>;
 v_58 = __f0;
-t_59 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_60 = k_std_map_empty_0cbb3f3c();
-t_61 = k_strata_kernel_json_types_Expr_91450e05_kf8d48e63();
-t_62 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
-t_63 = k_strata_kernel_json_array_98bedeb1_u(t_62, v_58);
-t_64 = k_std_map_insert_a965dc39_u(t_59, t_60, t_61, t_63);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_64)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o11(v_58);
 }
 __nm_Tstrata_types_Expr::C10(__f0, __f1, __f2) => {
+let mut v_65: Tstrata_types_CmpOp;
+let mut v_66: Tstrata_types_Expr;
+let mut v_67: Tstrata_types_Expr;
 v_65 = __f0;
 v_66 = __f1;
 v_67 = __f2;
-t_68 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_69 = k_std_map_empty_0cbb3f3c();
-t_70 = k_strata_kernel_json_types_Expr_91450e05_k9ca6ca7b();
-t_71 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_72 = k_strata_kernel_json_types_CmpOp_88f73682(v_65);
-t_73 = { let mut __t = t_71; let __v = t_72; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_74 = k_strata_kernel_json_types_Expr_91450e05(v_66);
-t_75 = { let mut __t = t_73; let __v = t_74; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_76 = k_strata_kernel_json_types_Expr_91450e05(v_67);
-t_77 = { let mut __t = t_75; let __v = t_76; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_78 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_77)) };
-t_79 = k_std_map_insert_a965dc39_u(t_68, t_69, t_70, t_78);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_79)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o1(v_65, v_66, v_67);
 }
 __nm_Tstrata_types_Expr::C11(__f0, __f1) => {
+let mut v_80: Tstrata_types_Expr;
+let mut v_81: Tstrata_types_Expr;
 v_80 = __f0;
 v_81 = __f1;
-t_82 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_83 = k_std_map_empty_0cbb3f3c();
-t_84 = k_strata_kernel_json_types_Expr_91450e05_k65dda3ea();
-t_85 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_86 = k_strata_kernel_json_types_Expr_91450e05(v_80);
-t_87 = { let mut __t = t_85; let __v = t_86; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_88 = k_strata_kernel_json_types_Expr_91450e05(v_81);
-t_89 = { let mut __t = t_87; let __v = t_88; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_90 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_89)) };
-t_91 = k_std_map_insert_a965dc39_u(t_82, t_83, t_84, t_90);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_91)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o12(v_80, v_81);
 }
 __nm_Tstrata_types_Expr::C12(__f0) => {
+let mut v_92: Tstrata_types_Expr;
 v_92 = __f0;
-t_93 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_94 = k_std_map_empty_0cbb3f3c();
-t_95 = k_strata_kernel_json_types_Expr_91450e05_k4c0a48bb();
-t_96 = k_strata_kernel_json_types_Expr_91450e05(v_92);
-t_97 = k_std_map_insert_a965dc39_u(t_93, t_94, t_95, t_96);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_97)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o13(v_92);
 }
 __nm_Tstrata_types_Expr::C13(__f0) => {
+let mut v_98: Tstrata_types_Expr;
 v_98 = __f0;
-t_99 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_100 = k_std_map_empty_0cbb3f3c();
-t_101 = k_strata_kernel_json_types_Expr_91450e05_k72b79056();
-t_102 = k_strata_kernel_json_types_Expr_91450e05(v_98);
-t_103 = k_std_map_insert_a965dc39_u(t_99, t_100, t_101, t_102);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_103)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o14(v_98);
 }
 __nm_Tstrata_types_Expr::C14(__f0) => {
+let mut v_104: Tstrata_types_Expr;
 v_104 = __f0;
-t_105 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_106 = k_std_map_empty_0cbb3f3c();
-t_107 = k_strata_kernel_json_types_Expr_91450e05_k6228755f();
-t_108 = k_strata_kernel_json_types_Expr_91450e05(v_104);
-t_109 = k_std_map_insert_a965dc39_u(t_105, t_106, t_107, t_108);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_109)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o15(v_104);
 }
 __nm_Tstrata_types_Expr::C15(__f0, __f1) => {
+let mut v_110: Tstrata_types_Expr;
+let mut v_111: Tstrata_types_Expr;
 v_110 = __f0;
 v_111 = __f1;
-t_112 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_113 = k_std_map_empty_0cbb3f3c();
-t_114 = k_strata_kernel_json_types_Expr_91450e05_k1d5eedd3();
-t_115 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_116 = k_strata_kernel_json_types_Expr_91450e05(v_110);
-t_117 = { let mut __t = t_115; let __v = t_116; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_118 = k_strata_kernel_json_types_Expr_91450e05(v_111);
-t_119 = { let mut __t = t_117; let __v = t_118; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_120 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_119)) };
-t_121 = k_std_map_insert_a965dc39_u(t_112, t_113, t_114, t_120);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_121)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o16(v_110, v_111);
 }
 __nm_Tstrata_types_Expr::C16(__f0, __f1) => {
+let mut v_122: Tstrata_types_Expr;
+let mut v_123: Tstrata_types_Expr;
 v_122 = __f0;
 v_123 = __f1;
-t_124 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_125 = k_std_map_empty_0cbb3f3c();
-t_126 = k_strata_kernel_json_types_Expr_91450e05_k3d17a1d9();
-t_127 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_128 = k_strata_kernel_json_types_Expr_91450e05(v_122);
-t_129 = { let mut __t = t_127; let __v = t_128; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_130 = k_strata_kernel_json_types_Expr_91450e05(v_123);
-t_131 = { let mut __t = t_129; let __v = t_130; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_132 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_131)) };
-t_133 = k_std_map_insert_a965dc39_u(t_124, t_125, t_126, t_132);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_133)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o17(v_122, v_123);
 }
 __nm_Tstrata_types_Expr::C17(__f0) => {
+let mut v_134: Tstrata_types_Expr;
 v_134 = __f0;
-t_135 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_136 = k_std_map_empty_0cbb3f3c();
-t_137 = k_strata_kernel_json_types_Expr_91450e05_k45566112();
-t_138 = k_strata_kernel_json_types_Expr_91450e05(v_134);
-t_139 = k_std_map_insert_a965dc39_u(t_135, t_136, t_137, t_138);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_139)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o18(v_134);
 }
 __nm_Tstrata_types_Expr::C18(__f0) => {
+let mut v_140: Tstrata_types_Expr;
 v_140 = __f0;
-t_141 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_142 = k_std_map_empty_0cbb3f3c();
-t_143 = k_strata_kernel_json_types_Expr_91450e05_k4681ae4b();
-t_144 = k_strata_kernel_json_types_Expr_91450e05(v_140);
-t_145 = k_std_map_insert_a965dc39_u(t_141, t_142, t_143, t_144);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_145)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o19(v_140);
 }
 __nm_Tstrata_types_Expr::C19(__f0) => {
+let mut v_146: Tstrata_types_Expr;
 v_146 = __f0;
-t_147 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_148 = k_std_map_empty_0cbb3f3c();
-t_149 = k_strata_kernel_json_types_Expr_91450e05_k369993d1();
-t_150 = k_strata_kernel_json_types_Expr_91450e05(v_146);
-t_151 = k_std_map_insert_a965dc39_u(t_147, t_148, t_149, t_150);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_151)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o20(v_146);
 }
 __nm_Tstrata_types_Expr::C20(__f0, __f1, __f2, __f3) => {
+let mut v_152: Tstrata_types_Expr;
+let mut v_153: Tstrata_types_Expr;
+let mut v_154: Tstrata_types_Expr;
+let mut v_155: Tstrata_types_Expr;
 v_152 = __f0;
 v_153 = __f1;
 v_154 = __f2;
 v_155 = __f3;
-t_156 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_157 = k_std_map_empty_0cbb3f3c();
-t_158 = k_strata_kernel_json_types_Expr_91450e05_kee8ad79a();
-t_159 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_160 = k_strata_kernel_json_types_Expr_91450e05(v_152);
-t_161 = { let mut __t = t_159; let __v = t_160; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_162 = k_strata_kernel_json_types_Expr_91450e05(v_153);
-t_163 = { let mut __t = t_161; let __v = t_162; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_164 = k_strata_kernel_json_types_Expr_91450e05(v_154);
-t_165 = { let mut __t = t_163; let __v = t_164; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_166 = k_strata_kernel_json_types_Expr_91450e05(v_155);
-t_167 = { let mut __t = t_165; let __v = t_166; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_168 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_167)) };
-t_169 = k_std_map_insert_a965dc39_u(t_156, t_157, t_158, t_168);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_169)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o2(v_152, v_153, v_154, v_155);
 }
 __nm_Tstrata_types_Expr::C21(__f0, __f1, __f2) => {
+let mut v_170: Tstrata_types_Expr;
+let mut v_171: Tstrata_types_Expr;
+let mut v_172: Tstrata_types_Expr;
 v_170 = __f0;
 v_171 = __f1;
 v_172 = __f2;
-t_173 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_174 = k_std_map_empty_0cbb3f3c();
-t_175 = k_strata_kernel_json_types_Expr_91450e05_ke2397eda();
-t_176 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_177 = k_strata_kernel_json_types_Expr_91450e05(v_170);
-t_178 = { let mut __t = t_176; let __v = t_177; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_179 = k_strata_kernel_json_types_Expr_91450e05(v_171);
-t_180 = { let mut __t = t_178; let __v = t_179; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_181 = k_strata_kernel_json_types_Expr_91450e05(v_172);
-t_182 = { let mut __t = t_180; let __v = t_181; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_183 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_182)) };
-t_184 = k_std_map_insert_a965dc39_u(t_173, t_174, t_175, t_183);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_184)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o3(v_170, v_171, v_172);
 }
 __nm_Tstrata_types_Expr::C22(__f0, __f1, __f2) => {
+let mut v_185: Tstrata_types_ArithOp;
+let mut v_186: Tstrata_types_Expr;
+let mut v_187: Tstrata_types_Expr;
 v_185 = __f0;
 v_186 = __f1;
 v_187 = __f2;
-t_188 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_189 = k_std_map_empty_0cbb3f3c();
-t_190 = k_strata_kernel_json_types_Expr_91450e05_kd1ac5e87();
-t_191 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_192 = k_strata_kernel_json_types_ArithOp_14a2a37e(v_185);
-t_193 = { let mut __t = t_191; let __v = t_192; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_194 = k_strata_kernel_json_types_Expr_91450e05(v_186);
-t_195 = { let mut __t = t_193; let __v = t_194; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_196 = k_strata_kernel_json_types_Expr_91450e05(v_187);
-t_197 = { let mut __t = t_195; let __v = t_196; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_198 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_197)) };
-t_199 = k_std_map_insert_a965dc39_u(t_188, t_189, t_190, t_198);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_199)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o4(v_185, v_186, v_187);
 }
 __nm_Tstrata_types_Expr::C23(__f0, __f1) => {
+let mut v_200: Tstrata_types_Expr;
+let mut v_201: Tstrata_types_Expr;
 v_200 = __f0;
 v_201 = __f1;
-t_202 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_203 = k_std_map_empty_0cbb3f3c();
-t_204 = k_strata_kernel_json_types_Expr_91450e05_k8a0258be();
-t_205 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_206 = k_strata_kernel_json_types_Expr_91450e05(v_200);
-t_207 = { let mut __t = t_205; let __v = t_206; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_208 = k_strata_kernel_json_types_Expr_91450e05(v_201);
-t_209 = { let mut __t = t_207; let __v = t_208; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_210 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_209)) };
-t_211 = k_std_map_insert_a965dc39_u(t_202, t_203, t_204, t_210);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_211)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o21(v_200, v_201);
 }
 __nm_Tstrata_types_Expr::C24(__f0, __f1) => {
+let mut v_212: Tstrata_types_DurationUnit;
+let mut v_213: Tstrata_types_Expr;
 v_212 = __f0;
 v_213 = __f1;
-t_214 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_215 = k_std_map_empty_0cbb3f3c();
-t_216 = k_strata_kernel_json_types_Expr_91450e05_k0b02f939();
-t_217 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_218 = k_strata_kernel_json_types_DurationUnit_59f13873(v_212);
-t_219 = { let mut __t = t_217; let __v = t_218; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_220 = k_strata_kernel_json_types_Expr_91450e05(v_213);
-t_221 = { let mut __t = t_219; let __v = t_220; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_222 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_221)) };
-t_223 = k_std_map_insert_a965dc39_u(t_214, t_215, t_216, t_222);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_223)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o22(v_212, v_213);
 }
 __nm_Tstrata_types_Expr::C25(__f0, __f1) => {
+let mut v_224: Tstrata_types_Expr;
+let mut v_225: Tstrata_types_Expr;
 v_224 = __f0;
 v_225 = __f1;
-t_226 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_227 = k_std_map_empty_0cbb3f3c();
-t_228 = k_strata_kernel_json_types_Expr_91450e05_kfff2dfcb();
-t_229 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
-t_230 = k_strata_kernel_json_types_Expr_91450e05(v_224);
-t_231 = { let mut __t = t_229; let __v = t_230; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_232 = k_strata_kernel_json_types_Expr_91450e05(v_225);
-t_233 = { let mut __t = t_231; let __v = t_232; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
-t_234 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_233)) };
-t_235 = k_std_map_insert_a965dc39_u(t_226, t_227, t_228, t_234);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_235)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o23(v_224, v_225);
 }
 __nm_Tstrata_types_Expr::C26(__f0) => {
+let mut v_236: Tstrata_types_Expr;
 v_236 = __f0;
-t_237 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_238 = k_std_map_empty_0cbb3f3c();
-t_239 = k_strata_kernel_json_types_Expr_91450e05_k0c3e1ef2();
-t_240 = k_strata_kernel_json_types_Expr_91450e05(v_236);
-t_241 = k_std_map_insert_a965dc39_u(t_237, t_238, t_239, t_240);
-r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_241)) };
+r_242 = k_strata_kernel_json_types_Expr_91450e05_o24(v_236);
 }
 _ => {
 __nm_trap();
@@ -3500,57 +3049,560 @@ return Arc::new(String::from("Concat"));
 
 pub fn k_strata_kernel_json_types_Expr_91450e05_kfff2dfcb() -> Arc<String> { __nm_konst(11094470767197745182u64, "k_strata_kernel_json_types_Expr_91450e05_kfff2dfcb", k_strata_kernel_json_types_Expr_91450e05_kfff2dfcb__nm_init) }
 
+pub fn k_strata_kernel_json_types_Expr_91450e05_o0(mut v_18: Tstrata_types_Scope, mut v_19: Arc<String>, mut v_20: Arc<String>) -> Tstrata_types_Json {
+let mut t_21: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_22: Tstd_Map_3e2222ea;
+let mut t_23: Arc<String>;
+let mut t_24: Arc<Vec<Tstrata_types_Json>>;
+let mut t_25: Tstrata_types_Json;
+let mut t_26: Arc<Vec<Tstrata_types_Json>>;
+let mut t_27: Tstrata_types_Json;
+let mut t_28: Arc<Vec<Tstrata_types_Json>>;
+let mut t_29: Tstrata_types_Json;
+let mut t_30: Arc<Vec<Tstrata_types_Json>>;
+let mut t_31: Tstrata_types_Json;
+let mut t_32: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_21 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_22 = k_std_map_empty_0cbb3f3c();
+t_23 = k_strata_kernel_json_types_Expr_91450e05_kecfeb701();
+t_24 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_25 = k_strata_kernel_json_types_Scope_465ae664(v_18);
+t_26 = { let mut __t = t_24; let __v = t_25; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_27 = k_strata_kernel_json_str_a5e0b490(v_19);
+t_28 = { let mut __t = t_26; let __v = t_27; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_29 = k_strata_kernel_json_str_a5e0b490(v_20);
+t_30 = { let mut __t = t_28; let __v = t_29; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_31 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_30)) };
+t_32 = k_std_map_insert_a965dc39_u(t_21, t_22, t_23, t_31);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_32)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o1(mut v_65: Tstrata_types_CmpOp, mut v_66: Tstrata_types_Expr, mut v_67: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_68: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_69: Tstd_Map_3e2222ea;
+let mut t_70: Arc<String>;
+let mut t_71: Arc<Vec<Tstrata_types_Json>>;
+let mut t_72: Tstrata_types_Json;
+let mut t_73: Arc<Vec<Tstrata_types_Json>>;
+let mut t_74: Tstrata_types_Json;
+let mut t_75: Arc<Vec<Tstrata_types_Json>>;
+let mut t_76: Tstrata_types_Json;
+let mut t_77: Arc<Vec<Tstrata_types_Json>>;
+let mut t_78: Tstrata_types_Json;
+let mut t_79: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_68 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_69 = k_std_map_empty_0cbb3f3c();
+t_70 = k_strata_kernel_json_types_Expr_91450e05_k9ca6ca7b();
+t_71 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_72 = k_strata_kernel_json_types_CmpOp_88f73682(v_65);
+t_73 = { let mut __t = t_71; let __v = t_72; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_74 = k_strata_kernel_json_types_Expr_91450e05(v_66);
+t_75 = { let mut __t = t_73; let __v = t_74; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_76 = k_strata_kernel_json_types_Expr_91450e05(v_67);
+t_77 = { let mut __t = t_75; let __v = t_76; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_78 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_77)) };
+t_79 = k_std_map_insert_a965dc39_u(t_68, t_69, t_70, t_78);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_79)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o10(mut v_51: Arc<Vec<Tstrata_types_Expr>>) -> Tstrata_types_Json {
+let mut t_52: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_53: Tstd_Map_3e2222ea;
+let mut t_54: Arc<String>;
+let mut t_55: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>;
+let mut t_56: Tstrata_types_Json;
+let mut t_57: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_52 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_53 = k_std_map_empty_0cbb3f3c();
+t_54 = k_strata_kernel_json_types_Expr_91450e05_k49087a62();
+t_55 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
+t_56 = k_strata_kernel_json_array_98bedeb1_u(t_55, v_51);
+t_57 = k_std_map_insert_a965dc39_u(t_52, t_53, t_54, t_56);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_57)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o11(mut v_58: Arc<Vec<Tstrata_types_Expr>>) -> Tstrata_types_Json {
+let mut t_59: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_60: Tstd_Map_3e2222ea;
+let mut t_61: Arc<String>;
+let mut t_62: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>;
+let mut t_63: Tstrata_types_Json;
+let mut t_64: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_59 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_60 = k_std_map_empty_0cbb3f3c();
+t_61 = k_strata_kernel_json_types_Expr_91450e05_kf8d48e63();
+t_62 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
+t_63 = k_strata_kernel_json_array_98bedeb1_u(t_62, v_58);
+t_64 = k_std_map_insert_a965dc39_u(t_59, t_60, t_61, t_63);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_64)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o12(mut v_80: Tstrata_types_Expr, mut v_81: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_82: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_83: Tstd_Map_3e2222ea;
+let mut t_84: Arc<String>;
+let mut t_85: Arc<Vec<Tstrata_types_Json>>;
+let mut t_86: Tstrata_types_Json;
+let mut t_87: Arc<Vec<Tstrata_types_Json>>;
+let mut t_88: Tstrata_types_Json;
+let mut t_89: Arc<Vec<Tstrata_types_Json>>;
+let mut t_90: Tstrata_types_Json;
+let mut t_91: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_82 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_83 = k_std_map_empty_0cbb3f3c();
+t_84 = k_strata_kernel_json_types_Expr_91450e05_k65dda3ea();
+t_85 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_86 = k_strata_kernel_json_types_Expr_91450e05(v_80);
+t_87 = { let mut __t = t_85; let __v = t_86; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_88 = k_strata_kernel_json_types_Expr_91450e05(v_81);
+t_89 = { let mut __t = t_87; let __v = t_88; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_90 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_89)) };
+t_91 = k_std_map_insert_a965dc39_u(t_82, t_83, t_84, t_90);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_91)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o13(mut v_92: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_93: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_94: Tstd_Map_3e2222ea;
+let mut t_95: Arc<String>;
+let mut t_96: Tstrata_types_Json;
+let mut t_97: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_93 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_94 = k_std_map_empty_0cbb3f3c();
+t_95 = k_strata_kernel_json_types_Expr_91450e05_k4c0a48bb();
+t_96 = k_strata_kernel_json_types_Expr_91450e05(v_92);
+t_97 = k_std_map_insert_a965dc39_u(t_93, t_94, t_95, t_96);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_97)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o14(mut v_98: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_99: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_100: Tstd_Map_3e2222ea;
+let mut t_101: Arc<String>;
+let mut t_102: Tstrata_types_Json;
+let mut t_103: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_99 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_100 = k_std_map_empty_0cbb3f3c();
+t_101 = k_strata_kernel_json_types_Expr_91450e05_k72b79056();
+t_102 = k_strata_kernel_json_types_Expr_91450e05(v_98);
+t_103 = k_std_map_insert_a965dc39_u(t_99, t_100, t_101, t_102);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_103)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o15(mut v_104: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_105: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_106: Tstd_Map_3e2222ea;
+let mut t_107: Arc<String>;
+let mut t_108: Tstrata_types_Json;
+let mut t_109: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_105 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_106 = k_std_map_empty_0cbb3f3c();
+t_107 = k_strata_kernel_json_types_Expr_91450e05_k6228755f();
+t_108 = k_strata_kernel_json_types_Expr_91450e05(v_104);
+t_109 = k_std_map_insert_a965dc39_u(t_105, t_106, t_107, t_108);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_109)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o16(mut v_110: Tstrata_types_Expr, mut v_111: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_112: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_113: Tstd_Map_3e2222ea;
+let mut t_114: Arc<String>;
+let mut t_115: Arc<Vec<Tstrata_types_Json>>;
+let mut t_116: Tstrata_types_Json;
+let mut t_117: Arc<Vec<Tstrata_types_Json>>;
+let mut t_118: Tstrata_types_Json;
+let mut t_119: Arc<Vec<Tstrata_types_Json>>;
+let mut t_120: Tstrata_types_Json;
+let mut t_121: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_112 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_113 = k_std_map_empty_0cbb3f3c();
+t_114 = k_strata_kernel_json_types_Expr_91450e05_k1d5eedd3();
+t_115 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_116 = k_strata_kernel_json_types_Expr_91450e05(v_110);
+t_117 = { let mut __t = t_115; let __v = t_116; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_118 = k_strata_kernel_json_types_Expr_91450e05(v_111);
+t_119 = { let mut __t = t_117; let __v = t_118; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_120 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_119)) };
+t_121 = k_std_map_insert_a965dc39_u(t_112, t_113, t_114, t_120);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_121)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o17(mut v_122: Tstrata_types_Expr, mut v_123: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_124: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_125: Tstd_Map_3e2222ea;
+let mut t_126: Arc<String>;
+let mut t_127: Arc<Vec<Tstrata_types_Json>>;
+let mut t_128: Tstrata_types_Json;
+let mut t_129: Arc<Vec<Tstrata_types_Json>>;
+let mut t_130: Tstrata_types_Json;
+let mut t_131: Arc<Vec<Tstrata_types_Json>>;
+let mut t_132: Tstrata_types_Json;
+let mut t_133: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_124 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_125 = k_std_map_empty_0cbb3f3c();
+t_126 = k_strata_kernel_json_types_Expr_91450e05_k3d17a1d9();
+t_127 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_128 = k_strata_kernel_json_types_Expr_91450e05(v_122);
+t_129 = { let mut __t = t_127; let __v = t_128; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_130 = k_strata_kernel_json_types_Expr_91450e05(v_123);
+t_131 = { let mut __t = t_129; let __v = t_130; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_132 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_131)) };
+t_133 = k_std_map_insert_a965dc39_u(t_124, t_125, t_126, t_132);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_133)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o18(mut v_134: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_135: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_136: Tstd_Map_3e2222ea;
+let mut t_137: Arc<String>;
+let mut t_138: Tstrata_types_Json;
+let mut t_139: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_135 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_136 = k_std_map_empty_0cbb3f3c();
+t_137 = k_strata_kernel_json_types_Expr_91450e05_k45566112();
+t_138 = k_strata_kernel_json_types_Expr_91450e05(v_134);
+t_139 = k_std_map_insert_a965dc39_u(t_135, t_136, t_137, t_138);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_139)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o19(mut v_140: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_141: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_142: Tstd_Map_3e2222ea;
+let mut t_143: Arc<String>;
+let mut t_144: Tstrata_types_Json;
+let mut t_145: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_141 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_142 = k_std_map_empty_0cbb3f3c();
+t_143 = k_strata_kernel_json_types_Expr_91450e05_k4681ae4b();
+t_144 = k_strata_kernel_json_types_Expr_91450e05(v_140);
+t_145 = k_std_map_insert_a965dc39_u(t_141, t_142, t_143, t_144);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_145)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o2(mut v_152: Tstrata_types_Expr, mut v_153: Tstrata_types_Expr, mut v_154: Tstrata_types_Expr, mut v_155: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_156: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_157: Tstd_Map_3e2222ea;
+let mut t_158: Arc<String>;
+let mut t_159: Arc<Vec<Tstrata_types_Json>>;
+let mut t_160: Tstrata_types_Json;
+let mut t_161: Arc<Vec<Tstrata_types_Json>>;
+let mut t_162: Tstrata_types_Json;
+let mut t_163: Arc<Vec<Tstrata_types_Json>>;
+let mut t_164: Tstrata_types_Json;
+let mut t_165: Arc<Vec<Tstrata_types_Json>>;
+let mut t_166: Tstrata_types_Json;
+let mut t_167: Arc<Vec<Tstrata_types_Json>>;
+let mut t_168: Tstrata_types_Json;
+let mut t_169: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_156 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_157 = k_std_map_empty_0cbb3f3c();
+t_158 = k_strata_kernel_json_types_Expr_91450e05_kee8ad79a();
+t_159 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_160 = k_strata_kernel_json_types_Expr_91450e05(v_152);
+t_161 = { let mut __t = t_159; let __v = t_160; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_162 = k_strata_kernel_json_types_Expr_91450e05(v_153);
+t_163 = { let mut __t = t_161; let __v = t_162; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_164 = k_strata_kernel_json_types_Expr_91450e05(v_154);
+t_165 = { let mut __t = t_163; let __v = t_164; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_166 = k_strata_kernel_json_types_Expr_91450e05(v_155);
+t_167 = { let mut __t = t_165; let __v = t_166; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_168 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_167)) };
+t_169 = k_std_map_insert_a965dc39_u(t_156, t_157, t_158, t_168);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_169)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o20(mut v_146: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_147: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_148: Tstd_Map_3e2222ea;
+let mut t_149: Arc<String>;
+let mut t_150: Tstrata_types_Json;
+let mut t_151: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_147 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_148 = k_std_map_empty_0cbb3f3c();
+t_149 = k_strata_kernel_json_types_Expr_91450e05_k369993d1();
+t_150 = k_strata_kernel_json_types_Expr_91450e05(v_146);
+t_151 = k_std_map_insert_a965dc39_u(t_147, t_148, t_149, t_150);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_151)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o21(mut v_200: Tstrata_types_Expr, mut v_201: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_202: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_203: Tstd_Map_3e2222ea;
+let mut t_204: Arc<String>;
+let mut t_205: Arc<Vec<Tstrata_types_Json>>;
+let mut t_206: Tstrata_types_Json;
+let mut t_207: Arc<Vec<Tstrata_types_Json>>;
+let mut t_208: Tstrata_types_Json;
+let mut t_209: Arc<Vec<Tstrata_types_Json>>;
+let mut t_210: Tstrata_types_Json;
+let mut t_211: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_202 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_203 = k_std_map_empty_0cbb3f3c();
+t_204 = k_strata_kernel_json_types_Expr_91450e05_k8a0258be();
+t_205 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_206 = k_strata_kernel_json_types_Expr_91450e05(v_200);
+t_207 = { let mut __t = t_205; let __v = t_206; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_208 = k_strata_kernel_json_types_Expr_91450e05(v_201);
+t_209 = { let mut __t = t_207; let __v = t_208; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_210 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_209)) };
+t_211 = k_std_map_insert_a965dc39_u(t_202, t_203, t_204, t_210);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_211)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o22(mut v_212: Tstrata_types_DurationUnit, mut v_213: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_214: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_215: Tstd_Map_3e2222ea;
+let mut t_216: Arc<String>;
+let mut t_217: Arc<Vec<Tstrata_types_Json>>;
+let mut t_218: Tstrata_types_Json;
+let mut t_219: Arc<Vec<Tstrata_types_Json>>;
+let mut t_220: Tstrata_types_Json;
+let mut t_221: Arc<Vec<Tstrata_types_Json>>;
+let mut t_222: Tstrata_types_Json;
+let mut t_223: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_214 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_215 = k_std_map_empty_0cbb3f3c();
+t_216 = k_strata_kernel_json_types_Expr_91450e05_k0b02f939();
+t_217 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_218 = k_strata_kernel_json_types_DurationUnit_59f13873(v_212);
+t_219 = { let mut __t = t_217; let __v = t_218; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_220 = k_strata_kernel_json_types_Expr_91450e05(v_213);
+t_221 = { let mut __t = t_219; let __v = t_220; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_222 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_221)) };
+t_223 = k_std_map_insert_a965dc39_u(t_214, t_215, t_216, t_222);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_223)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o23(mut v_224: Tstrata_types_Expr, mut v_225: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_226: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_227: Tstd_Map_3e2222ea;
+let mut t_228: Arc<String>;
+let mut t_229: Arc<Vec<Tstrata_types_Json>>;
+let mut t_230: Tstrata_types_Json;
+let mut t_231: Arc<Vec<Tstrata_types_Json>>;
+let mut t_232: Tstrata_types_Json;
+let mut t_233: Arc<Vec<Tstrata_types_Json>>;
+let mut t_234: Tstrata_types_Json;
+let mut t_235: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_226 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_227 = k_std_map_empty_0cbb3f3c();
+t_228 = k_strata_kernel_json_types_Expr_91450e05_kfff2dfcb();
+t_229 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_230 = k_strata_kernel_json_types_Expr_91450e05(v_224);
+t_231 = { let mut __t = t_229; let __v = t_230; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_232 = k_strata_kernel_json_types_Expr_91450e05(v_225);
+t_233 = { let mut __t = t_231; let __v = t_232; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_234 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_233)) };
+t_235 = k_std_map_insert_a965dc39_u(t_226, t_227, t_228, t_234);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_235)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o24(mut v_236: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_237: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_238: Tstd_Map_3e2222ea;
+let mut t_239: Arc<String>;
+let mut t_240: Tstrata_types_Json;
+let mut t_241: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_237 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_238 = k_std_map_empty_0cbb3f3c();
+t_239 = k_strata_kernel_json_types_Expr_91450e05_k0c3e1ef2();
+t_240 = k_strata_kernel_json_types_Expr_91450e05(v_236);
+t_241 = k_std_map_insert_a965dc39_u(t_237, t_238, t_239, t_240);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_241)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o3(mut v_170: Tstrata_types_Expr, mut v_171: Tstrata_types_Expr, mut v_172: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_173: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_174: Tstd_Map_3e2222ea;
+let mut t_175: Arc<String>;
+let mut t_176: Arc<Vec<Tstrata_types_Json>>;
+let mut t_177: Tstrata_types_Json;
+let mut t_178: Arc<Vec<Tstrata_types_Json>>;
+let mut t_179: Tstrata_types_Json;
+let mut t_180: Arc<Vec<Tstrata_types_Json>>;
+let mut t_181: Tstrata_types_Json;
+let mut t_182: Arc<Vec<Tstrata_types_Json>>;
+let mut t_183: Tstrata_types_Json;
+let mut t_184: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_173 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_174 = k_std_map_empty_0cbb3f3c();
+t_175 = k_strata_kernel_json_types_Expr_91450e05_ke2397eda();
+t_176 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_177 = k_strata_kernel_json_types_Expr_91450e05(v_170);
+t_178 = { let mut __t = t_176; let __v = t_177; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_179 = k_strata_kernel_json_types_Expr_91450e05(v_171);
+t_180 = { let mut __t = t_178; let __v = t_179; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_181 = k_strata_kernel_json_types_Expr_91450e05(v_172);
+t_182 = { let mut __t = t_180; let __v = t_181; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_183 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_182)) };
+t_184 = k_std_map_insert_a965dc39_u(t_173, t_174, t_175, t_183);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_184)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o4(mut v_185: Tstrata_types_ArithOp, mut v_186: Tstrata_types_Expr, mut v_187: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_188: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_189: Tstd_Map_3e2222ea;
+let mut t_190: Arc<String>;
+let mut t_191: Arc<Vec<Tstrata_types_Json>>;
+let mut t_192: Tstrata_types_Json;
+let mut t_193: Arc<Vec<Tstrata_types_Json>>;
+let mut t_194: Tstrata_types_Json;
+let mut t_195: Arc<Vec<Tstrata_types_Json>>;
+let mut t_196: Tstrata_types_Json;
+let mut t_197: Arc<Vec<Tstrata_types_Json>>;
+let mut t_198: Tstrata_types_Json;
+let mut t_199: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_188 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_189 = k_std_map_empty_0cbb3f3c();
+t_190 = k_strata_kernel_json_types_Expr_91450e05_kd1ac5e87();
+t_191 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_192 = k_strata_kernel_json_types_ArithOp_14a2a37e(v_185);
+t_193 = { let mut __t = t_191; let __v = t_192; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_194 = k_strata_kernel_json_types_Expr_91450e05(v_186);
+t_195 = { let mut __t = t_193; let __v = t_194; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_196 = k_strata_kernel_json_types_Expr_91450e05(v_187);
+t_197 = { let mut __t = t_195; let __v = t_196; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_198 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_197)) };
+t_199 = k_std_map_insert_a965dc39_u(t_188, t_189, t_190, t_198);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_199)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o5(mut v_0: Tstrata_types_Value) -> Tstrata_types_Json {
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Tstd_Map_3e2222ea;
+let mut t_3: Arc<String>;
+let mut t_4: Tstrata_types_Json;
+let mut t_5: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_2 = k_std_map_empty_0cbb3f3c();
+t_3 = k_strata_kernel_json_types_Expr_91450e05_k6caa6fbc();
+t_4 = k_strata_kernel_json_types_Value_9f8198f0(v_0);
+t_5 = k_std_map_insert_a965dc39_u(t_1, t_2, t_3, t_4);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_5)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o6(mut v_6: Tstrata_types_Scope, mut v_7: Arc<String>) -> Tstrata_types_Json {
+let mut t_8: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_9: Tstd_Map_3e2222ea;
+let mut t_10: Arc<String>;
+let mut t_11: Arc<Vec<Tstrata_types_Json>>;
+let mut t_12: Tstrata_types_Json;
+let mut t_13: Arc<Vec<Tstrata_types_Json>>;
+let mut t_14: Tstrata_types_Json;
+let mut t_15: Arc<Vec<Tstrata_types_Json>>;
+let mut t_16: Tstrata_types_Json;
+let mut t_17: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_8 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_9 = k_std_map_empty_0cbb3f3c();
+t_10 = k_strata_kernel_json_types_Expr_91450e05_ke8538d9f();
+t_11 = k_strata_kernel_json_types_Expr_91450e05_k9a4f495c();
+t_12 = k_strata_kernel_json_types_Scope_465ae664(v_6);
+t_13 = { let mut __t = t_11; let __v = t_12; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_14 = k_strata_kernel_json_str_a5e0b490(v_7);
+t_15 = { let mut __t = t_13; let __v = t_14; __nm_push("strata.kernel.json.types.Expr", &mut __t, __v); __t };
+t_16 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C4(t_15)) };
+t_17 = k_std_map_insert_a965dc39_u(t_8, t_9, t_10, t_16);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_17)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o7(mut v_33: Arc<String>) -> Tstrata_types_Json {
+let mut t_34: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_35: Tstd_Map_3e2222ea;
+let mut t_36: Arc<String>;
+let mut t_37: Tstrata_types_Json;
+let mut t_38: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_34 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_35 = k_std_map_empty_0cbb3f3c();
+t_36 = k_strata_kernel_json_types_Expr_91450e05_kea4e97a4();
+t_37 = k_strata_kernel_json_str_a5e0b490(v_33);
+t_38 = k_std_map_insert_a965dc39_u(t_34, t_35, t_36, t_37);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_38)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o8(mut v_39: Tstrata_types_RoleId) -> Tstrata_types_Json {
+let mut t_40: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_41: Tstd_Map_3e2222ea;
+let mut t_42: Arc<String>;
+let mut t_43: Tstrata_types_Json;
+let mut t_44: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_40 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_41 = k_std_map_empty_0cbb3f3c();
+t_42 = k_strata_kernel_json_types_Expr_91450e05_kd3101c5f();
+t_43 = k_strata_kernel_json_types_RoleId_1a2b3752(v_39);
+t_44 = k_std_map_insert_a965dc39_u(t_40, t_41, t_42, t_43);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_44)) };
+return r_242;
+}
+
+pub fn k_strata_kernel_json_types_Expr_91450e05_o9(mut v_45: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_46: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_47: Tstd_Map_3e2222ea;
+let mut t_48: Arc<String>;
+let mut t_49: Tstrata_types_Json;
+let mut t_50: Tstd_Map_3e2222ea;
+let mut r_242: Tstrata_types_Json;
+t_46 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_47 = k_std_map_empty_0cbb3f3c();
+t_48 = k_strata_kernel_json_types_Expr_91450e05_k3c40cd6f();
+t_49 = k_strata_kernel_json_types_Expr_91450e05(v_45);
+t_50 = k_std_map_insert_a965dc39_u(t_46, t_47, t_48, t_49);
+r_242 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_50)) };
+return r_242;
+}
+
 pub fn k_strata_kernel_json_types_FieldId_83f6a6f5(mut a0: Tstrata_types_FieldId) -> Tstrata_types_Json {
 return k_strata_kernel_json_str_a5e0b490(a0.f_0);
 }
 
 pub fn k_strata_kernel_json_types_FieldType_82f7fbc6(mut a0: Tstrata_types_FieldType) -> Tstrata_types_Json {
-let mut v_0: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_1: Tstrata_types_OnDelete = Tstrata_types_OnDelete::__nm_zero();
-let mut t_2: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_3: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut x_5: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_6: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_7: Arc<String> = Arc::new(String::new());
-let mut t_8: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_9: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_10: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_13: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_14: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_15: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_16: Tstrata_types_FieldType = Tstrata_types_FieldType::__nm_zero();
-let mut t_17: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_18: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_19: Arc<String> = Arc::new(String::new());
-let mut t_20: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_21: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_22: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
-let mut v_23: u64 = 0u64;
-let mut v_24: Arc<Vec<Tstrata_types_RenditionDef>> = Arc::new(Vec::new());
-let mut t_25: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_26: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_27: Arc<String> = Arc::new(String::new());
-let mut x_28: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_29: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_30: Arc<String> = Arc::new(String::new());
-let mut t_31: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json> = (Arc::new(|_p0: Arc<String>| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>);
-let mut t_32: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_33: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_34: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_35: Arc<String> = Arc::new(String::new());
-let mut t_36: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_37: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_38: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_39: Arc<String> = Arc::new(String::new());
-let mut t_40: Arc<dyn Fn(Tstrata_types_RenditionDef) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_RenditionDef| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_RenditionDef) -> Tstrata_types_Json>);
-let mut t_41: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_42: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_43: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_44: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut r_45: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_45: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_FieldType::C0 => {
@@ -3566,6 +3618,22 @@ __nm_Tstrata_types_FieldType::C3 => {
 r_45 = k_strata_kernel_json_types_FieldType_82f7fbc6_kea87e3b9();
 }
 __nm_Tstrata_types_FieldType::C4(__f0, __f1) => {
+let mut v_0: Tstrata_types_ObjectTypeId;
+let mut v_1: Tstrata_types_OnDelete;
+let mut t_2: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_3: Tstd_Map_3e2222ea;
+let mut t_4: Arc<String>;
+let mut x_5: Tstd_Map_3e2222ea;
+let mut t_6: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_7: Arc<String>;
+let mut t_8: Tstrata_types_Json;
+let mut x_9: Tstd_Map_3e2222ea;
+let mut t_10: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_11: Arc<String>;
+let mut t_12: Tstrata_types_Json;
+let mut x_13: Tstd_Map_3e2222ea;
+let mut t_14: Tstrata_types_Json;
+let mut t_15: Tstd_Map_3e2222ea;
 v_0 = __f0;
 v_1 = __f1;
 t_2 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
@@ -3585,6 +3653,12 @@ t_15 = k_std_map_insert_a965dc39_u(t_2, t_3, t_4, t_14);
 r_45 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_15)) };
 }
 __nm_Tstrata_types_FieldType::C5(__f0) => {
+let mut v_16: Tstrata_types_FieldType;
+let mut t_17: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_18: Tstd_Map_3e2222ea;
+let mut t_19: Arc<String>;
+let mut t_20: Tstrata_types_Json;
+let mut t_21: Tstd_Map_3e2222ea;
 v_16 = __f0;
 t_17 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_18 = k_std_map_empty_0cbb3f3c();
@@ -3594,6 +3668,29 @@ t_21 = k_std_map_insert_a965dc39_u(t_17, t_18, t_19, t_20);
 r_45 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_21)) };
 }
 __nm_Tstrata_types_FieldType::C6(__f0, __f1, __f2) => {
+let mut v_22: Arc<Vec<Arc<String>>>;
+let mut v_23: u64;
+let mut v_24: Arc<Vec<Tstrata_types_RenditionDef>>;
+let mut t_25: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_26: Tstd_Map_3e2222ea;
+let mut t_27: Arc<String>;
+let mut x_28: Tstd_Map_3e2222ea;
+let mut t_29: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_30: Arc<String>;
+let mut t_31: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>;
+let mut t_32: Tstrata_types_Json;
+let mut x_33: Tstd_Map_3e2222ea;
+let mut t_34: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_35: Arc<String>;
+let mut t_36: Tstrata_types_Json;
+let mut x_37: Tstd_Map_3e2222ea;
+let mut t_38: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_39: Arc<String>;
+let mut t_40: Arc<dyn Fn(Tstrata_types_RenditionDef) -> Tstrata_types_Json>;
+let mut t_41: Tstrata_types_Json;
+let mut x_42: Tstd_Map_3e2222ea;
+let mut t_43: Tstrata_types_Json;
+let mut t_44: Tstd_Map_3e2222ea;
 v_22 = __f0;
 v_23 = __f1;
 v_24 = __f2;
@@ -3709,383 +3806,81 @@ return Arc::new(String::from("Ref"));
 pub fn k_strata_kernel_json_types_FieldType_82f7fbc6_kf55c6b3f() -> Arc<String> { __nm_konst(6798690010384826771u64, "k_strata_kernel_json_types_FieldType_82f7fbc6_kf55c6b3f", k_strata_kernel_json_types_FieldType_82f7fbc6_kf55c6b3f__nm_init) }
 
 pub fn k_strata_kernel_json_types_HeldChange_dcea72e7(mut a0: Tstrata_types_HeldChange) -> Tstrata_types_Json {
-let mut v_0: Tstrata_types_TenantOperationId = Tstrata_types_TenantOperationId::__nm_zero();
-let mut v_1: Tstd_Map_7ba94ddd = Tstd_Map_7ba94ddd::__nm_zero();
-let mut v_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut x_6: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_8: Arc<String> = Arc::new(String::new());
-let mut t_9: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_10: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_11: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_12: Arc<String> = Arc::new(String::new());
-let mut t_13: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json> = (Arc::new(|_p0: Arc<String>| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>);
-let mut t_14: Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Value| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>);
-let mut t_15: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_16: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_17: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_18: Arc<String> = Arc::new(String::new());
-let mut t_19: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_20: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_21: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_22: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_23: Tstrata_types_PrincipalId = Tstrata_types_PrincipalId::__nm_zero();
-let mut v_24: Tstrata_types_RoleId = Tstrata_types_RoleId::__nm_zero();
-let mut t_25: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_26: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_27: Arc<String> = Arc::new(String::new());
-let mut x_28: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_29: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_30: Arc<String> = Arc::new(String::new());
-let mut t_31: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_32: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_33: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_34: Arc<String> = Arc::new(String::new());
-let mut t_35: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_36: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_37: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_38: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_39: Tstrata_types_PrincipalId = Tstrata_types_PrincipalId::__nm_zero();
-let mut v_40: Tstrata_types_RoleId = Tstrata_types_RoleId::__nm_zero();
-let mut t_41: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_42: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_43: Arc<String> = Arc::new(String::new());
-let mut x_44: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_45: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_46: Arc<String> = Arc::new(String::new());
-let mut t_47: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_48: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_49: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_50: Arc<String> = Arc::new(String::new());
-let mut t_51: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_52: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_53: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_54: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_55: Tstrata_types_TeamId = Tstrata_types_TeamId::__nm_zero();
-let mut v_56: Tstrata_types_RoleId = Tstrata_types_RoleId::__nm_zero();
-let mut t_57: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_58: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_59: Arc<String> = Arc::new(String::new());
-let mut x_60: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_61: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_62: Arc<String> = Arc::new(String::new());
-let mut t_63: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_64: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_65: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_66: Arc<String> = Arc::new(String::new());
-let mut t_67: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_68: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_69: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_70: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_71: Tstrata_types_TeamId = Tstrata_types_TeamId::__nm_zero();
-let mut v_72: Tstrata_types_RoleId = Tstrata_types_RoleId::__nm_zero();
-let mut t_73: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_74: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_75: Arc<String> = Arc::new(String::new());
-let mut x_76: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_77: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_78: Arc<String> = Arc::new(String::new());
-let mut t_79: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_80: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_81: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_82: Arc<String> = Arc::new(String::new());
-let mut t_83: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_84: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_85: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_86: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_87: Tstrata_types_TeamId = Tstrata_types_TeamId::__nm_zero();
-let mut v_88: Tstrata_types_PrincipalId = Tstrata_types_PrincipalId::__nm_zero();
-let mut t_89: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_90: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_91: Arc<String> = Arc::new(String::new());
-let mut x_92: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_93: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_94: Arc<String> = Arc::new(String::new());
-let mut t_95: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_96: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_97: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_98: Arc<String> = Arc::new(String::new());
-let mut t_99: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_100: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_101: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_102: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_103: Tstrata_types_TeamId = Tstrata_types_TeamId::__nm_zero();
-let mut v_104: Tstrata_types_PrincipalId = Tstrata_types_PrincipalId::__nm_zero();
-let mut t_105: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_106: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_107: Arc<String> = Arc::new(String::new());
-let mut x_108: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_109: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_110: Arc<String> = Arc::new(String::new());
-let mut t_111: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_112: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_113: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_114: Arc<String> = Arc::new(String::new());
-let mut t_115: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_116: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_117: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_118: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_119: Tstrata_types_InvitationId = Tstrata_types_InvitationId::__nm_zero();
-let mut v_120: Arc<String> = Arc::new(String::new());
-let mut v_121: Tstd_Set_a4e5261e = Tstd_Set_a4e5261e::__nm_zero();
-let mut t_122: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_123: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_124: Arc<String> = Arc::new(String::new());
-let mut x_125: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_126: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_127: Arc<String> = Arc::new(String::new());
-let mut t_128: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_129: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_130: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_131: Arc<String> = Arc::new(String::new());
-let mut t_132: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_133: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_134: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_135: Arc<String> = Arc::new(String::new());
-let mut t_136: Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_RoleId| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>);
-let mut t_137: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_138: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_139: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_140: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_141: Tstrata_types_SettingId = Tstrata_types_SettingId::__nm_zero();
-let mut v_142: Tstrata_types_SettingLevel = Tstrata_types_SettingLevel::__nm_zero();
-let mut v_143: Tstd_Option_55a4d743 = Tstd_Option_55a4d743::__nm_zero();
-let mut v_144: Tstd_Option_c822ccc5 = Tstd_Option_c822ccc5::__nm_zero();
-let mut v_145: u64 = 0u64;
-let mut t_146: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_147: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_148: Arc<String> = Arc::new(String::new());
-let mut x_149: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_150: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_151: Arc<String> = Arc::new(String::new());
-let mut t_152: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_153: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_154: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_155: Arc<String> = Arc::new(String::new());
-let mut t_156: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_157: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_158: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_159: Arc<String> = Arc::new(String::new());
-let mut t_160: Arc<dyn Fn(Tstrata_types_TeamId) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_TeamId| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_TeamId) -> Tstrata_types_Json>);
-let mut t_161: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_162: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_163: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_164: Arc<String> = Arc::new(String::new());
-let mut t_165: Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Value| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>);
-let mut t_166: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_167: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_168: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_169: Arc<String> = Arc::new(String::new());
-let mut t_170: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_171: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_172: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_173: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut r_174: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_174: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_HeldChange::C0(__f0, __f1, __f2) => {
+let mut v_0: Tstrata_types_TenantOperationId;
+let mut v_1: Tstd_Map_7ba94ddd;
+let mut v_2: Arc<String>;
 v_0 = __f0;
 v_1 = __f1;
 v_2 = __f2;
-t_3 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_4 = k_std_map_empty_0cbb3f3c();
-t_5 = k_strata_kernel_json_types_HeldChange_dcea72e7_kbbcefa1c();
-x_6 = k_std_map_empty_0cbb3f3c();
-t_7 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_8 = k_strata_kernel_json_types_HeldChange_dcea72e7_k0e82ff8c();
-t_9 = k_strata_kernel_json_types_TenantOperation_7d0fdbff(v_0);
-x_10 = k_std_map_insert_a965dc39_u(t_7, x_6, t_8, t_9);
-t_11 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_12 = k_strata_kernel_json_types_HeldChange_dcea72e7_k4afff4e1();
-t_13 = { (Arc::new(move |_a0: Arc<String>| -> Tstrata_types_Json { k_strata_kernel_json_str_a5e0b490(_a0) }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>) };
-t_14 = { (Arc::new(move |_a0: Tstrata_types_Value| -> Tstrata_types_Json { k_strata_kernel_json_types_Value_9f8198f0(_a0) }) as Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>) };
-t_15 = k_strata_kernel_json_map_089c358e_u(t_13, t_14, v_1);
-x_16 = k_std_map_insert_a965dc39_u(t_11, x_10, t_12, t_15);
-t_17 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_18 = k_strata_kernel_json_types_HeldChange_dcea72e7_kce58f8c6();
-t_19 = k_strata_kernel_json_str_a5e0b490(v_2);
-x_20 = k_std_map_insert_a965dc39_u(t_17, x_16, t_18, t_19);
-t_21 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_20)) };
-t_22 = k_std_map_insert_a965dc39_u(t_3, t_4, t_5, t_21);
-r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_22)) };
+r_174 = k_strata_kernel_json_types_HeldChange_dcea72e7_o0(v_0, v_1, v_2);
 }
 __nm_Tstrata_types_HeldChange::C1(__f0, __f1) => {
+let mut v_23: Tstrata_types_PrincipalId;
+let mut v_24: Tstrata_types_RoleId;
 v_23 = __f0;
 v_24 = __f1;
-t_25 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_26 = k_std_map_empty_0cbb3f3c();
-t_27 = k_strata_kernel_json_types_HeldChange_dcea72e7_k19f117c2();
-x_28 = k_std_map_empty_0cbb3f3c();
-t_29 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_30 = k_strata_kernel_json_types_HeldChange_dcea72e7_k035be309();
-t_31 = k_strata_kernel_json_types_PrincipalId_5e3136ca(v_23);
-x_32 = k_std_map_insert_a965dc39_u(t_29, x_28, t_30, t_31);
-t_33 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_34 = k_strata_kernel_json_types_HeldChange_dcea72e7_k843ec8f9();
-t_35 = k_strata_kernel_json_types_RoleId_1a2b3752(v_24);
-x_36 = k_std_map_insert_a965dc39_u(t_33, x_32, t_34, t_35);
-t_37 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_36)) };
-t_38 = k_std_map_insert_a965dc39_u(t_25, t_26, t_27, t_37);
-r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_38)) };
+r_174 = k_strata_kernel_json_types_HeldChange_dcea72e7_o1(v_23, v_24);
 }
 __nm_Tstrata_types_HeldChange::C2(__f0, __f1) => {
+let mut v_39: Tstrata_types_PrincipalId;
+let mut v_40: Tstrata_types_RoleId;
 v_39 = __f0;
 v_40 = __f1;
-t_41 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_42 = k_std_map_empty_0cbb3f3c();
-t_43 = k_strata_kernel_json_types_HeldChange_dcea72e7_ka2ef1194();
-x_44 = k_std_map_empty_0cbb3f3c();
-t_45 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_46 = k_strata_kernel_json_types_HeldChange_dcea72e7_k035be309();
-t_47 = k_strata_kernel_json_types_PrincipalId_5e3136ca(v_39);
-x_48 = k_std_map_insert_a965dc39_u(t_45, x_44, t_46, t_47);
-t_49 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_50 = k_strata_kernel_json_types_HeldChange_dcea72e7_k843ec8f9();
-t_51 = k_strata_kernel_json_types_RoleId_1a2b3752(v_40);
-x_52 = k_std_map_insert_a965dc39_u(t_49, x_48, t_50, t_51);
-t_53 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_52)) };
-t_54 = k_std_map_insert_a965dc39_u(t_41, t_42, t_43, t_53);
-r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_54)) };
+r_174 = k_strata_kernel_json_types_HeldChange_dcea72e7_o2(v_39, v_40);
 }
 __nm_Tstrata_types_HeldChange::C3(__f0, __f1) => {
+let mut v_55: Tstrata_types_TeamId;
+let mut v_56: Tstrata_types_RoleId;
 v_55 = __f0;
 v_56 = __f1;
-t_57 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_58 = k_std_map_empty_0cbb3f3c();
-t_59 = k_strata_kernel_json_types_HeldChange_dcea72e7_k98bb29f9();
-x_60 = k_std_map_empty_0cbb3f3c();
-t_61 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_62 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
-t_63 = k_strata_kernel_json_types_TeamId_a4d4d83e(v_55);
-x_64 = k_std_map_insert_a965dc39_u(t_61, x_60, t_62, t_63);
-t_65 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_66 = k_strata_kernel_json_types_HeldChange_dcea72e7_k843ec8f9();
-t_67 = k_strata_kernel_json_types_RoleId_1a2b3752(v_56);
-x_68 = k_std_map_insert_a965dc39_u(t_65, x_64, t_66, t_67);
-t_69 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_68)) };
-t_70 = k_std_map_insert_a965dc39_u(t_57, t_58, t_59, t_69);
-r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_70)) };
+r_174 = k_strata_kernel_json_types_HeldChange_dcea72e7_o3(v_55, v_56);
 }
 __nm_Tstrata_types_HeldChange::C4(__f0, __f1) => {
+let mut v_71: Tstrata_types_TeamId;
+let mut v_72: Tstrata_types_RoleId;
 v_71 = __f0;
 v_72 = __f1;
-t_73 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_74 = k_std_map_empty_0cbb3f3c();
-t_75 = k_strata_kernel_json_types_HeldChange_dcea72e7_k9176dc5c();
-x_76 = k_std_map_empty_0cbb3f3c();
-t_77 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_78 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
-t_79 = k_strata_kernel_json_types_TeamId_a4d4d83e(v_71);
-x_80 = k_std_map_insert_a965dc39_u(t_77, x_76, t_78, t_79);
-t_81 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_82 = k_strata_kernel_json_types_HeldChange_dcea72e7_k843ec8f9();
-t_83 = k_strata_kernel_json_types_RoleId_1a2b3752(v_72);
-x_84 = k_std_map_insert_a965dc39_u(t_81, x_80, t_82, t_83);
-t_85 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_84)) };
-t_86 = k_std_map_insert_a965dc39_u(t_73, t_74, t_75, t_85);
-r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_86)) };
+r_174 = k_strata_kernel_json_types_HeldChange_dcea72e7_o4(v_71, v_72);
 }
 __nm_Tstrata_types_HeldChange::C5(__f0, __f1) => {
+let mut v_87: Tstrata_types_TeamId;
+let mut v_88: Tstrata_types_PrincipalId;
 v_87 = __f0;
 v_88 = __f1;
-t_89 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_90 = k_std_map_empty_0cbb3f3c();
-t_91 = k_strata_kernel_json_types_HeldChange_dcea72e7_k0075848d();
-x_92 = k_std_map_empty_0cbb3f3c();
-t_93 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_94 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
-t_95 = k_strata_kernel_json_types_TeamId_a4d4d83e(v_87);
-x_96 = k_std_map_insert_a965dc39_u(t_93, x_92, t_94, t_95);
-t_97 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_98 = k_strata_kernel_json_types_HeldChange_dcea72e7_k035be309();
-t_99 = k_strata_kernel_json_types_PrincipalId_5e3136ca(v_88);
-x_100 = k_std_map_insert_a965dc39_u(t_97, x_96, t_98, t_99);
-t_101 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_100)) };
-t_102 = k_std_map_insert_a965dc39_u(t_89, t_90, t_91, t_101);
-r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_102)) };
+r_174 = k_strata_kernel_json_types_HeldChange_dcea72e7_o5(v_87, v_88);
 }
 __nm_Tstrata_types_HeldChange::C6(__f0, __f1) => {
+let mut v_103: Tstrata_types_TeamId;
+let mut v_104: Tstrata_types_PrincipalId;
 v_103 = __f0;
 v_104 = __f1;
-t_105 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_106 = k_std_map_empty_0cbb3f3c();
-t_107 = k_strata_kernel_json_types_HeldChange_dcea72e7_keb5dd684();
-x_108 = k_std_map_empty_0cbb3f3c();
-t_109 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_110 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
-t_111 = k_strata_kernel_json_types_TeamId_a4d4d83e(v_103);
-x_112 = k_std_map_insert_a965dc39_u(t_109, x_108, t_110, t_111);
-t_113 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_114 = k_strata_kernel_json_types_HeldChange_dcea72e7_k035be309();
-t_115 = k_strata_kernel_json_types_PrincipalId_5e3136ca(v_104);
-x_116 = k_std_map_insert_a965dc39_u(t_113, x_112, t_114, t_115);
-t_117 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_116)) };
-t_118 = k_std_map_insert_a965dc39_u(t_105, t_106, t_107, t_117);
-r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_118)) };
+r_174 = k_strata_kernel_json_types_HeldChange_dcea72e7_o6(v_103, v_104);
 }
 __nm_Tstrata_types_HeldChange::C7(__f0, __f1, __f2) => {
+let mut v_119: Tstrata_types_InvitationId;
+let mut v_120: Arc<String>;
+let mut v_121: Tstd_Set_a4e5261e;
 v_119 = __f0;
 v_120 = __f1;
 v_121 = __f2;
-t_122 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_123 = k_std_map_empty_0cbb3f3c();
-t_124 = k_strata_kernel_json_types_HeldChange_dcea72e7_k12de358f();
-x_125 = k_std_map_empty_0cbb3f3c();
-t_126 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_127 = k_strata_kernel_json_types_HeldChange_dcea72e7_k32fd4d29();
-t_128 = k_strata_kernel_json_types_InvitationId_50323595(v_119);
-x_129 = k_std_map_insert_a965dc39_u(t_126, x_125, t_127, t_128);
-t_130 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_131 = k_strata_kernel_json_types_HeldChange_dcea72e7_kaf668026();
-t_132 = k_strata_kernel_json_str_a5e0b490(v_120);
-x_133 = k_std_map_insert_a965dc39_u(t_130, x_129, t_131, t_132);
-t_134 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_135 = k_strata_kernel_json_types_HeldChange_dcea72e7_k8802f237();
-t_136 = { (Arc::new(move |_a0: Tstrata_types_RoleId| -> Tstrata_types_Json { k_strata_kernel_json_types_RoleId_1a2b3752(_a0) }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>) };
-t_137 = k_strata_kernel_json_set_31bb4736_u(t_136, v_121);
-x_138 = k_std_map_insert_a965dc39_u(t_134, x_133, t_135, t_137);
-t_139 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_138)) };
-t_140 = k_std_map_insert_a965dc39_u(t_122, t_123, t_124, t_139);
-r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_140)) };
+r_174 = k_strata_kernel_json_types_HeldChange_dcea72e7_o7(v_119, v_120, v_121);
 }
 __nm_Tstrata_types_HeldChange::C8(__f0, __f1, __f2, __f3, __f4) => {
+let mut v_141: Tstrata_types_SettingId;
+let mut v_142: Tstrata_types_SettingLevel;
+let mut v_143: Tstd_Option_55a4d743;
+let mut v_144: Tstd_Option_c822ccc5;
+let mut v_145: u64;
 v_141 = __f0;
 v_142 = __f1;
 v_143 = __f2;
 v_144 = __f3;
 v_145 = __f4;
-t_146 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_147 = k_std_map_empty_0cbb3f3c();
-t_148 = k_strata_kernel_json_types_HeldChange_dcea72e7_ka9920d78();
-x_149 = k_std_map_empty_0cbb3f3c();
-t_150 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_151 = k_strata_kernel_json_types_HeldChange_dcea72e7_kaf0c7366();
-t_152 = k_strata_kernel_json_types_SettingId_1233f38a(v_141);
-x_153 = k_std_map_insert_a965dc39_u(t_150, x_149, t_151, t_152);
-t_154 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_155 = k_strata_kernel_json_types_HeldChange_dcea72e7_k36e76270();
-t_156 = k_strata_kernel_json_types_SettingLevel_3fd15606(v_142);
-x_157 = k_std_map_insert_a965dc39_u(t_154, x_153, t_155, t_156);
-t_158 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_159 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
-t_160 = { (Arc::new(move |_a0: Tstrata_types_TeamId| -> Tstrata_types_Json { k_strata_kernel_json_types_TeamId_a4d4d83e(_a0) }) as Arc<dyn Fn(Tstrata_types_TeamId) -> Tstrata_types_Json>) };
-t_161 = k_strata_kernel_json_option_1b2c3a45_u(t_160, v_143);
-x_162 = k_std_map_insert_a965dc39_u(t_158, x_157, t_159, t_161);
-t_163 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_164 = k_strata_kernel_json_types_HeldChange_dcea72e7_k3c86b15a();
-t_165 = { (Arc::new(move |_a0: Tstrata_types_Value| -> Tstrata_types_Json { k_strata_kernel_json_types_Value_9f8198f0(_a0) }) as Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>) };
-t_166 = k_strata_kernel_json_option_8fb20fcc_u(t_165, v_144);
-x_167 = k_std_map_insert_a965dc39_u(t_163, x_162, t_164, t_166);
-t_168 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_169 = k_strata_kernel_json_types_HeldChange_dcea72e7_k0a6c7b64();
-t_170 = k_strata_kernel_json_u64_08c95e84(v_145);
-x_171 = k_std_map_insert_a965dc39_u(t_168, x_167, t_169, t_170);
-t_172 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_171)) };
-t_173 = k_std_map_insert_a965dc39_u(t_146, t_147, t_148, t_172);
-r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_173)) };
+r_174 = k_strata_kernel_json_types_HeldChange_dcea72e7_o8(v_141, v_142, v_143, v_144, v_145);
 }
 _ => {
 __nm_trap();
@@ -4227,6 +4022,362 @@ return Arc::new(String::from("RemoveTeamMember"));
 
 pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_keb5dd684() -> Arc<String> { __nm_konst(10814584126048109347u64, "k_strata_kernel_json_types_HeldChange_dcea72e7_keb5dd684", k_strata_kernel_json_types_HeldChange_dcea72e7_keb5dd684__nm_init) }
 
+pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_o0(mut v_0: Tstrata_types_TenantOperationId, mut v_1: Tstd_Map_7ba94ddd, mut v_2: Arc<String>) -> Tstrata_types_Json {
+let mut t_3: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<String>;
+let mut x_6: Tstd_Map_3e2222ea;
+let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_8: Arc<String>;
+let mut t_9: Tstrata_types_Json;
+let mut x_10: Tstd_Map_3e2222ea;
+let mut t_11: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_12: Arc<String>;
+let mut t_13: Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>;
+let mut t_14: Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>;
+let mut t_15: Tstrata_types_Json;
+let mut x_16: Tstd_Map_3e2222ea;
+let mut t_17: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_18: Arc<String>;
+let mut t_19: Tstrata_types_Json;
+let mut x_20: Tstd_Map_3e2222ea;
+let mut t_21: Tstrata_types_Json;
+let mut t_22: Tstd_Map_3e2222ea;
+let mut r_174: Tstrata_types_Json;
+t_3 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_4 = k_std_map_empty_0cbb3f3c();
+t_5 = k_strata_kernel_json_types_HeldChange_dcea72e7_kbbcefa1c();
+x_6 = k_std_map_empty_0cbb3f3c();
+t_7 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_8 = k_strata_kernel_json_types_HeldChange_dcea72e7_k0e82ff8c();
+t_9 = k_strata_kernel_json_types_TenantOperation_7d0fdbff(v_0);
+x_10 = k_std_map_insert_a965dc39_u(t_7, x_6, t_8, t_9);
+t_11 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_12 = k_strata_kernel_json_types_HeldChange_dcea72e7_k4afff4e1();
+t_13 = { (Arc::new(move |_a0: Arc<String>| -> Tstrata_types_Json { k_strata_kernel_json_str_a5e0b490(_a0) }) as Arc<dyn Fn(Arc<String>) -> Tstrata_types_Json>) };
+t_14 = { (Arc::new(move |_a0: Tstrata_types_Value| -> Tstrata_types_Json { k_strata_kernel_json_types_Value_9f8198f0(_a0) }) as Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>) };
+t_15 = k_strata_kernel_json_map_089c358e_u(t_13, t_14, v_1);
+x_16 = k_std_map_insert_a965dc39_u(t_11, x_10, t_12, t_15);
+t_17 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_18 = k_strata_kernel_json_types_HeldChange_dcea72e7_kce58f8c6();
+t_19 = k_strata_kernel_json_str_a5e0b490(v_2);
+x_20 = k_std_map_insert_a965dc39_u(t_17, x_16, t_18, t_19);
+t_21 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_20)) };
+t_22 = k_std_map_insert_a965dc39_u(t_3, t_4, t_5, t_21);
+r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_22)) };
+return r_174;
+}
+
+pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_o1(mut v_23: Tstrata_types_PrincipalId, mut v_24: Tstrata_types_RoleId) -> Tstrata_types_Json {
+let mut t_25: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_26: Tstd_Map_3e2222ea;
+let mut t_27: Arc<String>;
+let mut x_28: Tstd_Map_3e2222ea;
+let mut t_29: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_30: Arc<String>;
+let mut t_31: Tstrata_types_Json;
+let mut x_32: Tstd_Map_3e2222ea;
+let mut t_33: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_34: Arc<String>;
+let mut t_35: Tstrata_types_Json;
+let mut x_36: Tstd_Map_3e2222ea;
+let mut t_37: Tstrata_types_Json;
+let mut t_38: Tstd_Map_3e2222ea;
+let mut r_174: Tstrata_types_Json;
+t_25 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_26 = k_std_map_empty_0cbb3f3c();
+t_27 = k_strata_kernel_json_types_HeldChange_dcea72e7_k19f117c2();
+x_28 = k_std_map_empty_0cbb3f3c();
+t_29 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_30 = k_strata_kernel_json_types_HeldChange_dcea72e7_k035be309();
+t_31 = k_strata_kernel_json_types_PrincipalId_5e3136ca(v_23);
+x_32 = k_std_map_insert_a965dc39_u(t_29, x_28, t_30, t_31);
+t_33 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_34 = k_strata_kernel_json_types_HeldChange_dcea72e7_k843ec8f9();
+t_35 = k_strata_kernel_json_types_RoleId_1a2b3752(v_24);
+x_36 = k_std_map_insert_a965dc39_u(t_33, x_32, t_34, t_35);
+t_37 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_36)) };
+t_38 = k_std_map_insert_a965dc39_u(t_25, t_26, t_27, t_37);
+r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_38)) };
+return r_174;
+}
+
+pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_o2(mut v_39: Tstrata_types_PrincipalId, mut v_40: Tstrata_types_RoleId) -> Tstrata_types_Json {
+let mut t_41: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_42: Tstd_Map_3e2222ea;
+let mut t_43: Arc<String>;
+let mut x_44: Tstd_Map_3e2222ea;
+let mut t_45: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_46: Arc<String>;
+let mut t_47: Tstrata_types_Json;
+let mut x_48: Tstd_Map_3e2222ea;
+let mut t_49: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_50: Arc<String>;
+let mut t_51: Tstrata_types_Json;
+let mut x_52: Tstd_Map_3e2222ea;
+let mut t_53: Tstrata_types_Json;
+let mut t_54: Tstd_Map_3e2222ea;
+let mut r_174: Tstrata_types_Json;
+t_41 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_42 = k_std_map_empty_0cbb3f3c();
+t_43 = k_strata_kernel_json_types_HeldChange_dcea72e7_ka2ef1194();
+x_44 = k_std_map_empty_0cbb3f3c();
+t_45 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_46 = k_strata_kernel_json_types_HeldChange_dcea72e7_k035be309();
+t_47 = k_strata_kernel_json_types_PrincipalId_5e3136ca(v_39);
+x_48 = k_std_map_insert_a965dc39_u(t_45, x_44, t_46, t_47);
+t_49 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_50 = k_strata_kernel_json_types_HeldChange_dcea72e7_k843ec8f9();
+t_51 = k_strata_kernel_json_types_RoleId_1a2b3752(v_40);
+x_52 = k_std_map_insert_a965dc39_u(t_49, x_48, t_50, t_51);
+t_53 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_52)) };
+t_54 = k_std_map_insert_a965dc39_u(t_41, t_42, t_43, t_53);
+r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_54)) };
+return r_174;
+}
+
+pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_o3(mut v_55: Tstrata_types_TeamId, mut v_56: Tstrata_types_RoleId) -> Tstrata_types_Json {
+let mut t_57: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_58: Tstd_Map_3e2222ea;
+let mut t_59: Arc<String>;
+let mut x_60: Tstd_Map_3e2222ea;
+let mut t_61: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_62: Arc<String>;
+let mut t_63: Tstrata_types_Json;
+let mut x_64: Tstd_Map_3e2222ea;
+let mut t_65: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_66: Arc<String>;
+let mut t_67: Tstrata_types_Json;
+let mut x_68: Tstd_Map_3e2222ea;
+let mut t_69: Tstrata_types_Json;
+let mut t_70: Tstd_Map_3e2222ea;
+let mut r_174: Tstrata_types_Json;
+t_57 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_58 = k_std_map_empty_0cbb3f3c();
+t_59 = k_strata_kernel_json_types_HeldChange_dcea72e7_k98bb29f9();
+x_60 = k_std_map_empty_0cbb3f3c();
+t_61 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_62 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
+t_63 = k_strata_kernel_json_types_TeamId_a4d4d83e(v_55);
+x_64 = k_std_map_insert_a965dc39_u(t_61, x_60, t_62, t_63);
+t_65 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_66 = k_strata_kernel_json_types_HeldChange_dcea72e7_k843ec8f9();
+t_67 = k_strata_kernel_json_types_RoleId_1a2b3752(v_56);
+x_68 = k_std_map_insert_a965dc39_u(t_65, x_64, t_66, t_67);
+t_69 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_68)) };
+t_70 = k_std_map_insert_a965dc39_u(t_57, t_58, t_59, t_69);
+r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_70)) };
+return r_174;
+}
+
+pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_o4(mut v_71: Tstrata_types_TeamId, mut v_72: Tstrata_types_RoleId) -> Tstrata_types_Json {
+let mut t_73: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_74: Tstd_Map_3e2222ea;
+let mut t_75: Arc<String>;
+let mut x_76: Tstd_Map_3e2222ea;
+let mut t_77: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_78: Arc<String>;
+let mut t_79: Tstrata_types_Json;
+let mut x_80: Tstd_Map_3e2222ea;
+let mut t_81: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_82: Arc<String>;
+let mut t_83: Tstrata_types_Json;
+let mut x_84: Tstd_Map_3e2222ea;
+let mut t_85: Tstrata_types_Json;
+let mut t_86: Tstd_Map_3e2222ea;
+let mut r_174: Tstrata_types_Json;
+t_73 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_74 = k_std_map_empty_0cbb3f3c();
+t_75 = k_strata_kernel_json_types_HeldChange_dcea72e7_k9176dc5c();
+x_76 = k_std_map_empty_0cbb3f3c();
+t_77 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_78 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
+t_79 = k_strata_kernel_json_types_TeamId_a4d4d83e(v_71);
+x_80 = k_std_map_insert_a965dc39_u(t_77, x_76, t_78, t_79);
+t_81 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_82 = k_strata_kernel_json_types_HeldChange_dcea72e7_k843ec8f9();
+t_83 = k_strata_kernel_json_types_RoleId_1a2b3752(v_72);
+x_84 = k_std_map_insert_a965dc39_u(t_81, x_80, t_82, t_83);
+t_85 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_84)) };
+t_86 = k_std_map_insert_a965dc39_u(t_73, t_74, t_75, t_85);
+r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_86)) };
+return r_174;
+}
+
+pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_o5(mut v_87: Tstrata_types_TeamId, mut v_88: Tstrata_types_PrincipalId) -> Tstrata_types_Json {
+let mut t_89: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_90: Tstd_Map_3e2222ea;
+let mut t_91: Arc<String>;
+let mut x_92: Tstd_Map_3e2222ea;
+let mut t_93: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_94: Arc<String>;
+let mut t_95: Tstrata_types_Json;
+let mut x_96: Tstd_Map_3e2222ea;
+let mut t_97: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_98: Arc<String>;
+let mut t_99: Tstrata_types_Json;
+let mut x_100: Tstd_Map_3e2222ea;
+let mut t_101: Tstrata_types_Json;
+let mut t_102: Tstd_Map_3e2222ea;
+let mut r_174: Tstrata_types_Json;
+t_89 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_90 = k_std_map_empty_0cbb3f3c();
+t_91 = k_strata_kernel_json_types_HeldChange_dcea72e7_k0075848d();
+x_92 = k_std_map_empty_0cbb3f3c();
+t_93 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_94 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
+t_95 = k_strata_kernel_json_types_TeamId_a4d4d83e(v_87);
+x_96 = k_std_map_insert_a965dc39_u(t_93, x_92, t_94, t_95);
+t_97 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_98 = k_strata_kernel_json_types_HeldChange_dcea72e7_k035be309();
+t_99 = k_strata_kernel_json_types_PrincipalId_5e3136ca(v_88);
+x_100 = k_std_map_insert_a965dc39_u(t_97, x_96, t_98, t_99);
+t_101 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_100)) };
+t_102 = k_std_map_insert_a965dc39_u(t_89, t_90, t_91, t_101);
+r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_102)) };
+return r_174;
+}
+
+pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_o6(mut v_103: Tstrata_types_TeamId, mut v_104: Tstrata_types_PrincipalId) -> Tstrata_types_Json {
+let mut t_105: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_106: Tstd_Map_3e2222ea;
+let mut t_107: Arc<String>;
+let mut x_108: Tstd_Map_3e2222ea;
+let mut t_109: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_110: Arc<String>;
+let mut t_111: Tstrata_types_Json;
+let mut x_112: Tstd_Map_3e2222ea;
+let mut t_113: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_114: Arc<String>;
+let mut t_115: Tstrata_types_Json;
+let mut x_116: Tstd_Map_3e2222ea;
+let mut t_117: Tstrata_types_Json;
+let mut t_118: Tstd_Map_3e2222ea;
+let mut r_174: Tstrata_types_Json;
+t_105 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_106 = k_std_map_empty_0cbb3f3c();
+t_107 = k_strata_kernel_json_types_HeldChange_dcea72e7_keb5dd684();
+x_108 = k_std_map_empty_0cbb3f3c();
+t_109 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_110 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
+t_111 = k_strata_kernel_json_types_TeamId_a4d4d83e(v_103);
+x_112 = k_std_map_insert_a965dc39_u(t_109, x_108, t_110, t_111);
+t_113 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_114 = k_strata_kernel_json_types_HeldChange_dcea72e7_k035be309();
+t_115 = k_strata_kernel_json_types_PrincipalId_5e3136ca(v_104);
+x_116 = k_std_map_insert_a965dc39_u(t_113, x_112, t_114, t_115);
+t_117 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_116)) };
+t_118 = k_std_map_insert_a965dc39_u(t_105, t_106, t_107, t_117);
+r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_118)) };
+return r_174;
+}
+
+pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_o7(mut v_119: Tstrata_types_InvitationId, mut v_120: Arc<String>, mut v_121: Tstd_Set_a4e5261e) -> Tstrata_types_Json {
+let mut t_122: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_123: Tstd_Map_3e2222ea;
+let mut t_124: Arc<String>;
+let mut x_125: Tstd_Map_3e2222ea;
+let mut t_126: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_127: Arc<String>;
+let mut t_128: Tstrata_types_Json;
+let mut x_129: Tstd_Map_3e2222ea;
+let mut t_130: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_131: Arc<String>;
+let mut t_132: Tstrata_types_Json;
+let mut x_133: Tstd_Map_3e2222ea;
+let mut t_134: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_135: Arc<String>;
+let mut t_136: Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>;
+let mut t_137: Tstrata_types_Json;
+let mut x_138: Tstd_Map_3e2222ea;
+let mut t_139: Tstrata_types_Json;
+let mut t_140: Tstd_Map_3e2222ea;
+let mut r_174: Tstrata_types_Json;
+t_122 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_123 = k_std_map_empty_0cbb3f3c();
+t_124 = k_strata_kernel_json_types_HeldChange_dcea72e7_k12de358f();
+x_125 = k_std_map_empty_0cbb3f3c();
+t_126 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_127 = k_strata_kernel_json_types_HeldChange_dcea72e7_k32fd4d29();
+t_128 = k_strata_kernel_json_types_InvitationId_50323595(v_119);
+x_129 = k_std_map_insert_a965dc39_u(t_126, x_125, t_127, t_128);
+t_130 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_131 = k_strata_kernel_json_types_HeldChange_dcea72e7_kaf668026();
+t_132 = k_strata_kernel_json_str_a5e0b490(v_120);
+x_133 = k_std_map_insert_a965dc39_u(t_130, x_129, t_131, t_132);
+t_134 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_135 = k_strata_kernel_json_types_HeldChange_dcea72e7_k8802f237();
+t_136 = { (Arc::new(move |_a0: Tstrata_types_RoleId| -> Tstrata_types_Json { k_strata_kernel_json_types_RoleId_1a2b3752(_a0) }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>) };
+t_137 = k_strata_kernel_json_set_31bb4736_u(t_136, v_121);
+x_138 = k_std_map_insert_a965dc39_u(t_134, x_133, t_135, t_137);
+t_139 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_138)) };
+t_140 = k_std_map_insert_a965dc39_u(t_122, t_123, t_124, t_139);
+r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_140)) };
+return r_174;
+}
+
+pub fn k_strata_kernel_json_types_HeldChange_dcea72e7_o8(mut v_141: Tstrata_types_SettingId, mut v_142: Tstrata_types_SettingLevel, mut v_143: Tstd_Option_55a4d743, mut v_144: Tstd_Option_c822ccc5, mut v_145: u64) -> Tstrata_types_Json {
+let mut t_146: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_147: Tstd_Map_3e2222ea;
+let mut t_148: Arc<String>;
+let mut x_149: Tstd_Map_3e2222ea;
+let mut t_150: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_151: Arc<String>;
+let mut t_152: Tstrata_types_Json;
+let mut x_153: Tstd_Map_3e2222ea;
+let mut t_154: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_155: Arc<String>;
+let mut t_156: Tstrata_types_Json;
+let mut x_157: Tstd_Map_3e2222ea;
+let mut t_158: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_159: Arc<String>;
+let mut t_160: Arc<dyn Fn(Tstrata_types_TeamId) -> Tstrata_types_Json>;
+let mut t_161: Tstrata_types_Json;
+let mut x_162: Tstd_Map_3e2222ea;
+let mut t_163: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_164: Arc<String>;
+let mut t_165: Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>;
+let mut t_166: Tstrata_types_Json;
+let mut x_167: Tstd_Map_3e2222ea;
+let mut t_168: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_169: Arc<String>;
+let mut t_170: Tstrata_types_Json;
+let mut x_171: Tstd_Map_3e2222ea;
+let mut t_172: Tstrata_types_Json;
+let mut t_173: Tstd_Map_3e2222ea;
+let mut r_174: Tstrata_types_Json;
+t_146 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_147 = k_std_map_empty_0cbb3f3c();
+t_148 = k_strata_kernel_json_types_HeldChange_dcea72e7_ka9920d78();
+x_149 = k_std_map_empty_0cbb3f3c();
+t_150 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_151 = k_strata_kernel_json_types_HeldChange_dcea72e7_kaf0c7366();
+t_152 = k_strata_kernel_json_types_SettingId_1233f38a(v_141);
+x_153 = k_std_map_insert_a965dc39_u(t_150, x_149, t_151, t_152);
+t_154 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_155 = k_strata_kernel_json_types_HeldChange_dcea72e7_k36e76270();
+t_156 = k_strata_kernel_json_types_SettingLevel_3fd15606(v_142);
+x_157 = k_std_map_insert_a965dc39_u(t_154, x_153, t_155, t_156);
+t_158 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_159 = k_strata_kernel_json_types_HeldChange_dcea72e7_k7f304176();
+t_160 = { (Arc::new(move |_a0: Tstrata_types_TeamId| -> Tstrata_types_Json { k_strata_kernel_json_types_TeamId_a4d4d83e(_a0) }) as Arc<dyn Fn(Tstrata_types_TeamId) -> Tstrata_types_Json>) };
+t_161 = k_strata_kernel_json_option_1b2c3a45_u(t_160, v_143);
+x_162 = k_std_map_insert_a965dc39_u(t_158, x_157, t_159, t_161);
+t_163 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_164 = k_strata_kernel_json_types_HeldChange_dcea72e7_k3c86b15a();
+t_165 = { (Arc::new(move |_a0: Tstrata_types_Value| -> Tstrata_types_Json { k_strata_kernel_json_types_Value_9f8198f0(_a0) }) as Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>) };
+t_166 = k_strata_kernel_json_option_8fb20fcc_u(t_165, v_144);
+x_167 = k_std_map_insert_a965dc39_u(t_163, x_162, t_164, t_166);
+t_168 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_169 = k_strata_kernel_json_types_HeldChange_dcea72e7_k0a6c7b64();
+t_170 = k_strata_kernel_json_u64_08c95e84(v_145);
+x_171 = k_std_map_insert_a965dc39_u(t_168, x_167, t_169, t_170);
+t_172 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_171)) };
+t_173 = k_std_map_insert_a965dc39_u(t_146, t_147, t_148, t_172);
+r_174 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_173)) };
+return r_174;
+}
+
 pub fn k_strata_kernel_json_types_InvitationId_50323595(mut a0: Tstrata_types_InvitationId) -> Tstrata_types_Json {
 return k_strata_kernel_json_str_a5e0b490(a0.f_0);
 }
@@ -4240,25 +4391,21 @@ return k_strata_kernel_json_i64_7274323c(a0.f_0);
 }
 
 pub fn k_strata_kernel_json_types_LedgerLeg_ef2c6e83(mut a0: Tstrata_types_LedgerLeg) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_12: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_13: Tstrata_types_LedgerScope = Tstrata_types_LedgerScope::__nm_zero();
-let mut t_14: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_15: Arc<String> = Arc::new(String::new());
-let mut t_16: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_17: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_18: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_10: Arc<String>;
+let mut t_11: Tstrata_types_Json;
+let mut x_12: Tstd_Map_3e2222ea;
+let mut r_17: Tstd_Map_3e2222ea;
+let mut x_18: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_LedgerLeg_ef2c6e83_k38adb3d8();
@@ -4278,6 +4425,10 @@ __nm_Tstd_Option_19a690c6::C0 => {
 r_17 = x_12;
 }
 __nm_Tstd_Option_19a690c6::C1(__f0) => {
+let mut v_13: Tstrata_types_LedgerScope;
+let mut t_14: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_15: Arc<String>;
+let mut t_16: Tstrata_types_Json;
 v_13 = __f0;
 t_14 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_15 = k_strata_kernel_json_types_LedgerLeg_ef2c6e83_kb2a88d96();
@@ -4318,32 +4469,21 @@ return Arc::new(String::from("scope"));
 pub fn k_strata_kernel_json_types_LedgerLeg_ef2c6e83_kb2a88d96() -> Arc<String> { __nm_konst(7262044876147265711u64, "k_strata_kernel_json_types_LedgerLeg_ef2c6e83_kb2a88d96", k_strata_kernel_json_types_LedgerLeg_ef2c6e83_kb2a88d96__nm_init) }
 
 pub fn k_strata_kernel_json_types_LedgerOwner_9fcaea3f(mut a0: Tstrata_types_LedgerOwner) -> Tstrata_types_Json {
-let mut v_0: Tstrata_types_PrincipalId = Tstrata_types_PrincipalId::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_10: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_11: Tstrata_types_LedgerPoolName = Tstrata_types_LedgerPoolName::__nm_zero();
-let mut t_12: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_13: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_14: Arc<String> = Arc::new(String::new());
-let mut x_15: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_16: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_17: Arc<String> = Arc::new(String::new());
-let mut t_18: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_19: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_20: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_21: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut r_22: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_22: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_LedgerOwner::C0(__f0) => {
+let mut v_0: Tstrata_types_PrincipalId;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Tstd_Map_3e2222ea;
+let mut t_3: Arc<String>;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut t_9: Tstrata_types_Json;
+let mut t_10: Tstd_Map_3e2222ea;
 v_0 = __f0;
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_std_map_empty_0cbb3f3c();
@@ -4358,6 +4498,17 @@ t_10 = k_std_map_insert_a965dc39_u(t_1, t_2, t_3, t_9);
 r_22 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_10)) };
 }
 __nm_Tstrata_types_LedgerOwner::C1(__f0) => {
+let mut v_11: Tstrata_types_LedgerPoolName;
+let mut t_12: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_13: Tstd_Map_3e2222ea;
+let mut t_14: Arc<String>;
+let mut x_15: Tstd_Map_3e2222ea;
+let mut t_16: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_17: Arc<String>;
+let mut t_18: Tstrata_types_Json;
+let mut x_19: Tstd_Map_3e2222ea;
+let mut t_20: Tstrata_types_Json;
+let mut t_21: Tstd_Map_3e2222ea;
 v_11 = __f0;
 t_12 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_13 = k_std_map_empty_0cbb3f3c();
@@ -4408,7 +4559,7 @@ return k_strata_kernel_json_str_a5e0b490(a0.f_0);
 }
 
 pub fn k_strata_kernel_json_types_OnDelete_bfabd859(mut a0: Tstrata_types_OnDelete) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_OnDelete::C0 => {
@@ -4438,7 +4589,7 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(Arc::new(Str
 pub fn k_strata_kernel_json_types_OnDelete_bfabd859_kedbf8dc4() -> Tstrata_types_Json { __nm_konst(9292319815152333908u64, "k_strata_kernel_json_types_OnDelete_bfabd859_kedbf8dc4", k_strata_kernel_json_types_OnDelete_bfabd859_kedbf8dc4__nm_init) }
 
 pub fn k_strata_kernel_json_types_OperationSettin_d76f5ae6(mut a0: Tstrata_types_OperationSettingLevel) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_OperationSettingLevel::C0 => {
@@ -4476,23 +4627,23 @@ return k_strata_kernel_json_u64_08c95e84(a0.f_0);
 }
 
 pub fn k_strata_kernel_json_types_RenditionDef_f7f4a015(mut a0: Tstrata_types_RenditionDef) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_12: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_13: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_14: Arc<String> = Arc::new(String::new());
-let mut t_15: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_16: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_10: Arc<String>;
+let mut t_11: Tstrata_types_Json;
+let mut x_12: Tstd_Map_3e2222ea;
+let mut t_13: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_14: Arc<String>;
+let mut t_15: Tstrata_types_Json;
+let mut x_16: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_RenditionDef_f7f4a015_k22447c12();
@@ -4542,7 +4693,7 @@ return k_strata_kernel_json_str_a5e0b490(a0.f_0);
 }
 
 pub fn k_strata_kernel_json_types_Scope_465ae664(mut a0: Tstrata_types_Scope) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Scope::C0 => {
@@ -4585,7 +4736,7 @@ return k_strata_kernel_json_str_a5e0b490(a0.f_0);
 }
 
 pub fn k_strata_kernel_json_types_SettingLevel_3fd15606(mut a0: Tstrata_types_SettingLevel) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_SettingLevel::C0 => {
@@ -4633,18 +4784,14 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(Arc::new(Str
 pub fn k_strata_kernel_json_types_SettingLevel_3fd15606_k99ea920b() -> Tstrata_types_Json { __nm_konst(11849404887839025970u64, "k_strata_kernel_json_types_SettingLevel_3fd15606_k99ea920b", k_strata_kernel_json_types_SettingLevel_3fd15606_k99ea920b__nm_init) }
 
 pub fn k_strata_kernel_json_types_SummaryDecl_98a3dcd7(mut a0: Tstrata_types_SummaryDecl) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_RoleId| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>);
-let mut t_4: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_5: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_6: u32 = 0u32;
-let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_8: Arc<String> = Arc::new(String::new());
-let mut t_9: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_10: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_11: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>;
+let mut t_4: Tstrata_types_Json;
+let mut x_5: Tstd_Map_3e2222ea;
+let mut r_10: Tstd_Map_3e2222ea;
+let mut x_11: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_SummaryDecl_98a3dcd7_k74dd7c9f();
@@ -4657,6 +4804,10 @@ __nm_Tstd_Option_e029f5cd::C0 => {
 r_10 = x_5;
 }
 __nm_Tstd_Option_e029f5cd::C1(__f0) => {
+let mut v_6: u32;
+let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_8: Arc<String>;
+let mut t_9: Tstrata_types_Json;
 v_6 = __f0;
 t_7 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_8 = k_strata_kernel_json_types_SummaryDecl_98a3dcd7_k6fb969a4();
@@ -4685,25 +4836,25 @@ return Arc::new(String::from("audience"));
 pub fn k_strata_kernel_json_types_SummaryDecl_98a3dcd7_k74dd7c9f() -> Arc<String> { __nm_konst(7479293914569144347u64, "k_strata_kernel_json_types_SummaryDecl_98a3dcd7_k74dd7c9f", k_strata_kernel_json_types_SummaryDecl_98a3dcd7_k74dd7c9f__nm_init) }
 
 pub fn k_strata_kernel_json_types_TeamDef_841579b8(mut a0: Tstrata_types_TeamDef) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Arc<dyn Fn(Tstrata_types_PrincipalId) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_PrincipalId| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_PrincipalId) -> Tstrata_types_Json>);
-let mut t_12: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_13: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_14: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_15: Arc<String> = Arc::new(String::new());
-let mut t_16: Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_RoleId| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>);
-let mut t_17: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_18: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_10: Arc<String>;
+let mut t_11: Arc<dyn Fn(Tstrata_types_PrincipalId) -> Tstrata_types_Json>;
+let mut t_12: Tstrata_types_Json;
+let mut x_13: Tstd_Map_3e2222ea;
+let mut t_14: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_15: Arc<String>;
+let mut t_16: Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>;
+let mut t_17: Tstrata_types_Json;
+let mut x_18: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_TeamDef_841579b8_kbdb7fd7c();
@@ -4759,25 +4910,21 @@ return k_strata_kernel_json_str_a5e0b490(a0.f_0);
 }
 
 pub fn k_strata_kernel_json_types_TenantOperation_200957cc(mut a0: Tstrata_types_TenantOperationInput) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_12: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_13: Arc<String> = Arc::new(String::new());
-let mut t_14: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_15: Arc<String> = Arc::new(String::new());
-let mut t_16: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_17: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_18: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_10: Arc<String>;
+let mut t_11: Tstrata_types_Json;
+let mut x_12: Tstd_Map_3e2222ea;
+let mut r_17: Tstd_Map_3e2222ea;
+let mut x_18: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_TenantOperation_200957cc_k74fbad8e();
@@ -4797,6 +4944,10 @@ __nm_Tstd_Option_ac72a09a::C0 => {
 r_17 = x_12;
 }
 __nm_Tstd_Option_ac72a09a::C1(__f0) => {
+let mut v_13: Arc<String>;
+let mut t_14: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_15: Arc<String>;
+let mut t_16: Tstrata_types_Json;
 v_13 = __f0;
 t_14 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_15 = k_strata_kernel_json_types_TenantOperation_200957cc_kd5b4e9b0();
@@ -4837,366 +4988,46 @@ return Arc::new(String::from("ty"));
 pub fn k_strata_kernel_json_types_TenantOperation_200957cc_kdf9b9909() -> Arc<String> { __nm_konst(9208828443944590962u64, "k_strata_kernel_json_types_TenantOperation_200957cc_kdf9b9909", k_strata_kernel_json_types_TenantOperation_200957cc_kdf9b9909__nm_init) }
 
 pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6(mut a0: Tstrata_types_TenantOperationStep) -> Tstrata_types_Json {
-let mut v_0: Arc<String> = Arc::new(String::new());
-let mut v_1: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_2: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
-let mut t_3: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut x_6: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_8: Arc<String> = Arc::new(String::new());
-let mut t_9: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_10: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_11: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_12: Arc<String> = Arc::new(String::new());
-let mut t_13: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_14: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_15: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_16: Arc<String> = Arc::new(String::new());
-let mut t_17: Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_FieldId| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>);
-let mut t_18: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Expr| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>);
-let mut t_19: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_20: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_21: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_22: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_23: Arc<String> = Arc::new(String::new());
-let mut v_24: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_25: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_26: Tstd_Map_43abfc77 = Tstd_Map_43abfc77::__nm_zero();
-let mut t_27: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_28: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_29: Arc<String> = Arc::new(String::new());
-let mut x_30: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_31: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_32: Arc<String> = Arc::new(String::new());
-let mut t_33: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_34: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_35: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_36: Arc<String> = Arc::new(String::new());
-let mut t_37: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_38: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_39: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_40: Arc<String> = Arc::new(String::new());
-let mut t_41: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_42: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_43: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_44: Arc<String> = Arc::new(String::new());
-let mut t_45: Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_FieldId| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>);
-let mut t_46: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Expr| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>);
-let mut t_47: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_48: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_49: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_50: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_51: Arc<String> = Arc::new(String::new());
-let mut v_52: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_53: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_54: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_55: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_56: Arc<String> = Arc::new(String::new());
-let mut x_57: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_58: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_59: Arc<String> = Arc::new(String::new());
-let mut t_60: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_61: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_62: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_63: Arc<String> = Arc::new(String::new());
-let mut t_64: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_65: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_66: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_67: Arc<String> = Arc::new(String::new());
-let mut t_68: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_69: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_70: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_71: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_72: Arc<String> = Arc::new(String::new());
-let mut v_73: Tstrata_types_TenantOperationPostingOwner = Tstrata_types_TenantOperationPostingOwner::__nm_zero();
-let mut v_74: Tstrata_types_LedgerUnit = Tstrata_types_LedgerUnit::__nm_zero();
-let mut v_75: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut v_76: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_77: Arc<String> = Arc::new(String::new());
-let mut v_78: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut t_79: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_80: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_81: Arc<String> = Arc::new(String::new());
-let mut x_82: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_83: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_84: Arc<String> = Arc::new(String::new());
-let mut t_85: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_86: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_87: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_88: Arc<String> = Arc::new(String::new());
-let mut t_89: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_90: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_91: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_92: Arc<String> = Arc::new(String::new());
-let mut t_93: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_94: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_95: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_96: Arc<String> = Arc::new(String::new());
-let mut t_97: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Expr| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>);
-let mut t_98: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_99: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_100: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_101: Arc<String> = Arc::new(String::new());
-let mut t_102: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_103: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_104: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_105: Arc<String> = Arc::new(String::new());
-let mut t_106: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_107: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_108: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_109: Arc<String> = Arc::new(String::new());
-let mut t_110: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Expr| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>);
-let mut t_111: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_112: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_113: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_114: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_115: Arc<String> = Arc::new(String::new());
-let mut v_116: Arc<String> = Arc::new(String::new());
-let mut v_117: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_118: Arc<String> = Arc::new(String::new());
-let mut t_119: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_120: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_121: Arc<String> = Arc::new(String::new());
-let mut x_122: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_123: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_124: Arc<String> = Arc::new(String::new());
-let mut t_125: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_126: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_127: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_128: Arc<String> = Arc::new(String::new());
-let mut t_129: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_130: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_131: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_132: Arc<String> = Arc::new(String::new());
-let mut t_133: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_134: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_135: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_136: Arc<String> = Arc::new(String::new());
-let mut t_137: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_138: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_139: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_140: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_141: Arc<String> = Arc::new(String::new());
-let mut v_142: Arc<Vec<Tstrata_types_TenantOperationLeg>> = Arc::new(Vec::new());
-let mut v_143: Arc<String> = Arc::new(String::new());
-let mut v_144: Tstd_Option_28e54c83 = Tstd_Option_28e54c83::__nm_zero();
-let mut t_145: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_146: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_147: Arc<String> = Arc::new(String::new());
-let mut x_148: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_149: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_150: Arc<String> = Arc::new(String::new());
-let mut t_151: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_152: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_153: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_154: Arc<String> = Arc::new(String::new());
-let mut t_155: Arc<dyn Fn(Tstrata_types_TenantOperationLeg) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_TenantOperationLeg| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_TenantOperationLeg) -> Tstrata_types_Json>);
-let mut t_156: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_157: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_158: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_159: Arc<String> = Arc::new(String::new());
-let mut t_160: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_161: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_162: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_163: Arc<String> = Arc::new(String::new());
-let mut t_164: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Expr| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>);
-let mut t_165: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_166: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_167: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_168: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_169: Arc<String> = Arc::new(String::new());
-let mut v_170: Arc<String> = Arc::new(String::new());
-let mut v_171: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_172: Arc<String> = Arc::new(String::new());
-let mut t_173: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_174: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_175: Arc<String> = Arc::new(String::new());
-let mut x_176: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_177: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_178: Arc<String> = Arc::new(String::new());
-let mut t_179: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_180: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_181: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_182: Arc<String> = Arc::new(String::new());
-let mut t_183: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_184: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_185: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_186: Arc<String> = Arc::new(String::new());
-let mut t_187: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_188: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_189: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_190: Arc<String> = Arc::new(String::new());
-let mut t_191: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_192: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_193: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_194: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_195: Arc<String> = Arc::new(String::new());
-let mut v_196: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();
-let mut v_197: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut v_198: Arc<String> = Arc::new(String::new());
-let mut t_199: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_200: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_201: Arc<String> = Arc::new(String::new());
-let mut x_202: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_203: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_204: Arc<String> = Arc::new(String::new());
-let mut t_205: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_206: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_207: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_208: Arc<String> = Arc::new(String::new());
-let mut t_209: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_210: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_211: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_212: Arc<String> = Arc::new(String::new());
-let mut t_213: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_214: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_215: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_216: Arc<String> = Arc::new(String::new());
-let mut t_217: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_218: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_219: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_220: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_221: Arc<String> = Arc::new(String::new());
-let mut v_222: Tstrata_types_BranchTest = Tstrata_types_BranchTest::__nm_zero();
-let mut v_223: Arc<Vec<Tstrata_types_TenantOperationStep>> = Arc::new(Vec::new());
-let mut v_224: Arc<Vec<Tstrata_types_TenantOperationStep>> = Arc::new(Vec::new());
-let mut t_225: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_226: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_227: Arc<String> = Arc::new(String::new());
-let mut x_228: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_229: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_230: Arc<String> = Arc::new(String::new());
-let mut t_231: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_232: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_233: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_234: Arc<String> = Arc::new(String::new());
-let mut t_235: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_236: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_237: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_238: Arc<String> = Arc::new(String::new());
-let mut t_239: Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_TenantOperationStep| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>);
-let mut t_240: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_241: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_242: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_243: Arc<String> = Arc::new(String::new());
-let mut t_244: Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_TenantOperationStep| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>);
-let mut t_245: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_246: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_247: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_248: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_249: Arc<String> = Arc::new(String::new());
-let mut v_250: Tstrata_types_SettingId = Tstrata_types_SettingId::__nm_zero();
-let mut v_251: Tstrata_types_OperationSettingLevel = Tstrata_types_OperationSettingLevel::__nm_zero();
-let mut v_252: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_253: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_254: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_255: Arc<String> = Arc::new(String::new());
-let mut x_256: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_257: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_258: Arc<String> = Arc::new(String::new());
-let mut t_259: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_260: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_261: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_262: Arc<String> = Arc::new(String::new());
-let mut t_263: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_264: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_265: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_266: Arc<String> = Arc::new(String::new());
-let mut t_267: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_268: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_269: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_270: Arc<String> = Arc::new(String::new());
-let mut t_271: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_272: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_273: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_274: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut r_275: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_275: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_TenantOperationStep::C0(__f0, __f1, __f2) => {
+let mut v_0: Arc<String>;
+let mut v_1: Tstrata_types_ObjectTypeId;
+let mut v_2: Tstd_Map_43abfc77;
 v_0 = __f0;
 v_1 = __f1;
 v_2 = __f2;
-t_3 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_4 = k_std_map_empty_0cbb3f3c();
-t_5 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kfa2ed148();
-x_6 = k_std_map_empty_0cbb3f3c();
-t_7 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_8 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_9 = k_strata_kernel_json_str_a5e0b490(v_0);
-x_10 = k_std_map_insert_a965dc39_u(t_7, x_6, t_8, t_9);
-t_11 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_12 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2de36558();
-t_13 = k_strata_kernel_json_types_ObjectTypeId_e0e13bc5(v_1);
-x_14 = k_std_map_insert_a965dc39_u(t_11, x_10, t_12, t_13);
-t_15 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_16 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kddff7cd0();
-t_17 = { (Arc::new(move |_a0: Tstrata_types_FieldId| -> Tstrata_types_Json { k_strata_kernel_json_types_FieldId_83f6a6f5(_a0) }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>) };
-t_18 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
-t_19 = k_strata_kernel_json_map_4ec21cea_u(t_17, t_18, v_2);
-x_20 = k_std_map_insert_a965dc39_u(t_15, x_14, t_16, t_19);
-t_21 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_20)) };
-t_22 = k_std_map_insert_a965dc39_u(t_3, t_4, t_5, t_21);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_22)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o0(v_0, v_1, v_2);
 }
 __nm_Tstrata_types_TenantOperationStep::C1(__f0, __f1, __f2, __f3) => {
+let mut v_23: Arc<String>;
+let mut v_24: Tstrata_types_ObjectTypeId;
+let mut v_25: Tstrata_types_Expr;
+let mut v_26: Tstd_Map_43abfc77;
 v_23 = __f0;
 v_24 = __f1;
 v_25 = __f2;
 v_26 = __f3;
-t_27 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_28 = k_std_map_empty_0cbb3f3c();
-t_29 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kaee2d172();
-x_30 = k_std_map_empty_0cbb3f3c();
-t_31 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_32 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_33 = k_strata_kernel_json_str_a5e0b490(v_23);
-x_34 = k_std_map_insert_a965dc39_u(t_31, x_30, t_32, t_33);
-t_35 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_36 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2de36558();
-t_37 = k_strata_kernel_json_types_ObjectTypeId_e0e13bc5(v_24);
-x_38 = k_std_map_insert_a965dc39_u(t_35, x_34, t_36, t_37);
-t_39 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_40 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kcbd8d7df();
-t_41 = k_strata_kernel_json_types_Expr_91450e05(v_25);
-x_42 = k_std_map_insert_a965dc39_u(t_39, x_38, t_40, t_41);
-t_43 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_44 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kddff7cd0();
-t_45 = { (Arc::new(move |_a0: Tstrata_types_FieldId| -> Tstrata_types_Json { k_strata_kernel_json_types_FieldId_83f6a6f5(_a0) }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>) };
-t_46 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
-t_47 = k_strata_kernel_json_map_4ec21cea_u(t_45, t_46, v_26);
-x_48 = k_std_map_insert_a965dc39_u(t_43, x_42, t_44, t_47);
-t_49 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_48)) };
-t_50 = k_std_map_insert_a965dc39_u(t_27, t_28, t_29, t_49);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_50)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o1(v_23, v_24, v_25, v_26);
 }
 __nm_Tstrata_types_TenantOperationStep::C2(__f0, __f1, __f2) => {
+let mut v_51: Arc<String>;
+let mut v_52: Tstrata_types_ObjectTypeId;
+let mut v_53: Tstrata_types_Expr;
 v_51 = __f0;
 v_52 = __f1;
 v_53 = __f2;
-t_54 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_55 = k_std_map_empty_0cbb3f3c();
-t_56 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k083b6823();
-x_57 = k_std_map_empty_0cbb3f3c();
-t_58 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_59 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_60 = k_strata_kernel_json_str_a5e0b490(v_51);
-x_61 = k_std_map_insert_a965dc39_u(t_58, x_57, t_59, t_60);
-t_62 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_63 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2de36558();
-t_64 = k_strata_kernel_json_types_ObjectTypeId_e0e13bc5(v_52);
-x_65 = k_std_map_insert_a965dc39_u(t_62, x_61, t_63, t_64);
-t_66 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_67 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kcbd8d7df();
-t_68 = k_strata_kernel_json_types_Expr_91450e05(v_53);
-x_69 = k_std_map_insert_a965dc39_u(t_66, x_65, t_67, t_68);
-t_70 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_69)) };
-t_71 = k_std_map_insert_a965dc39_u(t_54, t_55, t_56, t_70);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_71)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o2(v_51, v_52, v_53);
 }
 __nm_Tstrata_types_TenantOperationStep::C3(__f0, __f1, __f2, __f3, __f4, __f5, __f6) => {
+let mut v_72: Arc<String>;
+let mut v_73: Tstrata_types_TenantOperationPostingOwner;
+let mut v_74: Tstrata_types_LedgerUnit;
+let mut v_75: Tstd_Option_28e54c83;
+let mut v_76: Tstrata_types_Expr;
+let mut v_77: Arc<String>;
+let mut v_78: Tstd_Option_28e54c83;
 v_72 = __f0;
 v_73 = __f1;
 v_74 = __f2;
@@ -5204,221 +5035,73 @@ v_75 = __f3;
 v_76 = __f4;
 v_77 = __f5;
 v_78 = __f6;
-t_79 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_80 = k_std_map_empty_0cbb3f3c();
-t_81 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_ka4e31e18();
-x_82 = k_std_map_empty_0cbb3f3c();
-t_83 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_84 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_85 = k_strata_kernel_json_str_a5e0b490(v_72);
-x_86 = k_std_map_insert_a965dc39_u(t_83, x_82, t_84, t_85);
-t_87 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_88 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k45292b23();
-t_89 = k_strata_kernel_json_types_TenantOperation_d815211b(v_73);
-x_90 = k_std_map_insert_a965dc39_u(t_87, x_86, t_88, t_89);
-t_91 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_92 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_ke6cf7d30();
-t_93 = k_strata_kernel_json_types_LedgerUnit_249374ef(v_74);
-x_94 = k_std_map_insert_a965dc39_u(t_91, x_90, t_92, t_93);
-t_95 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_96 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k1290077f();
-t_97 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
-t_98 = k_strata_kernel_json_option_267e642b_u(t_97, v_75);
-x_99 = k_std_map_insert_a965dc39_u(t_95, x_94, t_96, t_98);
-t_100 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_101 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3ffa6273();
-t_102 = k_strata_kernel_json_types_Expr_91450e05(v_76);
-x_103 = k_std_map_insert_a965dc39_u(t_100, x_99, t_101, t_102);
-t_104 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_105 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k309a904c();
-t_106 = k_strata_kernel_json_str_a5e0b490(v_77);
-x_107 = k_std_map_insert_a965dc39_u(t_104, x_103, t_105, t_106);
-t_108 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_109 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k154018c3();
-t_110 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
-t_111 = k_strata_kernel_json_option_267e642b_u(t_110, v_78);
-x_112 = k_std_map_insert_a965dc39_u(t_108, x_107, t_109, t_111);
-t_113 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_112)) };
-t_114 = k_std_map_insert_a965dc39_u(t_79, t_80, t_81, t_113);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_114)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o3(v_72, v_73, v_74, v_75, v_76, v_77, v_78);
 }
 __nm_Tstrata_types_TenantOperationStep::C4(__f0, __f1, __f2, __f3) => {
+let mut v_115: Arc<String>;
+let mut v_116: Arc<String>;
+let mut v_117: Tstrata_types_Expr;
+let mut v_118: Arc<String>;
 v_115 = __f0;
 v_116 = __f1;
 v_117 = __f2;
 v_118 = __f3;
-t_119 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_120 = k_std_map_empty_0cbb3f3c();
-t_121 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k9210e9cf();
-x_122 = k_std_map_empty_0cbb3f3c();
-t_123 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_124 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_125 = k_strata_kernel_json_str_a5e0b490(v_115);
-x_126 = k_std_map_insert_a965dc39_u(t_123, x_122, t_124, t_125);
-t_127 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_128 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k01c94447();
-t_129 = k_strata_kernel_json_str_a5e0b490(v_116);
-x_130 = k_std_map_insert_a965dc39_u(t_127, x_126, t_128, t_129);
-t_131 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_132 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k154018c3();
-t_133 = k_strata_kernel_json_types_Expr_91450e05(v_117);
-x_134 = k_std_map_insert_a965dc39_u(t_131, x_130, t_132, t_133);
-t_135 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_136 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k309a904c();
-t_137 = k_strata_kernel_json_str_a5e0b490(v_118);
-x_138 = k_std_map_insert_a965dc39_u(t_135, x_134, t_136, t_137);
-t_139 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_138)) };
-t_140 = k_std_map_insert_a965dc39_u(t_119, t_120, t_121, t_139);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_140)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o4(v_115, v_116, v_117, v_118);
 }
 __nm_Tstrata_types_TenantOperationStep::C5(__f0, __f1, __f2, __f3) => {
+let mut v_141: Arc<String>;
+let mut v_142: Arc<Vec<Tstrata_types_TenantOperationLeg>>;
+let mut v_143: Arc<String>;
+let mut v_144: Tstd_Option_28e54c83;
 v_141 = __f0;
 v_142 = __f1;
 v_143 = __f2;
 v_144 = __f3;
-t_145 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_146 = k_std_map_empty_0cbb3f3c();
-t_147 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k55541a1e();
-x_148 = k_std_map_empty_0cbb3f3c();
-t_149 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_150 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_151 = k_strata_kernel_json_str_a5e0b490(v_141);
-x_152 = k_std_map_insert_a965dc39_u(t_149, x_148, t_150, t_151);
-t_153 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_154 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k8ff9638e();
-t_155 = { (Arc::new(move |_a0: Tstrata_types_TenantOperationLeg| -> Tstrata_types_Json { k_strata_kernel_json_types_TenantOperation_7b0a599d(_a0) }) as Arc<dyn Fn(Tstrata_types_TenantOperationLeg) -> Tstrata_types_Json>) };
-t_156 = k_strata_kernel_json_array_4687d4fb_u(t_155, v_142);
-x_157 = k_std_map_insert_a965dc39_u(t_153, x_152, t_154, t_156);
-t_158 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_159 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k309a904c();
-t_160 = k_strata_kernel_json_str_a5e0b490(v_143);
-x_161 = k_std_map_insert_a965dc39_u(t_158, x_157, t_159, t_160);
-t_162 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_163 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k154018c3();
-t_164 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
-t_165 = k_strata_kernel_json_option_267e642b_u(t_164, v_144);
-x_166 = k_std_map_insert_a965dc39_u(t_162, x_161, t_163, t_165);
-t_167 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_166)) };
-t_168 = k_std_map_insert_a965dc39_u(t_145, t_146, t_147, t_167);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_168)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o5(v_141, v_142, v_143, v_144);
 }
 __nm_Tstrata_types_TenantOperationStep::C6(__f0, __f1, __f2, __f3) => {
+let mut v_169: Arc<String>;
+let mut v_170: Arc<String>;
+let mut v_171: Tstrata_types_Expr;
+let mut v_172: Arc<String>;
 v_169 = __f0;
 v_170 = __f1;
 v_171 = __f2;
 v_172 = __f3;
-t_173 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_174 = k_std_map_empty_0cbb3f3c();
-t_175 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2c91b8cb();
-x_176 = k_std_map_empty_0cbb3f3c();
-t_177 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_178 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_179 = k_strata_kernel_json_str_a5e0b490(v_169);
-x_180 = k_std_map_insert_a965dc39_u(t_177, x_176, t_178, t_179);
-t_181 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_182 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k6a6ef995();
-t_183 = k_strata_kernel_json_str_a5e0b490(v_170);
-x_184 = k_std_map_insert_a965dc39_u(t_181, x_180, t_182, t_183);
-t_185 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_186 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k154018c3();
-t_187 = k_strata_kernel_json_types_Expr_91450e05(v_171);
-x_188 = k_std_map_insert_a965dc39_u(t_185, x_184, t_186, t_187);
-t_189 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_190 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k309a904c();
-t_191 = k_strata_kernel_json_str_a5e0b490(v_172);
-x_192 = k_std_map_insert_a965dc39_u(t_189, x_188, t_190, t_191);
-t_193 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_192)) };
-t_194 = k_std_map_insert_a965dc39_u(t_173, t_174, t_175, t_193);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_194)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o6(v_169, v_170, v_171, v_172);
 }
 __nm_Tstrata_types_TenantOperationStep::C7(__f0, __f1, __f2, __f3) => {
+let mut v_195: Arc<String>;
+let mut v_196: Tstrata_types_ObjectTypeId;
+let mut v_197: Tstrata_types_Expr;
+let mut v_198: Arc<String>;
 v_195 = __f0;
 v_196 = __f1;
 v_197 = __f2;
 v_198 = __f3;
-t_199 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_200 = k_std_map_empty_0cbb3f3c();
-t_201 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k4a4d4358();
-x_202 = k_std_map_empty_0cbb3f3c();
-t_203 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_204 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_205 = k_strata_kernel_json_str_a5e0b490(v_195);
-x_206 = k_std_map_insert_a965dc39_u(t_203, x_202, t_204, t_205);
-t_207 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_208 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2de36558();
-t_209 = k_strata_kernel_json_types_ObjectTypeId_e0e13bc5(v_196);
-x_210 = k_std_map_insert_a965dc39_u(t_207, x_206, t_208, t_209);
-t_211 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_212 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k23dbeac3();
-t_213 = k_strata_kernel_json_types_Expr_91450e05(v_197);
-x_214 = k_std_map_insert_a965dc39_u(t_211, x_210, t_212, t_213);
-t_215 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_216 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k9cb6a83b();
-t_217 = k_strata_kernel_json_str_a5e0b490(v_198);
-x_218 = k_std_map_insert_a965dc39_u(t_215, x_214, t_216, t_217);
-t_219 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_218)) };
-t_220 = k_std_map_insert_a965dc39_u(t_199, t_200, t_201, t_219);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_220)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o7(v_195, v_196, v_197, v_198);
 }
 __nm_Tstrata_types_TenantOperationStep::C8(__f0, __f1, __f2, __f3) => {
+let mut v_221: Arc<String>;
+let mut v_222: Tstrata_types_BranchTest;
+let mut v_223: Arc<Vec<Tstrata_types_TenantOperationStep>>;
+let mut v_224: Arc<Vec<Tstrata_types_TenantOperationStep>>;
 v_221 = __f0;
 v_222 = __f1;
 v_223 = __f2;
 v_224 = __f3;
-t_225 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_226 = k_std_map_empty_0cbb3f3c();
-t_227 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k60206b18();
-x_228 = k_std_map_empty_0cbb3f3c();
-t_229 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_230 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_231 = k_strata_kernel_json_str_a5e0b490(v_221);
-x_232 = k_std_map_insert_a965dc39_u(t_229, x_228, t_230, t_231);
-t_233 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_234 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k274afad2();
-t_235 = k_strata_kernel_json_types_BranchTest_f5c6328b(v_222);
-x_236 = k_std_map_insert_a965dc39_u(t_233, x_232, t_234, t_235);
-t_237 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_238 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k90314bec();
-t_239 = { (Arc::new(move |_a0: Tstrata_types_TenantOperationStep| -> Tstrata_types_Json { k_strata_kernel_json_types_TenantOperation_40bf7fd6(_a0) }) as Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>) };
-t_240 = k_strata_kernel_json_array_1590090c_u(t_239, v_223);
-x_241 = k_std_map_insert_a965dc39_u(t_237, x_236, t_238, t_240);
-t_242 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_243 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k1a80bd3f();
-t_244 = { (Arc::new(move |_a0: Tstrata_types_TenantOperationStep| -> Tstrata_types_Json { k_strata_kernel_json_types_TenantOperation_40bf7fd6(_a0) }) as Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>) };
-t_245 = k_strata_kernel_json_array_1590090c_u(t_244, v_224);
-x_246 = k_std_map_insert_a965dc39_u(t_242, x_241, t_243, t_245);
-t_247 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_246)) };
-t_248 = k_std_map_insert_a965dc39_u(t_225, t_226, t_227, t_247);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_248)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o8(v_221, v_222, v_223, v_224);
 }
 __nm_Tstrata_types_TenantOperationStep::C9(__f0, __f1, __f2, __f3) => {
+let mut v_249: Arc<String>;
+let mut v_250: Tstrata_types_SettingId;
+let mut v_251: Tstrata_types_OperationSettingLevel;
+let mut v_252: Tstrata_types_Expr;
 v_249 = __f0;
 v_250 = __f1;
 v_251 = __f2;
 v_252 = __f3;
-t_253 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_254 = k_std_map_empty_0cbb3f3c();
-t_255 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kd66d0887();
-x_256 = k_std_map_empty_0cbb3f3c();
-t_257 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_258 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
-t_259 = k_strata_kernel_json_str_a5e0b490(v_249);
-x_260 = k_std_map_insert_a965dc39_u(t_257, x_256, t_258, t_259);
-t_261 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_262 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k7d4601cb();
-t_263 = k_strata_kernel_json_types_SettingId_1233f38a(v_250);
-x_264 = k_std_map_insert_a965dc39_u(t_261, x_260, t_262, t_263);
-t_265 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_266 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_ke677271f();
-t_267 = k_strata_kernel_json_types_OperationSettin_d76f5ae6(v_251);
-x_268 = k_std_map_insert_a965dc39_u(t_265, x_264, t_266, t_267);
-t_269 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
-t_270 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3066da05();
-t_271 = k_strata_kernel_json_types_Expr_91450e05(v_252);
-x_272 = k_std_map_insert_a965dc39_u(t_269, x_268, t_270, t_271);
-t_273 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_272)) };
-t_274 = k_std_map_insert_a965dc39_u(t_253, t_254, t_255, t_273);
-r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_274)) };
+r_275 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_o9(v_249, v_250, v_251, v_252);
 }
 _ => {
 __nm_trap();
@@ -5614,22 +5297,546 @@ return Arc::new(String::from("CreateRecord"));
 
 pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_kfa2ed148() -> Arc<String> { __nm_konst(15820680818477170991u64, "k_strata_kernel_json_types_TenantOperation_40bf7fd6_kfa2ed148", k_strata_kernel_json_types_TenantOperation_40bf7fd6_kfa2ed148__nm_init) }
 
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o0(mut v_0: Arc<String>, mut v_1: Tstrata_types_ObjectTypeId, mut v_2: Tstd_Map_43abfc77) -> Tstrata_types_Json {
+let mut t_3: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<String>;
+let mut x_6: Tstd_Map_3e2222ea;
+let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_8: Arc<String>;
+let mut t_9: Tstrata_types_Json;
+let mut x_10: Tstd_Map_3e2222ea;
+let mut t_11: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_12: Arc<String>;
+let mut t_13: Tstrata_types_Json;
+let mut x_14: Tstd_Map_3e2222ea;
+let mut t_15: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_16: Arc<String>;
+let mut t_17: Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>;
+let mut t_18: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>;
+let mut t_19: Tstrata_types_Json;
+let mut x_20: Tstd_Map_3e2222ea;
+let mut t_21: Tstrata_types_Json;
+let mut t_22: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_3 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_4 = k_std_map_empty_0cbb3f3c();
+t_5 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kfa2ed148();
+x_6 = k_std_map_empty_0cbb3f3c();
+t_7 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_8 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_9 = k_strata_kernel_json_str_a5e0b490(v_0);
+x_10 = k_std_map_insert_a965dc39_u(t_7, x_6, t_8, t_9);
+t_11 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_12 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2de36558();
+t_13 = k_strata_kernel_json_types_ObjectTypeId_e0e13bc5(v_1);
+x_14 = k_std_map_insert_a965dc39_u(t_11, x_10, t_12, t_13);
+t_15 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_16 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kddff7cd0();
+t_17 = { (Arc::new(move |_a0: Tstrata_types_FieldId| -> Tstrata_types_Json { k_strata_kernel_json_types_FieldId_83f6a6f5(_a0) }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>) };
+t_18 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
+t_19 = k_strata_kernel_json_map_4ec21cea_u(t_17, t_18, v_2);
+x_20 = k_std_map_insert_a965dc39_u(t_15, x_14, t_16, t_19);
+t_21 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_20)) };
+t_22 = k_std_map_insert_a965dc39_u(t_3, t_4, t_5, t_21);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_22)) };
+return r_275;
+}
+
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o1(mut v_23: Arc<String>, mut v_24: Tstrata_types_ObjectTypeId, mut v_25: Tstrata_types_Expr, mut v_26: Tstd_Map_43abfc77) -> Tstrata_types_Json {
+let mut t_27: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_28: Tstd_Map_3e2222ea;
+let mut t_29: Arc<String>;
+let mut x_30: Tstd_Map_3e2222ea;
+let mut t_31: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_32: Arc<String>;
+let mut t_33: Tstrata_types_Json;
+let mut x_34: Tstd_Map_3e2222ea;
+let mut t_35: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_36: Arc<String>;
+let mut t_37: Tstrata_types_Json;
+let mut x_38: Tstd_Map_3e2222ea;
+let mut t_39: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_40: Arc<String>;
+let mut t_41: Tstrata_types_Json;
+let mut x_42: Tstd_Map_3e2222ea;
+let mut t_43: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_44: Arc<String>;
+let mut t_45: Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>;
+let mut t_46: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>;
+let mut t_47: Tstrata_types_Json;
+let mut x_48: Tstd_Map_3e2222ea;
+let mut t_49: Tstrata_types_Json;
+let mut t_50: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_27 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_28 = k_std_map_empty_0cbb3f3c();
+t_29 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kaee2d172();
+x_30 = k_std_map_empty_0cbb3f3c();
+t_31 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_32 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_33 = k_strata_kernel_json_str_a5e0b490(v_23);
+x_34 = k_std_map_insert_a965dc39_u(t_31, x_30, t_32, t_33);
+t_35 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_36 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2de36558();
+t_37 = k_strata_kernel_json_types_ObjectTypeId_e0e13bc5(v_24);
+x_38 = k_std_map_insert_a965dc39_u(t_35, x_34, t_36, t_37);
+t_39 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_40 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kcbd8d7df();
+t_41 = k_strata_kernel_json_types_Expr_91450e05(v_25);
+x_42 = k_std_map_insert_a965dc39_u(t_39, x_38, t_40, t_41);
+t_43 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_44 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kddff7cd0();
+t_45 = { (Arc::new(move |_a0: Tstrata_types_FieldId| -> Tstrata_types_Json { k_strata_kernel_json_types_FieldId_83f6a6f5(_a0) }) as Arc<dyn Fn(Tstrata_types_FieldId) -> Tstrata_types_Json>) };
+t_46 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
+t_47 = k_strata_kernel_json_map_4ec21cea_u(t_45, t_46, v_26);
+x_48 = k_std_map_insert_a965dc39_u(t_43, x_42, t_44, t_47);
+t_49 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_48)) };
+t_50 = k_std_map_insert_a965dc39_u(t_27, t_28, t_29, t_49);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_50)) };
+return r_275;
+}
+
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o2(mut v_51: Arc<String>, mut v_52: Tstrata_types_ObjectTypeId, mut v_53: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_54: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_55: Tstd_Map_3e2222ea;
+let mut t_56: Arc<String>;
+let mut x_57: Tstd_Map_3e2222ea;
+let mut t_58: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_59: Arc<String>;
+let mut t_60: Tstrata_types_Json;
+let mut x_61: Tstd_Map_3e2222ea;
+let mut t_62: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_63: Arc<String>;
+let mut t_64: Tstrata_types_Json;
+let mut x_65: Tstd_Map_3e2222ea;
+let mut t_66: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_67: Arc<String>;
+let mut t_68: Tstrata_types_Json;
+let mut x_69: Tstd_Map_3e2222ea;
+let mut t_70: Tstrata_types_Json;
+let mut t_71: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_54 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_55 = k_std_map_empty_0cbb3f3c();
+t_56 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k083b6823();
+x_57 = k_std_map_empty_0cbb3f3c();
+t_58 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_59 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_60 = k_strata_kernel_json_str_a5e0b490(v_51);
+x_61 = k_std_map_insert_a965dc39_u(t_58, x_57, t_59, t_60);
+t_62 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_63 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2de36558();
+t_64 = k_strata_kernel_json_types_ObjectTypeId_e0e13bc5(v_52);
+x_65 = k_std_map_insert_a965dc39_u(t_62, x_61, t_63, t_64);
+t_66 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_67 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kcbd8d7df();
+t_68 = k_strata_kernel_json_types_Expr_91450e05(v_53);
+x_69 = k_std_map_insert_a965dc39_u(t_66, x_65, t_67, t_68);
+t_70 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_69)) };
+t_71 = k_std_map_insert_a965dc39_u(t_54, t_55, t_56, t_70);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_71)) };
+return r_275;
+}
+
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o3(mut v_72: Arc<String>, mut v_73: Tstrata_types_TenantOperationPostingOwner, mut v_74: Tstrata_types_LedgerUnit, mut v_75: Tstd_Option_28e54c83, mut v_76: Tstrata_types_Expr, mut v_77: Arc<String>, mut v_78: Tstd_Option_28e54c83) -> Tstrata_types_Json {
+let mut t_79: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_80: Tstd_Map_3e2222ea;
+let mut t_81: Arc<String>;
+let mut x_82: Tstd_Map_3e2222ea;
+let mut t_83: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_84: Arc<String>;
+let mut t_85: Tstrata_types_Json;
+let mut x_86: Tstd_Map_3e2222ea;
+let mut t_87: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_88: Arc<String>;
+let mut t_89: Tstrata_types_Json;
+let mut x_90: Tstd_Map_3e2222ea;
+let mut t_91: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_92: Arc<String>;
+let mut t_93: Tstrata_types_Json;
+let mut x_94: Tstd_Map_3e2222ea;
+let mut t_95: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_96: Arc<String>;
+let mut t_97: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>;
+let mut t_98: Tstrata_types_Json;
+let mut x_99: Tstd_Map_3e2222ea;
+let mut t_100: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_101: Arc<String>;
+let mut t_102: Tstrata_types_Json;
+let mut x_103: Tstd_Map_3e2222ea;
+let mut t_104: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_105: Arc<String>;
+let mut t_106: Tstrata_types_Json;
+let mut x_107: Tstd_Map_3e2222ea;
+let mut t_108: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_109: Arc<String>;
+let mut t_110: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>;
+let mut t_111: Tstrata_types_Json;
+let mut x_112: Tstd_Map_3e2222ea;
+let mut t_113: Tstrata_types_Json;
+let mut t_114: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_79 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_80 = k_std_map_empty_0cbb3f3c();
+t_81 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_ka4e31e18();
+x_82 = k_std_map_empty_0cbb3f3c();
+t_83 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_84 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_85 = k_strata_kernel_json_str_a5e0b490(v_72);
+x_86 = k_std_map_insert_a965dc39_u(t_83, x_82, t_84, t_85);
+t_87 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_88 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k45292b23();
+t_89 = k_strata_kernel_json_types_TenantOperation_d815211b(v_73);
+x_90 = k_std_map_insert_a965dc39_u(t_87, x_86, t_88, t_89);
+t_91 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_92 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_ke6cf7d30();
+t_93 = k_strata_kernel_json_types_LedgerUnit_249374ef(v_74);
+x_94 = k_std_map_insert_a965dc39_u(t_91, x_90, t_92, t_93);
+t_95 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_96 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k1290077f();
+t_97 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
+t_98 = k_strata_kernel_json_option_267e642b_u(t_97, v_75);
+x_99 = k_std_map_insert_a965dc39_u(t_95, x_94, t_96, t_98);
+t_100 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_101 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3ffa6273();
+t_102 = k_strata_kernel_json_types_Expr_91450e05(v_76);
+x_103 = k_std_map_insert_a965dc39_u(t_100, x_99, t_101, t_102);
+t_104 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_105 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k309a904c();
+t_106 = k_strata_kernel_json_str_a5e0b490(v_77);
+x_107 = k_std_map_insert_a965dc39_u(t_104, x_103, t_105, t_106);
+t_108 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_109 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k154018c3();
+t_110 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
+t_111 = k_strata_kernel_json_option_267e642b_u(t_110, v_78);
+x_112 = k_std_map_insert_a965dc39_u(t_108, x_107, t_109, t_111);
+t_113 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_112)) };
+t_114 = k_std_map_insert_a965dc39_u(t_79, t_80, t_81, t_113);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_114)) };
+return r_275;
+}
+
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o4(mut v_115: Arc<String>, mut v_116: Arc<String>, mut v_117: Tstrata_types_Expr, mut v_118: Arc<String>) -> Tstrata_types_Json {
+let mut t_119: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_120: Tstd_Map_3e2222ea;
+let mut t_121: Arc<String>;
+let mut x_122: Tstd_Map_3e2222ea;
+let mut t_123: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_124: Arc<String>;
+let mut t_125: Tstrata_types_Json;
+let mut x_126: Tstd_Map_3e2222ea;
+let mut t_127: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_128: Arc<String>;
+let mut t_129: Tstrata_types_Json;
+let mut x_130: Tstd_Map_3e2222ea;
+let mut t_131: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_132: Arc<String>;
+let mut t_133: Tstrata_types_Json;
+let mut x_134: Tstd_Map_3e2222ea;
+let mut t_135: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_136: Arc<String>;
+let mut t_137: Tstrata_types_Json;
+let mut x_138: Tstd_Map_3e2222ea;
+let mut t_139: Tstrata_types_Json;
+let mut t_140: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_119 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_120 = k_std_map_empty_0cbb3f3c();
+t_121 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k9210e9cf();
+x_122 = k_std_map_empty_0cbb3f3c();
+t_123 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_124 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_125 = k_strata_kernel_json_str_a5e0b490(v_115);
+x_126 = k_std_map_insert_a965dc39_u(t_123, x_122, t_124, t_125);
+t_127 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_128 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k01c94447();
+t_129 = k_strata_kernel_json_str_a5e0b490(v_116);
+x_130 = k_std_map_insert_a965dc39_u(t_127, x_126, t_128, t_129);
+t_131 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_132 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k154018c3();
+t_133 = k_strata_kernel_json_types_Expr_91450e05(v_117);
+x_134 = k_std_map_insert_a965dc39_u(t_131, x_130, t_132, t_133);
+t_135 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_136 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k309a904c();
+t_137 = k_strata_kernel_json_str_a5e0b490(v_118);
+x_138 = k_std_map_insert_a965dc39_u(t_135, x_134, t_136, t_137);
+t_139 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_138)) };
+t_140 = k_std_map_insert_a965dc39_u(t_119, t_120, t_121, t_139);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_140)) };
+return r_275;
+}
+
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o5(mut v_141: Arc<String>, mut v_142: Arc<Vec<Tstrata_types_TenantOperationLeg>>, mut v_143: Arc<String>, mut v_144: Tstd_Option_28e54c83) -> Tstrata_types_Json {
+let mut t_145: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_146: Tstd_Map_3e2222ea;
+let mut t_147: Arc<String>;
+let mut x_148: Tstd_Map_3e2222ea;
+let mut t_149: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_150: Arc<String>;
+let mut t_151: Tstrata_types_Json;
+let mut x_152: Tstd_Map_3e2222ea;
+let mut t_153: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_154: Arc<String>;
+let mut t_155: Arc<dyn Fn(Tstrata_types_TenantOperationLeg) -> Tstrata_types_Json>;
+let mut t_156: Tstrata_types_Json;
+let mut x_157: Tstd_Map_3e2222ea;
+let mut t_158: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_159: Arc<String>;
+let mut t_160: Tstrata_types_Json;
+let mut x_161: Tstd_Map_3e2222ea;
+let mut t_162: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_163: Arc<String>;
+let mut t_164: Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>;
+let mut t_165: Tstrata_types_Json;
+let mut x_166: Tstd_Map_3e2222ea;
+let mut t_167: Tstrata_types_Json;
+let mut t_168: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_145 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_146 = k_std_map_empty_0cbb3f3c();
+t_147 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k55541a1e();
+x_148 = k_std_map_empty_0cbb3f3c();
+t_149 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_150 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_151 = k_strata_kernel_json_str_a5e0b490(v_141);
+x_152 = k_std_map_insert_a965dc39_u(t_149, x_148, t_150, t_151);
+t_153 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_154 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k8ff9638e();
+t_155 = { (Arc::new(move |_a0: Tstrata_types_TenantOperationLeg| -> Tstrata_types_Json { k_strata_kernel_json_types_TenantOperation_7b0a599d(_a0) }) as Arc<dyn Fn(Tstrata_types_TenantOperationLeg) -> Tstrata_types_Json>) };
+t_156 = k_strata_kernel_json_array_4687d4fb_u(t_155, v_142);
+x_157 = k_std_map_insert_a965dc39_u(t_153, x_152, t_154, t_156);
+t_158 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_159 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k309a904c();
+t_160 = k_strata_kernel_json_str_a5e0b490(v_143);
+x_161 = k_std_map_insert_a965dc39_u(t_158, x_157, t_159, t_160);
+t_162 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_163 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k154018c3();
+t_164 = { (Arc::new(move |_a0: Tstrata_types_Expr| -> Tstrata_types_Json { k_strata_kernel_json_types_Expr_91450e05(_a0) }) as Arc<dyn Fn(Tstrata_types_Expr) -> Tstrata_types_Json>) };
+t_165 = k_strata_kernel_json_option_267e642b_u(t_164, v_144);
+x_166 = k_std_map_insert_a965dc39_u(t_162, x_161, t_163, t_165);
+t_167 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_166)) };
+t_168 = k_std_map_insert_a965dc39_u(t_145, t_146, t_147, t_167);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_168)) };
+return r_275;
+}
+
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o6(mut v_169: Arc<String>, mut v_170: Arc<String>, mut v_171: Tstrata_types_Expr, mut v_172: Arc<String>) -> Tstrata_types_Json {
+let mut t_173: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_174: Tstd_Map_3e2222ea;
+let mut t_175: Arc<String>;
+let mut x_176: Tstd_Map_3e2222ea;
+let mut t_177: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_178: Arc<String>;
+let mut t_179: Tstrata_types_Json;
+let mut x_180: Tstd_Map_3e2222ea;
+let mut t_181: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_182: Arc<String>;
+let mut t_183: Tstrata_types_Json;
+let mut x_184: Tstd_Map_3e2222ea;
+let mut t_185: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_186: Arc<String>;
+let mut t_187: Tstrata_types_Json;
+let mut x_188: Tstd_Map_3e2222ea;
+let mut t_189: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_190: Arc<String>;
+let mut t_191: Tstrata_types_Json;
+let mut x_192: Tstd_Map_3e2222ea;
+let mut t_193: Tstrata_types_Json;
+let mut t_194: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_173 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_174 = k_std_map_empty_0cbb3f3c();
+t_175 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2c91b8cb();
+x_176 = k_std_map_empty_0cbb3f3c();
+t_177 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_178 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_179 = k_strata_kernel_json_str_a5e0b490(v_169);
+x_180 = k_std_map_insert_a965dc39_u(t_177, x_176, t_178, t_179);
+t_181 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_182 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k6a6ef995();
+t_183 = k_strata_kernel_json_str_a5e0b490(v_170);
+x_184 = k_std_map_insert_a965dc39_u(t_181, x_180, t_182, t_183);
+t_185 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_186 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k154018c3();
+t_187 = k_strata_kernel_json_types_Expr_91450e05(v_171);
+x_188 = k_std_map_insert_a965dc39_u(t_185, x_184, t_186, t_187);
+t_189 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_190 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k309a904c();
+t_191 = k_strata_kernel_json_str_a5e0b490(v_172);
+x_192 = k_std_map_insert_a965dc39_u(t_189, x_188, t_190, t_191);
+t_193 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_192)) };
+t_194 = k_std_map_insert_a965dc39_u(t_173, t_174, t_175, t_193);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_194)) };
+return r_275;
+}
+
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o7(mut v_195: Arc<String>, mut v_196: Tstrata_types_ObjectTypeId, mut v_197: Tstrata_types_Expr, mut v_198: Arc<String>) -> Tstrata_types_Json {
+let mut t_199: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_200: Tstd_Map_3e2222ea;
+let mut t_201: Arc<String>;
+let mut x_202: Tstd_Map_3e2222ea;
+let mut t_203: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_204: Arc<String>;
+let mut t_205: Tstrata_types_Json;
+let mut x_206: Tstd_Map_3e2222ea;
+let mut t_207: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_208: Arc<String>;
+let mut t_209: Tstrata_types_Json;
+let mut x_210: Tstd_Map_3e2222ea;
+let mut t_211: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_212: Arc<String>;
+let mut t_213: Tstrata_types_Json;
+let mut x_214: Tstd_Map_3e2222ea;
+let mut t_215: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_216: Arc<String>;
+let mut t_217: Tstrata_types_Json;
+let mut x_218: Tstd_Map_3e2222ea;
+let mut t_219: Tstrata_types_Json;
+let mut t_220: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_199 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_200 = k_std_map_empty_0cbb3f3c();
+t_201 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k4a4d4358();
+x_202 = k_std_map_empty_0cbb3f3c();
+t_203 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_204 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_205 = k_strata_kernel_json_str_a5e0b490(v_195);
+x_206 = k_std_map_insert_a965dc39_u(t_203, x_202, t_204, t_205);
+t_207 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_208 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k2de36558();
+t_209 = k_strata_kernel_json_types_ObjectTypeId_e0e13bc5(v_196);
+x_210 = k_std_map_insert_a965dc39_u(t_207, x_206, t_208, t_209);
+t_211 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_212 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k23dbeac3();
+t_213 = k_strata_kernel_json_types_Expr_91450e05(v_197);
+x_214 = k_std_map_insert_a965dc39_u(t_211, x_210, t_212, t_213);
+t_215 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_216 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k9cb6a83b();
+t_217 = k_strata_kernel_json_str_a5e0b490(v_198);
+x_218 = k_std_map_insert_a965dc39_u(t_215, x_214, t_216, t_217);
+t_219 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_218)) };
+t_220 = k_std_map_insert_a965dc39_u(t_199, t_200, t_201, t_219);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_220)) };
+return r_275;
+}
+
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o8(mut v_221: Arc<String>, mut v_222: Tstrata_types_BranchTest, mut v_223: Arc<Vec<Tstrata_types_TenantOperationStep>>, mut v_224: Arc<Vec<Tstrata_types_TenantOperationStep>>) -> Tstrata_types_Json {
+let mut t_225: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_226: Tstd_Map_3e2222ea;
+let mut t_227: Arc<String>;
+let mut x_228: Tstd_Map_3e2222ea;
+let mut t_229: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_230: Arc<String>;
+let mut t_231: Tstrata_types_Json;
+let mut x_232: Tstd_Map_3e2222ea;
+let mut t_233: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_234: Arc<String>;
+let mut t_235: Tstrata_types_Json;
+let mut x_236: Tstd_Map_3e2222ea;
+let mut t_237: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_238: Arc<String>;
+let mut t_239: Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>;
+let mut t_240: Tstrata_types_Json;
+let mut x_241: Tstd_Map_3e2222ea;
+let mut t_242: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_243: Arc<String>;
+let mut t_244: Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>;
+let mut t_245: Tstrata_types_Json;
+let mut x_246: Tstd_Map_3e2222ea;
+let mut t_247: Tstrata_types_Json;
+let mut t_248: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_225 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_226 = k_std_map_empty_0cbb3f3c();
+t_227 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k60206b18();
+x_228 = k_std_map_empty_0cbb3f3c();
+t_229 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_230 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_231 = k_strata_kernel_json_str_a5e0b490(v_221);
+x_232 = k_std_map_insert_a965dc39_u(t_229, x_228, t_230, t_231);
+t_233 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_234 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k274afad2();
+t_235 = k_strata_kernel_json_types_BranchTest_f5c6328b(v_222);
+x_236 = k_std_map_insert_a965dc39_u(t_233, x_232, t_234, t_235);
+t_237 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_238 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k90314bec();
+t_239 = { (Arc::new(move |_a0: Tstrata_types_TenantOperationStep| -> Tstrata_types_Json { k_strata_kernel_json_types_TenantOperation_40bf7fd6(_a0) }) as Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>) };
+t_240 = k_strata_kernel_json_array_1590090c_u(t_239, v_223);
+x_241 = k_std_map_insert_a965dc39_u(t_237, x_236, t_238, t_240);
+t_242 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_243 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k1a80bd3f();
+t_244 = { (Arc::new(move |_a0: Tstrata_types_TenantOperationStep| -> Tstrata_types_Json { k_strata_kernel_json_types_TenantOperation_40bf7fd6(_a0) }) as Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>) };
+t_245 = k_strata_kernel_json_array_1590090c_u(t_244, v_224);
+x_246 = k_std_map_insert_a965dc39_u(t_242, x_241, t_243, t_245);
+t_247 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_246)) };
+t_248 = k_std_map_insert_a965dc39_u(t_225, t_226, t_227, t_247);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_248)) };
+return r_275;
+}
+
+pub fn k_strata_kernel_json_types_TenantOperation_40bf7fd6_o9(mut v_249: Arc<String>, mut v_250: Tstrata_types_SettingId, mut v_251: Tstrata_types_OperationSettingLevel, mut v_252: Tstrata_types_Expr) -> Tstrata_types_Json {
+let mut t_253: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_254: Tstd_Map_3e2222ea;
+let mut t_255: Arc<String>;
+let mut x_256: Tstd_Map_3e2222ea;
+let mut t_257: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_258: Arc<String>;
+let mut t_259: Tstrata_types_Json;
+let mut x_260: Tstd_Map_3e2222ea;
+let mut t_261: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_262: Arc<String>;
+let mut t_263: Tstrata_types_Json;
+let mut x_264: Tstd_Map_3e2222ea;
+let mut t_265: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_266: Arc<String>;
+let mut t_267: Tstrata_types_Json;
+let mut x_268: Tstd_Map_3e2222ea;
+let mut t_269: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_270: Arc<String>;
+let mut t_271: Tstrata_types_Json;
+let mut x_272: Tstd_Map_3e2222ea;
+let mut t_273: Tstrata_types_Json;
+let mut t_274: Tstd_Map_3e2222ea;
+let mut r_275: Tstrata_types_Json;
+t_253 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_254 = k_std_map_empty_0cbb3f3c();
+t_255 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_kd66d0887();
+x_256 = k_std_map_empty_0cbb3f3c();
+t_257 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_258 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3aee9ec7();
+t_259 = k_strata_kernel_json_str_a5e0b490(v_249);
+x_260 = k_std_map_insert_a965dc39_u(t_257, x_256, t_258, t_259);
+t_261 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_262 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k7d4601cb();
+t_263 = k_strata_kernel_json_types_SettingId_1233f38a(v_250);
+x_264 = k_std_map_insert_a965dc39_u(t_261, x_260, t_262, t_263);
+t_265 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_266 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_ke677271f();
+t_267 = k_strata_kernel_json_types_OperationSettin_d76f5ae6(v_251);
+x_268 = k_std_map_insert_a965dc39_u(t_265, x_264, t_266, t_267);
+t_269 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
+t_270 = k_strata_kernel_json_types_TenantOperation_40bf7fd6_k3066da05();
+t_271 = k_strata_kernel_json_types_Expr_91450e05(v_252);
+x_272 = k_std_map_insert_a965dc39_u(t_269, x_268, t_270, t_271);
+t_273 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(x_272)) };
+t_274 = k_std_map_insert_a965dc39_u(t_253, t_254, t_255, t_273);
+r_275 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_274)) };
+return r_275;
+}
+
 pub fn k_strata_kernel_json_types_TenantOperation_4aa1e3d9(mut a0: Tstrata_types_TenantOperationSubject) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_9: Tstrata_types_FieldId = Tstrata_types_FieldId::__nm_zero();
-let mut t_10: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_13: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_14: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut r_13: Tstd_Map_3e2222ea;
+let mut x_14: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_TenantOperation_4aa1e3d9_k05558982();
@@ -5645,6 +5852,10 @@ __nm_Tstd_Option_e67dac91::C0 => {
 r_13 = x_8;
 }
 __nm_Tstd_Option_e67dac91::C1(__f0) => {
+let mut v_9: Tstrata_types_FieldId;
+let mut t_10: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_11: Arc<String>;
+let mut t_12: Tstrata_types_Json;
 v_9 = __f0;
 t_10 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_11 = k_strata_kernel_json_types_TenantOperation_4aa1e3d9_k6b9e23da();
@@ -5679,25 +5890,21 @@ return Arc::new(String::from("input"));
 pub fn k_strata_kernel_json_types_TenantOperation_4aa1e3d9_kedb530c7() -> Arc<String> { __nm_konst(2935667422067070166u64, "k_strata_kernel_json_types_TenantOperation_4aa1e3d9_kedb530c7", k_strata_kernel_json_types_TenantOperation_4aa1e3d9_kedb530c7__nm_init) }
 
 pub fn k_strata_kernel_json_types_TenantOperation_7b0a599d(mut a0: Tstrata_types_TenantOperationLeg) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_9: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_10: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_13: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_14: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_15: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_16: Arc<String> = Arc::new(String::new());
-let mut t_17: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_18: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut r_13: Tstd_Map_3e2222ea;
+let mut x_14: Tstd_Map_3e2222ea;
+let mut t_15: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_16: Arc<String>;
+let mut t_17: Tstrata_types_Json;
+let mut x_18: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_TenantOperation_7b0a599d_ka9eea0fb();
@@ -5713,6 +5920,10 @@ __nm_Tstd_Option_28e54c83::C0 => {
 r_13 = x_8;
 }
 __nm_Tstd_Option_28e54c83::C1(__f0) => {
+let mut v_9: Tstrata_types_Expr;
+let mut t_10: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_11: Arc<String>;
+let mut t_12: Tstrata_types_Json;
 v_9 = __f0;
 t_10 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_11 = k_strata_kernel_json_types_TenantOperation_7b0a599d_kcb46e5a6();
@@ -5761,45 +5972,41 @@ return k_strata_kernel_json_str_a5e0b490(a0.f_0);
 }
 
 pub fn k_strata_kernel_json_types_TenantOperation_98c2ba6f(mut a0: Tstrata_types_TenantOperationDef) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Arc<dyn Fn(Tstrata_types_TenantOperationInput) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_TenantOperationInput| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_TenantOperationInput) -> Tstrata_types_Json>);
-let mut t_12: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_13: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_14: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_15: Arc<String> = Arc::new(String::new());
-let mut t_16: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_17: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_18: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_19: Arc<String> = Arc::new(String::new());
-let mut t_20: Arc<dyn Fn(Tstrata_types_TenantOperationSubject) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_TenantOperationSubject| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_TenantOperationSubject) -> Tstrata_types_Json>);
-let mut t_21: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_22: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_23: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_24: Arc<String> = Arc::new(String::new());
-let mut t_25: Arc<dyn Fn(Tstrata_types_TenantOperationCondition) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_TenantOperationCondition| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_TenantOperationCondition) -> Tstrata_types_Json>);
-let mut t_26: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_27: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_28: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_29: Arc<String> = Arc::new(String::new());
-let mut t_30: Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_TenantOperationStep| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>);
-let mut t_31: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_32: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_33: Tstrata_types_AgentPolicy = Tstrata_types_AgentPolicy::__nm_zero();
-let mut t_34: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_35: Arc<String> = Arc::new(String::new());
-let mut t_36: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_37: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_38: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_10: Arc<String>;
+let mut t_11: Arc<dyn Fn(Tstrata_types_TenantOperationInput) -> Tstrata_types_Json>;
+let mut t_12: Tstrata_types_Json;
+let mut x_13: Tstd_Map_3e2222ea;
+let mut t_14: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_15: Arc<String>;
+let mut t_16: Tstrata_types_Json;
+let mut x_17: Tstd_Map_3e2222ea;
+let mut t_18: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_19: Arc<String>;
+let mut t_20: Arc<dyn Fn(Tstrata_types_TenantOperationSubject) -> Tstrata_types_Json>;
+let mut t_21: Tstrata_types_Json;
+let mut x_22: Tstd_Map_3e2222ea;
+let mut t_23: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_24: Arc<String>;
+let mut t_25: Arc<dyn Fn(Tstrata_types_TenantOperationCondition) -> Tstrata_types_Json>;
+let mut t_26: Tstrata_types_Json;
+let mut x_27: Tstd_Map_3e2222ea;
+let mut t_28: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_29: Arc<String>;
+let mut t_30: Arc<dyn Fn(Tstrata_types_TenantOperationStep) -> Tstrata_types_Json>;
+let mut t_31: Tstrata_types_Json;
+let mut x_32: Tstd_Map_3e2222ea;
+let mut r_37: Tstd_Map_3e2222ea;
+let mut x_38: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_TenantOperation_98c2ba6f_kb2d0a300();
@@ -5839,6 +6046,10 @@ __nm_Tstd_Option_f2a84d40::C0 => {
 r_37 = x_32;
 }
 __nm_Tstd_Option_f2a84d40::C1(__f0) => {
+let mut v_33: Tstrata_types_AgentPolicy;
+let mut t_34: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_35: Arc<String>;
+let mut t_36: Tstrata_types_Json;
 v_33 = __f0;
 t_34 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_35 = k_strata_kernel_json_types_TenantOperation_98c2ba6f_ke4860325();
@@ -5903,16 +6114,16 @@ return Arc::new(String::from("invokers"));
 pub fn k_strata_kernel_json_types_TenantOperation_98c2ba6f_kfcc641c7() -> Arc<String> { __nm_konst(9905197451299623207u64, "k_strata_kernel_json_types_TenantOperation_98c2ba6f_kfcc641c7", k_strata_kernel_json_types_TenantOperation_98c2ba6f_kfcc641c7__nm_init) }
 
 pub fn k_strata_kernel_json_types_TenantOperation_bc33b4e1(mut a0: Tstrata_types_TenantOperationInvokers) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_RoleId| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>);
-let mut t_8: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_9: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Arc<dyn Fn(Tstrata_types_RoleId) -> Tstrata_types_Json>;
+let mut t_8: Tstrata_types_Json;
+let mut x_9: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_TenantOperation_bc33b4e1_k2f65c45d();
@@ -5939,35 +6150,24 @@ return Arc::new(String::from("roles"));
 pub fn k_strata_kernel_json_types_TenantOperation_bc33b4e1_k695aaf96() -> Arc<String> { __nm_konst(18047087137153588137u64, "k_strata_kernel_json_types_TenantOperation_bc33b4e1_k695aaf96", k_strata_kernel_json_types_TenantOperation_bc33b4e1_k695aaf96__nm_init) }
 
 pub fn k_strata_kernel_json_types_TenantOperation_d815211b(mut a0: Tstrata_types_TenantOperationPostingOwner) -> Tstrata_types_Json {
-let mut v_0: Tstrata_types_LedgerPoolName = Tstrata_types_LedgerPoolName::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_10: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_11: Tstrata_types_Expr = Tstrata_types_Expr::__nm_zero();
-let mut t_12: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_13: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_14: Arc<String> = Arc::new(String::new());
-let mut x_15: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_16: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_17: Arc<String> = Arc::new(String::new());
-let mut t_18: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_19: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_20: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_21: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut r_22: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_22: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_TenantOperationPostingOwner::C0 => {
 r_22 = k_strata_kernel_json_types_TenantOperation_d815211b_k0437eb59();
 }
 __nm_Tstrata_types_TenantOperationPostingOwner::C1(__f0) => {
+let mut v_0: Tstrata_types_LedgerPoolName;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Tstd_Map_3e2222ea;
+let mut t_3: Arc<String>;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut t_9: Tstrata_types_Json;
+let mut t_10: Tstd_Map_3e2222ea;
 v_0 = __f0;
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_std_map_empty_0cbb3f3c();
@@ -5982,6 +6182,17 @@ t_10 = k_std_map_insert_a965dc39_u(t_1, t_2, t_3, t_9);
 r_22 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_10)) };
 }
 __nm_Tstrata_types_TenantOperationPostingOwner::C2(__f0) => {
+let mut v_11: Tstrata_types_Expr;
+let mut t_12: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_13: Tstd_Map_3e2222ea;
+let mut t_14: Arc<String>;
+let mut x_15: Tstd_Map_3e2222ea;
+let mut t_16: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_17: Arc<String>;
+let mut t_18: Tstrata_types_Json;
+let mut x_19: Tstd_Map_3e2222ea;
+let mut t_20: Tstrata_types_Json;
+let mut t_21: Tstd_Map_3e2222ea;
 v_11 = __f0;
 t_12 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_13 = k_std_map_empty_0cbb3f3c();
@@ -6034,23 +6245,23 @@ return Arc::new(String::from("principal"));
 pub fn k_strata_kernel_json_types_TenantOperation_d815211b_kec7e30dc() -> Arc<String> { __nm_konst(1104424171181190116u64, "k_strata_kernel_json_types_TenantOperation_d815211b_kec7e30dc", k_strata_kernel_json_types_TenantOperation_d815211b_kec7e30dc__nm_init) }
 
 pub fn k_strata_kernel_json_types_TenantOperation_e1958ce0(mut a0: Tstrata_types_TenantOperationCondition) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_10: Arc<String> = Arc::new(String::new());
-let mut t_11: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_12: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_13: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_14: Arc<String> = Arc::new(String::new());
-let mut t_15: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_16: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut t_5: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_6: Arc<String>;
+let mut t_7: Tstrata_types_Json;
+let mut x_8: Tstd_Map_3e2222ea;
+let mut t_9: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_10: Arc<String>;
+let mut t_11: Tstrata_types_Json;
+let mut x_12: Tstd_Map_3e2222ea;
+let mut t_13: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_14: Arc<String>;
+let mut t_15: Tstrata_types_Json;
+let mut x_16: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_TenantOperation_e1958ce0_k46b144ea();
@@ -6096,7 +6307,7 @@ return Arc::new(String::from("expr"));
 pub fn k_strata_kernel_json_types_TenantOperation_e1958ce0_kebd264d2() -> Arc<String> { __nm_konst(17190505113628135559u64, "k_strata_kernel_json_types_TenantOperation_e1958ce0_kebd264d2", k_strata_kernel_json_types_TenantOperation_e1958ce0_kebd264d2__nm_init) }
 
 pub fn k_strata_kernel_json_types_TimeBucketUnit_ea1ad152(mut a0: Tstrata_types_TimeBucketUnit) -> Tstrata_types_Json {
-let mut r_0: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_0: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_TimeBucketUnit::C0 => {
@@ -6135,23 +6346,15 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(Arc::new(Str
 pub fn k_strata_kernel_json_types_TimeBucketUnit_ea1ad152_kc81f3d0b() -> Tstrata_types_Json { __nm_konst(9837502001505697517u64, "k_strata_kernel_json_types_TimeBucketUnit_ea1ad152_kc81f3d0b", k_strata_kernel_json_types_TimeBucketUnit_ea1ad152_kc81f3d0b__nm_init) }
 
 pub fn k_strata_kernel_json_types_TimeBucket_add7b2ff(mut a0: Tstrata_types_TimeBucket) -> Tstrata_types_Json {
-let mut x_0: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut x_4: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_5: i64 = 0i64;
-let mut t_6: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_7: Arc<String> = Arc::new(String::new());
-let mut t_8: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_9: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_10: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_11: u32 = 0u32;
-let mut t_12: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_13: Arc<String> = Arc::new(String::new());
-let mut t_14: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut r_15: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut x_16: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
+let mut x_0: Tstd_Map_3e2222ea;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_Json;
+let mut x_4: Tstd_Map_3e2222ea;
+let mut r_9: Tstd_Map_3e2222ea;
+let mut x_10: Tstd_Map_3e2222ea;
+let mut r_15: Tstd_Map_3e2222ea;
+let mut x_16: Tstd_Map_3e2222ea;
 x_0 = k_std_map_empty_0cbb3f3c();
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_strata_kernel_json_types_TimeBucket_add7b2ff_kd26c1c24();
@@ -6163,6 +6366,10 @@ __nm_Tstd_Option_960e8fd3::C0 => {
 r_9 = x_4;
 }
 __nm_Tstd_Option_960e8fd3::C1(__f0) => {
+let mut v_5: i64;
+let mut t_6: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_7: Arc<String>;
+let mut t_8: Tstrata_types_Json;
 v_5 = __f0;
 t_6 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_7 = k_strata_kernel_json_types_TimeBucket_add7b2ff_k4de92592();
@@ -6181,6 +6388,10 @@ __nm_Tstd_Option_e029f5cd::C0 => {
 r_15 = x_10;
 }
 __nm_Tstd_Option_e029f5cd::C1(__f0) => {
+let mut v_11: u32;
+let mut t_12: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_13: Arc<String>;
+let mut t_14: Tstrata_types_Json;
 v_11 = __f0;
 t_12 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_13 = k_strata_kernel_json_types_TimeBucket_add7b2ff_kd90b9a24();
@@ -6223,50 +6434,19 @@ return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C3(a0.f_0)) };
 }
 
 pub fn k_strata_kernel_json_types_Value_9f8198f0(mut a0: Tstrata_types_Value) -> Tstrata_types_Json {
-let mut v_0: u8 = 0u8;
-let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_2: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut t_4: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_5: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_6: i64 = 0i64;
-let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_8: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_9: Arc<String> = Arc::new(String::new());
-let mut t_10: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_11: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_12: Arc<String> = Arc::new(String::new());
-let mut t_13: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_14: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_15: Arc<String> = Arc::new(String::new());
-let mut t_16: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_17: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_18: i64 = 0i64;
-let mut t_19: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_20: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_21: Arc<String> = Arc::new(String::new());
-let mut t_22: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_23: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_24: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
-let mut t_25: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_26: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_27: Arc<String> = Arc::new(String::new());
-let mut t_28: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_29: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut v_30: Arc<Vec<Tstrata_types_Value>> = Arc::new(Vec::new());
-let mut t_31: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_32: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut t_33: Arc<String> = Arc::new(String::new());
-let mut t_34: Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json> = (Arc::new(|_p0: Tstrata_types_Value| -> Tstrata_types_Json { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>);
-let mut t_35: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
-let mut t_36: Tstd_Map_3e2222ea = Tstd_Map_3e2222ea::__nm_zero();
-let mut r_37: Tstrata_types_Json = Tstrata_types_Json::__nm_zero();
+let mut r_37: Tstrata_types_Json;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_types_Value::C0 => {
 r_37 = k_strata_kernel_json_types_Value_9f8198f0_kca769f5c();
 }
 __nm_Tstrata_types_Value::C1(__f0) => {
+let mut v_0: u8;
+let mut t_1: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_2: Tstd_Map_3e2222ea;
+let mut t_3: Arc<String>;
+let mut t_4: Tstrata_types_Json;
+let mut t_5: Tstd_Map_3e2222ea;
 v_0 = __f0;
 t_1 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_2 = k_std_map_empty_0cbb3f3c();
@@ -6276,6 +6456,12 @@ t_5 = k_std_map_insert_a965dc39_u(t_1, t_2, t_3, t_4);
 r_37 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_5)) };
 }
 __nm_Tstrata_types_Value::C2(__f0) => {
+let mut v_6: i64;
+let mut t_7: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_8: Tstd_Map_3e2222ea;
+let mut t_9: Arc<String>;
+let mut t_10: Tstrata_types_Json;
+let mut t_11: Tstd_Map_3e2222ea;
 v_6 = __f0;
 t_7 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_8 = k_std_map_empty_0cbb3f3c();
@@ -6285,6 +6471,12 @@ t_11 = k_std_map_insert_a965dc39_u(t_7, t_8, t_9, t_10);
 r_37 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_11)) };
 }
 __nm_Tstrata_types_Value::C3(__f0) => {
+let mut v_12: Arc<String>;
+let mut t_13: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_14: Tstd_Map_3e2222ea;
+let mut t_15: Arc<String>;
+let mut t_16: Tstrata_types_Json;
+let mut t_17: Tstd_Map_3e2222ea;
 v_12 = __f0;
 t_13 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_14 = k_std_map_empty_0cbb3f3c();
@@ -6294,6 +6486,12 @@ t_17 = k_std_map_insert_a965dc39_u(t_13, t_14, t_15, t_16);
 r_37 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_17)) };
 }
 __nm_Tstrata_types_Value::C4(__f0) => {
+let mut v_18: i64;
+let mut t_19: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_20: Tstd_Map_3e2222ea;
+let mut t_21: Arc<String>;
+let mut t_22: Tstrata_types_Json;
+let mut t_23: Tstd_Map_3e2222ea;
 v_18 = __f0;
 t_19 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_20 = k_std_map_empty_0cbb3f3c();
@@ -6303,6 +6501,12 @@ t_23 = k_std_map_insert_a965dc39_u(t_19, t_20, t_21, t_22);
 r_37 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_23)) };
 }
 __nm_Tstrata_types_Value::C5(__f0) => {
+let mut v_24: Tstrata_types_RecordId;
+let mut t_25: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_26: Tstd_Map_3e2222ea;
+let mut t_27: Arc<String>;
+let mut t_28: Tstrata_types_Json;
+let mut t_29: Tstd_Map_3e2222ea;
 v_24 = __f0;
 t_25 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_26 = k_std_map_empty_0cbb3f3c();
@@ -6312,6 +6516,13 @@ t_29 = k_std_map_insert_a965dc39_u(t_25, t_26, t_27, t_28);
 r_37 = Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C5(t_29)) };
 }
 __nm_Tstrata_types_Value::C6(__f0) => {
+let mut v_30: Arc<Vec<Tstrata_types_Value>>;
+let mut t_31: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_32: Tstd_Map_3e2222ea;
+let mut t_33: Arc<String>;
+let mut t_34: Arc<dyn Fn(Tstrata_types_Value) -> Tstrata_types_Json>;
+let mut t_35: Tstrata_types_Json;
+let mut t_36: Tstd_Map_3e2222ea;
 v_30 = __f0;
 t_31 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_32 = k_std_map_empty_0cbb3f3c();
@@ -6372,16 +6583,16 @@ return Arc::new(String::from("Bool"));
 pub fn k_strata_kernel_json_types_Value_9f8198f0_keaf42db6() -> Arc<String> { __nm_konst(13476082795315104327u64, "k_strata_kernel_json_types_Value_9f8198f0_keaf42db6", k_strata_kernel_json_types_Value_9f8198f0_keaf42db6__nm_init) }
 
 pub fn k_strata_kernel_json_u32_b573195b(mut a0: u32) -> Tstrata_types_Json {
-let mut t_0: Big = Big::default();
-let mut t_1: Arc<String> = Arc::new(String::new());
+let mut t_0: Big;
+let mut t_1: Arc<String>;
 t_0 = __nm_bofu(((a0) as u128));
 t_1 = __nm_bdec(t_0);
 return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C2(t_1)) };
 }
 
 pub fn k_strata_kernel_json_u64_08c95e84(mut a0: u64) -> Tstrata_types_Json {
-let mut t_0: Big = Big::default();
-let mut t_1: Arc<String> = Arc::new(String::new());
+let mut t_0: Big;
+let mut t_1: Arc<String>;
 t_0 = __nm_bofu(((a0) as u128));
 t_1 = __nm_bdec(t_0);
 return Tstrata_types_Json { v: Arc::new(__nm_Tstrata_types_Json::C2(t_1)) };

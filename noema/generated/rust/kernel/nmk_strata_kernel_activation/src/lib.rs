@@ -7,18 +7,18 @@ use nmk_std_array::*;
 use nmk_std_cmp::*;
 use nmk_std_eq::*;
 use nmk_std_set::*;
+use nmk_strata_kernel_json::*;
 use nmk_strata_types_1::*;
 use nmk_strata_types_2::*;
-use nmk_strata_types_3::*;
 
 pub fn k_strata_kernel_activation_activated_e6d5e91a(mut a0: Tstrata_types_AutomationDef) -> Tstrata_types_AutomationDef {
-let mut t_0: Tstd_Option_7689685b = Tstd_Option_7689685b::__nm_zero();
+let mut t_0: Tstd_Option_7689685b;
 t_0 = k_strata_kernel_activation_activated_e6d5e91a_k18774c13();
 return Tstrata_types_AutomationDef { f_0: a0.f_0, f_1: a0.f_1, f_2: a0.f_2, f_3: a0.f_3, f_4: a0.f_4, f_5: a0.f_5, f_6: a0.f_6, f_7: a0.f_7, f_8: a0.f_8, f_9: t_0 };
 }
 
 fn k_strata_kernel_activation_activated_e6d5e91a_k18774c13__nm_init() -> Tstd_Option_7689685b {
-let mut t_0: Tstrata_types_AutomationState = Tstrata_types_AutomationState::__nm_zero();
+let mut t_0: Tstrata_types_AutomationState;
 t_0 = Tstrata_types_AutomationState { v: Arc::new(__nm_Tstrata_types_AutomationState::C1) };
 return Tstd_Option_7689685b { v: Arc::new(__nm_Tstd_Option_7689685b::C1(t_0)) };
 }
@@ -26,15 +26,15 @@ return Tstd_Option_7689685b { v: Arc::new(__nm_Tstd_Option_7689685b::C1(t_0)) };
 pub fn k_strata_kernel_activation_activated_e6d5e91a_k18774c13() -> Tstd_Option_7689685b { __nm_konst(2586461792971957903u64, "k_strata_kernel_activation_activated_e6d5e91a_k18774c13", k_strata_kernel_activation_activated_e6d5e91a_k18774c13__nm_init) }
 
 pub fn k_strata_kernel_activation_inactive_detail_6fd0121a(mut a0: Tstrata_types_AutomationDef) -> Arc<String> {
-let mut x_0: Arc<String> = Arc::new(String::new());
-let mut t_1: Arc<String> = Arc::new(String::new());
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstrata_types_AutomationState = Tstrata_types_AutomationState::__nm_zero();
-let mut r_4: Arc<String> = Arc::new(String::new());
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Arc<String> = Arc::new(String::new());
-let mut t_8: Arc<String> = Arc::new(String::new());
+let mut x_0: Arc<String>;
+let mut t_1: Arc<String>;
+let mut t_2: Arc<String>;
+let mut t_3: Tstrata_types_AutomationState;
+let mut r_4: Arc<String>;
+let mut t_5: Arc<String>;
+let mut t_6: Arc<String>;
+let mut t_7: Arc<String>;
+let mut t_8: Arc<String>;
 x_0 = a0.f_0.f_0.clone();
 t_1 = k_strata_kernel_activation_inactive_detail_6fd0121a_k063d91b4();
 t_2 = k_strata_kernel_activation_inactive_detail_6fd0121a_keb0b4c0d();
@@ -99,8 +99,8 @@ return Arc::new(String::from(" is "));
 pub fn k_strata_kernel_activation_inactive_detail_6fd0121a_keb0b4c0d() -> Arc<String> { __nm_konst(2990637918240211726u64, "k_strata_kernel_activation_inactive_detail_6fd0121a_keb0b4c0d", k_strata_kernel_activation_inactive_detail_6fd0121a_keb0b4c0d__nm_init) }
 
 pub fn k_strata_kernel_activation_is_active_34143fdf(mut a0: Tstrata_types_AutomationDef) -> u8 {
-let mut t_0: Tstrata_types_AutomationState = Tstrata_types_AutomationState::__nm_zero();
-let mut t_1: Tstrata_types_AutomationState = Tstrata_types_AutomationState::__nm_zero();
+let mut t_0: Tstrata_types_AutomationState;
+let mut t_1: Tstrata_types_AutomationState;
 t_0 = k_strata_kernel_activation_state_of_a060d0f5(a0);
 t_1 = k_strata_kernel_activation_is_active_34143fdf_kc00b8806();
 return k_strata_types_AutomationState_eq_8be894b7_u(t_0, t_1);
@@ -113,19 +113,18 @@ return Tstrata_types_AutomationState { v: Arc::new(__nm_Tstrata_types_Automation
 pub fn k_strata_kernel_activation_is_active_34143fdf_kc00b8806() -> Tstrata_types_AutomationState { __nm_konst(11517661830822848080u64, "k_strata_kernel_activation_is_active_34143fdf_kc00b8806", k_strata_kernel_activation_is_active_34143fdf_kc00b8806__nm_init) }
 
 pub fn k_strata_kernel_activation_state_of_a060d0f5(mut a0: Tstrata_types_AutomationDef) -> Tstrata_types_AutomationState {
-let mut v_0: Tstrata_types_AutomationState = Tstrata_types_AutomationState::__nm_zero();
-let mut r_1: Tstrata_types_AutomationState = Tstrata_types_AutomationState::__nm_zero();
-let mut v_2: Tstrata_types_RoleId = Tstrata_types_RoleId::__nm_zero();
-let mut r_3: Tstrata_types_AutomationState = Tstrata_types_AutomationState::__nm_zero();
+let mut r_3: Tstrata_types_AutomationState;
 { let __nm_s = a0.f_8;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_9106fc70::C0 => {
+let mut r_1: Tstrata_types_AutomationState;
 { let __nm_s = a0.f_9;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Option_7689685b::C0 => {
 r_1 = k_strata_kernel_activation_state_of_a060d0f5_k1b1236c0();
 }
 __nm_Tstd_Option_7689685b::C1(__f0) => {
+let mut v_0: Tstrata_types_AutomationState;
 v_0 = __f0;
 r_1 = v_0;
 }
@@ -137,7 +136,6 @@ __nm_trap();
 r_3 = r_1;
 }
 __nm_Tstd_Option_9106fc70::C1(__f0) => {
-v_2 = __f0;
 r_3 = k_strata_kernel_activation_state_of_a060d0f5_k272fdaae();
 }
 _ => {

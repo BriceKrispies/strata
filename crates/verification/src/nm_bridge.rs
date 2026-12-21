@@ -10748,6 +10748,20 @@ impl<R0: OfNm<Arc<String>>, R1: OfNm<nmv_app::Tstrata_types_LedgerAccountId>>
     }
 }
 
+impl<R0: ToNm<Arc<Vec<u8>>>, R1: ToNm<Big>> ToNm<nmv_app::Tstd_Tuple2_d28609fd> for (R0, R1) {
+    fn to_nm(&self) -> nmv_app::Tstd_Tuple2_d28609fd {
+        nmv_app::Tstd_Tuple2_d28609fd {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Arc<Vec<u8>>>, R1: OfNm<Big>> OfNm<nmv_app::Tstd_Tuple2_d28609fd> for (R0, R1) {
+    fn of_nm(n: &nmv_app::Tstd_Tuple2_d28609fd) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nmv_app::Tstd_Tuple2_8f02d251>, R1: ToNm<nmv_app::Tstd_Tuple2_e9b2764b>>
     ToNm<nmv_app::Tstd_Tuple2_d518395d> for (R0, R1)
 {

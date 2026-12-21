@@ -270,6 +270,7 @@ type Tstd_Tuple2_cdc65e9d = std.Tuple2[int, array[std.Tuple2[strata.types.Value[
 type Tstd_Tuple2_ce2945c9 = std.Tuple2[strata.types.SettingId[], strata.types.SettingDef[]]
 type Tstd_Tuple2_ce3ae208 = std.Tuple2[strata.types.Result[bool, strata.types.DomainError[]], strata.kernel.query_plan.Reader[]]
 type Tstd_Tuple2_cf495002 = std.Tuple2[strata.types.ConstraintId[], strata.types.ConstraintDef[]]
+type Tstd_Tuple2_d28609fd = std.Tuple2[bytes, int]
 type Tstd_Tuple2_d585d050 = std.Tuple2[strata.types.ViewId[], strata.types.ViewDef[]]
 type Tstd_Tuple2_d72919e0 = std.Tuple2[strata.types.RoleId[], array[strata.types.Permission[]]]
 type Tstd_Tuple2_db21e8b9 = std.Tuple2[strata.types.Result[array[std.Tuple2[array[strata.types.Value[]], strata.types.Record[]]], strata.types.DomainError[]], strata.kernel.query_plan.Reader[]]

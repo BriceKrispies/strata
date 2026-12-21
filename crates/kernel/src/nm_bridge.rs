@@ -12206,6 +12206,20 @@ impl<R0: OfNm<Arc<String>>, R1: OfNm<nmk_app::Tstrata_types_LedgerAccountId>>
     }
 }
 
+impl<R0: ToNm<Arc<Vec<u8>>>, R1: ToNm<Big>> ToNm<nmk_app::Tstd_Tuple2_d28609fd> for (R0, R1) {
+    fn to_nm(&self) -> nmk_app::Tstd_Tuple2_d28609fd {
+        nmk_app::Tstd_Tuple2_d28609fd {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Arc<Vec<u8>>>, R1: OfNm<Big>> OfNm<nmk_app::Tstd_Tuple2_d28609fd> for (R0, R1) {
+    fn of_nm(n: &nmk_app::Tstd_Tuple2_d28609fd) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nmk_app::Tstd_Tuple2_8f02d251>, R1: ToNm<nmk_app::Tstd_Tuple2_e9b2764b>>
     ToNm<nmk_app::Tstd_Tuple2_d518395d> for (R0, R1)
 {
@@ -50331,6 +50345,20 @@ pub(crate) mod planted {
         OfNm<nmkp_app::Tstd_Tuple2_d27bc0a9> for (R0, R1)
     {
         fn of_nm(n: &nmkp_app::Tstd_Tuple2_d27bc0a9) -> Self {
+            (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+        }
+    }
+
+    impl<R0: ToNm<Arc<Vec<u8>>>, R1: ToNm<Big>> ToNm<nmkp_app::Tstd_Tuple2_d28609fd> for (R0, R1) {
+        fn to_nm(&self) -> nmkp_app::Tstd_Tuple2_d28609fd {
+            nmkp_app::Tstd_Tuple2_d28609fd {
+                f_0: self.0.to_nm(),
+                f_1: self.1.to_nm(),
+            }
+        }
+    }
+    impl<R0: OfNm<Arc<Vec<u8>>>, R1: OfNm<Big>> OfNm<nmkp_app::Tstd_Tuple2_d28609fd> for (R0, R1) {
+        fn of_nm(n: &nmkp_app::Tstd_Tuple2_d28609fd) -> Self {
             (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
         }
     }

@@ -16,12 +16,11 @@ use nms_strata_kernel_scoped::*;
 use nms_strata_kernel_segments::*;
 use nms_strata_kernel_state::*;
 use nms_strata_kernel_types::*;
-use nms_strata_types_1::*;
-use nms_strata_types_2::*;
+use nms_strata_types::*;
 
 pub fn k_strata_kernel_segment_flow_subject_of_8ce58c8c_u(mut a0: Tstrata_kernel_rules_Lookup, mut a1: Tstrata_kernel_segments_Segment, mut a2: Tstrata_types_PrincipalId) -> Tstrata_types_Result_0fb4ac60 {
-let mut t_0: Tstrata_kernel_segments_Locate = Tstrata_kernel_segments_Locate::__nm_zero();
-let mut t_1: Tstrata_kernel_segments_Target = Tstrata_kernel_segments_Target::__nm_zero();
+let mut t_0: Tstrata_kernel_segments_Locate;
+let mut t_1: Tstrata_kernel_segments_Target;
 t_0 = k_strata_kernel_segment_flow_subject_of_8ce58c8c_u_kb1e46e50();
 t_1 = Tstrata_kernel_segments_Target { f_0: a1.f_0.clone(), f_1: a2, f_2: t_0 };
 return k_strata_kernel_segments_locate_b6f1ef24_u(a1, a0, t_1);

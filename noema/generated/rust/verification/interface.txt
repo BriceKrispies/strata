@@ -506,6 +506,7 @@ type Tstd_Tuple2_d1999c5a = std.Tuple2[strata.types.DomainError[], strata.kernel
 type Tstd_Tuple2_d20bcab1 = std.Tuple2[std.Option[strata.verification.lean_diff.Op[]], strata.verification.lean_diff.Lcg[]]
 type Tstd_Tuple2_d26fb655 = std.Tuple2[std.Tuple2[u64, strata.verification.lean_diff.Caller[]], strata.verification.lean_diff.Lcg[]]
 type Tstd_Tuple2_d27bc0a9 = std.Tuple2[str, strata.types.LedgerAccountId[]]
+type Tstd_Tuple2_d28609fd = std.Tuple2[bytes, int]
 type Tstd_Tuple2_d518395d = std.Tuple2[std.Tuple2[strata.types.ObjectTypeId[], strata.types.FieldId[]], std.Tuple2[u64, u64]]
 type Tstd_Tuple2_d585d050 = std.Tuple2[strata.types.ViewId[], strata.types.ViewDef[]]
 type Tstd_Tuple2_d5b17545 = std.Tuple2[std.Map[strata.types.FieldId[], strata.types.Value[]], bool]

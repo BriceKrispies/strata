@@ -1,5 +1,5 @@
 # crate graph (WG-6776): bound 1000000 bytes, 4 crates
 nmp_rt (prelude)
-nmp_std decls=13 bytes=15215 deps= namespaces=std.array,std.char,std.str,std.utf8
-nmp_strata decls=6 bytes=4568 deps=nmp_std namespaces=strata.protocol.api,strata.protocol.api.ErrorCode
+nmp_std decls=13 bytes=13036 deps= namespaces=std.array,std.char,std.str,std.utf8
+nmp_strata decls=6 bytes=4002 deps=nmp_std namespaces=strata.protocol.api,strata.protocol.api.ErrorCode
 nmp_app decls=3 bytes=425 deps= namespaces=

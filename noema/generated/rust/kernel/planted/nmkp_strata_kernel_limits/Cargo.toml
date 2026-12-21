@@ -24,4 +24,3 @@ nmkp_strata_kernel_json = { path = "../nmkp_strata_kernel_json" }
 nmkp_strata_kernel_model = { path = "../nmkp_strata_kernel_model" }
 nmkp_strata_types_1 = { path = "../nmkp_strata_types_1" }
 nmkp_strata_types_2 = { path = "../nmkp_strata_types_2" }
-nmkp_strata_types_3 = { path = "../nmkp_strata_types_3" }

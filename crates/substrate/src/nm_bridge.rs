@@ -6737,6 +6737,20 @@ impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstd_Set_284063f7>>
     }
 }
 
+impl<R0: ToNm<Arc<Vec<u8>>>, R1: ToNm<Big>> ToNm<nms_app::Tstd_Tuple2_d28609fd> for (R0, R1) {
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_d28609fd {
+        nms_app::Tstd_Tuple2_d28609fd {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Arc<Vec<u8>>>, R1: OfNm<Big>> OfNm<nms_app::Tstd_Tuple2_d28609fd> for (R0, R1) {
+    fn of_nm(n: &nms_app::Tstd_Tuple2_d28609fd) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nms_app::Tstrata_types_ViewId>, R1: ToNm<nms_app::Tstrata_types_ViewDef>>
     ToNm<nms_app::Tstd_Tuple2_d585d050> for (R0, R1)
 {

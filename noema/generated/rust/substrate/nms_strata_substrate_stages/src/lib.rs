@@ -30,8 +30,7 @@ use nms_strata_kernel_types::*;
 use nms_strata_kernel_ui::*;
 use nms_strata_substrate_json_cyc::*;
 use nms_strata_substrate_project::*;
-use nms_strata_types_1::*;
-use nms_strata_types_2::*;
+use nms_strata_types::*;
 
 #[derive(Clone)]
 pub struct Tstrata_substrate_stages_Stage {
@@ -57,7 +56,7 @@ pub fn __nm_zero() -> Self { Tstrata_substrate_stages_StagePlan { f_0: Arc::new(
 }
 
 pub fn k_strata_substrate_stages_staging_role_b2a884d3(mut a0: Arc<String>) -> Arc<String> {
-let mut t_0: Arc<String> = Arc::new(String::new());
+let mut t_0: Arc<String>;
 t_0 = k_strata_kernel_products_STAGING_ROLE_SUFF_8ceaa307(0u8);
 return __nm_cat(a0, &*{t_0});
 }

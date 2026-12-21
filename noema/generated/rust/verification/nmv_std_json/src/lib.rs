@@ -217,43 +217,41 @@ pub fn __nm_zero() -> Self { Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value:
 }
 
 pub fn k_std_array_bsearch_e0338539_u(mut a0: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>>, mut a2: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>, mut a3: Arc<String>) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
+let mut t_0: Big;
+let mut t_1: Big;
 t_0 = Big::S(0i64);
 t_1 = __nm_bofu((((a2.len() as u64)) as u128));
 return k_std_array_bsearch_go_df1d88d0_u(a0, a1, a2, a3, t_0, t_1);
 }
 
 pub fn k_std_array_bsearch_go_df1d88d0_u(mut a0: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>>, mut a2: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>, mut a3: Arc<String>, mut a4: Big, mut a5: Big) -> Big {
-let mut t_0: u8 = 0u8;
-let mut t_1: Big = Big::default();
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: Big = Big::default();
-let mut x_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: Tstd_Tuple2_1fa7a4d5 = Tstd_Tuple2_1fa7a4d5::__nm_zero();
-let mut t_8: Arc<String> = Arc::new(String::new());
-let mut t_9: Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> = (Arc::new(|_p0: Arc<String>| -> Tstd_Ordering { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>);
-let mut t_10: Tstd_Ordering = Tstd_Ordering::__nm_zero();
-let mut t_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut r_13: Big = Big::default();
-let mut r_14: Big = Big::default();
-let mut tcp_a0: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut tcp_a1: Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>> = (Arc::new(|_p0: Tstd_Tuple2_1fa7a4d5| -> Arc<String> { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>>);
-let mut tcp_a2: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
-let mut tcp_a3: Arc<String> = Arc::new(String::new());
-let mut tcp_a4: Big = Big::default();
-let mut tcp_a5: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.array.bsearch_go");
+let mut t_0: u8;
+let mut r_14: Big;
 t_0 = __nm_ble(a5.clone(), a4.clone());
 if (t_0) != 0 {
+let mut t_1: Big;
+let mut t_2: Big;
 t_1 = __nm_bneg(a4);
 t_2 = Big::S(1i64);
 r_14 = __nm_bsub(t_1, t_2);
 } else {
+let mut t_3: Big;
+let mut t_4: Big;
+let mut x_5: Big;
+let mut t_6: Big;
+let mut t_7: Tstd_Tuple2_1fa7a4d5;
+let mut t_8: Arc<String>;
+let mut t_9: Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>;
+let mut t_10: Tstd_Ordering;
+let mut r_13: Big;
+let mut tcp_a0: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut tcp_a1: Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>>;
+let mut tcp_a2: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
+let mut tcp_a3: Arc<String>;
+let mut tcp_a4: Big;
+let mut tcp_a5: Big;
 t_3 = __nm_badd(a4.clone(), a5.clone());
 t_4 = Big::S(2i64);
 if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
@@ -273,6 +271,8 @@ t_10 = (&*(t_9))(a3.clone());
 { let __nm_s = t_10;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Ordering::C0 => {
+let mut t_11: Big;
+let mut t_12: Big;
 t_11 = Big::S(1i64);
 t_12 = __nm_badd(x_5, t_11);
 tcp_a0 = a0;
@@ -319,15 +319,15 @@ return r_14;
 }
 
 pub fn k_std_array_concat_655d6fb2_u(mut a0: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>, mut a1: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>) -> Arc<Vec<Tstd_Tuple2_1fa7a4d5>> {
-let mut t_0: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
-let mut t_1: Tstd_Tuple2_1fa7a4d5 = Tstd_Tuple2_1fa7a4d5::__nm_zero();
-let mut t_2: u64 = 0u64;
-let mut t_3: u64 = 0u64;
+let mut t_0: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
+let mut t_2: u64;
+let mut t_3: u64;
 t_0 = a0;
 t_2 = 0u64;
 t_3 = (a1.len() as u64);
 'l_L_4: loop {
 __nm_tick("std.array.concat");
+let mut t_1: Tstd_Tuple2_1fa7a4d5;
 if ((((t_2) >= (t_3)) as u8)) != 0 {
 break 'l_L_4;
 } else {
@@ -340,14 +340,14 @@ return t_0;
 }
 
 pub fn k_std_array_insert_at_8377e331_u(mut a0: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>, mut a1: Big, mut a2: Tstd_Tuple2_1fa7a4d5) -> Arc<Vec<Tstd_Tuple2_1fa7a4d5>> {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
-let mut t_3: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
-let mut t_4: Big = Big::default();
-let mut t_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
+let mut t_3: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
+let mut t_4: Big;
+let mut t_5: Big;
+let mut t_6: Big;
+let mut t_7: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
 t_0 = Big::S(0i64);
 t_1 = __nm_bofu((((a0.len() as u64)) as u128));
 if (((__nm_blt(t_0.clone(), Big::S(0i64))) | (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_1.clone(), t_0.clone())) | (__nm_blt(__nm_bsub(t_1.clone(), t_0.clone()), a1.clone())))))))) != 0 {
@@ -372,98 +372,21 @@ return a0.f_0;
 }
 
 pub fn k_std_json_array_439c3237_u(mut a0: Arc<String>, mut a1: Big, mut a2: Big, mut a3: u8, mut a4: Arc<Vec<Tstd_json_Value>>) -> Tstd_Result_59df9e99 {
-let mut x_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: u8 = 0u8;
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut r_5: Big = Big::default();
-let mut x_6: Big = Big::default();
-let mut t_7: Big = Big::default();
-let mut t_8: u8 = 0u8;
-let mut t_9: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_10: Big = Big::default();
-let mut x_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: u8 = 0u8;
-let mut r_14: Big = Big::default();
-let mut t_15: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_16: Big = Big::default();
-let mut t_17: u8 = 0u8;
-let mut t_18: Tstd_json_Value = Tstd_json_Value::__nm_zero();
-let mut t_19: Big = Big::default();
-let mut t_20: Big = Big::default();
-let mut t_21: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut t_22: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut v_23: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut t_24: Arc<Vec<Tstd_json_Value>> = Arc::new(Vec::new());
-let mut v_25: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_26: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_27: Big = Big::default();
-let mut t_28: u8 = 0u8;
-let mut t_29: Big = Big::default();
-let mut t_30: Big = Big::default();
-let mut x_31: Big = Big::default();
-let mut t_32: Big = Big::default();
-let mut t_33: u8 = 0u8;
-let mut t_34: Big = Big::default();
-let mut t_35: u8 = 0u8;
-let mut r_36: Big = Big::default();
-let mut x_37: Big = Big::default();
-let mut t_38: Big = Big::default();
-let mut t_39: u8 = 0u8;
-let mut t_40: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_41: Big = Big::default();
-let mut x_42: Big = Big::default();
-let mut t_43: Big = Big::default();
-let mut t_44: u8 = 0u8;
-let mut r_45: Big = Big::default();
-let mut t_46: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_47: Big = Big::default();
-let mut t_48: u8 = 0u8;
-let mut t_49: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_50: Big = Big::default();
-let mut x_51: Big = Big::default();
-let mut t_52: Big = Big::default();
-let mut t_53: u8 = 0u8;
-let mut r_54: Big = Big::default();
-let mut t_55: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_56: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut v_57: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut t_58: Arc<Vec<Tstd_json_Value>> = Arc::new(Vec::new());
-let mut v_59: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_60: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_61: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_62: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_63: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_64: Big = Big::default();
-let mut x_65: Big = Big::default();
-let mut t_66: Big = Big::default();
-let mut t_67: u8 = 0u8;
-let mut r_68: Big = Big::default();
-let mut t_69: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_70: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_71: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_72: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_73: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: Big = Big::default();
-let mut tcp_a3: u8 = 0u8;
-let mut tcp_a4: Arc<Vec<Tstd_json_Value>> = Arc::new(Vec::new());
 'l_tail: loop {
 __nm_tick("std.json.array");
+let mut x_0: Big;
+let mut t_1: Big;
+let mut t_2: u8;
+let mut r_5: Big;
+let mut x_6: Big;
+let mut t_7: Big;
+let mut t_8: u8;
+let mut r_73: Tstd_Result_59df9e99;
 x_0 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), a1);
 t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_2 = __nm_blt(x_0.clone(), t_1);
 if (t_2) != 0 {
-t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_3, x_0.clone())))) != 0 {
-__nm_fail("std.json.array", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-t_4 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_0.clone())) as u64));
-r_5 = __nm_bofu(((t_4) as u128));
+r_5 = k_std_json_array_439c3237_u_o0(a0.clone(), x_0.clone());
 } else {
 r_5 = Big::S(-1i64);
 }
@@ -471,33 +394,31 @@ x_6 = r_5;
 t_7 = Big::S(-1i64);
 t_8 = __nm_beq(x_6.clone(), t_7);
 if (t_8) != 0 {
-t_9 = k_std_json_array_439c3237_u_k2341f3d7();
-t_10 = Big::S(1i64);
-x_11 = __nm_badd(x_0, t_10);
-t_12 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_13 = __nm_blt(t_12, x_11.clone());
-if (t_13) != 0 {
-r_14 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+r_73 = k_std_json_array_439c3237_u_o1(x_0, a0);
 } else {
-r_14 = x_11;
-}
-t_15 = Tstd_Tuple2_b04ef307 { f_0: t_9, f_1: r_14 };
-r_73 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_15)) };
-} else {
+let mut t_16: Big;
+let mut t_17: u8;
+let mut r_72: Tstd_Result_59df9e99;
 t_16 = Big::S(93i64);
 t_17 = __nm_beq(x_6.clone(), t_16);
 if (t_17) != 0 {
-t_18 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C4(a4)) };
-t_19 = Big::S(1i64);
-t_20 = __nm_badd(x_0, t_19);
-t_21 = Tstd_Tuple2_76d92a13 { f_0: t_18, f_1: t_20 };
-r_72 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_21)) };
+r_72 = k_std_json_array_439c3237_u_o2(a4, x_0);
 } else {
+let mut r_71: Tstd_Result_59df9e99;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: Big;
+let mut tcp_a3: u8;
+let mut tcp_a4: Arc<Vec<Tstd_json_Value>>;
 if (a3) != 0 {
+let mut t_22: Tstd_Result_59df9e99;
+let mut r_26: Tstd_Result_59df9e99;
 t_22 = k_std_json_value_4256ee87_u(a0.clone(), x_0, a2.clone());
 { let __nm_s = t_22;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_59df9e99::C0(__f0) => {
+let mut v_23: Tstd_Tuple2_76d92a13;
+let mut t_24: Arc<Vec<Tstd_json_Value>>;
 v_23 = __f0;
 t_24 = { let mut __t = a4; let __v = v_23.f_0; __nm_push("std.json.array", &mut __t, __v); __t };
 tcp_a0 = a0;
@@ -513,6 +434,7 @@ a4 = tcp_a4;
 continue 'l_tail;
 }
 __nm_Tstd_Result_59df9e99::C1(__f0) => {
+let mut v_25: Tstd_Tuple2_b04ef307;
 v_25 = __f0;
 r_26 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_25)) };
 }
@@ -523,22 +445,29 @@ __nm_trap();
 }
 r_71 = r_26;
 } else {
+let mut t_27: Big;
+let mut t_28: u8;
+let mut r_70: Tstd_Result_59df9e99;
 t_27 = Big::S(44i64);
 t_28 = __nm_beq(x_6, t_27);
 if (t_28) != 0 {
+let mut t_29: Big;
+let mut t_30: Big;
+let mut x_31: Big;
+let mut t_32: Big;
+let mut t_33: u8;
+let mut r_36: Big;
+let mut x_37: Big;
+let mut t_38: Big;
+let mut t_39: u8;
+let mut r_62: Tstd_Result_59df9e99;
 t_29 = Big::S(1i64);
 t_30 = __nm_badd(x_0, t_29);
 x_31 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), t_30);
 t_32 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_33 = __nm_blt(x_31.clone(), t_32);
 if (t_33) != 0 {
-t_34 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-if (((__nm_blt(x_31.clone(), Big::S(0i64))) | (__nm_ble(t_34, x_31.clone())))) != 0 {
-__nm_fail("std.json.array", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-t_35 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_31.clone())) as u64));
-r_36 = __nm_bofu(((t_35) as u128));
+r_36 = k_std_json_array_439c3237_u_o3(a0.clone(), x_31.clone());
 } else {
 r_36 = Big::S(-1i64);
 }
@@ -546,39 +475,24 @@ x_37 = r_36;
 t_38 = Big::S(-1i64);
 t_39 = __nm_beq(x_37.clone(), t_38);
 if (t_39) != 0 {
-t_40 = k_std_json_array_439c3237_u_kf23d3ed1();
-t_41 = Big::S(1i64);
-x_42 = __nm_badd(x_31, t_41);
-t_43 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_44 = __nm_blt(t_43, x_42.clone());
-if (t_44) != 0 {
-r_45 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+r_62 = k_std_json_array_439c3237_u_o4(x_31, a0);
 } else {
-r_45 = x_42;
-}
-t_46 = Tstd_Tuple2_b04ef307 { f_0: t_40, f_1: r_45 };
-r_62 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_46)) };
-} else {
+let mut t_47: Big;
+let mut t_48: u8;
+let mut r_61: Tstd_Result_59df9e99;
 t_47 = Big::S(93i64);
 t_48 = __nm_beq(x_37, t_47);
 if (t_48) != 0 {
-t_49 = k_std_json_array_439c3237_u_k3e4d2248();
-t_50 = Big::S(1i64);
-x_51 = __nm_badd(x_31, t_50);
-t_52 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_53 = __nm_blt(t_52, x_51.clone());
-if (t_53) != 0 {
-r_54 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+r_61 = k_std_json_array_439c3237_u_o5(x_31, a0);
 } else {
-r_54 = x_51;
-}
-t_55 = Tstd_Tuple2_b04ef307 { f_0: t_49, f_1: r_54 };
-r_61 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_55)) };
-} else {
+let mut t_56: Tstd_Result_59df9e99;
+let mut r_60: Tstd_Result_59df9e99;
 t_56 = k_std_json_value_4256ee87_u(a0.clone(), x_31, a2.clone());
 { let __nm_s = t_56;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_59df9e99::C0(__f0) => {
+let mut v_57: Tstd_Tuple2_76d92a13;
+let mut t_58: Arc<Vec<Tstd_json_Value>>;
 v_57 = __f0;
 t_58 = { let mut __t = a4; let __v = v_57.f_0; __nm_push("std.json.array", &mut __t, __v); __t };
 tcp_a0 = a0;
@@ -594,6 +508,7 @@ a4 = tcp_a4;
 continue 'l_tail;
 }
 __nm_Tstd_Result_59df9e99::C1(__f0) => {
+let mut v_59: Tstd_Tuple2_b04ef307;
 v_59 = __f0;
 r_60 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_59)) };
 }
@@ -608,18 +523,7 @@ r_62 = r_61;
 }
 r_70 = r_62;
 } else {
-t_63 = k_std_json_array_439c3237_u_k9ed8b269();
-t_64 = Big::S(1i64);
-x_65 = __nm_badd(x_0, t_64);
-t_66 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_67 = __nm_blt(t_66, x_65.clone());
-if (t_67) != 0 {
-r_68 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_68 = x_65;
-}
-t_69 = Tstd_Tuple2_b04ef307 { f_0: t_63, f_1: r_68 };
-r_70 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_69)) };
+r_70 = k_std_json_array_439c3237_u_o6(x_0, a0);
 }
 r_71 = r_70;
 }
@@ -655,28 +559,165 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) };
 
 pub fn k_std_json_array_439c3237_u_kf23d3ed1() -> Tstd_json_ErrorCode { __nm_konst(13379565238141566037u64, "k_std_json_array_439c3237_u_kf23d3ed1", k_std_json_array_439c3237_u_kf23d3ed1__nm_init) }
 
+pub fn k_std_json_array_439c3237_u_o0(mut a0: Arc<String>, mut x_0: Big) -> Big {
+let mut t_3: Big;
+let mut t_4: u8;
+let mut r_5: Big;
+t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_3, x_0.clone())))) != 0 {
+__nm_fail("std.json.array", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+t_4 = __nm_sbat(&*{a0}, ((__nm_btos(x_0)) as u64));
+r_5 = __nm_bofu(((t_4) as u128));
+return r_5;
+}
+
+pub fn k_std_json_array_439c3237_u_o1(mut x_0: Big, mut a0: Arc<String>) -> Tstd_Result_59df9e99 {
+let mut t_9: Tstd_json_ErrorCode;
+let mut t_10: Big;
+let mut x_11: Big;
+let mut t_12: Big;
+let mut t_13: u8;
+let mut r_14: Big;
+let mut t_15: Tstd_Tuple2_b04ef307;
+let mut r_73: Tstd_Result_59df9e99;
+t_9 = k_std_json_array_439c3237_u_k2341f3d7();
+t_10 = Big::S(1i64);
+x_11 = __nm_badd(x_0, t_10);
+t_12 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_13 = __nm_blt(t_12, x_11.clone());
+if (t_13) != 0 {
+r_14 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_14 = x_11;
+}
+t_15 = Tstd_Tuple2_b04ef307 { f_0: t_9, f_1: r_14 };
+r_73 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_15)) };
+return r_73;
+}
+
+pub fn k_std_json_array_439c3237_u_o2(mut a4: Arc<Vec<Tstd_json_Value>>, mut x_0: Big) -> Tstd_Result_59df9e99 {
+let mut t_18: Tstd_json_Value;
+let mut t_19: Big;
+let mut t_20: Big;
+let mut t_21: Tstd_Tuple2_76d92a13;
+let mut r_72: Tstd_Result_59df9e99;
+t_18 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C4(a4)) };
+t_19 = Big::S(1i64);
+t_20 = __nm_badd(x_0, t_19);
+t_21 = Tstd_Tuple2_76d92a13 { f_0: t_18, f_1: t_20 };
+r_72 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_21)) };
+return r_72;
+}
+
+pub fn k_std_json_array_439c3237_u_o3(mut a0: Arc<String>, mut x_31: Big) -> Big {
+let mut t_34: Big;
+let mut t_35: u8;
+let mut r_36: Big;
+t_34 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(x_31.clone(), Big::S(0i64))) | (__nm_ble(t_34, x_31.clone())))) != 0 {
+__nm_fail("std.json.array", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+t_35 = __nm_sbat(&*{a0}, ((__nm_btos(x_31)) as u64));
+r_36 = __nm_bofu(((t_35) as u128));
+return r_36;
+}
+
+pub fn k_std_json_array_439c3237_u_o4(mut x_31: Big, mut a0: Arc<String>) -> Tstd_Result_59df9e99 {
+let mut t_40: Tstd_json_ErrorCode;
+let mut t_41: Big;
+let mut x_42: Big;
+let mut t_43: Big;
+let mut t_44: u8;
+let mut r_45: Big;
+let mut t_46: Tstd_Tuple2_b04ef307;
+let mut r_62: Tstd_Result_59df9e99;
+t_40 = k_std_json_array_439c3237_u_kf23d3ed1();
+t_41 = Big::S(1i64);
+x_42 = __nm_badd(x_31, t_41);
+t_43 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_44 = __nm_blt(t_43, x_42.clone());
+if (t_44) != 0 {
+r_45 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_45 = x_42;
+}
+t_46 = Tstd_Tuple2_b04ef307 { f_0: t_40, f_1: r_45 };
+r_62 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_46)) };
+return r_62;
+}
+
+pub fn k_std_json_array_439c3237_u_o5(mut x_31: Big, mut a0: Arc<String>) -> Tstd_Result_59df9e99 {
+let mut t_49: Tstd_json_ErrorCode;
+let mut t_50: Big;
+let mut x_51: Big;
+let mut t_52: Big;
+let mut t_53: u8;
+let mut r_54: Big;
+let mut t_55: Tstd_Tuple2_b04ef307;
+let mut r_61: Tstd_Result_59df9e99;
+t_49 = k_std_json_array_439c3237_u_k3e4d2248();
+t_50 = Big::S(1i64);
+x_51 = __nm_badd(x_31, t_50);
+t_52 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_53 = __nm_blt(t_52, x_51.clone());
+if (t_53) != 0 {
+r_54 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_54 = x_51;
+}
+t_55 = Tstd_Tuple2_b04ef307 { f_0: t_49, f_1: r_54 };
+r_61 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_55)) };
+return r_61;
+}
+
+pub fn k_std_json_array_439c3237_u_o6(mut x_0: Big, mut a0: Arc<String>) -> Tstd_Result_59df9e99 {
+let mut t_63: Tstd_json_ErrorCode;
+let mut t_64: Big;
+let mut x_65: Big;
+let mut t_66: Big;
+let mut t_67: u8;
+let mut r_68: Big;
+let mut t_69: Tstd_Tuple2_b04ef307;
+let mut r_70: Tstd_Result_59df9e99;
+t_63 = k_std_json_array_439c3237_u_k9ed8b269();
+t_64 = Big::S(1i64);
+x_65 = __nm_badd(x_0, t_64);
+t_66 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_67 = __nm_blt(t_66, x_65.clone());
+if (t_67) != 0 {
+r_68 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_68 = x_65;
+}
+t_69 = Tstd_Tuple2_b04ef307 { f_0: t_63, f_1: r_68 };
+r_70 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_69)) };
+return r_70;
+}
+
 pub fn k_std_json_count_nl_fc551e50_u(mut a0: Arc<String>, mut a1: Big, mut a2: Big, mut a3: Big) -> Big {
-let mut t_0: u8 = 0u8;
-let mut t_1: Big = Big::default();
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut t_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut t_8: Big = Big::default();
-let mut r_9: Big = Big::default();
-let mut r_10: Big = Big::default();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: Big = Big::default();
-let mut tcp_a3: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.count_nl");
+let mut t_0: u8;
+let mut r_10: Big;
 t_0 = __nm_ble(a2.clone(), a1.clone());
 if (t_0) != 0 {
 r_10 = a3;
 } else {
+let mut t_1: Big;
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: u8;
+let mut t_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_9: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: Big;
+let mut tcp_a3: Big;
 t_1 = Big::S(1i64);
 t_2 = __nm_badd(a1.clone(), t_1);
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -689,6 +730,7 @@ t_5 = __nm_bofu(((t_4) as u128));
 t_6 = Big::S(10i64);
 t_7 = __nm_beq(t_5, t_6);
 if (t_7) != 0 {
+let mut t_8: Big;
 t_8 = Big::S(1i64);
 r_9 = __nm_badd(a3, t_8);
 } else {
@@ -709,90 +751,21 @@ return r_10;
 }
 
 pub fn k_std_json_decimal_go_f107a97b_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big, mut a5: Big, mut a6: Big) -> Tstd_Result_4103ea99 {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut r_4: Big = Big::default();
-let mut x_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut t_8: Big = Big::default();
-let mut r_9: u8 = 0u8;
-let mut t_10: Big = Big::default();
-let mut t_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: Big = Big::default();
-let mut x_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut t_16: u8 = 0u8;
-let mut x_17: Big = Big::default();
-let mut t_18: Big = Big::default();
-let mut t_19: u8 = 0u8;
-let mut t_20: Big = Big::default();
-let mut t_21: u8 = 0u8;
-let mut r_22: Big = Big::default();
-let mut x_23: Big = Big::default();
-let mut t_24: Big = Big::default();
-let mut t_25: u8 = 0u8;
-let mut t_26: Big = Big::default();
-let mut r_27: u8 = 0u8;
-let mut t_28: Big = Big::default();
-let mut t_29: f64 = 0.0f64;
-let mut t_30: Big = Big::default();
-let mut r_31: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut t_32: Big = Big::default();
-let mut t_33: Big = Big::default();
-let mut t_34: Big = Big::default();
-let mut t_35: Big = Big::default();
-let mut r_36: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut t_37: Big = Big::default();
-let mut t_38: u8 = 0u8;
-let mut t_39: Big = Big::default();
-let mut t_40: u8 = 0u8;
-let mut t_41: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_42: Big = Big::default();
-let mut x_43: Big = Big::default();
-let mut t_44: Big = Big::default();
-let mut t_45: u8 = 0u8;
-let mut r_46: Big = Big::default();
-let mut t_47: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_48: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_49: Big = Big::default();
-let mut x_50: Big = Big::default();
-let mut t_51: Big = Big::default();
-let mut t_52: u8 = 0u8;
-let mut r_53: Big = Big::default();
-let mut t_54: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_55: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut t_56: Big = Big::default();
-let mut t_57: u8 = 0u8;
-let mut t_58: Big = Big::default();
-let mut t_59: u8 = 0u8;
-let mut r_60: Big = Big::default();
-let mut x_61: Big = Big::default();
-let mut t_62: Big = Big::default();
-let mut t_63: u8 = 0u8;
-let mut t_64: Big = Big::default();
-let mut r_65: u8 = 0u8;
-let mut t_66: Big = Big::default();
-let mut t_67: f64 = 0.0f64;
-let mut t_68: Big = Big::default();
-let mut r_69: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_70: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_71: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: u8 = 0u8;
-let mut tcp_a3: Big = Big::default();
-let mut tcp_a4: Big = Big::default();
-let mut tcp_a5: Big = Big::default();
-let mut tcp_a6: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.decimal_go");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_4: Big;
+let mut x_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_9: u8;
+let mut r_71: Tstd_Result_4103ea99;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_blt(a6.clone(), t_0);
 if (t_1) != 0 {
+let mut t_2: Big;
+let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a6.clone(), Big::S(0i64))) | (__nm_ble(t_2, a6.clone())))) != 0 {
 __nm_fail("std.json.decimal_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -807,12 +780,21 @@ x_5 = r_4;
 t_6 = Big::S(48i64);
 t_7 = __nm_ble(t_6, x_5.clone());
 if (t_7) != 0 {
+let mut t_8: Big;
 t_8 = Big::S(57i64);
 r_9 = __nm_ble(x_5.clone(), t_8);
 } else {
 r_9 = 0u8;
 }
 if (r_9) != 0 {
+let mut t_10: Big;
+let mut t_11: Big;
+let mut t_12: Big;
+let mut t_13: Big;
+let mut x_14: Big;
+let mut t_15: Big;
+let mut t_16: u8;
+let mut r_36: Tstd_Result_4103ea99;
 t_10 = Big::S(10i64);
 t_11 = __nm_bmul(a3.clone(), t_10);
 t_12 = Big::S(48i64);
@@ -821,39 +803,19 @@ x_14 = __nm_badd(t_11, t_13);
 t_15 = k_std_json_decimal_go_f107a97b_u_kcfa05336();
 t_16 = __nm_blt(t_15, x_14.clone());
 if (t_16) != 0 {
-x_17 = k_std_json_skip_digits_c5ef814b_u(a0.clone(), a6);
-t_18 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_19 = __nm_blt(x_17.clone(), t_18);
-if (t_19) != 0 {
-t_20 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-if (((__nm_blt(x_17.clone(), Big::S(0i64))) | (__nm_ble(t_20, x_17.clone())))) != 0 {
-__nm_fail("std.json.decimal_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+r_36 = k_std_json_decimal_go_f107a97b_u_o0(a0, a6, a4, a5, a1, a2, a3);
 } else {
-}
-t_21 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_17.clone())) as u64));
-r_22 = __nm_bofu(((t_21) as u128));
-} else {
-r_22 = Big::S(-1i64);
-}
-x_23 = r_22;
-t_24 = Big::S(101i64);
-t_25 = __nm_beq(x_23.clone(), t_24);
-if (t_25) != 0 {
-r_27 = 1u8;
-} else {
-t_26 = Big::S(69i64);
-r_27 = __nm_beq(x_23, t_26);
-}
-if (r_27) != 0 {
-t_28 = __nm_badd(a4, a5);
-r_31 = k_std_json_exponent_b877d0e1_u(a0, a1, a2, a3, t_28, x_17);
-} else {
-t_29 = __nm_btof64(a3);
-t_30 = __nm_badd(a4, a5);
-r_31 = k_std_json_scale_4b626cb2_u(a0, a1, a2, t_29, t_30, x_17);
-}
-r_36 = r_31;
-} else {
+let mut t_32: Big;
+let mut t_33: Big;
+let mut t_34: Big;
+let mut t_35: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: u8;
+let mut tcp_a3: Big;
+let mut tcp_a4: Big;
+let mut tcp_a5: Big;
+let mut tcp_a6: Big;
 t_32 = Big::S(1i64);
 t_33 = __nm_bsub(a5, t_32);
 t_34 = Big::S(1i64);
@@ -876,73 +838,7 @@ continue 'l_tail;
 }
 r_71 = r_36;
 } else {
-t_37 = Big::S(0i64);
-t_38 = __nm_beq(a5.clone(), t_37);
-if (t_38) != 0 {
-t_39 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_40 = __nm_blt(a6.clone(), t_39);
-if (t_40) != 0 {
-t_41 = k_std_json_decimal_go_f107a97b_u_k3f363875();
-t_42 = Big::S(1i64);
-x_43 = __nm_badd(a6, t_42);
-t_44 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_45 = __nm_blt(t_44, x_43.clone());
-if (t_45) != 0 {
-r_46 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_46 = x_43;
-}
-t_47 = Tstd_Tuple2_b04ef307 { f_0: t_41, f_1: r_46 };
-r_55 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_47)) };
-} else {
-t_48 = k_std_json_decimal_go_f107a97b_u_k41f6b59c();
-t_49 = Big::S(1i64);
-x_50 = __nm_badd(a6, t_49);
-t_51 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_52 = __nm_blt(t_51, x_50.clone());
-if (t_52) != 0 {
-r_53 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_53 = x_50;
-}
-t_54 = Tstd_Tuple2_b04ef307 { f_0: t_48, f_1: r_53 };
-r_55 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_54)) };
-}
-r_70 = r_55;
-} else {
-t_56 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_57 = __nm_blt(a6.clone(), t_56);
-if (t_57) != 0 {
-t_58 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-if (((__nm_blt(a6.clone(), Big::S(0i64))) | (__nm_ble(t_58, a6.clone())))) != 0 {
-__nm_fail("std.json.decimal_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-t_59 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a6.clone())) as u64));
-r_60 = __nm_bofu(((t_59) as u128));
-} else {
-r_60 = Big::S(-1i64);
-}
-x_61 = r_60;
-t_62 = Big::S(101i64);
-t_63 = __nm_beq(x_61.clone(), t_62);
-if (t_63) != 0 {
-r_65 = 1u8;
-} else {
-t_64 = Big::S(69i64);
-r_65 = __nm_beq(x_61, t_64);
-}
-if (r_65) != 0 {
-t_66 = __nm_badd(a4, a5);
-r_69 = k_std_json_exponent_b877d0e1_u(a0, a1, a2, a3, t_66, a6);
-} else {
-t_67 = __nm_btof64(a3);
-t_68 = __nm_badd(a4, a5);
-r_69 = k_std_json_scale_4b626cb2_u(a0, a1, a2, t_67, t_68, a6);
-}
-r_70 = r_69;
-}
-r_71 = r_70;
+r_71 = k_std_json_decimal_go_f107a97b_u_o1(a5, a0, a6, a4, a1, a2, a3);
 }
 return r_71;
 }
@@ -966,14 +862,172 @@ return __nm_blit("18446744073709551615");
 
 pub fn k_std_json_decimal_go_f107a97b_u_kcfa05336() -> Big { __nm_konst(15914149274468665483u64, "k_std_json_decimal_go_f107a97b_u_kcfa05336", k_std_json_decimal_go_f107a97b_u_kcfa05336__nm_init) }
 
+pub fn k_std_json_decimal_go_f107a97b_u_o0(mut a0: Arc<String>, mut a6: Big, mut a4: Big, mut a5: Big, mut a1: Big, mut a2: u8, mut a3: Big) -> Tstd_Result_4103ea99 {
+let mut x_17: Big;
+let mut t_18: Big;
+let mut t_19: u8;
+let mut r_22: Big;
+let mut x_23: Big;
+let mut t_24: Big;
+let mut t_25: u8;
+let mut r_27: u8;
+let mut r_31: Tstd_Result_4103ea99;
+let mut r_36: Tstd_Result_4103ea99;
+x_17 = k_std_json_skip_digits_c5ef814b_u(a0.clone(), a6);
+t_18 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_19 = __nm_blt(x_17.clone(), t_18);
+if (t_19) != 0 {
+let mut t_20: Big;
+let mut t_21: u8;
+t_20 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(x_17.clone(), Big::S(0i64))) | (__nm_ble(t_20, x_17.clone())))) != 0 {
+__nm_fail("std.json.decimal_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+t_21 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_17.clone())) as u64));
+r_22 = __nm_bofu(((t_21) as u128));
+} else {
+r_22 = Big::S(-1i64);
+}
+x_23 = r_22;
+t_24 = Big::S(101i64);
+t_25 = __nm_beq(x_23.clone(), t_24);
+if (t_25) != 0 {
+r_27 = 1u8;
+} else {
+let mut t_26: Big;
+t_26 = Big::S(69i64);
+r_27 = __nm_beq(x_23, t_26);
+}
+if (r_27) != 0 {
+let mut t_28: Big;
+t_28 = __nm_badd(a4, a5);
+r_31 = k_std_json_exponent_b877d0e1_u(a0, a1, a2, a3, t_28, x_17);
+} else {
+let mut t_29: f64;
+let mut t_30: Big;
+t_29 = __nm_btof64(a3);
+t_30 = __nm_badd(a4, a5);
+r_31 = k_std_json_scale_4b626cb2_u(a0, a1, a2, t_29, t_30, x_17);
+}
+r_36 = r_31;
+return r_36;
+}
+
+pub fn k_std_json_decimal_go_f107a97b_u_o1(mut a5: Big, mut a0: Arc<String>, mut a6: Big, mut a4: Big, mut a1: Big, mut a2: u8, mut a3: Big) -> Tstd_Result_4103ea99 {
+let mut t_37: Big;
+let mut t_38: u8;
+let mut r_70: Tstd_Result_4103ea99;
+let mut r_71: Tstd_Result_4103ea99;
+t_37 = Big::S(0i64);
+t_38 = __nm_beq(a5.clone(), t_37);
+if (t_38) != 0 {
+let mut t_39: Big;
+let mut t_40: u8;
+let mut r_55: Tstd_Result_4103ea99;
+t_39 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_40 = __nm_blt(a6.clone(), t_39);
+if (t_40) != 0 {
+let mut t_41: Tstd_json_ErrorCode;
+let mut t_42: Big;
+let mut x_43: Big;
+let mut t_44: Big;
+let mut t_45: u8;
+let mut r_46: Big;
+let mut t_47: Tstd_Tuple2_b04ef307;
+t_41 = k_std_json_decimal_go_f107a97b_u_k3f363875();
+t_42 = Big::S(1i64);
+x_43 = __nm_badd(a6, t_42);
+t_44 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_45 = __nm_blt(t_44, x_43.clone());
+if (t_45) != 0 {
+r_46 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_46 = x_43;
+}
+t_47 = Tstd_Tuple2_b04ef307 { f_0: t_41, f_1: r_46 };
+r_55 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_47)) };
+} else {
+let mut t_48: Tstd_json_ErrorCode;
+let mut t_49: Big;
+let mut x_50: Big;
+let mut t_51: Big;
+let mut t_52: u8;
+let mut r_53: Big;
+let mut t_54: Tstd_Tuple2_b04ef307;
+t_48 = k_std_json_decimal_go_f107a97b_u_k41f6b59c();
+t_49 = Big::S(1i64);
+x_50 = __nm_badd(a6, t_49);
+t_51 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_52 = __nm_blt(t_51, x_50.clone());
+if (t_52) != 0 {
+r_53 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_53 = x_50;
+}
+t_54 = Tstd_Tuple2_b04ef307 { f_0: t_48, f_1: r_53 };
+r_55 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_54)) };
+}
+r_70 = r_55;
+} else {
+let mut t_56: Big;
+let mut t_57: u8;
+let mut r_60: Big;
+let mut x_61: Big;
+let mut t_62: Big;
+let mut t_63: u8;
+let mut r_65: u8;
+let mut r_69: Tstd_Result_4103ea99;
+t_56 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_57 = __nm_blt(a6.clone(), t_56);
+if (t_57) != 0 {
+let mut t_58: Big;
+let mut t_59: u8;
+t_58 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(a6.clone(), Big::S(0i64))) | (__nm_ble(t_58, a6.clone())))) != 0 {
+__nm_fail("std.json.decimal_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+t_59 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(a6.clone())) as u64));
+r_60 = __nm_bofu(((t_59) as u128));
+} else {
+r_60 = Big::S(-1i64);
+}
+x_61 = r_60;
+t_62 = Big::S(101i64);
+t_63 = __nm_beq(x_61.clone(), t_62);
+if (t_63) != 0 {
+r_65 = 1u8;
+} else {
+let mut t_64: Big;
+t_64 = Big::S(69i64);
+r_65 = __nm_beq(x_61, t_64);
+}
+if (r_65) != 0 {
+let mut t_66: Big;
+t_66 = __nm_badd(a4, a5);
+r_69 = k_std_json_exponent_b877d0e1_u(a0, a1, a2, a3, t_66, a6);
+} else {
+let mut t_67: f64;
+let mut t_68: Big;
+t_67 = __nm_btof64(a3);
+t_68 = __nm_badd(a4, a5);
+r_69 = k_std_json_scale_4b626cb2_u(a0, a1, a2, t_67, t_68, a6);
+}
+r_70 = r_69;
+}
+r_71 = r_70;
+return r_71;
+}
+
 pub fn k_std_json_error_at_8d6f3a3b_u(mut a0: Arc<String>, mut a1: Tstd_json_ErrorCode, mut a2: Big) -> Tstd_json_Error {
-let mut x_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: Big = Big::default();
-let mut t_5: Big = Big::default();
-let mut t_6: Big = Big::default();
+let mut x_0: Big;
+let mut t_1: Big;
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: Big;
+let mut t_5: Big;
+let mut t_6: Big;
 x_0 = k_std_json_line_start_285aa63d_u(a0.clone(), a2.clone());
 t_1 = Big::S(1i64);
 t_2 = Big::S(0i64);
@@ -985,7 +1039,7 @@ return Tstd_json_Error { f_0: a1, f_1: t_5, f_2: t_6 };
 }
 
 pub fn k_std_json_error_message_7ec923db(mut a0: Tstd_json_ErrorCode) -> Arc<String> {
-let mut r_0: Arc<String> = Arc::new(String::new());
+let mut r_0: Arc<String>;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_json_ErrorCode::C0 => {
@@ -1168,14 +1222,14 @@ return Arc::new(String::from("expected ident"));
 pub fn k_std_json_error_message_7ec923db_kf647f565() -> Arc<String> { __nm_konst(15193724527820281877u64, "k_std_json_error_message_7ec923db_kf647f565", k_std_json_error_message_7ec923db_kf647f565__nm_init) }
 
 pub fn k_std_json_error_text_30cf8c79(mut a0: Tstd_json_Error) -> Arc<String> {
-let mut t_0: Arc<String> = Arc::new(String::new());
-let mut t_1: Arc<String> = Arc::new(String::new());
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Arc<String> = Arc::new(String::new());
+let mut t_0: Arc<String>;
+let mut t_1: Arc<String>;
+let mut t_2: Arc<String>;
+let mut t_3: Arc<String>;
+let mut t_4: Arc<String>;
+let mut t_5: Arc<String>;
+let mut t_6: Arc<String>;
+let mut t_7: Arc<String>;
 t_0 = k_std_json_error_message_7ec923db(a0.f_0);
 t_1 = k_std_json_error_text_30cf8c79_k32eae1c4();
 t_2 = __nm_cat(t_0, &*{t_1});
@@ -1200,76 +1254,26 @@ return Arc::new(String::from(" column "));
 pub fn k_std_json_error_text_30cf8c79_kb652dc44() -> Arc<String> { __nm_konst(12940504860872232031u64, "k_std_json_error_text_30cf8c79_kb652dc44", k_std_json_error_text_30cf8c79_kb652dc44__nm_init) }
 
 pub fn k_std_json_escape_5cb82ead_u(mut a0: Arc<String>, mut a1: Big, mut a2: Arc<String>) -> Tstd_Result_dcd1f413 {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_3: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_4: Big = Big::default();
-let mut t_5: u8 = 0u8;
-let mut x_6: Big = Big::default();
-let mut t_7: Big = Big::default();
-let mut x_8: Big = Big::default();
-let mut t_9: Big = Big::default();
-let mut t_10: u8 = 0u8;
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut t_12: Arc<String> = Arc::new(String::new());
-let mut t_13: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_14: Big = Big::default();
-let mut t_15: u8 = 0u8;
-let mut t_16: Arc<String> = Arc::new(String::new());
-let mut t_17: Arc<String> = Arc::new(String::new());
-let mut t_18: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_19: Big = Big::default();
-let mut t_20: u8 = 0u8;
-let mut t_21: Arc<String> = Arc::new(String::new());
-let mut t_22: Arc<String> = Arc::new(String::new());
-let mut t_23: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_24: Big = Big::default();
-let mut t_25: u8 = 0u8;
-let mut t_26: Arc<String> = Arc::new(String::new());
-let mut t_27: Arc<String> = Arc::new(String::new());
-let mut t_28: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_29: Big = Big::default();
-let mut t_30: u8 = 0u8;
-let mut t_31: Arc<String> = Arc::new(String::new());
-let mut t_32: Arc<String> = Arc::new(String::new());
-let mut t_33: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_34: Big = Big::default();
-let mut t_35: u8 = 0u8;
-let mut t_36: Arc<String> = Arc::new(String::new());
-let mut t_37: Arc<String> = Arc::new(String::new());
-let mut t_38: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_39: Big = Big::default();
-let mut t_40: u8 = 0u8;
-let mut t_41: Arc<String> = Arc::new(String::new());
-let mut t_42: Arc<String> = Arc::new(String::new());
-let mut t_43: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_44: Big = Big::default();
-let mut t_45: u8 = 0u8;
-let mut t_46: Arc<String> = Arc::new(String::new());
-let mut t_47: Arc<String> = Arc::new(String::new());
-let mut t_48: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_49: Big = Big::default();
-let mut t_50: u8 = 0u8;
-let mut t_51: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_52: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_53: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_54: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_55: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_56: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_57: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_58: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_59: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_60: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_61: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_62: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_62: Tstd_Result_dcd1f413;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_ble(t_0, a1.clone());
 if (t_1) != 0 {
+let mut t_2: Tstd_json_ErrorCode;
+let mut t_3: Tstd_Tuple2_b04ef307;
 t_2 = k_std_json_escape_5cb82ead_u_kd259da19();
 t_3 = Tstd_Tuple2_b04ef307 { f_0: t_2, f_1: a1 };
 r_62 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_3)) };
 } else {
+let mut t_4: Big;
+let mut t_5: u8;
+let mut x_6: Big;
+let mut t_7: Big;
+let mut x_8: Big;
+let mut t_9: Big;
+let mut t_10: u8;
+let mut r_61: Tstd_Result_dcd1f413;
 t_4 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_4, a1.clone())))) != 0 {
 __nm_fail("std.json.escape", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -1282,72 +1286,122 @@ x_8 = __nm_badd(a1, t_7);
 t_9 = Big::S(34i64);
 t_10 = __nm_beq(x_6.clone(), t_9);
 if (t_10) != 0 {
+let mut t_11: Arc<String>;
+let mut t_12: Arc<String>;
+let mut t_13: Tstd_Tuple2_4b9ecb9a;
 t_11 = k_std_json_escape_5cb82ead_u_kaeb614bd();
 t_12 = __nm_cat(a2, &*{t_11});
 t_13 = Tstd_Tuple2_4b9ecb9a { f_0: t_12, f_1: x_8 };
 r_61 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_13)) };
 } else {
+let mut t_14: Big;
+let mut t_15: u8;
+let mut r_60: Tstd_Result_dcd1f413;
 t_14 = Big::S(92i64);
 t_15 = __nm_beq(x_6.clone(), t_14);
 if (t_15) != 0 {
+let mut t_16: Arc<String>;
+let mut t_17: Arc<String>;
+let mut t_18: Tstd_Tuple2_4b9ecb9a;
 t_16 = k_std_json_escape_5cb82ead_u_kafeaa5c5();
 t_17 = __nm_cat(a2, &*{t_16});
 t_18 = Tstd_Tuple2_4b9ecb9a { f_0: t_17, f_1: x_8 };
 r_60 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_18)) };
 } else {
+let mut t_19: Big;
+let mut t_20: u8;
+let mut r_59: Tstd_Result_dcd1f413;
 t_19 = Big::S(47i64);
 t_20 = __nm_beq(x_6.clone(), t_19);
 if (t_20) != 0 {
+let mut t_21: Arc<String>;
+let mut t_22: Arc<String>;
+let mut t_23: Tstd_Tuple2_4b9ecb9a;
 t_21 = k_std_json_escape_5cb82ead_u_k00fba93e();
 t_22 = __nm_cat(a2, &*{t_21});
 t_23 = Tstd_Tuple2_4b9ecb9a { f_0: t_22, f_1: x_8 };
 r_59 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_23)) };
 } else {
+let mut t_24: Big;
+let mut t_25: u8;
+let mut r_58: Tstd_Result_dcd1f413;
 t_24 = Big::S(98i64);
 t_25 = __nm_beq(x_6.clone(), t_24);
 if (t_25) != 0 {
+let mut t_26: Arc<String>;
+let mut t_27: Arc<String>;
+let mut t_28: Tstd_Tuple2_4b9ecb9a;
 t_26 = k_std_json_escape_5cb82ead_u_k6dc6f3c9();
 t_27 = __nm_cat(a2, &*{t_26});
 t_28 = Tstd_Tuple2_4b9ecb9a { f_0: t_27, f_1: x_8 };
 r_58 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_28)) };
 } else {
+let mut t_29: Big;
+let mut t_30: u8;
+let mut r_57: Tstd_Result_dcd1f413;
 t_29 = Big::S(102i64);
 t_30 = __nm_beq(x_6.clone(), t_29);
 if (t_30) != 0 {
+let mut t_31: Arc<String>;
+let mut t_32: Arc<String>;
+let mut t_33: Tstd_Tuple2_4b9ecb9a;
 t_31 = k_std_json_escape_5cb82ead_u_kae825b6d();
 t_32 = __nm_cat(a2, &*{t_31});
 t_33 = Tstd_Tuple2_4b9ecb9a { f_0: t_32, f_1: x_8 };
 r_57 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_33)) };
 } else {
+let mut t_34: Big;
+let mut t_35: u8;
+let mut r_56: Tstd_Result_dcd1f413;
 t_34 = Big::S(110i64);
 t_35 = __nm_beq(x_6.clone(), t_34);
 if (t_35) != 0 {
+let mut t_36: Arc<String>;
+let mut t_37: Arc<String>;
+let mut t_38: Tstd_Tuple2_4b9ecb9a;
 t_36 = k_std_json_escape_5cb82ead_u_k23284122();
 t_37 = __nm_cat(a2, &*{t_36});
 t_38 = Tstd_Tuple2_4b9ecb9a { f_0: t_37, f_1: x_8 };
 r_56 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_38)) };
 } else {
+let mut t_39: Big;
+let mut t_40: u8;
+let mut r_55: Tstd_Result_dcd1f413;
 t_39 = Big::S(114i64);
 t_40 = __nm_beq(x_6.clone(), t_39);
 if (t_40) != 0 {
+let mut t_41: Arc<String>;
+let mut t_42: Arc<String>;
+let mut t_43: Tstd_Tuple2_4b9ecb9a;
 t_41 = k_std_json_escape_5cb82ead_u_k7dff8b21();
 t_42 = __nm_cat(a2, &*{t_41});
 t_43 = Tstd_Tuple2_4b9ecb9a { f_0: t_42, f_1: x_8 };
 r_55 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_43)) };
 } else {
+let mut t_44: Big;
+let mut t_45: u8;
+let mut r_54: Tstd_Result_dcd1f413;
 t_44 = Big::S(116i64);
 t_45 = __nm_beq(x_6.clone(), t_44);
 if (t_45) != 0 {
+let mut t_46: Arc<String>;
+let mut t_47: Arc<String>;
+let mut t_48: Tstd_Tuple2_4b9ecb9a;
 t_46 = k_std_json_escape_5cb82ead_u_k1fc1b6ab();
 t_47 = __nm_cat(a2, &*{t_46});
 t_48 = Tstd_Tuple2_4b9ecb9a { f_0: t_47, f_1: x_8 };
 r_54 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_48)) };
 } else {
+let mut t_49: Big;
+let mut t_50: u8;
+let mut r_53: Tstd_Result_dcd1f413;
 t_49 = Big::S(117i64);
 t_50 = __nm_beq(x_6, t_49);
 if (t_50) != 0 {
 r_53 = k_std_json_unicode_5a604cfa_u(a0, x_8, a2);
 } else {
+let mut t_51: Tstd_json_ErrorCode;
+let mut t_52: Tstd_Tuple2_b04ef307;
 t_51 = k_std_json_escape_5cb82ead_u_kf7b0a2e1();
 t_52 = Tstd_Tuple2_b04ef307 { f_0: t_51, f_1: x_8 };
 r_53 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_52)) };
@@ -1434,65 +1488,21 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C9) };
 pub fn k_std_json_escape_5cb82ead_u_kf7b0a2e1() -> Tstd_json_ErrorCode { __nm_konst(15910886965547452294u64, "k_std_json_escape_5cb82ead_u_kf7b0a2e1", k_std_json_escape_5cb82ead_u_kf7b0a2e1__nm_init) }
 
 pub fn k_std_json_exp_go_7911d790_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big, mut a5: u8, mut a6: Big, mut a7: Big) -> Tstd_Result_4103ea99 {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut r_4: Big = Big::default();
-let mut x_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut t_8: Big = Big::default();
-let mut r_9: u8 = 0u8;
-let mut t_10: Big = Big::default();
-let mut x_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: Big = Big::default();
-let mut t_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut x_16: Big = Big::default();
-let mut t_17: Big = Big::default();
-let mut t_18: u8 = 0u8;
-let mut t_19: Big = Big::default();
-let mut t_20: u8 = 0u8;
-let mut t_21: u8 = 0u8;
-let mut r_22: u8 = 0u8;
-let mut t_23: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_24: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut x_25: Big = Big::default();
-let mut r_26: f64 = 0.0f64;
-let mut t_27: Big = Big::default();
-let mut t_28: Big = Big::default();
-let mut t_29: u64 = 0u64;
-let mut t_30: Arc<String> = Arc::new(String::new());
-let mut t_31: Tstd_json_Number = Tstd_json_Number::__nm_zero();
-let mut t_32: Tstd_Tuple2_b83886f3 = Tstd_Tuple2_b83886f3::__nm_zero();
-let mut r_33: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_34: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_35: Big = Big::default();
-let mut x_36: Big = Big::default();
-let mut t_37: Big = Big::default();
-let mut t_38: u8 = 0u8;
-let mut t_39: Big = Big::default();
-let mut t_40: u8 = 0u8;
-let mut r_41: Big = Big::default();
-let mut r_42: Big = Big::default();
-let mut x_43: Big = Big::default();
-let mut t_44: f64 = 0.0f64;
-let mut r_45: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: u8 = 0u8;
-let mut tcp_a3: Big = Big::default();
-let mut tcp_a4: Big = Big::default();
-let mut tcp_a5: u8 = 0u8;
-let mut tcp_a6: Big = Big::default();
-let mut tcp_a7: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.exp_go");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_4: Big;
+let mut x_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_9: u8;
+let mut r_45: Tstd_Result_4103ea99;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_blt(a7.clone(), t_0);
 if (t_1) != 0 {
+let mut t_2: Big;
+let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a7.clone(), Big::S(0i64))) | (__nm_ble(t_2, a7.clone())))) != 0 {
 __nm_fail("std.json.exp_go", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -1507,12 +1517,23 @@ x_5 = r_4;
 t_6 = Big::S(48i64);
 t_7 = __nm_ble(t_6, x_5.clone());
 if (t_7) != 0 {
+let mut t_8: Big;
 t_8 = Big::S(57i64);
 r_9 = __nm_ble(x_5.clone(), t_8);
 } else {
 r_9 = 0u8;
 }
 if (r_9) != 0 {
+let mut t_10: Big;
+let mut x_11: Big;
+let mut t_12: Big;
+let mut t_13: Big;
+let mut t_14: Big;
+let mut t_15: Big;
+let mut x_16: Big;
+let mut t_17: Big;
+let mut t_18: u8;
+let mut r_34: Tstd_Result_4103ea99;
 t_10 = Big::S(1i64);
 x_11 = __nm_badd(a7, t_10);
 t_12 = Big::S(10i64);
@@ -1523,6 +1544,11 @@ x_16 = __nm_badd(t_13, t_15);
 t_17 = Big::S(2147483647i64);
 t_18 = __nm_blt(t_17, x_16.clone());
 if (t_18) != 0 {
+let mut t_19: Big;
+let mut t_20: u8;
+let mut t_21: u8;
+let mut r_22: u8;
+let mut r_33: Tstd_Result_4103ea99;
 t_19 = Big::S(0i64);
 t_20 = __nm_beq(a3, t_19);
 t_21 = ((t_20) ^ (1u8));
@@ -1532,10 +1558,20 @@ r_22 = a5;
 r_22 = 0u8;
 }
 if (r_22) != 0 {
+let mut t_23: Tstd_json_ErrorCode;
+let mut t_24: Tstd_Tuple2_b04ef307;
 t_23 = k_std_json_exp_go_7911d790_u_k7a5b933c();
 t_24 = Tstd_Tuple2_b04ef307 { f_0: t_23, f_1: x_11 };
 r_33 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_24)) };
 } else {
+let mut x_25: Big;
+let mut r_26: f64;
+let mut t_27: Big;
+let mut t_28: Big;
+let mut t_29: u64;
+let mut t_30: Arc<String>;
+let mut t_31: Tstd_json_Number;
+let mut t_32: Tstd_Tuple2_b83886f3;
 x_25 = k_std_json_skip_digits_c5ef814b_u(a0.clone(), x_11);
 if (a2) != 0 {
 r_26 = f64::from_bits(0u64);
@@ -1560,6 +1596,14 @@ r_33 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C0(t_32)) }
 }
 r_34 = r_33;
 } else {
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: u8;
+let mut tcp_a3: Big;
+let mut tcp_a4: Big;
+let mut tcp_a5: u8;
+let mut tcp_a6: Big;
+let mut tcp_a7: Big;
 tcp_a0 = a0;
 tcp_a1 = a1;
 tcp_a2 = a2;
@@ -1580,6 +1624,13 @@ continue 'l_tail;
 }
 r_45 = r_34;
 } else {
+let mut r_35: Big;
+let mut x_36: Big;
+let mut t_37: Big;
+let mut t_38: u8;
+let mut r_42: Big;
+let mut x_43: Big;
+let mut t_44: f64;
 if (a5) != 0 {
 r_35 = __nm_badd(a4, a6);
 } else {
@@ -1591,6 +1642,9 @@ t_38 = __nm_blt(t_37, x_36.clone());
 if (t_38) != 0 {
 r_42 = Big::S(2147483647i64);
 } else {
+let mut t_39: Big;
+let mut t_40: u8;
+let mut r_41: Big;
 t_39 = Big::S(-2147483648i64);
 t_40 = __nm_blt(x_36.clone(), t_39);
 if (t_40) != 0 {
@@ -1615,50 +1669,30 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C11) };
 pub fn k_std_json_exp_go_7911d790_u_k7a5b933c() -> Tstd_json_ErrorCode { __nm_konst(3482917064601242332u64, "k_std_json_exp_go_7911d790_u_k7a5b933c", k_std_json_exp_go_7911d790_u_k7a5b933c__nm_init) }
 
 pub fn k_std_json_exponent_b877d0e1_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big, mut a5: Big) -> Tstd_Result_4103ea99 {
-let mut t_0: Big = Big::default();
-let mut x_1: Big = Big::default();
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut t_4: Big = Big::default();
-let mut t_5: u8 = 0u8;
-let mut r_6: Big = Big::default();
-let mut x_7: Big = Big::default();
-let mut t_8: Big = Big::default();
-let mut t_9: u8 = 0u8;
-let mut t_10: Big = Big::default();
-let mut r_11: u8 = 0u8;
-let mut t_12: Big = Big::default();
-let mut r_13: Big = Big::default();
-let mut x_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut t_16: u8 = 0u8;
-let mut x_17: u8 = 0u8;
-let mut t_18: Big = Big::default();
-let mut t_19: u8 = 0u8;
-let mut t_20: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_21: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_22: Big = Big::default();
-let mut t_23: u8 = 0u8;
-let mut x_24: Big = Big::default();
-let mut t_25: Big = Big::default();
-let mut t_26: u8 = 0u8;
-let mut t_27: Big = Big::default();
-let mut r_28: u8 = 0u8;
-let mut t_29: Big = Big::default();
-let mut t_30: Big = Big::default();
-let mut t_31: Big = Big::default();
-let mut t_32: Big = Big::default();
-let mut t_33: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_34: Big = Big::default();
-let mut t_35: Big = Big::default();
-let mut t_36: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_37: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_38: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
+let mut t_0: Big;
+let mut x_1: Big;
+let mut t_2: Big;
+let mut t_3: u8;
+let mut r_6: Big;
+let mut x_7: Big;
+let mut t_8: Big;
+let mut t_9: u8;
+let mut r_11: u8;
+let mut r_13: Big;
+let mut x_14: Big;
+let mut t_15: Big;
+let mut t_16: u8;
+let mut x_17: u8;
+let mut t_18: Big;
+let mut t_19: u8;
+let mut r_38: Tstd_Result_4103ea99;
 t_0 = Big::S(1i64);
 x_1 = __nm_badd(a5, t_0);
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_3 = __nm_blt(x_1.clone(), t_2);
 if (t_3) != 0 {
+let mut t_4: Big;
+let mut t_5: u8;
 t_4 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_1.clone(), Big::S(0i64))) | (__nm_ble(t_4, x_1.clone())))) != 0 {
 __nm_fail("std.json.exponent", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -1675,10 +1709,12 @@ t_9 = __nm_beq(x_7.clone(), t_8);
 if (t_9) != 0 {
 r_11 = 1u8;
 } else {
+let mut t_10: Big;
 t_10 = Big::S(45i64);
 r_11 = __nm_beq(x_7.clone(), t_10);
 }
 if (r_11) != 0 {
+let mut t_12: Big;
 t_12 = Big::S(1i64);
 r_13 = __nm_badd(x_1, t_12);
 } else {
@@ -1691,10 +1727,19 @@ x_17 = ((t_16) ^ (1u8));
 t_18 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_19 = __nm_ble(t_18, x_14.clone());
 if (t_19) != 0 {
+let mut t_20: Tstd_json_ErrorCode;
+let mut t_21: Tstd_Tuple2_b04ef307;
 t_20 = k_std_json_exponent_b877d0e1_u_k47370f77();
 t_21 = Tstd_Tuple2_b04ef307 { f_0: t_20, f_1: x_14 };
 r_38 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_21)) };
 } else {
+let mut t_22: Big;
+let mut t_23: u8;
+let mut x_24: Big;
+let mut t_25: Big;
+let mut t_26: u8;
+let mut r_28: u8;
+let mut r_37: Tstd_Result_4103ea99;
 t_22 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_14.clone(), Big::S(0i64))) | (__nm_ble(t_22, x_14.clone())))) != 0 {
 __nm_fail("std.json.exponent", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -1705,18 +1750,27 @@ x_24 = __nm_bofu(((t_23) as u128));
 t_25 = Big::S(48i64);
 t_26 = __nm_ble(t_25, x_24.clone());
 if (t_26) != 0 {
+let mut t_27: Big;
 t_27 = Big::S(57i64);
 r_28 = __nm_ble(x_24.clone(), t_27);
 } else {
 r_28 = 0u8;
 }
 if (r_28) != 0 {
+let mut t_29: Big;
+let mut t_30: Big;
+let mut t_31: Big;
+let mut t_32: Big;
 t_29 = Big::S(48i64);
 t_30 = __nm_bsub(x_24, t_29);
 t_31 = Big::S(1i64);
 t_32 = __nm_badd(x_14, t_31);
 r_37 = k_std_json_exp_go_7911d790_u(a0, a1, a2, a3, a4, x_17, t_30, t_32);
 } else {
+let mut t_33: Tstd_json_ErrorCode;
+let mut t_34: Big;
+let mut t_35: Big;
+let mut t_36: Tstd_Tuple2_b04ef307;
 t_33 = k_std_json_exponent_b877d0e1_u_k05bb7394();
 t_34 = Big::S(1i64);
 t_35 = __nm_badd(x_14, t_34);
@@ -1741,14 +1795,14 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C3) };
 pub fn k_std_json_exponent_b877d0e1_u_k47370f77() -> Tstd_json_ErrorCode { __nm_konst(9685280337261816673u64, "k_std_json_exponent_b877d0e1_u_k47370f77", k_std_json_exponent_b877d0e1_u_k47370f77__nm_init) }
 
 pub fn k_std_json_f64_text_d68158e4(mut a0: f64) -> Arc<String> {
-let mut t_0: u8 = 0u8;
-let mut t_1: u8 = 0u8;
-let mut t_2: f64 = 0.0f64;
-let mut r_3: u8 = 0u8;
-let mut r_4: Arc<String> = Arc::new(String::new());
+let mut t_0: u8;
+let mut t_1: u8;
+let mut r_3: u8;
+let mut r_4: Arc<String>;
 t_0 = { let __a = a0; let __b = a0; ((((__a == __a) & (__b == __b)) as u8) ^ 1) };
 t_1 = ((t_0) ^ (1u8));
 if (t_1) != 0 {
+let mut t_2: f64;
 t_2 = f64::from_bits((((((a0).to_bits()) as u64) & (9223372036854775807u64))) as u64);
 r_3 = (((t_2) < (f64::from_bits(9218868437227405312u64))) as u8);
 } else {
@@ -1769,74 +1823,53 @@ return Arc::new(String::from("null"));
 pub fn k_std_json_f64_text_d68158e4_k0b7fa243() -> Arc<String> { __nm_konst(12161802685294116331u64, "k_std_json_f64_text_d68158e4_k0b7fa243", k_std_json_f64_text_d68158e4_k0b7fa243__nm_init) }
 
 pub fn k_std_json_hex4_1cd078c6_u(mut a0: Arc<String>, mut a1: Big) -> Tstd_Result_7473c82f {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut t_4: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_5: Big = Big::default();
-let mut t_6: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_7: Big = Big::default();
-let mut t_8: Big = Big::default();
-let mut t_9: Big = Big::default();
-let mut t_10: u8 = 0u8;
-let mut t_11: Big = Big::default();
-let mut x_12: Big = Big::default();
-let mut t_13: Big = Big::default();
-let mut t_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut t_16: u8 = 0u8;
-let mut t_17: Big = Big::default();
-let mut x_18: Big = Big::default();
-let mut t_19: Big = Big::default();
-let mut t_20: Big = Big::default();
-let mut t_21: Big = Big::default();
-let mut t_22: u8 = 0u8;
-let mut t_23: Big = Big::default();
-let mut x_24: Big = Big::default();
-let mut t_25: Big = Big::default();
-let mut t_26: Big = Big::default();
-let mut t_27: Big = Big::default();
-let mut t_28: u8 = 0u8;
-let mut t_29: Big = Big::default();
-let mut x_30: Big = Big::default();
-let mut t_31: Big = Big::default();
-let mut t_32: u8 = 0u8;
-let mut t_33: Big = Big::default();
-let mut r_34: u8 = 0u8;
-let mut t_35: Big = Big::default();
-let mut t_36: u8 = 0u8;
-let mut t_37: Big = Big::default();
-let mut r_38: u8 = 0u8;
-let mut r_39: u8 = 0u8;
-let mut t_40: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_41: Big = Big::default();
-let mut t_42: Big = Big::default();
-let mut t_43: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_44: Big = Big::default();
-let mut t_45: Big = Big::default();
-let mut t_46: Big = Big::default();
-let mut t_47: Big = Big::default();
-let mut t_48: Big = Big::default();
-let mut t_49: Big = Big::default();
-let mut t_50: Big = Big::default();
-let mut t_51: Big = Big::default();
-let mut t_52: Big = Big::default();
-let mut t_53: Big = Big::default();
-let mut t_54: Big = Big::default();
-let mut t_55: Tstd_Tuple2_686bac9e = Tstd_Tuple2_686bac9e::__nm_zero();
-let mut r_56: Tstd_Result_7473c82f = Tstd_Result_7473c82f::__nm_zero();
-let mut r_57: Tstd_Result_7473c82f = Tstd_Result_7473c82f::__nm_zero();
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: Big;
+let mut t_3: u8;
+let mut r_57: Tstd_Result_7473c82f;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = Big::S(4i64);
 t_2 = __nm_badd(a1.clone(), t_1);
 t_3 = __nm_blt(t_0, t_2);
 if (t_3) != 0 {
+let mut t_4: Tstd_json_ErrorCode;
+let mut t_5: Big;
+let mut t_6: Tstd_Tuple2_b04ef307;
 t_4 = k_std_json_hex4_1cd078c6_u_k26a3c27a();
 t_5 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
 t_6 = Tstd_Tuple2_b04ef307 { f_0: t_4, f_1: t_5 };
 r_57 = Tstd_Result_7473c82f { v: Arc::new(__nm_Tstd_Result_7473c82f::C1(t_6)) };
 } else {
+let mut t_7: Big;
+let mut t_8: Big;
+let mut t_9: Big;
+let mut t_10: u8;
+let mut t_11: Big;
+let mut x_12: Big;
+let mut t_13: Big;
+let mut t_14: Big;
+let mut t_15: Big;
+let mut t_16: u8;
+let mut t_17: Big;
+let mut x_18: Big;
+let mut t_19: Big;
+let mut t_20: Big;
+let mut t_21: Big;
+let mut t_22: u8;
+let mut t_23: Big;
+let mut x_24: Big;
+let mut t_25: Big;
+let mut t_26: Big;
+let mut t_27: Big;
+let mut t_28: u8;
+let mut t_29: Big;
+let mut x_30: Big;
+let mut t_31: Big;
+let mut t_32: u8;
+let mut r_34: u8;
+let mut r_39: u8;
+let mut r_56: Tstd_Result_7473c82f;
 t_7 = Big::S(0i64);
 t_8 = __nm_badd(a1.clone(), t_7);
 t_9 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -1882,29 +1915,50 @@ t_32 = __nm_blt(x_12.clone(), t_31);
 if (t_32) != 0 {
 r_34 = 1u8;
 } else {
+let mut t_33: Big;
 t_33 = Big::S(0i64);
 r_34 = __nm_blt(x_18.clone(), t_33);
 }
 if (r_34) != 0 {
 r_39 = 1u8;
 } else {
+let mut t_35: Big;
+let mut t_36: u8;
+let mut r_38: u8;
 t_35 = Big::S(0i64);
 t_36 = __nm_blt(x_24.clone(), t_35);
 if (t_36) != 0 {
 r_38 = 1u8;
 } else {
+let mut t_37: Big;
 t_37 = Big::S(0i64);
 r_38 = __nm_blt(x_30.clone(), t_37);
 }
 r_39 = r_38;
 }
 if (r_39) != 0 {
+let mut t_40: Tstd_json_ErrorCode;
+let mut t_41: Big;
+let mut t_42: Big;
+let mut t_43: Tstd_Tuple2_b04ef307;
 t_40 = k_std_json_hex4_1cd078c6_u_k1592619a();
 t_41 = Big::S(4i64);
 t_42 = __nm_badd(a1, t_41);
 t_43 = Tstd_Tuple2_b04ef307 { f_0: t_40, f_1: t_42 };
 r_56 = Tstd_Result_7473c82f { v: Arc::new(__nm_Tstd_Result_7473c82f::C1(t_43)) };
 } else {
+let mut t_44: Big;
+let mut t_45: Big;
+let mut t_46: Big;
+let mut t_47: Big;
+let mut t_48: Big;
+let mut t_49: Big;
+let mut t_50: Big;
+let mut t_51: Big;
+let mut t_52: Big;
+let mut t_53: Big;
+let mut t_54: Big;
+let mut t_55: Tstd_Tuple2_686bac9e;
 t_44 = Big::S(16i64);
 t_45 = __nm_bmul(x_12, t_44);
 t_46 = __nm_badd(t_45, x_18);
@@ -1937,57 +1991,57 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C2) };
 pub fn k_std_json_hex4_1cd078c6_u_k26a3c27a() -> Tstd_json_ErrorCode { __nm_konst(15124809326792021370u64, "k_std_json_hex4_1cd078c6_u_k26a3c27a", k_std_json_hex4_1cd078c6_u_k26a3c27a__nm_init) }
 
 pub fn k_std_json_hex_digit_82416c8c(mut a0: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut r_3: u8 = 0u8;
-let mut t_4: Big = Big::default();
-let mut t_5: Big = Big::default();
-let mut t_6: u8 = 0u8;
-let mut t_7: Big = Big::default();
-let mut r_8: u8 = 0u8;
-let mut t_9: Big = Big::default();
-let mut t_10: Big = Big::default();
-let mut t_11: u8 = 0u8;
-let mut t_12: Big = Big::default();
-let mut r_13: u8 = 0u8;
-let mut t_14: Big = Big::default();
-let mut r_15: Big = Big::default();
-let mut r_16: Big = Big::default();
-let mut r_17: Big = Big::default();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_3: u8;
+let mut r_17: Big;
 t_0 = Big::S(48i64);
 t_1 = __nm_ble(t_0, a0.clone());
 if (t_1) != 0 {
+let mut t_2: Big;
 t_2 = Big::S(57i64);
 r_3 = __nm_ble(a0.clone(), t_2);
 } else {
 r_3 = 0u8;
 }
 if (r_3) != 0 {
+let mut t_4: Big;
 t_4 = Big::S(48i64);
 r_17 = __nm_bsub(a0, t_4);
 } else {
+let mut t_5: Big;
+let mut t_6: u8;
+let mut r_8: u8;
+let mut r_16: Big;
 t_5 = Big::S(97i64);
 t_6 = __nm_ble(t_5, a0.clone());
 if (t_6) != 0 {
+let mut t_7: Big;
 t_7 = Big::S(102i64);
 r_8 = __nm_ble(a0.clone(), t_7);
 } else {
 r_8 = 0u8;
 }
 if (r_8) != 0 {
+let mut t_9: Big;
 t_9 = Big::S(87i64);
 r_16 = __nm_bsub(a0, t_9);
 } else {
+let mut t_10: Big;
+let mut t_11: u8;
+let mut r_13: u8;
+let mut r_15: Big;
 t_10 = Big::S(65i64);
 t_11 = __nm_ble(t_10, a0.clone());
 if (t_11) != 0 {
+let mut t_12: Big;
 t_12 = Big::S(70i64);
 r_13 = __nm_ble(a0.clone(), t_12);
 } else {
 r_13 = 0u8;
 }
 if (r_13) != 0 {
+let mut t_14: Big;
 t_14 = Big::S(55i64);
 r_15 = __nm_bsub(a0, t_14);
 } else {
@@ -2001,50 +2055,38 @@ return r_17;
 }
 
 pub fn k_std_json_ident_aed089cb_u(mut a0: Arc<String>, mut a1: Big, mut a2: Arc<String>, mut a3: Big) -> Tstd_Result_ab83b3c2 {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Tstd_Tuple2_c8ff83f8 = Tstd_Tuple2_c8ff83f8::__nm_zero();
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut t_5: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_6: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_7: Big = Big::default();
-let mut t_8: u8 = 0u8;
-let mut t_9: Big = Big::default();
-let mut t_10: Big = Big::default();
-let mut t_11: u8 = 0u8;
-let mut t_12: Big = Big::default();
-let mut t_13: u8 = 0u8;
-let mut t_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut t_16: Big = Big::default();
-let mut t_17: Big = Big::default();
-let mut t_18: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_19: Big = Big::default();
-let mut t_20: Big = Big::default();
-let mut t_21: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_22: Tstd_Result_ab83b3c2 = Tstd_Result_ab83b3c2::__nm_zero();
-let mut r_23: Tstd_Result_ab83b3c2 = Tstd_Result_ab83b3c2::__nm_zero();
-let mut r_24: Tstd_Result_ab83b3c2 = Tstd_Result_ab83b3c2::__nm_zero();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: Arc<String> = Arc::new(String::new());
-let mut tcp_a3: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.ident");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_24: Tstd_Result_ab83b3c2;
 t_0 = __nm_bofu(((__nm_sblen(&*{a2.clone()})) as u128));
 t_1 = __nm_ble(t_0, a3.clone());
 if (t_1) != 0 {
+let mut t_2: Tstd_Tuple2_c8ff83f8;
 t_2 = Tstd_Tuple2_c8ff83f8 { f_0: 0u8, f_1: a1 };
 r_24 = Tstd_Result_ab83b3c2 { v: Arc::new(__nm_Tstd_Result_ab83b3c2::C0(t_2)) };
 } else {
+let mut t_3: Big;
+let mut t_4: u8;
+let mut r_23: Tstd_Result_ab83b3c2;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_4 = __nm_ble(t_3, a1.clone());
 if (t_4) != 0 {
+let mut t_5: Tstd_json_ErrorCode;
+let mut t_6: Tstd_Tuple2_b04ef307;
 t_5 = k_std_json_ident_aed089cb_u_kb5412684();
 t_6 = Tstd_Tuple2_b04ef307 { f_0: t_5, f_1: a1 };
 r_23 = Tstd_Result_ab83b3c2 { v: Arc::new(__nm_Tstd_Result_ab83b3c2::C1(t_6)) };
 } else {
+let mut t_7: Big;
+let mut t_8: u8;
+let mut t_9: Big;
+let mut t_10: Big;
+let mut t_11: u8;
+let mut t_12: Big;
+let mut t_13: u8;
+let mut r_22: Tstd_Result_ab83b3c2;
 t_7 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_7, a1.clone())))) != 0 {
 __nm_fail("std.json.ident", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2061,6 +2103,14 @@ t_11 = __nm_sbat(&*{a2.clone()}, ((__nm_btos(a3.clone())) as u64));
 t_12 = __nm_bofu(((t_11) as u128));
 t_13 = __nm_beq(t_9, t_12);
 if (t_13) != 0 {
+let mut t_14: Big;
+let mut t_15: Big;
+let mut t_16: Big;
+let mut t_17: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: Arc<String>;
+let mut tcp_a3: Big;
 t_14 = Big::S(1i64);
 t_15 = __nm_badd(a1, t_14);
 t_16 = Big::S(1i64);
@@ -2075,6 +2125,10 @@ a2 = tcp_a2;
 a3 = tcp_a3;
 continue 'l_tail;
 } else {
+let mut t_18: Tstd_json_ErrorCode;
+let mut t_19: Big;
+let mut t_20: Big;
+let mut t_21: Tstd_Tuple2_b04ef307;
 t_18 = k_std_json_ident_aed089cb_u_kfb23ecd4();
 t_19 = Big::S(1i64);
 t_20 = __nm_badd(a1, t_19);
@@ -2102,38 +2156,21 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C7) };
 pub fn k_std_json_ident_aed089cb_u_kfb23ecd4() -> Tstd_json_ErrorCode { __nm_konst(8759146066976017909u64, "k_std_json_ident_aed089cb_u_kfb23ecd4", k_std_json_ident_aed089cb_u_kfb23ecd4__nm_init) }
 
 pub fn k_std_json_int_digits_463d7237_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big) -> Tstd_Result_4103ea99 {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut r_4: Big = Big::default();
-let mut x_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut t_8: Big = Big::default();
-let mut r_9: u8 = 0u8;
-let mut t_10: Big = Big::default();
-let mut t_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: Big = Big::default();
-let mut x_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut t_16: u8 = 0u8;
-let mut t_17: Big = Big::default();
-let mut t_18: Big = Big::default();
-let mut t_19: Big = Big::default();
-let mut r_20: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_21: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: u8 = 0u8;
-let mut tcp_a3: Big = Big::default();
-let mut tcp_a4: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.int_digits");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_4: Big;
+let mut x_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_9: u8;
+let mut r_21: Tstd_Result_4103ea99;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_blt(a4.clone(), t_0);
 if (t_1) != 0 {
+let mut t_2: Big;
+let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_2, a4.clone())))) != 0 {
 __nm_fail("std.json.int_digits", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2148,12 +2185,21 @@ x_5 = r_4;
 t_6 = Big::S(48i64);
 t_7 = __nm_ble(t_6, x_5.clone());
 if (t_7) != 0 {
+let mut t_8: Big;
 t_8 = Big::S(57i64);
 r_9 = __nm_ble(x_5.clone(), t_8);
 } else {
 r_9 = 0u8;
 }
 if (r_9) != 0 {
+let mut t_10: Big;
+let mut t_11: Big;
+let mut t_12: Big;
+let mut t_13: Big;
+let mut x_14: Big;
+let mut t_15: Big;
+let mut t_16: u8;
+let mut r_20: Tstd_Result_4103ea99;
 t_10 = Big::S(10i64);
 t_11 = __nm_bmul(a3.clone(), t_10);
 t_12 = Big::S(48i64);
@@ -2162,9 +2208,17 @@ x_14 = __nm_badd(t_11, t_13);
 t_15 = k_std_json_int_digits_463d7237_u_k39e6b428();
 t_16 = __nm_blt(t_15, x_14.clone());
 if (t_16) != 0 {
+let mut t_17: Big;
 t_17 = Big::S(0i64);
 r_20 = k_std_json_long_int_edb6cf86_u(a0, a1, a2, a3, a4, t_17);
 } else {
+let mut t_18: Big;
+let mut t_19: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: u8;
+let mut tcp_a3: Big;
+let mut tcp_a4: Big;
 t_18 = Big::S(1i64);
 t_19 = __nm_badd(a4, t_18);
 tcp_a0 = a0;
@@ -2194,58 +2248,26 @@ return __nm_blit("18446744073709551615");
 pub fn k_std_json_int_digits_463d7237_u_k39e6b428() -> Big { __nm_konst(9596938086574855685u64, "k_std_json_int_digits_463d7237_u_k39e6b428", k_std_json_int_digits_463d7237_u_k39e6b428__nm_init) }
 
 pub fn k_std_json_integer_5cfbbba8_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big) -> Tstd_Result_4103ea99 {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_3: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_4: Big = Big::default();
-let mut t_5: u8 = 0u8;
-let mut x_6: Big = Big::default();
-let mut t_7: Big = Big::default();
-let mut x_8: Big = Big::default();
-let mut t_9: Big = Big::default();
-let mut t_10: u8 = 0u8;
-let mut t_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: u8 = 0u8;
-let mut t_14: Big = Big::default();
-let mut t_15: u8 = 0u8;
-let mut r_16: Big = Big::default();
-let mut t_17: u8 = 0u8;
-let mut t_18: Big = Big::default();
-let mut t_19: u8 = 0u8;
-let mut t_20: Big = Big::default();
-let mut t_21: u8 = 0u8;
-let mut r_22: Big = Big::default();
-let mut t_23: Big = Big::default();
-let mut r_24: u8 = 0u8;
-let mut t_25: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_26: Big = Big::default();
-let mut x_27: Big = Big::default();
-let mut t_28: Big = Big::default();
-let mut t_29: u8 = 0u8;
-let mut r_30: Big = Big::default();
-let mut t_31: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_32: Big = Big::default();
-let mut r_33: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut t_34: Big = Big::default();
-let mut t_35: u8 = 0u8;
-let mut t_36: Big = Big::default();
-let mut r_37: u8 = 0u8;
-let mut t_38: Big = Big::default();
-let mut t_39: Big = Big::default();
-let mut t_40: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_41: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_42: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_43: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_44: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_44: Tstd_Result_4103ea99;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_ble(t_0, a3.clone());
 if (t_1) != 0 {
+let mut t_2: Tstd_json_ErrorCode;
+let mut t_3: Tstd_Tuple2_b04ef307;
 t_2 = k_std_json_integer_5cfbbba8_u_k0df96473();
 t_3 = Tstd_Tuple2_b04ef307 { f_0: t_2, f_1: a3 };
 r_44 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_3)) };
 } else {
+let mut t_4: Big;
+let mut t_5: u8;
+let mut x_6: Big;
+let mut t_7: Big;
+let mut x_8: Big;
+let mut t_9: Big;
+let mut t_10: u8;
+let mut r_43: Tstd_Result_4103ea99;
 t_4 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a3.clone(), Big::S(0i64))) | (__nm_ble(t_4, a3.clone())))) != 0 {
 __nm_fail("std.json.integer", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2258,10 +2280,19 @@ x_8 = __nm_badd(a3, t_7);
 t_9 = Big::S(48i64);
 t_10 = __nm_beq(x_6.clone(), t_9);
 if (t_10) != 0 {
+let mut t_11: Big;
+let mut t_12: Big;
+let mut t_13: u8;
+let mut r_16: Big;
+let mut t_17: u8;
+let mut r_24: u8;
+let mut r_33: Tstd_Result_4103ea99;
 t_11 = Big::S(48i64);
 t_12 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_13 = __nm_blt(x_8.clone(), t_12);
 if (t_13) != 0 {
+let mut t_14: Big;
+let mut t_15: u8;
 t_14 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_8.clone(), Big::S(0i64))) | (__nm_ble(t_14, x_8.clone())))) != 0 {
 __nm_fail("std.json.integer", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2274,9 +2305,15 @@ r_16 = Big::S(-1i64);
 }
 t_17 = __nm_ble(t_11, r_16);
 if (t_17) != 0 {
+let mut t_18: Big;
+let mut t_19: u8;
+let mut r_22: Big;
+let mut t_23: Big;
 t_18 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_19 = __nm_blt(x_8.clone(), t_18);
 if (t_19) != 0 {
+let mut t_20: Big;
+let mut t_21: u8;
 t_20 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_8.clone(), Big::S(0i64))) | (__nm_ble(t_20, x_8.clone())))) != 0 {
 __nm_fail("std.json.integer", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2293,6 +2330,13 @@ r_24 = __nm_ble(r_22, t_23);
 r_24 = 0u8;
 }
 if (r_24) != 0 {
+let mut t_25: Tstd_json_ErrorCode;
+let mut t_26: Big;
+let mut x_27: Big;
+let mut t_28: Big;
+let mut t_29: u8;
+let mut r_30: Big;
+let mut t_31: Tstd_Tuple2_b04ef307;
 t_25 = k_std_json_integer_5cfbbba8_u_k9290ef04();
 t_26 = Big::S(1i64);
 x_27 = __nm_badd(x_8, t_26);
@@ -2306,24 +2350,34 @@ r_30 = x_27;
 t_31 = Tstd_Tuple2_b04ef307 { f_0: t_25, f_1: r_30 };
 r_33 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_31)) };
 } else {
+let mut t_32: Big;
 t_32 = Big::S(0i64);
 r_33 = k_std_json_number_eec4f347_u(a0, a1, a2, t_32, x_8);
 }
 r_43 = r_33;
 } else {
+let mut t_34: Big;
+let mut t_35: u8;
+let mut r_37: u8;
+let mut r_42: Tstd_Result_4103ea99;
 t_34 = Big::S(48i64);
 t_35 = __nm_ble(t_34, x_6.clone());
 if (t_35) != 0 {
+let mut t_36: Big;
 t_36 = Big::S(57i64);
 r_37 = __nm_ble(x_6.clone(), t_36);
 } else {
 r_37 = 0u8;
 }
 if (r_37) != 0 {
+let mut t_38: Big;
+let mut t_39: Big;
 t_38 = Big::S(48i64);
 t_39 = __nm_bsub(x_6, t_38);
 r_42 = k_std_json_int_digits_463d7237_u(a0, a1, a2, t_39, x_8);
 } else {
+let mut t_40: Tstd_json_ErrorCode;
+let mut t_41: Tstd_Tuple2_b04ef307;
 t_40 = k_std_json_integer_5cfbbba8_u_k9290ef04();
 t_41 = Tstd_Tuple2_b04ef307 { f_0: t_40, f_1: x_8 };
 r_42 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_41)) };
@@ -2348,28 +2402,24 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C10) };
 pub fn k_std_json_integer_5cfbbba8_u_k9290ef04() -> Tstd_json_ErrorCode { __nm_konst(4641087258055973483u64, "k_std_json_integer_5cfbbba8_u_k9290ef04", k_std_json_integer_5cfbbba8_u_k9290ef04__nm_init) }
 
 pub fn k_std_json_line_start_285aa63d_u(mut a0: Arc<String>, mut a1: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: Big = Big::default();
-let mut t_4: Big = Big::default();
-let mut t_5: u8 = 0u8;
-let mut t_6: Big = Big::default();
-let mut t_7: Big = Big::default();
-let mut t_8: u8 = 0u8;
-let mut t_9: Big = Big::default();
-let mut t_10: Big = Big::default();
-let mut r_11: Big = Big::default();
-let mut r_12: Big = Big::default();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.line_start");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_12: Big;
 t_0 = Big::S(0i64);
 t_1 = __nm_ble(a1.clone(), t_0);
 if (t_1) != 0 {
 r_12 = Big::S(0i64);
 } else {
+let mut t_2: Big;
+let mut t_3: Big;
+let mut t_4: Big;
+let mut t_5: u8;
+let mut t_6: Big;
+let mut t_7: Big;
+let mut t_8: u8;
+let mut r_11: Big;
 t_2 = Big::S(1i64);
 t_3 = __nm_bsub(a1.clone(), t_2);
 t_4 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -2384,6 +2434,10 @@ t_8 = __nm_beq(t_6, t_7);
 if (t_8) != 0 {
 r_11 = a1;
 } else {
+let mut t_9: Big;
+let mut t_10: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
 t_9 = Big::S(1i64);
 t_10 = __nm_bsub(a1, t_9);
 tcp_a0 = a0;
@@ -2399,55 +2453,21 @@ return r_12;
 }
 
 pub fn k_std_json_long_int_edb6cf86_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big, mut a5: Big) -> Tstd_Result_4103ea99 {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: u8 = 0u8;
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut r_5: Big = Big::default();
-let mut t_6: u8 = 0u8;
-let mut t_7: Big = Big::default();
-let mut t_8: u8 = 0u8;
-let mut t_9: Big = Big::default();
-let mut t_10: u8 = 0u8;
-let mut r_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut r_13: u8 = 0u8;
-let mut t_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut t_16: Big = Big::default();
-let mut t_17: Big = Big::default();
-let mut t_18: Big = Big::default();
-let mut t_19: u8 = 0u8;
-let mut t_20: Big = Big::default();
-let mut t_21: u8 = 0u8;
-let mut r_22: Big = Big::default();
-let mut x_23: Big = Big::default();
-let mut t_24: Big = Big::default();
-let mut t_25: u8 = 0u8;
-let mut t_26: Big = Big::default();
-let mut t_27: Big = Big::default();
-let mut t_28: Big = Big::default();
-let mut t_29: Big = Big::default();
-let mut t_30: u8 = 0u8;
-let mut t_31: Big = Big::default();
-let mut r_32: u8 = 0u8;
-let mut t_33: f64 = 0.0f64;
-let mut r_34: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_35: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_36: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: u8 = 0u8;
-let mut tcp_a3: Big = Big::default();
-let mut tcp_a4: Big = Big::default();
-let mut tcp_a5: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.long_int");
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: u8;
+let mut r_5: Big;
+let mut t_6: u8;
+let mut r_13: u8;
+let mut r_36: Tstd_Result_4103ea99;
 t_0 = Big::S(48i64);
 t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_2 = __nm_blt(a4.clone(), t_1);
 if (t_2) != 0 {
+let mut t_3: Big;
+let mut t_4: u8;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_3, a4.clone())))) != 0 {
 __nm_fail("std.json.long_int", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2460,9 +2480,15 @@ r_5 = Big::S(-1i64);
 }
 t_6 = __nm_ble(t_0, r_5);
 if (t_6) != 0 {
+let mut t_7: Big;
+let mut t_8: u8;
+let mut r_11: Big;
+let mut t_12: Big;
 t_7 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_8 = __nm_blt(a4.clone(), t_7);
 if (t_8) != 0 {
+let mut t_9: Big;
+let mut t_10: u8;
 t_9 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_9, a4.clone())))) != 0 {
 __nm_fail("std.json.long_int", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2479,6 +2505,16 @@ r_13 = __nm_ble(r_11, t_12);
 r_13 = 0u8;
 }
 if (r_13) != 0 {
+let mut t_14: Big;
+let mut t_15: Big;
+let mut t_16: Big;
+let mut t_17: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: u8;
+let mut tcp_a3: Big;
+let mut tcp_a4: Big;
+let mut tcp_a5: Big;
 t_14 = Big::S(1i64);
 t_15 = __nm_badd(a4, t_14);
 t_16 = Big::S(1i64);
@@ -2497,9 +2533,18 @@ a4 = tcp_a4;
 a5 = tcp_a5;
 continue 'l_tail;
 } else {
+let mut t_18: Big;
+let mut t_19: u8;
+let mut r_22: Big;
+let mut x_23: Big;
+let mut t_24: Big;
+let mut t_25: u8;
+let mut r_35: Tstd_Result_4103ea99;
 t_18 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_19 = __nm_blt(a4.clone(), t_18);
 if (t_19) != 0 {
+let mut t_20: Big;
+let mut t_21: u8;
 t_20 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_20, a4.clone())))) != 0 {
 __nm_fail("std.json.long_int", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2514,22 +2559,31 @@ x_23 = r_22;
 t_24 = Big::S(46i64);
 t_25 = __nm_beq(x_23.clone(), t_24);
 if (t_25) != 0 {
+let mut t_26: Big;
+let mut t_27: Big;
+let mut t_28: Big;
 t_26 = Big::S(0i64);
 t_27 = Big::S(1i64);
 t_28 = __nm_badd(a4, t_27);
 r_35 = k_std_json_decimal_go_f107a97b_u(a0, a1, a2, a3, a5, t_26, t_28);
 } else {
+let mut t_29: Big;
+let mut t_30: u8;
+let mut r_32: u8;
+let mut r_34: Tstd_Result_4103ea99;
 t_29 = Big::S(101i64);
 t_30 = __nm_beq(x_23.clone(), t_29);
 if (t_30) != 0 {
 r_32 = 1u8;
 } else {
+let mut t_31: Big;
 t_31 = Big::S(69i64);
 r_32 = __nm_beq(x_23, t_31);
 }
 if (r_32) != 0 {
 r_34 = k_std_json_exponent_b877d0e1_u(a0, a1, a2, a3, a5, a4);
 } else {
+let mut t_33: f64;
 t_33 = __nm_btof64(a3);
 r_34 = k_std_json_scale_4b626cb2_u(a0, a1, a2, t_33, a5, a4);
 }
@@ -2542,48 +2596,11 @@ return r_36;
 }
 
 pub fn k_std_json_member_9e579988_u(mut a0: Arc<String>, mut a1: Big, mut a2: Big, mut a3: Tstd_Map_17adf611) -> Tstd_Result_59df9e99 {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut v_4: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut x_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut t_8: Big = Big::default();
-let mut t_9: u8 = 0u8;
-let mut r_10: Big = Big::default();
-let mut x_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: u8 = 0u8;
-let mut t_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut t_16: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut v_17: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut t_18: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>);
-let mut t_19: Tstd_Map_17adf611 = Tstd_Map_17adf611::__nm_zero();
-let mut v_20: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_21: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_22: Big = Big::default();
-let mut t_23: u8 = 0u8;
-let mut t_24: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_25: Big = Big::default();
-let mut x_26: Big = Big::default();
-let mut t_27: Big = Big::default();
-let mut t_28: u8 = 0u8;
-let mut r_29: Big = Big::default();
-let mut t_30: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_31: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_32: Big = Big::default();
-let mut x_33: Big = Big::default();
-let mut t_34: Big = Big::default();
-let mut t_35: u8 = 0u8;
-let mut r_36: Big = Big::default();
-let mut t_37: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_38: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_39: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut v_40: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_41: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: Arc<String>;
+let mut t_3: Tstd_Result_dcd1f413;
+let mut r_41: Tstd_Result_59df9e99;
 t_0 = Big::S(1i64);
 t_1 = __nm_badd(a1, t_0);
 t_2 = k_std_json_member_9e579988_u_kf72c0c3b();
@@ -2591,11 +2608,22 @@ t_3 = k_std_json_string_e1a1e89c_u(a0.clone(), t_1, t_2);
 { let __nm_s = t_3;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_dcd1f413::C0(__f0) => {
+let mut v_4: Tstd_Tuple2_4b9ecb9a;
+let mut x_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_10: Big;
+let mut x_11: Big;
+let mut t_12: Big;
+let mut t_13: u8;
+let mut r_39: Tstd_Result_59df9e99;
 v_4 = __f0;
 x_5 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), v_4.f_1);
 t_6 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_7 = __nm_blt(x_5.clone(), t_6);
 if (t_7) != 0 {
+let mut t_8: Big;
+let mut t_9: u8;
 t_8 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_5.clone(), Big::S(0i64))) | (__nm_ble(t_8, x_5.clone())))) != 0 {
 __nm_fail("std.json.member", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2610,18 +2638,26 @@ x_11 = r_10;
 t_12 = Big::S(58i64);
 t_13 = __nm_beq(x_11.clone(), t_12);
 if (t_13) != 0 {
+let mut t_14: Big;
+let mut t_15: Big;
+let mut t_16: Tstd_Result_59df9e99;
+let mut r_21: Tstd_Result_59df9e99;
 t_14 = Big::S(1i64);
 t_15 = __nm_badd(x_5, t_14);
 t_16 = k_std_json_value_4256ee87_u(a0.clone(), t_15, a2.clone());
 { let __nm_s = t_16;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_59df9e99::C0(__f0) => {
+let mut v_17: Tstd_Tuple2_76d92a13;
+let mut t_18: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>;
+let mut t_19: Tstd_Map_17adf611;
 v_17 = __f0;
 t_18 = { (Arc::new(move |_a0: Arc<String>| -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering> { k_std_cmp_str_ffdd67d4(_a0) }) as Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>) };
 t_19 = k_std_map_insert_289993a4_u(t_18, a3, v_4.f_0, v_17.f_0);
 r_21 = k_std_json_object_8e93915b_u(a0, v_17.f_1, a2, 0u8, t_19);
 }
 __nm_Tstd_Result_59df9e99::C1(__f0) => {
+let mut v_20: Tstd_Tuple2_b04ef307;
 v_20 = __f0;
 r_21 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_20)) };
 }
@@ -2632,9 +2668,19 @@ __nm_trap();
 }
 r_39 = r_21;
 } else {
+let mut t_22: Big;
+let mut t_23: u8;
+let mut r_38: Tstd_Result_59df9e99;
 t_22 = Big::S(-1i64);
 t_23 = __nm_beq(x_11, t_22);
 if (t_23) != 0 {
+let mut t_24: Tstd_json_ErrorCode;
+let mut t_25: Big;
+let mut x_26: Big;
+let mut t_27: Big;
+let mut t_28: u8;
+let mut r_29: Big;
+let mut t_30: Tstd_Tuple2_b04ef307;
 t_24 = k_std_json_member_9e579988_u_k10dadf6f();
 t_25 = Big::S(1i64);
 x_26 = __nm_badd(x_5, t_25);
@@ -2648,6 +2694,13 @@ r_29 = x_26;
 t_30 = Tstd_Tuple2_b04ef307 { f_0: t_24, f_1: r_29 };
 r_38 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_30)) };
 } else {
+let mut t_31: Tstd_json_ErrorCode;
+let mut t_32: Big;
+let mut x_33: Big;
+let mut t_34: Big;
+let mut t_35: u8;
+let mut r_36: Big;
+let mut t_37: Tstd_Tuple2_b04ef307;
 t_31 = k_std_json_member_9e579988_u_k4b4b7c15();
 t_32 = Big::S(1i64);
 x_33 = __nm_badd(x_5, t_32);
@@ -2666,6 +2719,7 @@ r_39 = r_38;
 r_41 = r_39;
 }
 __nm_Tstd_Result_dcd1f413::C1(__f0) => {
+let mut v_40: Tstd_Tuple2_b04ef307;
 v_40 = __f0;
 r_41 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_40)) };
 }
@@ -2696,57 +2750,18 @@ return Arc::new(String::new());
 pub fn k_std_json_member_9e579988_u_kf72c0c3b() -> Arc<String> { __nm_konst(4817091250635752599u64, "k_std_json_member_9e579988_u_kf72c0c3b", k_std_json_member_9e579988_u_kf72c0c3b__nm_init) }
 
 pub fn k_std_json_number_eec4f347_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: Big, mut a4: Big) -> Tstd_Result_4103ea99 {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut r_4: Big = Big::default();
-let mut x_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut t_8: Big = Big::default();
-let mut t_9: Big = Big::default();
-let mut t_10: Big = Big::default();
-let mut t_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: u8 = 0u8;
-let mut t_14: Big = Big::default();
-let mut r_15: u8 = 0u8;
-let mut t_16: Big = Big::default();
-let mut t_17: u64 = 0u64;
-let mut t_18: Big = Big::default();
-let mut t_19: Big = Big::default();
-let mut t_20: u64 = 0u64;
-let mut t_21: Arc<String> = Arc::new(String::new());
-let mut t_22: Tstd_json_Number = Tstd_json_Number::__nm_zero();
-let mut t_23: Tstd_Tuple2_b83886f3 = Tstd_Tuple2_b83886f3::__nm_zero();
-let mut t_24: Big = Big::default();
-let mut t_25: u8 = 0u8;
-let mut t_26: Big = Big::default();
-let mut r_27: u8 = 0u8;
-let mut t_28: f64 = 0.0f64;
-let mut t_29: f64 = 0.0f64;
-let mut t_30: Big = Big::default();
-let mut t_31: Big = Big::default();
-let mut t_32: u64 = 0u64;
-let mut t_33: Arc<String> = Arc::new(String::new());
-let mut t_34: Tstd_json_Number = Tstd_json_Number::__nm_zero();
-let mut t_35: Tstd_Tuple2_b83886f3 = Tstd_Tuple2_b83886f3::__nm_zero();
-let mut t_36: Big = Big::default();
-let mut t_37: i64 = 0i64;
-let mut t_38: Big = Big::default();
-let mut t_39: Big = Big::default();
-let mut t_40: u64 = 0u64;
-let mut t_41: Arc<String> = Arc::new(String::new());
-let mut t_42: Tstd_json_Number = Tstd_json_Number::__nm_zero();
-let mut t_43: Tstd_Tuple2_b83886f3 = Tstd_Tuple2_b83886f3::__nm_zero();
-let mut r_44: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_45: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_46: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_47: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_4: Big;
+let mut x_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_47: Tstd_Result_4103ea99;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_blt(a4.clone(), t_0);
 if (t_1) != 0 {
+let mut t_2: Big;
+let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a4.clone(), Big::S(0i64))) | (__nm_ble(t_2, a4.clone())))) != 0 {
 __nm_fail("std.json.number", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2761,25 +2776,43 @@ x_5 = r_4;
 t_6 = Big::S(46i64);
 t_7 = __nm_beq(x_5.clone(), t_6);
 if (t_7) != 0 {
+let mut t_8: Big;
+let mut t_9: Big;
+let mut t_10: Big;
+let mut t_11: Big;
 t_8 = Big::S(0i64);
 t_9 = Big::S(0i64);
 t_10 = Big::S(1i64);
 t_11 = __nm_badd(a4, t_10);
 r_47 = k_std_json_decimal_go_f107a97b_u(a0, a1, a2, a3, t_8, t_9, t_11);
 } else {
+let mut t_12: Big;
+let mut t_13: u8;
+let mut r_15: u8;
+let mut r_46: Tstd_Result_4103ea99;
 t_12 = Big::S(101i64);
 t_13 = __nm_beq(x_5.clone(), t_12);
 if (t_13) != 0 {
 r_15 = 1u8;
 } else {
+let mut t_14: Big;
 t_14 = Big::S(69i64);
 r_15 = __nm_beq(x_5, t_14);
 }
 if (r_15) != 0 {
+let mut t_16: Big;
 t_16 = Big::S(0i64);
 r_46 = k_std_json_exponent_b877d0e1_u(a0, a1, a2, a3, t_16, a4);
 } else {
+let mut r_45: Tstd_Result_4103ea99;
 if (a2) != 0 {
+let mut t_17: u64;
+let mut t_18: Big;
+let mut t_19: Big;
+let mut t_20: u64;
+let mut t_21: Arc<String>;
+let mut t_22: Tstd_json_Number;
+let mut t_23: Tstd_Tuple2_b83886f3;
 if (((__nm_blt(a3.clone(), Big::S(0i64))) | (__nm_blt(__nm_blit("18446744073709551615"), a3.clone())))) != 0 {
 __nm_fail("std.json.number", &*{Arc::new(String::from("u64 out of range"))});
 } else {
@@ -2801,15 +2834,28 @@ t_22 = Tstd_json_Number { v: Arc::new(__nm_Tstd_json_Number::C0(t_17, t_21)) };
 t_23 = Tstd_Tuple2_b83886f3 { f_0: t_22, f_1: a4 };
 r_45 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C0(t_23)) };
 } else {
+let mut t_24: Big;
+let mut t_25: u8;
+let mut r_27: u8;
+let mut r_44: Tstd_Result_4103ea99;
 t_24 = Big::S(0i64);
 t_25 = __nm_beq(a3.clone(), t_24);
 if (t_25) != 0 {
 r_27 = 1u8;
 } else {
+let mut t_26: Big;
 t_26 = k_std_json_number_eec4f347_u_k75ba7a65();
 r_27 = __nm_blt(t_26, a3.clone());
 }
 if (r_27) != 0 {
+let mut t_28: f64;
+let mut t_29: f64;
+let mut t_30: Big;
+let mut t_31: Big;
+let mut t_32: u64;
+let mut t_33: Arc<String>;
+let mut t_34: Tstd_json_Number;
+let mut t_35: Tstd_Tuple2_b83886f3;
 t_28 = __nm_btof64(a3);
 t_29 = f64::from_bits((((((t_28).to_bits()) as u64) ^ (9223372036854775808u64))) as u64);
 t_30 = __nm_bsub(a4.clone(), a1.clone());
@@ -2828,6 +2874,14 @@ t_34 = Tstd_json_Number { v: Arc::new(__nm_Tstd_json_Number::C2(t_29, t_33)) };
 t_35 = Tstd_Tuple2_b83886f3 { f_0: t_34, f_1: a4 };
 r_44 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C0(t_35)) };
 } else {
+let mut t_36: Big;
+let mut t_37: i64;
+let mut t_38: Big;
+let mut t_39: Big;
+let mut t_40: u64;
+let mut t_41: Arc<String>;
+let mut t_42: Tstd_json_Number;
+let mut t_43: Tstd_Tuple2_b83886f3;
 t_36 = __nm_bneg(a3);
 if (((__nm_blt(t_36.clone(), Big::S(-9223372036854775808i64))) | (__nm_blt(Big::S(9223372036854775807i64), t_36.clone())))) != 0 {
 __nm_fail("std.json.number", &*{Arc::new(String::from("i64 out of range"))});
@@ -2866,94 +2920,20 @@ return __nm_blit("9223372036854775808");
 pub fn k_std_json_number_eec4f347_u_k75ba7a65() -> Big { __nm_konst(17549314748590634589u64, "k_std_json_number_eec4f347_u_k75ba7a65", k_std_json_number_eec4f347_u_k75ba7a65__nm_init) }
 
 pub fn k_std_json_object_8e93915b_u(mut a0: Arc<String>, mut a1: Big, mut a2: Big, mut a3: u8, mut a4: Tstd_Map_17adf611) -> Tstd_Result_59df9e99 {
-let mut x_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: u8 = 0u8;
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut r_5: Big = Big::default();
-let mut x_6: Big = Big::default();
-let mut t_7: Big = Big::default();
-let mut t_8: u8 = 0u8;
-let mut t_9: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_10: Big = Big::default();
-let mut x_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: u8 = 0u8;
-let mut r_14: Big = Big::default();
-let mut t_15: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_16: Big = Big::default();
-let mut t_17: u8 = 0u8;
-let mut t_18: Tstd_json_Value = Tstd_json_Value::__nm_zero();
-let mut t_19: Big = Big::default();
-let mut t_20: Big = Big::default();
-let mut t_21: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut t_22: Big = Big::default();
-let mut t_23: u8 = 0u8;
-let mut t_24: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_25: Big = Big::default();
-let mut x_26: Big = Big::default();
-let mut t_27: Big = Big::default();
-let mut t_28: u8 = 0u8;
-let mut r_29: Big = Big::default();
-let mut t_30: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_31: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_32: Big = Big::default();
-let mut t_33: u8 = 0u8;
-let mut t_34: Big = Big::default();
-let mut t_35: Big = Big::default();
-let mut x_36: Big = Big::default();
-let mut t_37: Big = Big::default();
-let mut t_38: u8 = 0u8;
-let mut t_39: Big = Big::default();
-let mut t_40: u8 = 0u8;
-let mut r_41: Big = Big::default();
-let mut x_42: Big = Big::default();
-let mut t_43: Big = Big::default();
-let mut t_44: u8 = 0u8;
-let mut t_45: Big = Big::default();
-let mut t_46: u8 = 0u8;
-let mut t_47: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_48: Big = Big::default();
-let mut x_49: Big = Big::default();
-let mut t_50: Big = Big::default();
-let mut t_51: u8 = 0u8;
-let mut r_52: Big = Big::default();
-let mut t_53: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_54: Big = Big::default();
-let mut t_55: u8 = 0u8;
-let mut t_56: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_57: Big = Big::default();
-let mut x_58: Big = Big::default();
-let mut t_59: Big = Big::default();
-let mut t_60: u8 = 0u8;
-let mut r_61: Big = Big::default();
-let mut t_62: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_63: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_64: Big = Big::default();
-let mut x_65: Big = Big::default();
-let mut t_66: Big = Big::default();
-let mut t_67: u8 = 0u8;
-let mut r_68: Big = Big::default();
-let mut t_69: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_70: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_71: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_72: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_73: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_74: Big = Big::default();
-let mut x_75: Big = Big::default();
-let mut t_76: Big = Big::default();
-let mut t_77: u8 = 0u8;
-let mut r_78: Big = Big::default();
-let mut t_79: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_80: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_81: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_82: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_83: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
+let mut x_0: Big;
+let mut t_1: Big;
+let mut t_2: u8;
+let mut r_5: Big;
+let mut x_6: Big;
+let mut t_7: Big;
+let mut t_8: u8;
+let mut r_83: Tstd_Result_59df9e99;
 x_0 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), a1);
 t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_2 = __nm_blt(x_0.clone(), t_1);
 if (t_2) != 0 {
+let mut t_3: Big;
+let mut t_4: u8;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_3, x_0.clone())))) != 0 {
 __nm_fail("std.json.object", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -2968,6 +2948,13 @@ x_6 = r_5;
 t_7 = Big::S(-1i64);
 t_8 = __nm_beq(x_6.clone(), t_7);
 if (t_8) != 0 {
+let mut t_9: Tstd_json_ErrorCode;
+let mut t_10: Big;
+let mut x_11: Big;
+let mut t_12: Big;
+let mut t_13: u8;
+let mut r_14: Big;
+let mut t_15: Tstd_Tuple2_b04ef307;
 t_9 = k_std_json_object_8e93915b_u_k1499d04c();
 t_10 = Big::S(1i64);
 x_11 = __nm_badd(x_0, t_10);
@@ -2981,130 +2968,7 @@ r_14 = x_11;
 t_15 = Tstd_Tuple2_b04ef307 { f_0: t_9, f_1: r_14 };
 r_83 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_15)) };
 } else {
-t_16 = Big::S(125i64);
-t_17 = __nm_beq(x_6.clone(), t_16);
-if (t_17) != 0 {
-t_18 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C5(a4)) };
-t_19 = Big::S(1i64);
-t_20 = __nm_badd(x_0, t_19);
-t_21 = Tstd_Tuple2_76d92a13 { f_0: t_18, f_1: t_20 };
-r_82 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_21)) };
-} else {
-if (a3) != 0 {
-t_22 = Big::S(34i64);
-t_23 = __nm_beq(x_6, t_22);
-if (t_23) != 0 {
-r_31 = k_std_json_member_9e579988_u(a0, x_0, a2, a4);
-} else {
-t_24 = k_std_json_object_8e93915b_u_kcf53ff87();
-t_25 = Big::S(1i64);
-x_26 = __nm_badd(x_0, t_25);
-t_27 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_28 = __nm_blt(t_27, x_26.clone());
-if (t_28) != 0 {
-r_29 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_29 = x_26;
-}
-t_30 = Tstd_Tuple2_b04ef307 { f_0: t_24, f_1: r_29 };
-r_31 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_30)) };
-}
-r_81 = r_31;
-} else {
-t_32 = Big::S(44i64);
-t_33 = __nm_beq(x_6, t_32);
-if (t_33) != 0 {
-t_34 = Big::S(1i64);
-t_35 = __nm_badd(x_0, t_34);
-x_36 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), t_35);
-t_37 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_38 = __nm_blt(x_36.clone(), t_37);
-if (t_38) != 0 {
-t_39 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-if (((__nm_blt(x_36.clone(), Big::S(0i64))) | (__nm_ble(t_39, x_36.clone())))) != 0 {
-__nm_fail("std.json.object", &*{Arc::new(String::from("str.byteAt: index out of range"))});
-} else {
-}
-t_40 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_36.clone())) as u64));
-r_41 = __nm_bofu(((t_40) as u128));
-} else {
-r_41 = Big::S(-1i64);
-}
-x_42 = r_41;
-t_43 = Big::S(34i64);
-t_44 = __nm_beq(x_42.clone(), t_43);
-if (t_44) != 0 {
-r_72 = k_std_json_member_9e579988_u(a0, x_36, a2, a4);
-} else {
-t_45 = Big::S(125i64);
-t_46 = __nm_beq(x_42.clone(), t_45);
-if (t_46) != 0 {
-t_47 = k_std_json_object_8e93915b_u_kf2dba57a();
-t_48 = Big::S(1i64);
-x_49 = __nm_badd(x_36, t_48);
-t_50 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_51 = __nm_blt(t_50, x_49.clone());
-if (t_51) != 0 {
-r_52 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_52 = x_49;
-}
-t_53 = Tstd_Tuple2_b04ef307 { f_0: t_47, f_1: r_52 };
-r_71 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_53)) };
-} else {
-t_54 = Big::S(-1i64);
-t_55 = __nm_beq(x_42, t_54);
-if (t_55) != 0 {
-t_56 = k_std_json_object_8e93915b_u_k0ba158c5();
-t_57 = Big::S(1i64);
-x_58 = __nm_badd(x_36, t_57);
-t_59 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_60 = __nm_blt(t_59, x_58.clone());
-if (t_60) != 0 {
-r_61 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_61 = x_58;
-}
-t_62 = Tstd_Tuple2_b04ef307 { f_0: t_56, f_1: r_61 };
-r_70 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_62)) };
-} else {
-t_63 = k_std_json_object_8e93915b_u_kcf53ff87();
-t_64 = Big::S(1i64);
-x_65 = __nm_badd(x_36, t_64);
-t_66 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_67 = __nm_blt(t_66, x_65.clone());
-if (t_67) != 0 {
-r_68 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_68 = x_65;
-}
-t_69 = Tstd_Tuple2_b04ef307 { f_0: t_63, f_1: r_68 };
-r_70 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_69)) };
-}
-r_71 = r_70;
-}
-r_72 = r_71;
-}
-r_80 = r_72;
-} else {
-t_73 = k_std_json_object_8e93915b_u_ke8bc30ba();
-t_74 = Big::S(1i64);
-x_75 = __nm_badd(x_0, t_74);
-t_76 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_77 = __nm_blt(t_76, x_75.clone());
-if (t_77) != 0 {
-r_78 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_78 = x_75;
-}
-t_79 = Tstd_Tuple2_b04ef307 { f_0: t_73, f_1: r_78 };
-r_80 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_79)) };
-}
-r_81 = r_80;
-}
-r_82 = r_81;
-}
-r_83 = r_82;
+r_83 = k_std_json_object_8e93915b_u_o0(x_6, a4, x_0, a3, a0, a2);
 }
 return r_83;
 }
@@ -3139,36 +3003,230 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C15) };
 
 pub fn k_std_json_object_8e93915b_u_kf2dba57a() -> Tstd_json_ErrorCode { __nm_konst(13087959697309566635u64, "k_std_json_object_8e93915b_u_kf2dba57a", k_std_json_object_8e93915b_u_kf2dba57a__nm_init) }
 
+pub fn k_std_json_object_8e93915b_u_o0(mut x_6: Big, mut a4: Tstd_Map_17adf611, mut x_0: Big, mut a3: u8, mut a0: Arc<String>, mut a2: Big) -> Tstd_Result_59df9e99 {
+let mut t_16: Big;
+let mut t_17: u8;
+let mut r_82: Tstd_Result_59df9e99;
+let mut r_83: Tstd_Result_59df9e99;
+t_16 = Big::S(125i64);
+t_17 = __nm_beq(x_6.clone(), t_16);
+if (t_17) != 0 {
+let mut t_18: Tstd_json_Value;
+let mut t_19: Big;
+let mut t_20: Big;
+let mut t_21: Tstd_Tuple2_76d92a13;
+t_18 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C5(a4)) };
+t_19 = Big::S(1i64);
+t_20 = __nm_badd(x_0, t_19);
+t_21 = Tstd_Tuple2_76d92a13 { f_0: t_18, f_1: t_20 };
+r_82 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_21)) };
+} else {
+let mut r_81: Tstd_Result_59df9e99;
+if (a3) != 0 {
+let mut t_22: Big;
+let mut t_23: u8;
+let mut r_31: Tstd_Result_59df9e99;
+t_22 = Big::S(34i64);
+t_23 = __nm_beq(x_6, t_22);
+if (t_23) != 0 {
+r_31 = k_std_json_member_9e579988_u(a0, x_0, a2, a4);
+} else {
+let mut t_24: Tstd_json_ErrorCode;
+let mut t_25: Big;
+let mut x_26: Big;
+let mut t_27: Big;
+let mut t_28: u8;
+let mut r_29: Big;
+let mut t_30: Tstd_Tuple2_b04ef307;
+t_24 = k_std_json_object_8e93915b_u_kcf53ff87();
+t_25 = Big::S(1i64);
+x_26 = __nm_badd(x_0, t_25);
+t_27 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_28 = __nm_blt(t_27, x_26.clone());
+if (t_28) != 0 {
+r_29 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_29 = x_26;
+}
+t_30 = Tstd_Tuple2_b04ef307 { f_0: t_24, f_1: r_29 };
+r_31 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_30)) };
+}
+r_81 = r_31;
+} else {
+let mut t_32: Big;
+let mut t_33: u8;
+let mut r_80: Tstd_Result_59df9e99;
+t_32 = Big::S(44i64);
+t_33 = __nm_beq(x_6, t_32);
+if (t_33) != 0 {
+let mut t_34: Big;
+let mut t_35: Big;
+let mut x_36: Big;
+let mut t_37: Big;
+let mut t_38: u8;
+let mut r_41: Big;
+let mut x_42: Big;
+let mut t_43: Big;
+let mut t_44: u8;
+let mut r_72: Tstd_Result_59df9e99;
+t_34 = Big::S(1i64);
+t_35 = __nm_badd(x_0, t_34);
+x_36 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), t_35);
+t_37 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_38 = __nm_blt(x_36.clone(), t_37);
+if (t_38) != 0 {
+let mut t_39: Big;
+let mut t_40: u8;
+t_39 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(x_36.clone(), Big::S(0i64))) | (__nm_ble(t_39, x_36.clone())))) != 0 {
+__nm_fail("std.json.object", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+t_40 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(x_36.clone())) as u64));
+r_41 = __nm_bofu(((t_40) as u128));
+} else {
+r_41 = Big::S(-1i64);
+}
+x_42 = r_41;
+t_43 = Big::S(34i64);
+t_44 = __nm_beq(x_42.clone(), t_43);
+if (t_44) != 0 {
+r_72 = k_std_json_member_9e579988_u(a0, x_36, a2, a4);
+} else {
+let mut t_45: Big;
+let mut t_46: u8;
+let mut r_71: Tstd_Result_59df9e99;
+t_45 = Big::S(125i64);
+t_46 = __nm_beq(x_42.clone(), t_45);
+if (t_46) != 0 {
+let mut t_47: Tstd_json_ErrorCode;
+let mut t_48: Big;
+let mut x_49: Big;
+let mut t_50: Big;
+let mut t_51: u8;
+let mut r_52: Big;
+let mut t_53: Tstd_Tuple2_b04ef307;
+t_47 = k_std_json_object_8e93915b_u_kf2dba57a();
+t_48 = Big::S(1i64);
+x_49 = __nm_badd(x_36, t_48);
+t_50 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_51 = __nm_blt(t_50, x_49.clone());
+if (t_51) != 0 {
+r_52 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_52 = x_49;
+}
+t_53 = Tstd_Tuple2_b04ef307 { f_0: t_47, f_1: r_52 };
+r_71 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_53)) };
+} else {
+let mut t_54: Big;
+let mut t_55: u8;
+let mut r_70: Tstd_Result_59df9e99;
+t_54 = Big::S(-1i64);
+t_55 = __nm_beq(x_42, t_54);
+if (t_55) != 0 {
+let mut t_56: Tstd_json_ErrorCode;
+let mut t_57: Big;
+let mut x_58: Big;
+let mut t_59: Big;
+let mut t_60: u8;
+let mut r_61: Big;
+let mut t_62: Tstd_Tuple2_b04ef307;
+t_56 = k_std_json_object_8e93915b_u_k0ba158c5();
+t_57 = Big::S(1i64);
+x_58 = __nm_badd(x_36, t_57);
+t_59 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_60 = __nm_blt(t_59, x_58.clone());
+if (t_60) != 0 {
+r_61 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_61 = x_58;
+}
+t_62 = Tstd_Tuple2_b04ef307 { f_0: t_56, f_1: r_61 };
+r_70 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_62)) };
+} else {
+let mut t_63: Tstd_json_ErrorCode;
+let mut t_64: Big;
+let mut x_65: Big;
+let mut t_66: Big;
+let mut t_67: u8;
+let mut r_68: Big;
+let mut t_69: Tstd_Tuple2_b04ef307;
+t_63 = k_std_json_object_8e93915b_u_kcf53ff87();
+t_64 = Big::S(1i64);
+x_65 = __nm_badd(x_36, t_64);
+t_66 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_67 = __nm_blt(t_66, x_65.clone());
+if (t_67) != 0 {
+r_68 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_68 = x_65;
+}
+t_69 = Tstd_Tuple2_b04ef307 { f_0: t_63, f_1: r_68 };
+r_70 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_69)) };
+}
+r_71 = r_70;
+}
+r_72 = r_71;
+}
+r_80 = r_72;
+} else {
+let mut t_73: Tstd_json_ErrorCode;
+let mut t_74: Big;
+let mut x_75: Big;
+let mut t_76: Big;
+let mut t_77: u8;
+let mut r_78: Big;
+let mut t_79: Tstd_Tuple2_b04ef307;
+t_73 = k_std_json_object_8e93915b_u_ke8bc30ba();
+t_74 = Big::S(1i64);
+x_75 = __nm_badd(x_0, t_74);
+t_76 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_77 = __nm_blt(t_76, x_75.clone());
+if (t_77) != 0 {
+r_78 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_78 = x_75;
+}
+t_79 = Tstd_Tuple2_b04ef307 { f_0: t_73, f_1: r_78 };
+r_80 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_79)) };
+}
+r_81 = r_80;
+}
+r_82 = r_81;
+}
+r_83 = r_82;
+return r_83;
+}
+
 pub fn k_std_json_parse_885eab89(mut a0: Arc<String>) -> Tstd_Result_84f52bec {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut v_3: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut x_4: Big = Big::default();
-let mut t_5: Big = Big::default();
-let mut t_6: u8 = 0u8;
-let mut t_7: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_8: Big = Big::default();
-let mut x_9: Big = Big::default();
-let mut t_10: Big = Big::default();
-let mut t_11: u8 = 0u8;
-let mut r_12: Big = Big::default();
-let mut t_13: Tstd_json_Error = Tstd_json_Error::__nm_zero();
-let mut r_14: Tstd_Result_84f52bec = Tstd_Result_84f52bec::__nm_zero();
-let mut v_15: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_16: Tstd_json_Error = Tstd_json_Error::__nm_zero();
-let mut r_17: Tstd_Result_84f52bec = Tstd_Result_84f52bec::__nm_zero();
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: Tstd_Result_59df9e99;
+let mut r_17: Tstd_Result_84f52bec;
 t_0 = Big::S(0i64);
 t_1 = Big::S(128i64);
 t_2 = k_std_json_value_4256ee87_u(a0.clone(), t_0, t_1);
 { let __nm_s = t_2;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_59df9e99::C0(__f0) => {
+let mut v_3: Tstd_Tuple2_76d92a13;
+let mut x_4: Big;
+let mut t_5: Big;
+let mut t_6: u8;
+let mut r_14: Tstd_Result_84f52bec;
 v_3 = __f0;
 x_4 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), v_3.f_1);
 t_5 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_6 = __nm_blt(x_4.clone(), t_5);
 if (t_6) != 0 {
+let mut t_7: Tstd_json_ErrorCode;
+let mut t_8: Big;
+let mut x_9: Big;
+let mut t_10: Big;
+let mut t_11: u8;
+let mut r_12: Big;
+let mut t_13: Tstd_json_Error;
 t_7 = k_std_json_parse_885eab89_kfa49d635();
 t_8 = Big::S(1i64);
 x_9 = __nm_badd(x_4, t_8);
@@ -3187,6 +3245,8 @@ r_14 = Tstd_Result_84f52bec { v: Arc::new(__nm_Tstd_Result_84f52bec::C0(v_3.f_0)
 r_17 = r_14;
 }
 __nm_Tstd_Result_59df9e99::C1(__f0) => {
+let mut v_15: Tstd_Tuple2_b04ef307;
+let mut t_16: Tstd_json_Error;
 v_15 = __f0;
 t_16 = k_std_json_error_at_8d6f3a3b_u(a0, v_15.f_0, v_15.f_1);
 r_17 = Tstd_Result_84f52bec { v: Arc::new(__nm_Tstd_Result_84f52bec::C1(t_16)) };
@@ -3212,315 +3272,315 @@ return k_std_json_pow10_70f40ad6_k6c5cf859();
 pub fn k_std_json_pow10_70f40ad6() -> Arc<Vec<f64>> { __nm_konst(13123085225208554431u64, "k_std_json_pow10_70f40ad6", k_std_json_pow10_70f40ad6__nm_init) }
 
 fn k_std_json_pow10_70f40ad6_k6c5cf859__nm_init() -> Arc<Vec<f64>> {
-let mut t_0: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_1: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_2: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_3: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_4: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_5: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_6: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_7: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_8: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_9: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_10: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_11: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_12: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_13: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_14: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_15: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_16: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_17: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_18: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_19: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_20: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_21: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_22: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_23: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_24: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_25: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_26: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_27: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_28: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_29: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_30: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_31: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_32: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_33: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_34: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_35: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_36: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_37: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_38: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_39: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_40: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_41: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_42: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_43: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_44: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_45: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_46: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_47: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_48: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_49: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_50: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_51: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_52: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_53: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_54: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_55: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_56: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_57: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_58: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_59: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_60: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_61: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_62: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_63: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_64: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_65: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_66: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_67: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_68: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_69: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_70: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_71: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_72: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_73: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_74: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_75: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_76: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_77: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_78: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_79: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_80: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_81: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_82: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_83: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_84: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_85: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_86: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_87: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_88: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_89: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_90: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_91: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_92: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_93: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_94: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_95: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_96: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_97: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_98: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_99: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_100: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_101: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_102: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_103: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_104: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_105: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_106: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_107: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_108: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_109: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_110: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_111: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_112: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_113: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_114: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_115: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_116: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_117: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_118: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_119: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_120: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_121: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_122: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_123: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_124: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_125: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_126: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_127: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_128: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_129: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_130: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_131: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_132: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_133: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_134: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_135: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_136: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_137: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_138: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_139: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_140: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_141: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_142: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_143: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_144: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_145: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_146: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_147: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_148: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_149: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_150: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_151: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_152: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_153: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_154: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_155: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_156: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_157: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_158: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_159: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_160: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_161: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_162: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_163: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_164: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_165: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_166: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_167: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_168: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_169: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_170: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_171: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_172: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_173: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_174: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_175: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_176: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_177: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_178: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_179: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_180: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_181: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_182: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_183: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_184: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_185: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_186: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_187: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_188: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_189: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_190: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_191: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_192: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_193: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_194: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_195: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_196: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_197: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_198: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_199: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_200: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_201: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_202: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_203: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_204: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_205: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_206: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_207: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_208: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_209: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_210: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_211: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_212: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_213: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_214: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_215: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_216: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_217: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_218: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_219: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_220: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_221: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_222: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_223: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_224: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_225: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_226: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_227: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_228: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_229: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_230: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_231: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_232: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_233: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_234: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_235: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_236: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_237: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_238: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_239: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_240: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_241: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_242: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_243: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_244: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_245: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_246: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_247: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_248: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_249: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_250: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_251: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_252: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_253: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_254: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_255: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_256: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_257: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_258: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_259: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_260: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_261: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_262: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_263: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_264: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_265: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_266: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_267: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_268: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_269: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_270: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_271: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_272: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_273: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_274: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_275: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_276: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_277: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_278: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_279: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_280: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_281: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_282: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_283: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_284: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_285: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_286: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_287: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_288: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_289: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_290: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_291: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_292: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_293: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_294: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_295: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_296: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_297: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_298: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_299: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_300: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_301: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_302: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_303: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_304: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_305: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_306: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_307: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_308: Arc<Vec<f64>> = Arc::new(Vec::new());
+let mut t_0: Arc<Vec<f64>>;
+let mut t_1: Arc<Vec<f64>>;
+let mut t_2: Arc<Vec<f64>>;
+let mut t_3: Arc<Vec<f64>>;
+let mut t_4: Arc<Vec<f64>>;
+let mut t_5: Arc<Vec<f64>>;
+let mut t_6: Arc<Vec<f64>>;
+let mut t_7: Arc<Vec<f64>>;
+let mut t_8: Arc<Vec<f64>>;
+let mut t_9: Arc<Vec<f64>>;
+let mut t_10: Arc<Vec<f64>>;
+let mut t_11: Arc<Vec<f64>>;
+let mut t_12: Arc<Vec<f64>>;
+let mut t_13: Arc<Vec<f64>>;
+let mut t_14: Arc<Vec<f64>>;
+let mut t_15: Arc<Vec<f64>>;
+let mut t_16: Arc<Vec<f64>>;
+let mut t_17: Arc<Vec<f64>>;
+let mut t_18: Arc<Vec<f64>>;
+let mut t_19: Arc<Vec<f64>>;
+let mut t_20: Arc<Vec<f64>>;
+let mut t_21: Arc<Vec<f64>>;
+let mut t_22: Arc<Vec<f64>>;
+let mut t_23: Arc<Vec<f64>>;
+let mut t_24: Arc<Vec<f64>>;
+let mut t_25: Arc<Vec<f64>>;
+let mut t_26: Arc<Vec<f64>>;
+let mut t_27: Arc<Vec<f64>>;
+let mut t_28: Arc<Vec<f64>>;
+let mut t_29: Arc<Vec<f64>>;
+let mut t_30: Arc<Vec<f64>>;
+let mut t_31: Arc<Vec<f64>>;
+let mut t_32: Arc<Vec<f64>>;
+let mut t_33: Arc<Vec<f64>>;
+let mut t_34: Arc<Vec<f64>>;
+let mut t_35: Arc<Vec<f64>>;
+let mut t_36: Arc<Vec<f64>>;
+let mut t_37: Arc<Vec<f64>>;
+let mut t_38: Arc<Vec<f64>>;
+let mut t_39: Arc<Vec<f64>>;
+let mut t_40: Arc<Vec<f64>>;
+let mut t_41: Arc<Vec<f64>>;
+let mut t_42: Arc<Vec<f64>>;
+let mut t_43: Arc<Vec<f64>>;
+let mut t_44: Arc<Vec<f64>>;
+let mut t_45: Arc<Vec<f64>>;
+let mut t_46: Arc<Vec<f64>>;
+let mut t_47: Arc<Vec<f64>>;
+let mut t_48: Arc<Vec<f64>>;
+let mut t_49: Arc<Vec<f64>>;
+let mut t_50: Arc<Vec<f64>>;
+let mut t_51: Arc<Vec<f64>>;
+let mut t_52: Arc<Vec<f64>>;
+let mut t_53: Arc<Vec<f64>>;
+let mut t_54: Arc<Vec<f64>>;
+let mut t_55: Arc<Vec<f64>>;
+let mut t_56: Arc<Vec<f64>>;
+let mut t_57: Arc<Vec<f64>>;
+let mut t_58: Arc<Vec<f64>>;
+let mut t_59: Arc<Vec<f64>>;
+let mut t_60: Arc<Vec<f64>>;
+let mut t_61: Arc<Vec<f64>>;
+let mut t_62: Arc<Vec<f64>>;
+let mut t_63: Arc<Vec<f64>>;
+let mut t_64: Arc<Vec<f64>>;
+let mut t_65: Arc<Vec<f64>>;
+let mut t_66: Arc<Vec<f64>>;
+let mut t_67: Arc<Vec<f64>>;
+let mut t_68: Arc<Vec<f64>>;
+let mut t_69: Arc<Vec<f64>>;
+let mut t_70: Arc<Vec<f64>>;
+let mut t_71: Arc<Vec<f64>>;
+let mut t_72: Arc<Vec<f64>>;
+let mut t_73: Arc<Vec<f64>>;
+let mut t_74: Arc<Vec<f64>>;
+let mut t_75: Arc<Vec<f64>>;
+let mut t_76: Arc<Vec<f64>>;
+let mut t_77: Arc<Vec<f64>>;
+let mut t_78: Arc<Vec<f64>>;
+let mut t_79: Arc<Vec<f64>>;
+let mut t_80: Arc<Vec<f64>>;
+let mut t_81: Arc<Vec<f64>>;
+let mut t_82: Arc<Vec<f64>>;
+let mut t_83: Arc<Vec<f64>>;
+let mut t_84: Arc<Vec<f64>>;
+let mut t_85: Arc<Vec<f64>>;
+let mut t_86: Arc<Vec<f64>>;
+let mut t_87: Arc<Vec<f64>>;
+let mut t_88: Arc<Vec<f64>>;
+let mut t_89: Arc<Vec<f64>>;
+let mut t_90: Arc<Vec<f64>>;
+let mut t_91: Arc<Vec<f64>>;
+let mut t_92: Arc<Vec<f64>>;
+let mut t_93: Arc<Vec<f64>>;
+let mut t_94: Arc<Vec<f64>>;
+let mut t_95: Arc<Vec<f64>>;
+let mut t_96: Arc<Vec<f64>>;
+let mut t_97: Arc<Vec<f64>>;
+let mut t_98: Arc<Vec<f64>>;
+let mut t_99: Arc<Vec<f64>>;
+let mut t_100: Arc<Vec<f64>>;
+let mut t_101: Arc<Vec<f64>>;
+let mut t_102: Arc<Vec<f64>>;
+let mut t_103: Arc<Vec<f64>>;
+let mut t_104: Arc<Vec<f64>>;
+let mut t_105: Arc<Vec<f64>>;
+let mut t_106: Arc<Vec<f64>>;
+let mut t_107: Arc<Vec<f64>>;
+let mut t_108: Arc<Vec<f64>>;
+let mut t_109: Arc<Vec<f64>>;
+let mut t_110: Arc<Vec<f64>>;
+let mut t_111: Arc<Vec<f64>>;
+let mut t_112: Arc<Vec<f64>>;
+let mut t_113: Arc<Vec<f64>>;
+let mut t_114: Arc<Vec<f64>>;
+let mut t_115: Arc<Vec<f64>>;
+let mut t_116: Arc<Vec<f64>>;
+let mut t_117: Arc<Vec<f64>>;
+let mut t_118: Arc<Vec<f64>>;
+let mut t_119: Arc<Vec<f64>>;
+let mut t_120: Arc<Vec<f64>>;
+let mut t_121: Arc<Vec<f64>>;
+let mut t_122: Arc<Vec<f64>>;
+let mut t_123: Arc<Vec<f64>>;
+let mut t_124: Arc<Vec<f64>>;
+let mut t_125: Arc<Vec<f64>>;
+let mut t_126: Arc<Vec<f64>>;
+let mut t_127: Arc<Vec<f64>>;
+let mut t_128: Arc<Vec<f64>>;
+let mut t_129: Arc<Vec<f64>>;
+let mut t_130: Arc<Vec<f64>>;
+let mut t_131: Arc<Vec<f64>>;
+let mut t_132: Arc<Vec<f64>>;
+let mut t_133: Arc<Vec<f64>>;
+let mut t_134: Arc<Vec<f64>>;
+let mut t_135: Arc<Vec<f64>>;
+let mut t_136: Arc<Vec<f64>>;
+let mut t_137: Arc<Vec<f64>>;
+let mut t_138: Arc<Vec<f64>>;
+let mut t_139: Arc<Vec<f64>>;
+let mut t_140: Arc<Vec<f64>>;
+let mut t_141: Arc<Vec<f64>>;
+let mut t_142: Arc<Vec<f64>>;
+let mut t_143: Arc<Vec<f64>>;
+let mut t_144: Arc<Vec<f64>>;
+let mut t_145: Arc<Vec<f64>>;
+let mut t_146: Arc<Vec<f64>>;
+let mut t_147: Arc<Vec<f64>>;
+let mut t_148: Arc<Vec<f64>>;
+let mut t_149: Arc<Vec<f64>>;
+let mut t_150: Arc<Vec<f64>>;
+let mut t_151: Arc<Vec<f64>>;
+let mut t_152: Arc<Vec<f64>>;
+let mut t_153: Arc<Vec<f64>>;
+let mut t_154: Arc<Vec<f64>>;
+let mut t_155: Arc<Vec<f64>>;
+let mut t_156: Arc<Vec<f64>>;
+let mut t_157: Arc<Vec<f64>>;
+let mut t_158: Arc<Vec<f64>>;
+let mut t_159: Arc<Vec<f64>>;
+let mut t_160: Arc<Vec<f64>>;
+let mut t_161: Arc<Vec<f64>>;
+let mut t_162: Arc<Vec<f64>>;
+let mut t_163: Arc<Vec<f64>>;
+let mut t_164: Arc<Vec<f64>>;
+let mut t_165: Arc<Vec<f64>>;
+let mut t_166: Arc<Vec<f64>>;
+let mut t_167: Arc<Vec<f64>>;
+let mut t_168: Arc<Vec<f64>>;
+let mut t_169: Arc<Vec<f64>>;
+let mut t_170: Arc<Vec<f64>>;
+let mut t_171: Arc<Vec<f64>>;
+let mut t_172: Arc<Vec<f64>>;
+let mut t_173: Arc<Vec<f64>>;
+let mut t_174: Arc<Vec<f64>>;
+let mut t_175: Arc<Vec<f64>>;
+let mut t_176: Arc<Vec<f64>>;
+let mut t_177: Arc<Vec<f64>>;
+let mut t_178: Arc<Vec<f64>>;
+let mut t_179: Arc<Vec<f64>>;
+let mut t_180: Arc<Vec<f64>>;
+let mut t_181: Arc<Vec<f64>>;
+let mut t_182: Arc<Vec<f64>>;
+let mut t_183: Arc<Vec<f64>>;
+let mut t_184: Arc<Vec<f64>>;
+let mut t_185: Arc<Vec<f64>>;
+let mut t_186: Arc<Vec<f64>>;
+let mut t_187: Arc<Vec<f64>>;
+let mut t_188: Arc<Vec<f64>>;
+let mut t_189: Arc<Vec<f64>>;
+let mut t_190: Arc<Vec<f64>>;
+let mut t_191: Arc<Vec<f64>>;
+let mut t_192: Arc<Vec<f64>>;
+let mut t_193: Arc<Vec<f64>>;
+let mut t_194: Arc<Vec<f64>>;
+let mut t_195: Arc<Vec<f64>>;
+let mut t_196: Arc<Vec<f64>>;
+let mut t_197: Arc<Vec<f64>>;
+let mut t_198: Arc<Vec<f64>>;
+let mut t_199: Arc<Vec<f64>>;
+let mut t_200: Arc<Vec<f64>>;
+let mut t_201: Arc<Vec<f64>>;
+let mut t_202: Arc<Vec<f64>>;
+let mut t_203: Arc<Vec<f64>>;
+let mut t_204: Arc<Vec<f64>>;
+let mut t_205: Arc<Vec<f64>>;
+let mut t_206: Arc<Vec<f64>>;
+let mut t_207: Arc<Vec<f64>>;
+let mut t_208: Arc<Vec<f64>>;
+let mut t_209: Arc<Vec<f64>>;
+let mut t_210: Arc<Vec<f64>>;
+let mut t_211: Arc<Vec<f64>>;
+let mut t_212: Arc<Vec<f64>>;
+let mut t_213: Arc<Vec<f64>>;
+let mut t_214: Arc<Vec<f64>>;
+let mut t_215: Arc<Vec<f64>>;
+let mut t_216: Arc<Vec<f64>>;
+let mut t_217: Arc<Vec<f64>>;
+let mut t_218: Arc<Vec<f64>>;
+let mut t_219: Arc<Vec<f64>>;
+let mut t_220: Arc<Vec<f64>>;
+let mut t_221: Arc<Vec<f64>>;
+let mut t_222: Arc<Vec<f64>>;
+let mut t_223: Arc<Vec<f64>>;
+let mut t_224: Arc<Vec<f64>>;
+let mut t_225: Arc<Vec<f64>>;
+let mut t_226: Arc<Vec<f64>>;
+let mut t_227: Arc<Vec<f64>>;
+let mut t_228: Arc<Vec<f64>>;
+let mut t_229: Arc<Vec<f64>>;
+let mut t_230: Arc<Vec<f64>>;
+let mut t_231: Arc<Vec<f64>>;
+let mut t_232: Arc<Vec<f64>>;
+let mut t_233: Arc<Vec<f64>>;
+let mut t_234: Arc<Vec<f64>>;
+let mut t_235: Arc<Vec<f64>>;
+let mut t_236: Arc<Vec<f64>>;
+let mut t_237: Arc<Vec<f64>>;
+let mut t_238: Arc<Vec<f64>>;
+let mut t_239: Arc<Vec<f64>>;
+let mut t_240: Arc<Vec<f64>>;
+let mut t_241: Arc<Vec<f64>>;
+let mut t_242: Arc<Vec<f64>>;
+let mut t_243: Arc<Vec<f64>>;
+let mut t_244: Arc<Vec<f64>>;
+let mut t_245: Arc<Vec<f64>>;
+let mut t_246: Arc<Vec<f64>>;
+let mut t_247: Arc<Vec<f64>>;
+let mut t_248: Arc<Vec<f64>>;
+let mut t_249: Arc<Vec<f64>>;
+let mut t_250: Arc<Vec<f64>>;
+let mut t_251: Arc<Vec<f64>>;
+let mut t_252: Arc<Vec<f64>>;
+let mut t_253: Arc<Vec<f64>>;
+let mut t_254: Arc<Vec<f64>>;
+let mut t_255: Arc<Vec<f64>>;
+let mut t_256: Arc<Vec<f64>>;
+let mut t_257: Arc<Vec<f64>>;
+let mut t_258: Arc<Vec<f64>>;
+let mut t_259: Arc<Vec<f64>>;
+let mut t_260: Arc<Vec<f64>>;
+let mut t_261: Arc<Vec<f64>>;
+let mut t_262: Arc<Vec<f64>>;
+let mut t_263: Arc<Vec<f64>>;
+let mut t_264: Arc<Vec<f64>>;
+let mut t_265: Arc<Vec<f64>>;
+let mut t_266: Arc<Vec<f64>>;
+let mut t_267: Arc<Vec<f64>>;
+let mut t_268: Arc<Vec<f64>>;
+let mut t_269: Arc<Vec<f64>>;
+let mut t_270: Arc<Vec<f64>>;
+let mut t_271: Arc<Vec<f64>>;
+let mut t_272: Arc<Vec<f64>>;
+let mut t_273: Arc<Vec<f64>>;
+let mut t_274: Arc<Vec<f64>>;
+let mut t_275: Arc<Vec<f64>>;
+let mut t_276: Arc<Vec<f64>>;
+let mut t_277: Arc<Vec<f64>>;
+let mut t_278: Arc<Vec<f64>>;
+let mut t_279: Arc<Vec<f64>>;
+let mut t_280: Arc<Vec<f64>>;
+let mut t_281: Arc<Vec<f64>>;
+let mut t_282: Arc<Vec<f64>>;
+let mut t_283: Arc<Vec<f64>>;
+let mut t_284: Arc<Vec<f64>>;
+let mut t_285: Arc<Vec<f64>>;
+let mut t_286: Arc<Vec<f64>>;
+let mut t_287: Arc<Vec<f64>>;
+let mut t_288: Arc<Vec<f64>>;
+let mut t_289: Arc<Vec<f64>>;
+let mut t_290: Arc<Vec<f64>>;
+let mut t_291: Arc<Vec<f64>>;
+let mut t_292: Arc<Vec<f64>>;
+let mut t_293: Arc<Vec<f64>>;
+let mut t_294: Arc<Vec<f64>>;
+let mut t_295: Arc<Vec<f64>>;
+let mut t_296: Arc<Vec<f64>>;
+let mut t_297: Arc<Vec<f64>>;
+let mut t_298: Arc<Vec<f64>>;
+let mut t_299: Arc<Vec<f64>>;
+let mut t_300: Arc<Vec<f64>>;
+let mut t_301: Arc<Vec<f64>>;
+let mut t_302: Arc<Vec<f64>>;
+let mut t_303: Arc<Vec<f64>>;
+let mut t_304: Arc<Vec<f64>>;
+let mut t_305: Arc<Vec<f64>>;
+let mut t_306: Arc<Vec<f64>>;
+let mut t_307: Arc<Vec<f64>>;
+let mut t_308: Arc<Vec<f64>>;
 t_0 = Arc::new(Vec::<f64>::new());
 t_1 = { let mut __t = t_0; let __v = f64::from_bits(4607182418800017408u64); __nm_push("std.json.pow10", &mut __t, __v); __t };
 t_2 = { let mut __t = t_1; let __v = f64::from_bits(4621819117588971520u64); __nm_push("std.json.pow10", &mut __t, __v); __t };
@@ -3836,68 +3896,17 @@ return { let mut __t = t_308; let __v = f64::from_bits(9214871658872686752u64); 
 pub fn k_std_json_pow10_70f40ad6_k6c5cf859() -> Arc<Vec<f64>> { __nm_konst(9752135789823879807u64, "k_std_json_pow10_70f40ad6_k6c5cf859", k_std_json_pow10_70f40ad6_k6c5cf859__nm_init) }
 
 pub fn k_std_json_scale_4b626cb2_u(mut a0: Arc<String>, mut a1: Big, mut a2: u8, mut a3: f64, mut a4: Big, mut a5: Big) -> Tstd_Result_4103ea99 {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut r_2: Big = Big::default();
-let mut x_3: Big = Big::default();
-let mut t_4: Big = Big::default();
-let mut t_5: u8 = 0u8;
-let mut t_6: u8 = 0u8;
-let mut t_7: Big = Big::default();
-let mut r_8: u8 = 0u8;
-let mut t_9: Arc<Vec<f64>> = Arc::new(Vec::new());
-let mut t_10: Big = Big::default();
-let mut x_11: f64 = 0.0f64;
-let mut t_12: Big = Big::default();
-let mut t_13: u8 = 0u8;
-let mut x_14: f64 = 0.0f64;
-let mut t_15: f64 = 0.0f64;
-let mut t_16: u8 = 0u8;
-let mut t_17: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_18: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_19: f64 = 0.0f64;
-let mut t_20: Big = Big::default();
-let mut t_21: Big = Big::default();
-let mut t_22: u64 = 0u64;
-let mut t_23: Arc<String> = Arc::new(String::new());
-let mut t_24: Tstd_json_Number = Tstd_json_Number::__nm_zero();
-let mut t_25: Tstd_Tuple2_b83886f3 = Tstd_Tuple2_b83886f3::__nm_zero();
-let mut r_26: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut t_27: f64 = 0.0f64;
-let mut r_28: f64 = 0.0f64;
-let mut t_29: Big = Big::default();
-let mut t_30: Big = Big::default();
-let mut t_31: u64 = 0u64;
-let mut t_32: Arc<String> = Arc::new(String::new());
-let mut t_33: Tstd_json_Number = Tstd_json_Number::__nm_zero();
-let mut t_34: Tstd_Tuple2_b83886f3 = Tstd_Tuple2_b83886f3::__nm_zero();
-let mut r_35: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut t_36: u8 = 0u8;
-let mut r_37: f64 = 0.0f64;
-let mut t_38: Big = Big::default();
-let mut t_39: Big = Big::default();
-let mut t_40: u64 = 0u64;
-let mut t_41: Arc<String> = Arc::new(String::new());
-let mut t_42: Tstd_json_Number = Tstd_json_Number::__nm_zero();
-let mut t_43: Tstd_Tuple2_b83886f3 = Tstd_Tuple2_b83886f3::__nm_zero();
-let mut t_44: Big = Big::default();
-let mut t_45: u8 = 0u8;
-let mut t_46: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_47: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_48: f64 = 0.0f64;
-let mut t_49: Big = Big::default();
-let mut t_50: Big = Big::default();
-let mut r_51: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_52: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut r_53: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: u8 = 0u8;
-let mut tcp_a3: f64 = 0.0f64;
-let mut tcp_a4: Big = Big::default();
-let mut tcp_a5: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.scale");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_2: Big;
+let mut x_3: Big;
+let mut t_4: Big;
+let mut t_5: u8;
+let mut t_6: u8;
+let mut r_8: u8;
+let mut r_53: Tstd_Result_4103ea99;
 t_0 = Big::S(0i64);
 t_1 = __nm_blt(a4.clone(), t_0);
 if (t_1) != 0 {
@@ -3910,12 +3919,19 @@ t_4 = Big::S(-2147483648i64);
 t_5 = __nm_beq(a4.clone(), t_4);
 t_6 = ((t_5) ^ (1u8));
 if (t_6) != 0 {
+let mut t_7: Big;
 t_7 = Big::S(308i64);
 r_8 = __nm_ble(x_3.clone(), t_7);
 } else {
 r_8 = 0u8;
 }
 if (r_8) != 0 {
+let mut t_9: Arc<Vec<f64>>;
+let mut t_10: Big;
+let mut x_11: f64;
+let mut t_12: Big;
+let mut t_13: u8;
+let mut r_35: Tstd_Result_4103ea99;
 t_9 = k_std_json_pow10_70f40ad6();
 t_10 = __nm_bofu((((t_9.len() as u64)) as u128));
 if (((__nm_blt(x_3.clone(), Big::S(0i64))) | (__nm_ble(t_10, x_3.clone())))) != 0 {
@@ -3926,14 +3942,27 @@ x_11 = {t_9}[__nm_ix(((__nm_btos(x_3)) as u64))].clone();
 t_12 = Big::S(0i64);
 t_13 = __nm_ble(t_12, a4);
 if (t_13) != 0 {
+let mut x_14: f64;
+let mut t_15: f64;
+let mut t_16: u8;
+let mut r_26: Tstd_Result_4103ea99;
 x_14 = (if ({ let __a = a3; let __b = a3; ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits((((((a3).to_bits()) as u64) | (2251799813685248u64))) as u64) } else { (if ({ let __a = x_11; let __b = x_11; ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits((((((x_11).to_bits()) as u64) | (2251799813685248u64))) as u64) } else { (if ({ let __a = ((a3) * (x_11)); let __b = ((a3) * (x_11)); ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits(18444492273895866368u64) } else { ((a3) * (x_11)) }) }) });
 t_15 = f64::from_bits((((((x_14).to_bits()) as u64) & (9223372036854775807u64))) as u64);
 t_16 = (((t_15) == (f64::from_bits(9218868437227405312u64))) as u8);
 if (t_16) != 0 {
+let mut t_17: Tstd_json_ErrorCode;
+let mut t_18: Tstd_Tuple2_b04ef307;
 t_17 = k_std_json_scale_4b626cb2_u_kb552fb06();
 t_18 = Tstd_Tuple2_b04ef307 { f_0: t_17, f_1: a5 };
 r_26 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_18)) };
 } else {
+let mut r_19: f64;
+let mut t_20: Big;
+let mut t_21: Big;
+let mut t_22: u64;
+let mut t_23: Arc<String>;
+let mut t_24: Tstd_json_Number;
+let mut t_25: Tstd_Tuple2_b83886f3;
 if (a2) != 0 {
 r_19 = x_14;
 } else {
@@ -3957,9 +3986,17 @@ r_26 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C0(t_25)) }
 }
 r_35 = r_26;
 } else {
+let mut r_28: f64;
+let mut t_29: Big;
+let mut t_30: Big;
+let mut t_31: u64;
+let mut t_32: Arc<String>;
+let mut t_33: Tstd_json_Number;
+let mut t_34: Tstd_Tuple2_b83886f3;
 if (a2) != 0 {
 r_28 = (if ({ let __a = a3; let __b = a3; ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits((((((a3).to_bits()) as u64) | (2251799813685248u64))) as u64) } else { (if ({ let __a = x_11; let __b = x_11; ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits((((((x_11).to_bits()) as u64) | (2251799813685248u64))) as u64) } else { (if ({ let __a = ((a3) / (x_11)); let __b = ((a3) / (x_11)); ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits(18444492273895866368u64) } else { ((a3) / (x_11)) }) }) });
 } else {
+let mut t_27: f64;
 t_27 = (if ({ let __a = a3; let __b = a3; ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits((((((a3).to_bits()) as u64) | (2251799813685248u64))) as u64) } else { (if ({ let __a = x_11; let __b = x_11; ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits((((((x_11).to_bits()) as u64) | (2251799813685248u64))) as u64) } else { (if ({ let __a = ((a3) / (x_11)); let __b = ((a3) / (x_11)); ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits(18444492273895866368u64) } else { ((a3) / (x_11)) }) }) });
 r_28 = f64::from_bits((((((t_27).to_bits()) as u64) ^ (9223372036854775808u64))) as u64);
 }
@@ -3981,8 +4018,17 @@ r_35 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C0(t_34)) }
 }
 r_53 = r_35;
 } else {
+let mut t_36: u8;
+let mut r_52: Tstd_Result_4103ea99;
 t_36 = (((a3) == (f64::from_bits(0u64))) as u8);
 if (t_36) != 0 {
+let mut r_37: f64;
+let mut t_38: Big;
+let mut t_39: Big;
+let mut t_40: u64;
+let mut t_41: Arc<String>;
+let mut t_42: Tstd_json_Number;
+let mut t_43: Tstd_Tuple2_b83886f3;
 if (a2) != 0 {
 r_37 = a3;
 } else {
@@ -4004,13 +4050,27 @@ t_42 = Tstd_json_Number { v: Arc::new(__nm_Tstd_json_Number::C2(r_37, t_41)) };
 t_43 = Tstd_Tuple2_b83886f3 { f_0: t_42, f_1: a5 };
 r_52 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C0(t_43)) };
 } else {
+let mut t_44: Big;
+let mut t_45: u8;
+let mut r_51: Tstd_Result_4103ea99;
 t_44 = Big::S(0i64);
 t_45 = __nm_ble(t_44, a4.clone());
 if (t_45) != 0 {
+let mut t_46: Tstd_json_ErrorCode;
+let mut t_47: Tstd_Tuple2_b04ef307;
 t_46 = k_std_json_scale_4b626cb2_u_kb552fb06();
 t_47 = Tstd_Tuple2_b04ef307 { f_0: t_46, f_1: a5 };
 r_51 = Tstd_Result_4103ea99 { v: Arc::new(__nm_Tstd_Result_4103ea99::C1(t_47)) };
 } else {
+let mut t_48: f64;
+let mut t_49: Big;
+let mut t_50: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: u8;
+let mut tcp_a3: f64;
+let mut tcp_a4: Big;
+let mut tcp_a5: Big;
 t_48 = (if ({ let __a = a3; let __b = a3; ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits((((((a3).to_bits()) as u64) | (2251799813685248u64))) as u64) } else { (if ({ let __a = f64::from_bits(9214871658872686752u64); let __b = f64::from_bits(9214871658872686752u64); ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits((((((f64::from_bits(9214871658872686752u64)).to_bits()) as u64) | (2251799813685248u64))) as u64) } else { (if ({ let __a = ((a3) / (f64::from_bits(9214871658872686752u64))); let __b = ((a3) / (f64::from_bits(9214871658872686752u64))); ((((__a == __a) & (__b == __b)) as u8) ^ 1) }) != 0 { f64::from_bits(18444492273895866368u64) } else { ((a3) / (f64::from_bits(9214871658872686752u64))) }) }) });
 t_49 = Big::S(308i64);
 t_50 = __nm_badd(a4, t_49);
@@ -4043,31 +4103,21 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C11) };
 pub fn k_std_json_scale_4b626cb2_u_kb552fb06() -> Tstd_json_ErrorCode { __nm_konst(17833899271162762642u64, "k_std_json_scale_4b626cb2_u_kb552fb06", k_std_json_scale_4b626cb2_u_kb552fb06__nm_init) }
 
 pub fn k_std_json_skip_digits_c5ef814b_u(mut a0: Arc<String>, mut a1: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: u8 = 0u8;
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut r_5: Big = Big::default();
-let mut t_6: u8 = 0u8;
-let mut t_7: Big = Big::default();
-let mut t_8: u8 = 0u8;
-let mut t_9: Big = Big::default();
-let mut t_10: u8 = 0u8;
-let mut r_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut r_13: u8 = 0u8;
-let mut t_14: Big = Big::default();
-let mut t_15: Big = Big::default();
-let mut r_16: Big = Big::default();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.skip_digits");
+let mut t_0: Big;
+let mut t_1: Big;
+let mut t_2: u8;
+let mut r_5: Big;
+let mut t_6: u8;
+let mut r_13: u8;
+let mut r_16: Big;
 t_0 = Big::S(48i64);
 t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_2 = __nm_blt(a1.clone(), t_1);
 if (t_2) != 0 {
+let mut t_3: Big;
+let mut t_4: u8;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_3, a1.clone())))) != 0 {
 __nm_fail("std.json.skip_digits", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -4080,9 +4130,15 @@ r_5 = Big::S(-1i64);
 }
 t_6 = __nm_ble(t_0, r_5);
 if (t_6) != 0 {
+let mut t_7: Big;
+let mut t_8: u8;
+let mut r_11: Big;
+let mut t_12: Big;
 t_7 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_8 = __nm_blt(a1.clone(), t_7);
 if (t_8) != 0 {
+let mut t_9: Big;
+let mut t_10: u8;
 t_9 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_9, a1.clone())))) != 0 {
 __nm_fail("std.json.skip_digits", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -4099,6 +4155,10 @@ r_13 = __nm_ble(r_11, t_12);
 r_13 = 0u8;
 }
 if (r_13) != 0 {
+let mut t_14: Big;
+let mut t_15: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
 t_14 = Big::S(1i64);
 t_15 = __nm_badd(a1, t_14);
 tcp_a0 = a0;
@@ -4114,31 +4174,22 @@ return r_16;
 }
 
 pub fn k_std_json_skip_ws_d3b06f26_u(mut a0: Arc<String>, mut a1: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut r_4: Big = Big::default();
-let mut x_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: u8 = 0u8;
-let mut t_8: Big = Big::default();
-let mut r_9: u8 = 0u8;
-let mut t_10: Big = Big::default();
-let mut t_11: u8 = 0u8;
-let mut t_12: Big = Big::default();
-let mut r_13: u8 = 0u8;
-let mut r_14: u8 = 0u8;
-let mut t_15: Big = Big::default();
-let mut t_16: Big = Big::default();
-let mut r_17: Big = Big::default();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.skip_ws");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_4: Big;
+let mut x_5: Big;
+let mut t_6: Big;
+let mut t_7: u8;
+let mut r_9: u8;
+let mut r_14: u8;
+let mut r_17: Big;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_blt(a1.clone(), t_0);
 if (t_1) != 0 {
+let mut t_2: Big;
+let mut t_3: u8;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_2, a1.clone())))) != 0 {
 __nm_fail("std.json.skip_ws", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -4155,23 +4206,32 @@ t_7 = __nm_beq(x_5.clone(), t_6);
 if (t_7) != 0 {
 r_9 = 1u8;
 } else {
+let mut t_8: Big;
 t_8 = Big::S(10i64);
 r_9 = __nm_beq(x_5.clone(), t_8);
 }
 if (r_9) != 0 {
 r_14 = 1u8;
 } else {
+let mut t_10: Big;
+let mut t_11: u8;
+let mut r_13: u8;
 t_10 = Big::S(9i64);
 t_11 = __nm_beq(x_5.clone(), t_10);
 if (t_11) != 0 {
 r_13 = 1u8;
 } else {
+let mut t_12: Big;
 t_12 = Big::S(13i64);
 r_13 = __nm_beq(x_5, t_12);
 }
 r_14 = r_13;
 }
 if (r_14) != 0 {
+let mut t_15: Big;
+let mut t_16: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
 t_15 = Big::S(1i64);
 t_16 = __nm_badd(a1, t_15);
 tcp_a0 = a0;
@@ -4187,30 +4247,24 @@ return r_17;
 }
 
 pub fn k_std_json_str_scan_60ef3291_u(mut a0: Arc<String>, mut a1: Big) -> Big {
-let mut t_0: Big = Big::default();
-let mut t_1: u8 = 0u8;
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut x_4: Big = Big::default();
-let mut t_5: Big = Big::default();
-let mut t_6: u8 = 0u8;
-let mut t_7: Big = Big::default();
-let mut r_8: u8 = 0u8;
-let mut t_9: Big = Big::default();
-let mut r_10: u8 = 0u8;
-let mut t_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut r_13: Big = Big::default();
-let mut r_14: Big = Big::default();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
 'l_tail: loop {
 __nm_tick("std.json.str_scan");
+let mut t_0: Big;
+let mut t_1: u8;
+let mut r_14: Big;
 t_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_1 = __nm_ble(t_0, a1.clone());
 if (t_1) != 0 {
 r_14 = a1;
 } else {
+let mut t_2: Big;
+let mut t_3: u8;
+let mut x_4: Big;
+let mut t_5: Big;
+let mut t_6: u8;
+let mut r_8: u8;
+let mut r_10: u8;
+let mut r_13: Big;
 t_2 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(a1.clone(), Big::S(0i64))) | (__nm_ble(t_2, a1.clone())))) != 0 {
 __nm_fail("std.json.str_scan", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -4223,18 +4277,24 @@ t_6 = __nm_beq(x_4.clone(), t_5);
 if (t_6) != 0 {
 r_8 = 1u8;
 } else {
+let mut t_7: Big;
 t_7 = Big::S(92i64);
 r_8 = __nm_beq(x_4.clone(), t_7);
 }
 if (r_8) != 0 {
 r_10 = 1u8;
 } else {
+let mut t_9: Big;
 t_9 = Big::S(32i64);
 r_10 = __nm_blt(x_4, t_9);
 }
 if (r_10) != 0 {
 r_13 = a1;
 } else {
+let mut t_11: Big;
+let mut t_12: Big;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
 t_11 = Big::S(1i64);
 t_12 = __nm_badd(a1, t_11);
 tcp_a0 = a0;
@@ -4250,52 +4310,33 @@ return r_14;
 }
 
 pub fn k_std_json_string_e1a1e89c_u(mut a0: Arc<String>, mut a1: Big, mut a2: Arc<String>) -> Tstd_Result_dcd1f413 {
-let mut x_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: u8 = 0u8;
-let mut t_3: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_4: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_5: Big = Big::default();
-let mut t_6: u8 = 0u8;
-let mut x_7: Big = Big::default();
-let mut t_8: Big = Big::default();
-let mut t_9: Big = Big::default();
-let mut t_10: u64 = 0u64;
-let mut t_11: Arc<String> = Arc::new(String::new());
-let mut x_12: Arc<String> = Arc::new(String::new());
-let mut t_13: Big = Big::default();
-let mut t_14: u8 = 0u8;
-let mut t_15: Big = Big::default();
-let mut t_16: Big = Big::default();
-let mut t_17: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_18: Big = Big::default();
-let mut t_19: u8 = 0u8;
-let mut t_20: Big = Big::default();
-let mut t_21: Big = Big::default();
-let mut t_22: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut v_23: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut v_24: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_25: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut t_26: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_27: Big = Big::default();
-let mut t_28: Big = Big::default();
-let mut t_29: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_30: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_31: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_32: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut tcp_a0: Arc<String> = Arc::new(String::new());
-let mut tcp_a1: Big = Big::default();
-let mut tcp_a2: Arc<String> = Arc::new(String::new());
 'l_tail: loop {
 __nm_tick("std.json.string");
+let mut x_0: Big;
+let mut t_1: Big;
+let mut t_2: u8;
+let mut r_32: Tstd_Result_dcd1f413;
 x_0 = k_std_json_str_scan_60ef3291_u(a0.clone(), a1.clone());
 t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_2 = __nm_ble(t_1, x_0.clone());
 if (t_2) != 0 {
+let mut t_3: Tstd_json_ErrorCode;
+let mut t_4: Tstd_Tuple2_b04ef307;
 t_3 = k_std_json_string_e1a1e89c_u_k7941a8a6();
 t_4 = Tstd_Tuple2_b04ef307 { f_0: t_3, f_1: x_0 };
 r_32 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_4)) };
 } else {
+let mut t_5: Big;
+let mut t_6: u8;
+let mut x_7: Big;
+let mut t_8: Big;
+let mut t_9: Big;
+let mut t_10: u64;
+let mut t_11: Arc<String>;
+let mut x_12: Arc<String>;
+let mut t_13: Big;
+let mut t_14: u8;
+let mut r_31: Tstd_Result_dcd1f413;
 t_5 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_5, x_0.clone())))) != 0 {
 __nm_fail("std.json.string", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -4319,20 +4360,34 @@ x_12 = __nm_cat(a2, &*{t_11});
 t_13 = Big::S(34i64);
 t_14 = __nm_beq(x_7.clone(), t_13);
 if (t_14) != 0 {
+let mut t_15: Big;
+let mut t_16: Big;
+let mut t_17: Tstd_Tuple2_4b9ecb9a;
 t_15 = Big::S(1i64);
 t_16 = __nm_badd(x_0, t_15);
 t_17 = Tstd_Tuple2_4b9ecb9a { f_0: x_12, f_1: t_16 };
 r_31 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_17)) };
 } else {
+let mut t_18: Big;
+let mut t_19: u8;
+let mut r_30: Tstd_Result_dcd1f413;
 t_18 = Big::S(92i64);
 t_19 = __nm_beq(x_7, t_18);
 if (t_19) != 0 {
+let mut t_20: Big;
+let mut t_21: Big;
+let mut t_22: Tstd_Result_dcd1f413;
+let mut r_25: Tstd_Result_dcd1f413;
 t_20 = Big::S(1i64);
 t_21 = __nm_badd(x_0, t_20);
 t_22 = k_std_json_escape_5cb82ead_u(a0.clone(), t_21, x_12);
 { let __nm_s = t_22;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_dcd1f413::C0(__f0) => {
+let mut v_23: Tstd_Tuple2_4b9ecb9a;
+let mut tcp_a0: Arc<String>;
+let mut tcp_a1: Big;
+let mut tcp_a2: Arc<String>;
 v_23 = __f0;
 tcp_a0 = a0;
 tcp_a1 = v_23.f_1;
@@ -4343,6 +4398,7 @@ a2 = tcp_a2;
 continue 'l_tail;
 }
 __nm_Tstd_Result_dcd1f413::C1(__f0) => {
+let mut v_24: Tstd_Tuple2_b04ef307;
 v_24 = __f0;
 r_25 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(v_24)) };
 }
@@ -4353,6 +4409,10 @@ __nm_trap();
 }
 r_30 = r_25;
 } else {
+let mut t_26: Tstd_json_ErrorCode;
+let mut t_27: Big;
+let mut t_28: Big;
+let mut t_29: Tstd_Tuple2_b04ef307;
 t_26 = k_std_json_string_e1a1e89c_u_k5bebbe95();
 t_27 = Big::S(1i64);
 t_28 = __nm_badd(x_0, t_27);
@@ -4380,114 +4440,43 @@ return Tstd_json_ErrorCode { v: Arc::new(__nm_Tstd_json_ErrorCode::C2) };
 pub fn k_std_json_string_e1a1e89c_u_k7941a8a6() -> Tstd_json_ErrorCode { __nm_konst(17536289818954162435u64, "k_std_json_string_e1a1e89c_u_k7941a8a6", k_std_json_string_e1a1e89c_u_k7941a8a6__nm_init) }
 
 pub fn k_std_json_unicode_5a604cfa_u(mut a0: Arc<String>, mut a1: Big, mut a2: Arc<String>) -> Tstd_Result_dcd1f413 {
-let mut t_0: Tstd_Result_7473c82f = Tstd_Result_7473c82f::__nm_zero();
-let mut v_1: Tstd_Tuple2_686bac9e = Tstd_Tuple2_686bac9e::__nm_zero();
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut t_4: Big = Big::default();
-let mut r_5: u8 = 0u8;
-let mut t_6: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_7: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_8: Big = Big::default();
-let mut t_9: u8 = 0u8;
-let mut t_10: Big = Big::default();
-let mut r_11: u8 = 0u8;
-let mut t_12: u8 = 0u8;
-let mut t_13: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_14: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_15: Arc<String> = Arc::new(String::new());
-let mut t_16: Arc<String> = Arc::new(String::new());
-let mut t_17: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_18: Big = Big::default();
-let mut t_19: u8 = 0u8;
-let mut t_20: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_21: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_22: Big = Big::default();
-let mut t_23: u8 = 0u8;
-let mut t_24: Big = Big::default();
-let mut t_25: Big = Big::default();
-let mut t_26: u8 = 0u8;
-let mut t_27: u8 = 0u8;
-let mut t_28: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_29: Big = Big::default();
-let mut t_30: Big = Big::default();
-let mut t_31: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_32: Big = Big::default();
-let mut t_33: Big = Big::default();
-let mut t_34: Big = Big::default();
-let mut t_35: u8 = 0u8;
-let mut t_36: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_37: Big = Big::default();
-let mut t_38: Big = Big::default();
-let mut t_39: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_40: Big = Big::default();
-let mut t_41: Big = Big::default();
-let mut t_42: Big = Big::default();
-let mut t_43: u8 = 0u8;
-let mut t_44: Big = Big::default();
-let mut t_45: Big = Big::default();
-let mut t_46: u8 = 0u8;
-let mut t_47: u8 = 0u8;
-let mut t_48: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_49: Big = Big::default();
-let mut t_50: Big = Big::default();
-let mut t_51: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_52: Big = Big::default();
-let mut t_53: Big = Big::default();
-let mut t_54: Tstd_Result_7473c82f = Tstd_Result_7473c82f::__nm_zero();
-let mut v_55: Tstd_Tuple2_686bac9e = Tstd_Tuple2_686bac9e::__nm_zero();
-let mut t_56: Big = Big::default();
-let mut t_57: u8 = 0u8;
-let mut t_58: Big = Big::default();
-let mut r_59: u8 = 0u8;
-let mut t_60: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_61: Big = Big::default();
-let mut t_62: Big = Big::default();
-let mut t_63: Big = Big::default();
-let mut t_64: Big = Big::default();
-let mut t_65: Big = Big::default();
-let mut t_66: Big = Big::default();
-let mut t_67: Big = Big::default();
-let mut t_68: Big = Big::default();
-let mut t_69: Big = Big::default();
-let mut t_70: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_71: Arc<String> = Arc::new(String::new());
-let mut t_72: Arc<String> = Arc::new(String::new());
-let mut t_73: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_74: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_75: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_76: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut v_77: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_78: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_79: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_80: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_81: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_82: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_83: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut r_84: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut v_85: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_86: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
+let mut t_0: Tstd_Result_7473c82f;
+let mut r_86: Tstd_Result_dcd1f413;
 t_0 = k_std_json_hex4_1cd078c6_u(a0.clone(), a1);
 { let __nm_s = t_0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_7473c82f::C0(__f0) => {
+let mut v_1: Tstd_Tuple2_686bac9e;
+let mut t_2: Big;
+let mut t_3: u8;
+let mut r_5: u8;
+let mut r_84: Tstd_Result_dcd1f413;
 v_1 = __f0;
 t_2 = Big::S(56320i64);
 t_3 = __nm_ble(t_2, v_1.f_0.clone());
 if (t_3) != 0 {
+let mut t_4: Big;
 t_4 = Big::S(57343i64);
 r_5 = __nm_ble(v_1.f_0.clone(), t_4);
 } else {
 r_5 = 0u8;
 }
 if (r_5) != 0 {
+let mut t_6: Tstd_json_ErrorCode;
+let mut t_7: Tstd_Tuple2_b04ef307;
 t_6 = k_std_json_unicode_5a604cfa_u_k1b29609f();
 t_7 = Tstd_Tuple2_b04ef307 { f_0: t_6, f_1: v_1.f_1 };
 r_84 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_7)) };
 } else {
+let mut t_8: Big;
+let mut t_9: u8;
+let mut r_11: u8;
+let mut t_12: u8;
+let mut r_83: Tstd_Result_dcd1f413;
 t_8 = Big::S(55296i64);
 t_9 = __nm_ble(t_8, v_1.f_0.clone());
 if (t_9) != 0 {
+let mut t_10: Big;
 t_10 = Big::S(56319i64);
 r_11 = __nm_ble(v_1.f_0.clone(), t_10);
 } else {
@@ -4495,6 +4484,11 @@ r_11 = 0u8;
 }
 t_12 = ((r_11) ^ (1u8));
 if (t_12) != 0 {
+let mut t_13: Arc<Vec<Big>>;
+let mut t_14: Arc<Vec<Big>>;
+let mut t_15: Arc<String>;
+let mut t_16: Arc<String>;
+let mut t_17: Tstd_Tuple2_4b9ecb9a;
 t_13 = k_std_json_unicode_5a604cfa_u_ke374bd78();
 t_14 = { let mut __t = t_13; let __v = v_1.f_0; __nm_push("std.json.unicode", &mut __t, __v); __t };
 t_15 = k_std_unicode_encode_7dd1ca56(t_14);
@@ -4502,13 +4496,25 @@ t_16 = __nm_cat(a2, &*{t_15});
 t_17 = Tstd_Tuple2_4b9ecb9a { f_0: t_16, f_1: v_1.f_1 };
 r_83 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_17)) };
 } else {
+let mut t_18: Big;
+let mut t_19: u8;
+let mut r_82: Tstd_Result_dcd1f413;
 t_18 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_19 = __nm_ble(t_18, v_1.f_1.clone());
 if (t_19) != 0 {
+let mut t_20: Tstd_json_ErrorCode;
+let mut t_21: Tstd_Tuple2_b04ef307;
 t_20 = k_std_json_unicode_5a604cfa_u_k84480675();
 t_21 = Tstd_Tuple2_b04ef307 { f_0: t_20, f_1: v_1.f_1 };
 r_82 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_21)) };
 } else {
+let mut t_22: Big;
+let mut t_23: u8;
+let mut t_24: Big;
+let mut t_25: Big;
+let mut t_26: u8;
+let mut t_27: u8;
+let mut r_81: Tstd_Result_dcd1f413;
 t_22 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(v_1.f_1.clone(), Big::S(0i64))) | (__nm_ble(t_22, v_1.f_1.clone())))) != 0 {
 __nm_fail("std.json.unicode", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -4520,23 +4526,45 @@ t_25 = Big::S(92i64);
 t_26 = __nm_beq(t_24, t_25);
 t_27 = ((t_26) ^ (1u8));
 if (t_27) != 0 {
+let mut t_28: Tstd_json_ErrorCode;
+let mut t_29: Big;
+let mut t_30: Big;
+let mut t_31: Tstd_Tuple2_b04ef307;
 t_28 = k_std_json_unicode_5a604cfa_u_k3c4c193a();
 t_29 = Big::S(1i64);
 t_30 = __nm_badd(v_1.f_1, t_29);
 t_31 = Tstd_Tuple2_b04ef307 { f_0: t_28, f_1: t_30 };
 r_81 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_31)) };
 } else {
+let mut t_32: Big;
+let mut t_33: Big;
+let mut t_34: Big;
+let mut t_35: u8;
+let mut r_80: Tstd_Result_dcd1f413;
 t_32 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_33 = Big::S(1i64);
 t_34 = __nm_badd(v_1.f_1.clone(), t_33);
 t_35 = __nm_ble(t_32, t_34);
 if (t_35) != 0 {
+let mut t_36: Tstd_json_ErrorCode;
+let mut t_37: Big;
+let mut t_38: Big;
+let mut t_39: Tstd_Tuple2_b04ef307;
 t_36 = k_std_json_unicode_5a604cfa_u_k84480675();
 t_37 = Big::S(1i64);
 t_38 = __nm_badd(v_1.f_1, t_37);
 t_39 = Tstd_Tuple2_b04ef307 { f_0: t_36, f_1: t_38 };
 r_80 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_39)) };
 } else {
+let mut t_40: Big;
+let mut t_41: Big;
+let mut t_42: Big;
+let mut t_43: u8;
+let mut t_44: Big;
+let mut t_45: Big;
+let mut t_46: u8;
+let mut t_47: u8;
+let mut r_79: Tstd_Result_dcd1f413;
 t_40 = Big::S(1i64);
 t_41 = __nm_badd(v_1.f_1.clone(), t_40);
 t_42 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
@@ -4550,28 +4578,56 @@ t_45 = Big::S(117i64);
 t_46 = __nm_beq(t_44, t_45);
 t_47 = ((t_46) ^ (1u8));
 if (t_47) != 0 {
+let mut t_48: Tstd_json_ErrorCode;
+let mut t_49: Big;
+let mut t_50: Big;
+let mut t_51: Tstd_Tuple2_b04ef307;
 t_48 = k_std_json_unicode_5a604cfa_u_k3c4c193a();
 t_49 = Big::S(2i64);
 t_50 = __nm_badd(v_1.f_1, t_49);
 t_51 = Tstd_Tuple2_b04ef307 { f_0: t_48, f_1: t_50 };
 r_79 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_51)) };
 } else {
+let mut t_52: Big;
+let mut t_53: Big;
+let mut t_54: Tstd_Result_7473c82f;
+let mut r_78: Tstd_Result_dcd1f413;
 t_52 = Big::S(2i64);
 t_53 = __nm_badd(v_1.f_1, t_52);
 t_54 = k_std_json_hex4_1cd078c6_u(a0, t_53);
 { let __nm_s = t_54;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstd_Result_7473c82f::C0(__f0) => {
+let mut v_55: Tstd_Tuple2_686bac9e;
+let mut t_56: Big;
+let mut t_57: u8;
+let mut r_59: u8;
+let mut r_76: Tstd_Result_dcd1f413;
 v_55 = __f0;
 t_56 = Big::S(56320i64);
 t_57 = __nm_ble(t_56, v_55.f_0.clone());
 if (t_57) != 0 {
+let mut t_58: Big;
 t_58 = Big::S(57343i64);
 r_59 = __nm_ble(v_55.f_0.clone(), t_58);
 } else {
 r_59 = 0u8;
 }
 if (r_59) != 0 {
+let mut t_60: Arc<Vec<Big>>;
+let mut t_61: Big;
+let mut t_62: Big;
+let mut t_63: Big;
+let mut t_64: Big;
+let mut t_65: Big;
+let mut t_66: Big;
+let mut t_67: Big;
+let mut t_68: Big;
+let mut t_69: Big;
+let mut t_70: Arc<Vec<Big>>;
+let mut t_71: Arc<String>;
+let mut t_72: Arc<String>;
+let mut t_73: Tstd_Tuple2_4b9ecb9a;
 t_60 = k_std_json_unicode_5a604cfa_u_ke374bd78();
 t_61 = Big::S(55296i64);
 t_62 = __nm_bsub(v_1.f_0, t_61);
@@ -4588,6 +4644,8 @@ t_72 = __nm_cat(a2, &*{t_71});
 t_73 = Tstd_Tuple2_4b9ecb9a { f_0: t_72, f_1: v_55.f_1 };
 r_76 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C0(t_73)) };
 } else {
+let mut t_74: Tstd_json_ErrorCode;
+let mut t_75: Tstd_Tuple2_b04ef307;
 t_74 = k_std_json_unicode_5a604cfa_u_k1b29609f();
 t_75 = Tstd_Tuple2_b04ef307 { f_0: t_74, f_1: v_55.f_1 };
 r_76 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_75)) };
@@ -4595,6 +4653,7 @@ r_76 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(t_75)) }
 r_78 = r_76;
 }
 __nm_Tstd_Result_7473c82f::C1(__f0) => {
+let mut v_77: Tstd_Tuple2_b04ef307;
 v_77 = __f0;
 r_78 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(v_77)) };
 }
@@ -4618,6 +4677,7 @@ r_84 = r_83;
 r_86 = r_84;
 }
 __nm_Tstd_Result_7473c82f::C1(__f0) => {
+let mut v_85: Tstd_Tuple2_b04ef307;
 v_85 = __f0;
 r_86 = Tstd_Result_dcd1f413 { v: Arc::new(__nm_Tstd_Result_dcd1f413::C1(v_85)) };
 }
@@ -4654,143 +4714,20 @@ return Arc::new(Vec::<Big>::new());
 pub fn k_std_json_unicode_5a604cfa_u_ke374bd78() -> Arc<Vec<Big>> { __nm_konst(3500336085576603485u64, "k_std_json_unicode_5a604cfa_u_ke374bd78", k_std_json_unicode_5a604cfa_u_ke374bd78__nm_init) }
 
 pub fn k_std_json_value_4256ee87_u(mut a0: Arc<String>, mut a1: Big, mut a2: Big) -> Tstd_Result_59df9e99 {
-let mut x_0: Big = Big::default();
-let mut t_1: Big = Big::default();
-let mut t_2: u8 = 0u8;
-let mut t_3: Big = Big::default();
-let mut t_4: u8 = 0u8;
-let mut r_5: Big = Big::default();
-let mut x_6: Big = Big::default();
-let mut t_7: Big = Big::default();
-let mut t_8: u8 = 0u8;
-let mut t_9: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_10: Big = Big::default();
-let mut x_11: Big = Big::default();
-let mut t_12: Big = Big::default();
-let mut t_13: u8 = 0u8;
-let mut r_14: Big = Big::default();
-let mut t_15: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_16: Big = Big::default();
-let mut t_17: u8 = 0u8;
-let mut t_18: Big = Big::default();
-let mut t_19: Big = Big::default();
-let mut t_20: Arc<String> = Arc::new(String::new());
-let mut t_21: Big = Big::default();
-let mut t_22: Tstd_Result_ab83b3c2 = Tstd_Result_ab83b3c2::__nm_zero();
-let mut v_23: Tstd_Tuple2_c8ff83f8 = Tstd_Tuple2_c8ff83f8::__nm_zero();
-let mut t_24: Tstd_json_Value = Tstd_json_Value::__nm_zero();
-let mut t_25: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut v_26: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_27: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_28: Big = Big::default();
-let mut t_29: u8 = 0u8;
-let mut t_30: Big = Big::default();
-let mut t_31: Big = Big::default();
-let mut t_32: Arc<String> = Arc::new(String::new());
-let mut t_33: Big = Big::default();
-let mut t_34: Tstd_Result_ab83b3c2 = Tstd_Result_ab83b3c2::__nm_zero();
-let mut v_35: Tstd_Tuple2_c8ff83f8 = Tstd_Tuple2_c8ff83f8::__nm_zero();
-let mut t_36: Tstd_json_Value = Tstd_json_Value::__nm_zero();
-let mut t_37: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut v_38: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_39: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_40: Big = Big::default();
-let mut t_41: u8 = 0u8;
-let mut t_42: Big = Big::default();
-let mut t_43: Big = Big::default();
-let mut t_44: Arc<String> = Arc::new(String::new());
-let mut t_45: Big = Big::default();
-let mut t_46: Tstd_Result_ab83b3c2 = Tstd_Result_ab83b3c2::__nm_zero();
-let mut v_47: Tstd_Tuple2_c8ff83f8 = Tstd_Tuple2_c8ff83f8::__nm_zero();
-let mut t_48: Tstd_json_Value = Tstd_json_Value::__nm_zero();
-let mut t_49: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut v_50: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_51: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_52: Big = Big::default();
-let mut t_53: u8 = 0u8;
-let mut t_54: Big = Big::default();
-let mut t_55: Big = Big::default();
-let mut t_56: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut v_57: Tstd_Tuple2_b83886f3 = Tstd_Tuple2_b83886f3::__nm_zero();
-let mut t_58: Tstd_json_Value = Tstd_json_Value::__nm_zero();
-let mut t_59: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut v_60: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_61: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_62: Big = Big::default();
-let mut t_63: u8 = 0u8;
-let mut t_64: Big = Big::default();
-let mut r_65: u8 = 0u8;
-let mut t_66: Tstd_Result_4103ea99 = Tstd_Result_4103ea99::__nm_zero();
-let mut v_67: Tstd_Tuple2_b83886f3 = Tstd_Tuple2_b83886f3::__nm_zero();
-let mut t_68: Tstd_json_Value = Tstd_json_Value::__nm_zero();
-let mut t_69: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut v_70: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_71: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_72: Big = Big::default();
-let mut t_73: u8 = 0u8;
-let mut t_74: Big = Big::default();
-let mut t_75: Big = Big::default();
-let mut t_76: Arc<String> = Arc::new(String::new());
-let mut t_77: Tstd_Result_dcd1f413 = Tstd_Result_dcd1f413::__nm_zero();
-let mut v_78: Tstd_Tuple2_4b9ecb9a = Tstd_Tuple2_4b9ecb9a::__nm_zero();
-let mut t_79: Tstd_json_Value = Tstd_json_Value::__nm_zero();
-let mut t_80: Tstd_Tuple2_76d92a13 = Tstd_Tuple2_76d92a13::__nm_zero();
-let mut v_81: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_82: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_83: Big = Big::default();
-let mut t_84: u8 = 0u8;
-let mut t_85: Big = Big::default();
-let mut t_86: u8 = 0u8;
-let mut t_87: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_88: Big = Big::default();
-let mut x_89: Big = Big::default();
-let mut t_90: Big = Big::default();
-let mut t_91: u8 = 0u8;
-let mut r_92: Big = Big::default();
-let mut t_93: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_94: Big = Big::default();
-let mut t_95: Big = Big::default();
-let mut t_96: Big = Big::default();
-let mut t_97: Big = Big::default();
-let mut t_98: Arc<Vec<Tstd_json_Value>> = Arc::new(Vec::new());
-let mut r_99: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_100: Big = Big::default();
-let mut t_101: u8 = 0u8;
-let mut t_102: Big = Big::default();
-let mut t_103: u8 = 0u8;
-let mut t_104: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_105: Big = Big::default();
-let mut x_106: Big = Big::default();
-let mut t_107: Big = Big::default();
-let mut t_108: u8 = 0u8;
-let mut r_109: Big = Big::default();
-let mut t_110: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut t_111: Big = Big::default();
-let mut t_112: Big = Big::default();
-let mut t_113: Big = Big::default();
-let mut t_114: Big = Big::default();
-let mut t_115: Tstd_Map_17adf611 = Tstd_Map_17adf611::__nm_zero();
-let mut r_116: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut t_117: Tstd_json_ErrorCode = Tstd_json_ErrorCode::__nm_zero();
-let mut t_118: Big = Big::default();
-let mut x_119: Big = Big::default();
-let mut t_120: Big = Big::default();
-let mut t_121: u8 = 0u8;
-let mut r_122: Big = Big::default();
-let mut t_123: Tstd_Tuple2_b04ef307 = Tstd_Tuple2_b04ef307::__nm_zero();
-let mut r_124: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_125: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_126: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_127: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_128: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_129: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_130: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_131: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
-let mut r_132: Tstd_Result_59df9e99 = Tstd_Result_59df9e99::__nm_zero();
+let mut x_0: Big;
+let mut t_1: Big;
+let mut t_2: u8;
+let mut r_5: Big;
+let mut x_6: Big;
+let mut t_7: Big;
+let mut t_8: u8;
+let mut r_132: Tstd_Result_59df9e99;
 x_0 = k_std_json_skip_ws_d3b06f26_u(a0.clone(), a1);
 t_1 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 t_2 = __nm_blt(x_0.clone(), t_1);
 if (t_2) != 0 {
+let mut t_3: Big;
+let mut t_4: u8;
 t_3 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
 if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_3, x_0.clone())))) != 0 {
 __nm_fail("std.json.value", &*{Arc::new(String::from("str.byteAt: index out of range"))});
@@ -4805,6 +4742,13 @@ x_6 = r_5;
 t_7 = Big::S(-1i64);
 t_8 = __nm_beq(x_6.clone(), t_7);
 if (t_8) != 0 {
+let mut t_9: Tstd_json_ErrorCode;
+let mut t_10: Big;
+let mut x_11: Big;
+let mut t_12: Big;
+let mut t_13: u8;
+let mut r_14: Big;
+let mut t_15: Tstd_Tuple2_b04ef307;
 t_9 = k_std_json_value_4256ee87_u_k0b08b14f();
 t_10 = Big::S(1i64);
 x_11 = __nm_badd(x_0, t_10);
@@ -4818,251 +4762,7 @@ r_14 = x_11;
 t_15 = Tstd_Tuple2_b04ef307 { f_0: t_9, f_1: r_14 };
 r_132 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_15)) };
 } else {
-t_16 = Big::S(110i64);
-t_17 = __nm_beq(x_6.clone(), t_16);
-if (t_17) != 0 {
-t_18 = Big::S(1i64);
-t_19 = __nm_badd(x_0, t_18);
-t_20 = k_std_json_value_4256ee87_u_k6fb541e1();
-t_21 = Big::S(0i64);
-t_22 = k_std_json_ident_aed089cb_u(a0, t_19, t_20, t_21);
-{ let __nm_s = t_22;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
-v_23 = __f0;
-t_24 = k_std_json_value_4256ee87_u_kee0aee7d();
-t_25 = Tstd_Tuple2_76d92a13 { f_0: t_24, f_1: v_23.f_1 };
-r_27 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_25)) };
-}
-__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
-v_26 = __f0;
-r_27 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_26)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_131 = r_27;
-} else {
-t_28 = Big::S(116i64);
-t_29 = __nm_beq(x_6.clone(), t_28);
-if (t_29) != 0 {
-t_30 = Big::S(1i64);
-t_31 = __nm_badd(x_0, t_30);
-t_32 = k_std_json_value_4256ee87_u_k729f0c2d();
-t_33 = Big::S(0i64);
-t_34 = k_std_json_ident_aed089cb_u(a0, t_31, t_32, t_33);
-{ let __nm_s = t_34;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
-v_35 = __f0;
-t_36 = k_std_json_value_4256ee87_u_k754b1abe();
-t_37 = Tstd_Tuple2_76d92a13 { f_0: t_36, f_1: v_35.f_1 };
-r_39 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_37)) };
-}
-__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
-v_38 = __f0;
-r_39 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_38)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_130 = r_39;
-} else {
-t_40 = Big::S(102i64);
-t_41 = __nm_beq(x_6.clone(), t_40);
-if (t_41) != 0 {
-t_42 = Big::S(1i64);
-t_43 = __nm_badd(x_0, t_42);
-t_44 = k_std_json_value_4256ee87_u_k1eecb50d();
-t_45 = Big::S(0i64);
-t_46 = k_std_json_ident_aed089cb_u(a0, t_43, t_44, t_45);
-{ let __nm_s = t_46;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
-v_47 = __f0;
-t_48 = k_std_json_value_4256ee87_u_k54c40ec2();
-t_49 = Tstd_Tuple2_76d92a13 { f_0: t_48, f_1: v_47.f_1 };
-r_51 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_49)) };
-}
-__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
-v_50 = __f0;
-r_51 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_50)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_129 = r_51;
-} else {
-t_52 = Big::S(45i64);
-t_53 = __nm_beq(x_6.clone(), t_52);
-if (t_53) != 0 {
-t_54 = Big::S(1i64);
-t_55 = __nm_badd(x_0.clone(), t_54);
-t_56 = k_std_json_integer_5cfbbba8_u(a0, x_0, 0u8, t_55);
-{ let __nm_s = t_56;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_4103ea99::C0(__f0) => {
-v_57 = __f0;
-t_58 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C2(v_57.f_0)) };
-t_59 = Tstd_Tuple2_76d92a13 { f_0: t_58, f_1: v_57.f_1 };
-r_61 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_59)) };
-}
-__nm_Tstd_Result_4103ea99::C1(__f0) => {
-v_60 = __f0;
-r_61 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_60)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_128 = r_61;
-} else {
-t_62 = Big::S(48i64);
-t_63 = __nm_ble(t_62, x_6.clone());
-if (t_63) != 0 {
-t_64 = Big::S(57i64);
-r_65 = __nm_ble(x_6.clone(), t_64);
-} else {
-r_65 = 0u8;
-}
-if (r_65) != 0 {
-t_66 = k_std_json_integer_5cfbbba8_u(a0, x_0.clone(), 1u8, x_0.clone());
-{ let __nm_s = t_66;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_4103ea99::C0(__f0) => {
-v_67 = __f0;
-t_68 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C2(v_67.f_0)) };
-t_69 = Tstd_Tuple2_76d92a13 { f_0: t_68, f_1: v_67.f_1 };
-r_71 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_69)) };
-}
-__nm_Tstd_Result_4103ea99::C1(__f0) => {
-v_70 = __f0;
-r_71 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_70)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_127 = r_71;
-} else {
-t_72 = Big::S(34i64);
-t_73 = __nm_beq(x_6.clone(), t_72);
-if (t_73) != 0 {
-t_74 = Big::S(1i64);
-t_75 = __nm_badd(x_0, t_74);
-t_76 = k_std_json_value_4256ee87_u_kf59312bd();
-t_77 = k_std_json_string_e1a1e89c_u(a0, t_75, t_76);
-{ let __nm_s = t_77;
-match Arc::unwrap_or_clone(__nm_s.v) {
-__nm_Tstd_Result_dcd1f413::C0(__f0) => {
-v_78 = __f0;
-t_79 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C3(v_78.f_0)) };
-t_80 = Tstd_Tuple2_76d92a13 { f_0: t_79, f_1: v_78.f_1 };
-r_82 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_80)) };
-}
-__nm_Tstd_Result_dcd1f413::C1(__f0) => {
-v_81 = __f0;
-r_82 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_81)) };
-}
-_ => {
-__nm_trap();
-}
-}
-}
-r_126 = r_82;
-} else {
-t_83 = Big::S(91i64);
-t_84 = __nm_beq(x_6.clone(), t_83);
-if (t_84) != 0 {
-t_85 = Big::S(1i64);
-t_86 = __nm_beq(a2.clone(), t_85);
-if (t_86) != 0 {
-t_87 = k_std_json_value_4256ee87_u_k5edae835();
-t_88 = Big::S(1i64);
-x_89 = __nm_badd(x_0, t_88);
-t_90 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_91 = __nm_blt(t_90, x_89.clone());
-if (t_91) != 0 {
-r_92 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_92 = x_89;
-}
-t_93 = Tstd_Tuple2_b04ef307 { f_0: t_87, f_1: r_92 };
-r_99 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_93)) };
-} else {
-t_94 = Big::S(1i64);
-t_95 = __nm_badd(x_0, t_94);
-t_96 = Big::S(1i64);
-t_97 = __nm_bsub(a2, t_96);
-t_98 = k_std_json_value_4256ee87_u_k15f418c1();
-r_99 = k_std_json_array_439c3237_u(a0, t_95, t_97, 1u8, t_98);
-}
-r_125 = r_99;
-} else {
-t_100 = Big::S(123i64);
-t_101 = __nm_beq(x_6, t_100);
-if (t_101) != 0 {
-t_102 = Big::S(1i64);
-t_103 = __nm_beq(a2.clone(), t_102);
-if (t_103) != 0 {
-t_104 = k_std_json_value_4256ee87_u_k5edae835();
-t_105 = Big::S(1i64);
-x_106 = __nm_badd(x_0, t_105);
-t_107 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_108 = __nm_blt(t_107, x_106.clone());
-if (t_108) != 0 {
-r_109 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_109 = x_106;
-}
-t_110 = Tstd_Tuple2_b04ef307 { f_0: t_104, f_1: r_109 };
-r_116 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_110)) };
-} else {
-t_111 = Big::S(1i64);
-t_112 = __nm_badd(x_0, t_111);
-t_113 = Big::S(1i64);
-t_114 = __nm_bsub(a2, t_113);
-t_115 = k_std_map_empty_2fbc6047();
-r_116 = k_std_json_object_8e93915b_u(a0, t_112, t_114, 1u8, t_115);
-}
-r_124 = r_116;
-} else {
-t_117 = k_std_json_value_4256ee87_u_k76690ba7();
-t_118 = Big::S(1i64);
-x_119 = __nm_badd(x_0, t_118);
-t_120 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
-t_121 = __nm_blt(t_120, x_119.clone());
-if (t_121) != 0 {
-r_122 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
-} else {
-r_122 = x_119;
-}
-t_123 = Tstd_Tuple2_b04ef307 { f_0: t_117, f_1: r_122 };
-r_124 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_123)) };
-}
-r_125 = r_124;
-}
-r_126 = r_125;
-}
-r_127 = r_126;
-}
-r_128 = r_127;
-}
-r_129 = r_128;
-}
-r_130 = r_129;
-}
-r_131 = r_130;
-}
-r_132 = r_131;
+r_132 = k_std_json_value_4256ee87_u_o0(x_6, x_0, a0, a2);
 }
 return r_132;
 }
@@ -5133,6 +4833,396 @@ return Arc::new(String::new());
 
 pub fn k_std_json_value_4256ee87_u_kf59312bd() -> Arc<String> { __nm_konst(790109973466503955u64, "k_std_json_value_4256ee87_u_kf59312bd", k_std_json_value_4256ee87_u_kf59312bd__nm_init) }
 
+pub fn k_std_json_value_4256ee87_u_o0(mut x_6: Big, mut x_0: Big, mut a0: Arc<String>, mut a2: Big) -> Tstd_Result_59df9e99 {
+let mut t_16: Big;
+let mut t_17: u8;
+let mut r_131: Tstd_Result_59df9e99;
+let mut r_132: Tstd_Result_59df9e99;
+t_16 = Big::S(110i64);
+t_17 = __nm_beq(x_6.clone(), t_16);
+if (t_17) != 0 {
+r_131 = k_std_json_value_4256ee87_u_o1(x_0, a0);
+} else {
+r_131 = k_std_json_value_4256ee87_u_o2(x_6, x_0, a0, a2);
+}
+r_132 = r_131;
+return r_132;
+}
+
+pub fn k_std_json_value_4256ee87_u_o1(mut x_0: Big, mut a0: Arc<String>) -> Tstd_Result_59df9e99 {
+let mut t_18: Big;
+let mut t_19: Big;
+let mut t_20: Arc<String>;
+let mut t_21: Big;
+let mut t_22: Tstd_Result_ab83b3c2;
+let mut r_27: Tstd_Result_59df9e99;
+let mut r_131: Tstd_Result_59df9e99;
+t_18 = Big::S(1i64);
+t_19 = __nm_badd(x_0, t_18);
+t_20 = k_std_json_value_4256ee87_u_k6fb541e1();
+t_21 = Big::S(0i64);
+t_22 = k_std_json_ident_aed089cb_u(a0, t_19, t_20, t_21);
+{ let __nm_s = t_22;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
+let mut v_23: Tstd_Tuple2_c8ff83f8;
+let mut t_24: Tstd_json_Value;
+let mut t_25: Tstd_Tuple2_76d92a13;
+v_23 = __f0;
+t_24 = k_std_json_value_4256ee87_u_kee0aee7d();
+t_25 = Tstd_Tuple2_76d92a13 { f_0: t_24, f_1: v_23.f_1 };
+r_27 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_25)) };
+}
+__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
+let mut v_26: Tstd_Tuple2_b04ef307;
+v_26 = __f0;
+r_27 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_26)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_131 = r_27;
+return r_131;
+}
+
+pub fn k_std_json_value_4256ee87_u_o2(mut x_6: Big, mut x_0: Big, mut a0: Arc<String>, mut a2: Big) -> Tstd_Result_59df9e99 {
+let mut t_28: Big;
+let mut t_29: u8;
+let mut r_130: Tstd_Result_59df9e99;
+let mut r_131: Tstd_Result_59df9e99;
+t_28 = Big::S(116i64);
+t_29 = __nm_beq(x_6.clone(), t_28);
+if (t_29) != 0 {
+r_130 = k_std_json_value_4256ee87_u_o3(x_0, a0);
+} else {
+r_130 = k_std_json_value_4256ee87_u_o4(x_6, x_0, a0, a2);
+}
+r_131 = r_130;
+return r_131;
+}
+
+pub fn k_std_json_value_4256ee87_u_o3(mut x_0: Big, mut a0: Arc<String>) -> Tstd_Result_59df9e99 {
+let mut t_30: Big;
+let mut t_31: Big;
+let mut t_32: Arc<String>;
+let mut t_33: Big;
+let mut t_34: Tstd_Result_ab83b3c2;
+let mut r_39: Tstd_Result_59df9e99;
+let mut r_130: Tstd_Result_59df9e99;
+t_30 = Big::S(1i64);
+t_31 = __nm_badd(x_0, t_30);
+t_32 = k_std_json_value_4256ee87_u_k729f0c2d();
+t_33 = Big::S(0i64);
+t_34 = k_std_json_ident_aed089cb_u(a0, t_31, t_32, t_33);
+{ let __nm_s = t_34;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
+let mut v_35: Tstd_Tuple2_c8ff83f8;
+let mut t_36: Tstd_json_Value;
+let mut t_37: Tstd_Tuple2_76d92a13;
+v_35 = __f0;
+t_36 = k_std_json_value_4256ee87_u_k754b1abe();
+t_37 = Tstd_Tuple2_76d92a13 { f_0: t_36, f_1: v_35.f_1 };
+r_39 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_37)) };
+}
+__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
+let mut v_38: Tstd_Tuple2_b04ef307;
+v_38 = __f0;
+r_39 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_38)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_130 = r_39;
+return r_130;
+}
+
+pub fn k_std_json_value_4256ee87_u_o4(mut x_6: Big, mut x_0: Big, mut a0: Arc<String>, mut a2: Big) -> Tstd_Result_59df9e99 {
+let mut t_40: Big;
+let mut t_41: u8;
+let mut r_129: Tstd_Result_59df9e99;
+let mut r_130: Tstd_Result_59df9e99;
+t_40 = Big::S(102i64);
+t_41 = __nm_beq(x_6.clone(), t_40);
+if (t_41) != 0 {
+let mut t_42: Big;
+let mut t_43: Big;
+let mut t_44: Arc<String>;
+let mut t_45: Big;
+let mut t_46: Tstd_Result_ab83b3c2;
+let mut r_51: Tstd_Result_59df9e99;
+t_42 = Big::S(1i64);
+t_43 = __nm_badd(x_0, t_42);
+t_44 = k_std_json_value_4256ee87_u_k1eecb50d();
+t_45 = Big::S(0i64);
+t_46 = k_std_json_ident_aed089cb_u(a0, t_43, t_44, t_45);
+{ let __nm_s = t_46;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_ab83b3c2::C0(__f0) => {
+let mut v_47: Tstd_Tuple2_c8ff83f8;
+let mut t_48: Tstd_json_Value;
+let mut t_49: Tstd_Tuple2_76d92a13;
+v_47 = __f0;
+t_48 = k_std_json_value_4256ee87_u_k54c40ec2();
+t_49 = Tstd_Tuple2_76d92a13 { f_0: t_48, f_1: v_47.f_1 };
+r_51 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_49)) };
+}
+__nm_Tstd_Result_ab83b3c2::C1(__f0) => {
+let mut v_50: Tstd_Tuple2_b04ef307;
+v_50 = __f0;
+r_51 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_50)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_129 = r_51;
+} else {
+let mut t_52: Big;
+let mut t_53: u8;
+let mut r_128: Tstd_Result_59df9e99;
+t_52 = Big::S(45i64);
+t_53 = __nm_beq(x_6.clone(), t_52);
+if (t_53) != 0 {
+let mut t_54: Big;
+let mut t_55: Big;
+let mut t_56: Tstd_Result_4103ea99;
+let mut r_61: Tstd_Result_59df9e99;
+t_54 = Big::S(1i64);
+t_55 = __nm_badd(x_0.clone(), t_54);
+t_56 = k_std_json_integer_5cfbbba8_u(a0, x_0, 0u8, t_55);
+{ let __nm_s = t_56;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_4103ea99::C0(__f0) => {
+let mut v_57: Tstd_Tuple2_b83886f3;
+let mut t_58: Tstd_json_Value;
+let mut t_59: Tstd_Tuple2_76d92a13;
+v_57 = __f0;
+t_58 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C2(v_57.f_0)) };
+t_59 = Tstd_Tuple2_76d92a13 { f_0: t_58, f_1: v_57.f_1 };
+r_61 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_59)) };
+}
+__nm_Tstd_Result_4103ea99::C1(__f0) => {
+let mut v_60: Tstd_Tuple2_b04ef307;
+v_60 = __f0;
+r_61 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_60)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_128 = r_61;
+} else {
+let mut t_62: Big;
+let mut t_63: u8;
+let mut r_65: u8;
+let mut r_127: Tstd_Result_59df9e99;
+t_62 = Big::S(48i64);
+t_63 = __nm_ble(t_62, x_6.clone());
+if (t_63) != 0 {
+let mut t_64: Big;
+t_64 = Big::S(57i64);
+r_65 = __nm_ble(x_6.clone(), t_64);
+} else {
+r_65 = 0u8;
+}
+if (r_65) != 0 {
+let mut t_66: Tstd_Result_4103ea99;
+let mut r_71: Tstd_Result_59df9e99;
+t_66 = k_std_json_integer_5cfbbba8_u(a0, x_0.clone(), 1u8, x_0.clone());
+{ let __nm_s = t_66;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_4103ea99::C0(__f0) => {
+let mut v_67: Tstd_Tuple2_b83886f3;
+let mut t_68: Tstd_json_Value;
+let mut t_69: Tstd_Tuple2_76d92a13;
+v_67 = __f0;
+t_68 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C2(v_67.f_0)) };
+t_69 = Tstd_Tuple2_76d92a13 { f_0: t_68, f_1: v_67.f_1 };
+r_71 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_69)) };
+}
+__nm_Tstd_Result_4103ea99::C1(__f0) => {
+let mut v_70: Tstd_Tuple2_b04ef307;
+v_70 = __f0;
+r_71 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_70)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_127 = r_71;
+} else {
+let mut t_72: Big;
+let mut t_73: u8;
+let mut r_126: Tstd_Result_59df9e99;
+t_72 = Big::S(34i64);
+t_73 = __nm_beq(x_6.clone(), t_72);
+if (t_73) != 0 {
+let mut t_74: Big;
+let mut t_75: Big;
+let mut t_76: Arc<String>;
+let mut t_77: Tstd_Result_dcd1f413;
+let mut r_82: Tstd_Result_59df9e99;
+t_74 = Big::S(1i64);
+t_75 = __nm_badd(x_0, t_74);
+t_76 = k_std_json_value_4256ee87_u_kf59312bd();
+t_77 = k_std_json_string_e1a1e89c_u(a0, t_75, t_76);
+{ let __nm_s = t_77;
+match Arc::unwrap_or_clone(__nm_s.v) {
+__nm_Tstd_Result_dcd1f413::C0(__f0) => {
+let mut v_78: Tstd_Tuple2_4b9ecb9a;
+let mut t_79: Tstd_json_Value;
+let mut t_80: Tstd_Tuple2_76d92a13;
+v_78 = __f0;
+t_79 = Tstd_json_Value { v: Arc::new(__nm_Tstd_json_Value::C3(v_78.f_0)) };
+t_80 = Tstd_Tuple2_76d92a13 { f_0: t_79, f_1: v_78.f_1 };
+r_82 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C0(t_80)) };
+}
+__nm_Tstd_Result_dcd1f413::C1(__f0) => {
+let mut v_81: Tstd_Tuple2_b04ef307;
+v_81 = __f0;
+r_82 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(v_81)) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_126 = r_82;
+} else {
+let mut t_83: Big;
+let mut t_84: u8;
+let mut r_125: Tstd_Result_59df9e99;
+t_83 = Big::S(91i64);
+t_84 = __nm_beq(x_6.clone(), t_83);
+if (t_84) != 0 {
+let mut t_85: Big;
+let mut t_86: u8;
+let mut r_99: Tstd_Result_59df9e99;
+t_85 = Big::S(1i64);
+t_86 = __nm_beq(a2.clone(), t_85);
+if (t_86) != 0 {
+let mut t_87: Tstd_json_ErrorCode;
+let mut t_88: Big;
+let mut x_89: Big;
+let mut t_90: Big;
+let mut t_91: u8;
+let mut r_92: Big;
+let mut t_93: Tstd_Tuple2_b04ef307;
+t_87 = k_std_json_value_4256ee87_u_k5edae835();
+t_88 = Big::S(1i64);
+x_89 = __nm_badd(x_0, t_88);
+t_90 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_91 = __nm_blt(t_90, x_89.clone());
+if (t_91) != 0 {
+r_92 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_92 = x_89;
+}
+t_93 = Tstd_Tuple2_b04ef307 { f_0: t_87, f_1: r_92 };
+r_99 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_93)) };
+} else {
+let mut t_94: Big;
+let mut t_95: Big;
+let mut t_96: Big;
+let mut t_97: Big;
+let mut t_98: Arc<Vec<Tstd_json_Value>>;
+t_94 = Big::S(1i64);
+t_95 = __nm_badd(x_0, t_94);
+t_96 = Big::S(1i64);
+t_97 = __nm_bsub(a2, t_96);
+t_98 = k_std_json_value_4256ee87_u_k15f418c1();
+r_99 = k_std_json_array_439c3237_u(a0, t_95, t_97, 1u8, t_98);
+}
+r_125 = r_99;
+} else {
+let mut t_100: Big;
+let mut t_101: u8;
+let mut r_124: Tstd_Result_59df9e99;
+t_100 = Big::S(123i64);
+t_101 = __nm_beq(x_6, t_100);
+if (t_101) != 0 {
+let mut t_102: Big;
+let mut t_103: u8;
+let mut r_116: Tstd_Result_59df9e99;
+t_102 = Big::S(1i64);
+t_103 = __nm_beq(a2.clone(), t_102);
+if (t_103) != 0 {
+let mut t_104: Tstd_json_ErrorCode;
+let mut t_105: Big;
+let mut x_106: Big;
+let mut t_107: Big;
+let mut t_108: u8;
+let mut r_109: Big;
+let mut t_110: Tstd_Tuple2_b04ef307;
+t_104 = k_std_json_value_4256ee87_u_k5edae835();
+t_105 = Big::S(1i64);
+x_106 = __nm_badd(x_0, t_105);
+t_107 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_108 = __nm_blt(t_107, x_106.clone());
+if (t_108) != 0 {
+r_109 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_109 = x_106;
+}
+t_110 = Tstd_Tuple2_b04ef307 { f_0: t_104, f_1: r_109 };
+r_116 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_110)) };
+} else {
+let mut t_111: Big;
+let mut t_112: Big;
+let mut t_113: Big;
+let mut t_114: Big;
+let mut t_115: Tstd_Map_17adf611;
+t_111 = Big::S(1i64);
+t_112 = __nm_badd(x_0, t_111);
+t_113 = Big::S(1i64);
+t_114 = __nm_bsub(a2, t_113);
+t_115 = k_std_map_empty_2fbc6047();
+r_116 = k_std_json_object_8e93915b_u(a0, t_112, t_114, 1u8, t_115);
+}
+r_124 = r_116;
+} else {
+let mut t_117: Tstd_json_ErrorCode;
+let mut t_118: Big;
+let mut x_119: Big;
+let mut t_120: Big;
+let mut t_121: u8;
+let mut r_122: Big;
+let mut t_123: Tstd_Tuple2_b04ef307;
+t_117 = k_std_json_value_4256ee87_u_k76690ba7();
+t_118 = Big::S(1i64);
+x_119 = __nm_badd(x_0, t_118);
+t_120 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_121 = __nm_blt(t_120, x_119.clone());
+if (t_121) != 0 {
+r_122 = __nm_bofu(((__nm_sblen(&*{a0})) as u128));
+} else {
+r_122 = x_119;
+}
+t_123 = Tstd_Tuple2_b04ef307 { f_0: t_117, f_1: r_122 };
+r_124 = Tstd_Result_59df9e99 { v: Arc::new(__nm_Tstd_Result_59df9e99::C1(t_123)) };
+}
+r_125 = r_124;
+}
+r_126 = r_125;
+}
+r_127 = r_126;
+}
+r_128 = r_127;
+}
+r_129 = r_128;
+}
+r_130 = r_129;
+return r_130;
+}
+
 fn k_std_map_empty_2fbc6047__nm_init() -> Tstd_Map_17adf611 {
 return k_std_map_empty_2fbc6047_k4f44f951();
 }
@@ -5140,7 +5230,7 @@ return k_std_map_empty_2fbc6047_k4f44f951();
 pub fn k_std_map_empty_2fbc6047() -> Tstd_Map_17adf611 { __nm_konst(15152013123044854173u64, "k_std_map_empty_2fbc6047", k_std_map_empty_2fbc6047__nm_init) }
 
 fn k_std_map_empty_2fbc6047_k4f44f951__nm_init() -> Tstd_Map_17adf611 {
-let mut t_0: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
+let mut t_0: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
 t_0 = Arc::new(Vec::<Tstd_Tuple2_1fa7a4d5>::new());
 return Tstd_Map_17adf611 { f_0: t_0 };
 }
@@ -5152,22 +5242,18 @@ return a0.f_0;
 }
 
 pub fn k_std_map_insert_289993a4_u(mut a0: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>, mut a1: Tstd_Map_17adf611, mut a2: Arc<String>, mut a3: Tstd_json_Value) -> Tstd_Map_17adf611 {
-let mut x_0: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
-let mut x_1: Big = Big::default();
-let mut t_2: Big = Big::default();
-let mut t_3: u8 = 0u8;
-let mut t_4: Tstd_Tuple2_1fa7a4d5 = Tstd_Tuple2_1fa7a4d5::__nm_zero();
-let mut t_5: Big = Big::default();
-let mut t_6: Big = Big::default();
-let mut t_7: Big = Big::default();
-let mut t_8: Big = Big::default();
-let mut t_9: Tstd_Tuple2_1fa7a4d5 = Tstd_Tuple2_1fa7a4d5::__nm_zero();
-let mut r_10: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
+let mut x_0: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
+let mut x_1: Big;
+let mut t_2: Big;
+let mut t_3: u8;
+let mut r_10: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
 x_0 = k_std_map_entries_aac2429e(a1.clone());
 x_1 = k_std_map_search_d090356a_u(a0, a1, a2.clone());
 t_2 = Big::S(0i64);
 t_3 = __nm_ble(t_2, x_1.clone());
 if (t_3) != 0 {
+let mut t_4: Tstd_Tuple2_1fa7a4d5;
+let mut t_5: Big;
 t_4 = Tstd_Tuple2_1fa7a4d5 { f_0: a2, f_1: a3 };
 t_5 = __nm_bofu((((x_0.len() as u64)) as u128));
 if (((__nm_blt(x_1.clone(), Big::S(0i64))) | (__nm_ble(t_5, x_1.clone())))) != 0 {
@@ -5176,6 +5262,10 @@ __nm_fail("std.map.insert", &*{Arc::new(String::from("array: out of bounds"))});
 }
 r_10 = { let mut __t = x_0; let __i = __nm_ix(((__nm_btos(x_1)) as u64)); let __v = t_4; __nm_set("std.map.insert", &mut __t, __i, __v); __t };
 } else {
+let mut t_6: Big;
+let mut t_7: Big;
+let mut t_8: Big;
+let mut t_9: Tstd_Tuple2_1fa7a4d5;
 t_6 = __nm_bneg(x_1);
 t_7 = Big::S(1i64);
 t_8 = __nm_bsub(t_6, t_7);
@@ -5186,8 +5276,8 @@ return Tstd_Map_17adf611 { f_0: r_10 };
 }
 
 pub fn k_std_map_search_d090356a_u(mut a0: Arc<dyn Fn(Arc<String>) -> Arc<dyn Fn(Arc<String>) -> Tstd_Ordering>>, mut a1: Tstd_Map_17adf611, mut a2: Arc<String>) -> Big {
-let mut t_0: Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>> = (Arc::new(|_p0: Tstd_Tuple2_1fa7a4d5| -> Arc<String> { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>>);
-let mut t_1: Arc<Vec<Tstd_Tuple2_1fa7a4d5>> = Arc::new(Vec::new());
+let mut t_0: Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>>;
+let mut t_1: Arc<Vec<Tstd_Tuple2_1fa7a4d5>>;
 t_0 = { (Arc::new(move |_a0: Tstd_Tuple2_1fa7a4d5| -> Arc<String> { k_std_fst_73c1741b(_a0) }) as Arc<dyn Fn(Tstd_Tuple2_1fa7a4d5) -> Arc<String>>) };
 t_1 = k_std_map_entries_aac2429e(a1);
 return k_std_array_bsearch_e0338539_u(a0, t_0, t_1, a2);

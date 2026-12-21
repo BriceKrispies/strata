@@ -35,8 +35,7 @@ pub use nms_strata_substrate_staged::*;
 pub use nms_strata_substrate_stages::*;
 pub use nms_strata_substrate_subscribe::*;
 pub use nms_strata_substrate_theme::*;
-pub use nms_strata_types_1::*;
-pub use nms_strata_types_2::*;
+pub use nms_strata_types::*;
 
 pub fn nm_export_product__InstalledRecord__all(mut a0: Tstrata_types_TenantSchema) -> Arc<Vec<Tstrata_substrate_product_InstalledRecord>> {
 return k_strata_substrate_product_InstalledRecord_a063514f(a0);

@@ -13,7 +13,6 @@ use nmv_std_set::*;
 use nmv_std_utf8::*;
 use nmv_strata_types_1::*;
 use nmv_strata_types_2::*;
-use nmv_strata_types_3::*;
 
 pub fn k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8(mut a0: u8) -> Arc<String> {
 return k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8_k0744676b();
@@ -26,82 +25,62 @@ return Arc::new(String::from("segments-define"));
 pub fn k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8_k0744676b() -> Arc<String> { __nm_konst(1834742089638710807u64, "k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8_k0744676b", k_strata_kernel_segments_SEGMENTS_DEFINE_09d43bd8_k0744676b__nm_init) }
 
 pub fn k_strata_kernel_segments_derive_segment_id_5a47b808_u(mut a0: Tstrata_types_TenantId, mut a1: Tstrata_types_SegmentKey) -> Tstrata_types_SegmentId {
-let mut t_0: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut x_1: Arc<String> = Arc::new(String::new());
-let mut t_2: Arc<String> = Arc::new(String::new());
-let mut t_3: Arc<String> = Arc::new(String::new());
-let mut t_4: Arc<String> = Arc::new(String::new());
-let mut t_5: Arc<String> = Arc::new(String::new());
-let mut t_6: Arc<String> = Arc::new(String::new());
-let mut t_7: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut x_8: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_9: Big = Big::default();
-let mut t_22: Arc<dyn Fn(Big) -> u8> = (Arc::new(|_p0: Big| -> u8 { __nm_trap() }) as Arc<dyn Fn(Big) -> u8>);
-let mut x_23: Arc<Vec<u8>> = Arc::new(Vec::new());
-let mut t_24: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_25: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_26: u8 = 0u8;
-let mut t_27: u64 = 0u64;
-let mut t_28: u64 = 0u64;
-let mut t_30: Big = Big::default();
-let mut t_31: u8 = 0u8;
-let mut t_32: u8 = 0u8;
-let mut x_33: Big = Big::default();
-let mut t_34: u8 = 0u8;
-let mut x_35: Big = Big::default();
-let mut t_36: Big = Big::default();
-let mut t_37: u8 = 0u8;
-let mut t_38: Big = Big::default();
-let mut t_39: Big = Big::default();
-let mut r_40: Big = Big::default();
-let mut x_41: Big = Big::default();
-let mut t_42: Big = Big::default();
-let mut t_43: u8 = 0u8;
-let mut t_44: Big = Big::default();
-let mut t_45: Big = Big::default();
-let mut r_46: Big = Big::default();
-let mut x_47: Big = Big::default();
-let mut t_48: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut x_49: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut x_50: Arc<String> = Arc::new(String::new());
-let mut t_51: Big = Big::default();
-let mut t_52: Big = Big::default();
-let mut t_53: Big = Big::default();
-let mut t_54: u64 = 0u64;
-let mut t_55: Arc<String> = Arc::new(String::new());
-let mut t_56: Arc<String> = Arc::new(String::new());
-let mut t_57: Arc<String> = Arc::new(String::new());
-let mut t_58: Big = Big::default();
-let mut t_59: Big = Big::default();
-let mut t_60: Big = Big::default();
-let mut t_61: u64 = 0u64;
-let mut t_62: Arc<String> = Arc::new(String::new());
-let mut t_63: Arc<String> = Arc::new(String::new());
-let mut t_64: Arc<String> = Arc::new(String::new());
-let mut t_65: Arc<String> = Arc::new(String::new());
-let mut t_66: Big = Big::default();
-let mut t_67: Big = Big::default();
-let mut t_68: Big = Big::default();
-let mut t_69: u64 = 0u64;
-let mut t_70: Arc<String> = Arc::new(String::new());
-let mut t_71: Arc<String> = Arc::new(String::new());
-let mut t_72: Arc<String> = Arc::new(String::new());
-let mut t_73: Arc<String> = Arc::new(String::new());
-let mut t_74: Big = Big::default();
-let mut t_75: Big = Big::default();
-let mut t_76: Big = Big::default();
-let mut t_77: u64 = 0u64;
-let mut t_78: Arc<String> = Arc::new(String::new());
-let mut t_79: Arc<String> = Arc::new(String::new());
-let mut t_80: Arc<String> = Arc::new(String::new());
-let mut t_81: Arc<String> = Arc::new(String::new());
-let mut t_82: Big = Big::default();
-let mut t_83: Big = Big::default();
-let mut t_84: Big = Big::default();
-let mut t_85: u64 = 0u64;
-let mut t_86: Arc<String> = Arc::new(String::new());
-let mut x_87: Arc<String> = Arc::new(String::new());
-let mut t_88: Tstrata_types_Uuid = Tstrata_types_Uuid::__nm_zero();
+let mut t_0: Arc<Vec<Big>>;
+let mut x_1: Arc<String>;
+let mut t_2: Arc<String>;
+let mut t_3: Arc<String>;
+let mut t_4: Arc<String>;
+let mut t_5: Arc<String>;
+let mut t_6: Arc<String>;
+let mut t_7: Arc<Vec<u8>>;
+let mut x_8: Arc<Vec<u8>>;
+let mut t_9: Big;
+let mut t_22: Arc<dyn Fn(Big) -> u8>;
+let mut x_23: Arc<Vec<u8>>;
+let mut t_24: Arc<Vec<Big>>;
+let mut t_25: Arc<Vec<Big>>;
+let mut t_27: u64;
+let mut t_28: u64;
+let mut x_49: Arc<Vec<Big>>;
+let mut x_50: Arc<String>;
+let mut t_51: Big;
+let mut t_52: Big;
+let mut t_53: Big;
+let mut t_54: u64;
+let mut t_55: Arc<String>;
+let mut t_56: Arc<String>;
+let mut t_57: Arc<String>;
+let mut t_58: Big;
+let mut t_59: Big;
+let mut t_60: Big;
+let mut t_61: u64;
+let mut t_62: Arc<String>;
+let mut t_63: Arc<String>;
+let mut t_64: Arc<String>;
+let mut t_65: Arc<String>;
+let mut t_66: Big;
+let mut t_67: Big;
+let mut t_68: Big;
+let mut t_69: u64;
+let mut t_70: Arc<String>;
+let mut t_71: Arc<String>;
+let mut t_72: Arc<String>;
+let mut t_73: Arc<String>;
+let mut t_74: Big;
+let mut t_75: Big;
+let mut t_76: Big;
+let mut t_77: u64;
+let mut t_78: Arc<String>;
+let mut t_79: Arc<String>;
+let mut t_80: Arc<String>;
+let mut t_81: Arc<String>;
+let mut t_82: Big;
+let mut t_83: Big;
+let mut t_84: Big;
+let mut t_85: u64;
+let mut t_86: Arc<String>;
+let mut x_87: Arc<String>;
+let mut t_88: Tstrata_types_Uuid;
 t_0 = k_strata_kernel_segments_derive_segment_id_5a47b808_u_k85908dc7();
 x_1 = k_std_unicode_encode_7dd1ca56(t_0);
 t_2 = k_strata_kernel_segments_derive_segment_id_5a47b808_u_keb7a34b1();
@@ -120,6 +99,22 @@ t_27 = 0u64;
 t_28 = (x_23.len() as u64);
 'l_L_29: loop {
 __nm_tick("strata.kernel.segments.derive_segment_id");
+let mut t_26: u8;
+let mut t_30: Big;
+let mut t_31: u8;
+let mut t_32: u8;
+let mut x_33: Big;
+let mut t_34: u8;
+let mut x_35: Big;
+let mut t_36: Big;
+let mut t_37: u8;
+let mut r_40: Big;
+let mut x_41: Big;
+let mut t_42: Big;
+let mut t_43: u8;
+let mut r_46: Big;
+let mut x_47: Big;
+let mut t_48: Arc<Vec<Big>>;
 if ((((t_27) >= (t_28)) as u8)) != 0 {
 break 'l_L_29;
 } else {
@@ -142,9 +137,11 @@ x_35 = __nm_bofu(((t_34) as u128));
 t_36 = Big::S(10i64);
 t_37 = __nm_blt(x_33.clone(), t_36);
 if (t_37) != 0 {
+let mut t_38: Big;
 t_38 = Big::S(48i64);
 r_40 = __nm_badd(x_33, t_38);
 } else {
+let mut t_39: Big;
 t_39 = Big::S(87i64);
 r_40 = __nm_badd(x_33, t_39);
 }
@@ -152,9 +149,11 @@ x_41 = r_40;
 t_42 = Big::S(10i64);
 t_43 = __nm_blt(x_35.clone(), t_42);
 if (t_43) != 0 {
+let mut t_44: Big;
 t_44 = Big::S(48i64);
 r_46 = __nm_badd(x_35, t_44);
 } else {
+let mut t_45: Big;
 t_45 = Big::S(87i64);
 r_46 = __nm_badd(x_35, t_45);
 }
@@ -253,8 +252,8 @@ return Arc::new(Vec::<Big>::new());
 pub fn k_strata_kernel_segments_derive_segment_id_5a47b808_u_k11219ea5() -> Arc<Vec<Big>> { __nm_konst(12034231223227334228u64, "k_strata_kernel_segments_derive_segment_id_5a47b808_u_k11219ea5", k_strata_kernel_segments_derive_segment_id_5a47b808_u_k11219ea5__nm_init) }
 
 fn k_strata_kernel_segments_derive_segment_id_5a47b808_u_k85908dc7__nm_init() -> Arc<Vec<Big>> {
-let mut t_0: Arc<Vec<Big>> = Arc::new(Vec::new());
-let mut t_1: Big = Big::default();
+let mut t_0: Arc<Vec<Big>>;
+let mut t_1: Big;
 t_0 = Arc::new(Vec::<Big>::new());
 t_1 = Big::S(0i64);
 return { let mut __t = t_0; let __v = t_1; __nm_push("strata.kernel.segments.derive_segment_id", &mut __t, __v); __t };
@@ -275,16 +274,11 @@ return Arc::new(String::from("strata-segment"));
 pub fn k_strata_kernel_segments_derive_segment_id_5a47b808_u_keb7a34b1() -> Arc<String> { __nm_konst(5009972354155808085u64, "k_strata_kernel_segments_derive_segment_id_5a47b808_u_keb7a34b1", k_strata_kernel_segments_derive_segment_id_5a47b808_u_keb7a34b1__nm_init) }
 
 pub fn k_strata_kernel_segments_derive_segment_id_5a47b808_u_l_10(mut cp_11: Arc<Vec<u8>>, mut a0: Big) -> u8 {
-let mut t_12: Big = Big::default();
-let mut x_13: u8 = 0u8;
-let mut t_14: Big = Big::default();
-let mut t_15: u8 = 0u8;
-let mut t_16: u8 = 0u8;
-let mut t_17: Big = Big::default();
-let mut t_18: u8 = 0u8;
-let mut t_19: u8 = 0u8;
-let mut r_20: u8 = 0u8;
-let mut r_21: u8 = 0u8;
+let mut t_12: Big;
+let mut x_13: u8;
+let mut t_14: Big;
+let mut t_15: u8;
+let mut r_21: u8;
 t_12 = __nm_bofu((((cp_11.len() as u64)) as u128));
 if (((__nm_blt(a0.clone(), Big::S(0i64))) | (__nm_ble(t_12, a0.clone())))) != 0 {
 __nm_fail("strata.kernel.segments.derive_segment_id", &*{Arc::new(String::from("array: out of bounds"))});
@@ -294,12 +288,17 @@ x_13 = {cp_11}[__nm_ix(((__nm_btos(a0.clone())) as u64))].clone();
 t_14 = Big::S(6i64);
 t_15 = __nm_beq(a0.clone(), t_14);
 if (t_15) != 0 {
+let mut t_16: u8;
 t_16 = ((x_13) & (15u8));
 r_21 = ((t_16) | (128u8));
 } else {
+let mut t_17: Big;
+let mut t_18: u8;
+let mut r_20: u8;
 t_17 = Big::S(8i64);
 t_18 = __nm_beq(a0, t_17);
 if (t_18) != 0 {
+let mut t_19: u8;
 t_19 = ((x_13) & (63u8));
 r_20 = ((t_19) | (128u8));
 } else {

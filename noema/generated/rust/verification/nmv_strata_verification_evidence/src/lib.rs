@@ -20,7 +20,7 @@ pub fn __nm_zero() -> Self { Tstrata_verification_evidence_Class { v: Arc::new(_
 }
 
 pub fn k_strata_verification_evidence_Class_label_60a24960(mut a0: Tstrata_verification_evidence_Class) -> Arc<String> {
-let mut r_0: Arc<String> = Arc::new(String::new());
+let mut r_0: Arc<String>;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_verification_evidence_Class::C0 => {
@@ -77,7 +77,7 @@ return Arc::new(String::from("Proven for the abstract model"));
 pub fn k_strata_verification_evidence_Class_label_60a24960_kd5174632() -> Arc<String> { __nm_konst(5228057357296352033u64, "k_strata_verification_evidence_Class_label_60a24960_kd5174632", k_strata_verification_evidence_Class_label_60a24960_kd5174632__nm_init) }
 
 pub fn k_strata_verification_evidence_Class_meani_b5900982(mut a0: Tstrata_verification_evidence_Class) -> Arc<String> {
-let mut r_0: Arc<String> = Arc::new(String::new());
+let mut r_0: Arc<String>;
 { let __nm_s = a0;
 match Arc::unwrap_or_clone(__nm_s.v) {
 __nm_Tstrata_verification_evidence_Class::C0 => {

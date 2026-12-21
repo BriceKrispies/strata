@@ -19,7 +19,7 @@ nmk_std_set = { path = "../nmk_std_set" }
 nmk_std_utf8 = { path = "../nmk_std_utf8" }
 nmk_strata_kernel_debug_cyc_1 = { path = "../nmk_strata_kernel_debug_cyc_1" }
 nmk_strata_kernel_debug_cyc_2 = { path = "../nmk_strata_kernel_debug_cyc_2" }
+nmk_strata_kernel_json = { path = "../nmk_strata_kernel_json" }
 nmk_strata_kernel_model = { path = "../nmk_strata_kernel_model" }
 nmk_strata_types_1 = { path = "../nmk_strata_types_1" }
 nmk_strata_types_2 = { path = "../nmk_strata_types_2" }
-nmk_strata_types_3 = { path = "../nmk_strata_types_3" }

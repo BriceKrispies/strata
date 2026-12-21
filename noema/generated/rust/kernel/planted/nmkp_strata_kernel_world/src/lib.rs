@@ -32,7 +32,6 @@ use nmkp_strata_kernel_types::*;
 use nmkp_strata_kernel_ui::*;
 use nmkp_strata_types_1::*;
 use nmkp_strata_types_2::*;
-use nmkp_strata_types_3::*;
 
 #[derive(Clone)]
 pub struct Tstrata_kernel_world_World {
@@ -53,22 +52,21 @@ return { let __c0 = cp_5; let __c1 = a0; (Arc::new(move |_a0: Tstrata_types_Cont
 }
 
 pub fn k_strata_kernel_world_World_aggregate_6bc9652f_l_1(mut cp_2: Tstrata_kernel_world_World, mut cp_4: Tstrata_types_AggregateRequest, mut a0: Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24 {
-let mut t_3: Tstrata_types_State = Tstrata_types_State::__nm_zero();
+let mut t_3: Tstrata_types_State;
 t_3 = k_strata_kernel_world_World_state_187bb2af_u(cp_2, a0.f_0.clone());
 return k_strata_kernel_aggregates_run_aae142fb_u(t_3, cp_4, a0);
 }
 
 pub fn k_strata_kernel_world_World_aggregate_6bc9652f_u(mut a0: Tstrata_kernel_world_World, mut a1: Tstrata_types_AggregateRequest, mut a2: Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24 {
-let mut t_0: Tstrata_types_State = Tstrata_types_State::__nm_zero();
+let mut t_0: Tstrata_types_State;
 t_0 = k_strata_kernel_world_World_state_187bb2af_u(a0, a2.f_0.clone());
 return k_strata_kernel_aggregates_run_aae142fb_u(t_0, a1, a2);
 }
 
 pub fn k_strata_kernel_world_World_state_187bb2af_u(mut a0: Tstrata_kernel_world_World, mut a1: Tstrata_types_TenantId) -> Tstrata_types_State {
-let mut t_0: Arc<dyn Fn(Tstrata_types_TenantId) -> Arc<dyn Fn(Tstrata_types_TenantId) -> Tstd_Ordering>> = (Arc::new(|_p0: Tstrata_types_TenantId| -> Arc<dyn Fn(Tstrata_types_TenantId) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Tstrata_types_TenantId) -> Arc<dyn Fn(Tstrata_types_TenantId) -> Tstd_Ordering>>);
-let mut t_1: Tstd_Option_6085bea9 = Tstd_Option_6085bea9::__nm_zero();
-let mut v_2: Tstrata_types_TenantState = Tstrata_types_TenantState::__nm_zero();
-let mut r_3: Tstrata_types_State = Tstrata_types_State::__nm_zero();
+let mut t_0: Arc<dyn Fn(Tstrata_types_TenantId) -> Arc<dyn Fn(Tstrata_types_TenantId) -> Tstd_Ordering>>;
+let mut t_1: Tstd_Option_6085bea9;
+let mut r_3: Tstrata_types_State;
 t_0 = { (Arc::new(move |_a0: Tstrata_types_TenantId| -> Arc<dyn Fn(Tstrata_types_TenantId) -> Tstd_Ordering> { k_strata_types_TenantId_cmp_d2fee46c(_a0) }) as Arc<dyn Fn(Tstrata_types_TenantId) -> Arc<dyn Fn(Tstrata_types_TenantId) -> Tstd_Ordering>>) };
 t_1 = k_std_map_get_ed2bccf9_u(t_0, a0.f_0, a1.clone());
 { let __nm_s = t_1;
@@ -77,6 +75,7 @@ __nm_Tstd_Option_6085bea9::C0 => {
 r_3 = k_strata_kernel_state_State_absent_aac29a6d(a1);
 }
 __nm_Tstd_Option_6085bea9::C1(__f0) => {
+let mut v_2: Tstrata_types_TenantState;
 v_2 = __f0;
 r_3 = k_strata_kernel_state_State_complete_22d8e89c(v_2);
 }

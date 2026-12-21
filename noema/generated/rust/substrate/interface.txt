@@ -343,6 +343,7 @@ type Tstd_Tuple2_cd9fd621 = std.Tuple2[strata.types.WorkflowId[], strata.types.A
 type Tstd_Tuple2_ce2945c9 = std.Tuple2[strata.types.SettingId[], strata.types.SettingDef[]]
 type Tstd_Tuple2_cf495002 = std.Tuple2[strata.types.ConstraintId[], strata.types.ConstraintDef[]]
 type Tstd_Tuple2_d023be05 = std.Tuple2[str, std.Set[str]]
+type Tstd_Tuple2_d28609fd = std.Tuple2[bytes, int]
 type Tstd_Tuple2_d585d050 = std.Tuple2[strata.types.ViewId[], strata.types.ViewDef[]]
 type Tstd_Tuple2_d72919e0 = std.Tuple2[strata.types.RoleId[], array[strata.types.Permission[]]]
 type Tstd_Tuple2_dbd99d95 = std.Tuple2[strata.types.FieldId[], strata.types.Value[]]
