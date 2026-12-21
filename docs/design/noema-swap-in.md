@@ -749,3 +749,16 @@ priced by the size of what they convert, not by their work.
   (`scripts/spec-gate.mjs`, `(gate|test)-*.test.mjs`) does not pick the file up.
 - `test_check.py` and `test_agree.py` called `unittest.main()` before their last classes, so running
   the file as a script skipped them; discovery ran them.
+
+### Gates and a pre-existing overrun
+
+`swap.py <crate> --check` passes for all six crates; `check.py` passes for all six; the tests of
+kernel, substrate, storage-api, projections and protocol pass, verification's with `lake` (Lean
+4.36.0, `lean/lean-toolchain`), and the backend's with `--features strata-backend/development`;
+clippy `-D warnings` passes on the six crates and `cargo fmt --check` on the hand-written crates;
+`speed.py kernel` and `speed.py substrate` pass against the committed records; `npm run test:scripts`
+passes. **`verification_slow` is over the 90 s binary cap**: 101 s with its default test threads
+(`random_sequences_run_the_same_on_the_lean_model_and_the_kernel` 62.7 s alone, between the Lean model
+process, the Rust transition and `segments::plan_change`'s conversions). At the starting revision
+`01c13c4`, measured the same way back to back, it took 185 s (that test 138 s), so the overrun
+predates this work and this work nearly halves it; `scripts/test-tiers.json` still records 7.97 s.
