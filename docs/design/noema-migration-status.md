@@ -166,4 +166,13 @@ Found since:
 - Pre-existing, not from this work: `projections_it`
   `feed::the_consumer_copy_is_the_store_under_redelivery` fails with the minimal input
   `[Profile(1), Snapshot, Erase(1), Restore, Pump, Profile(1)]` (a field read back `Null`), also at
-  main `6a0a38a`.
+  main `6a0a38a`. Fixed on `port/feed-erase` (not in the Noema translation; the hand-written
+  Rust and its test model): the test's model called a personal value readable when its subject
+  had *a* live key, but a restore brings back values sealed under the key the erasure destroyed,
+  and a key made since must not open them (D-7727, PRV-2727), so the feed's `Null` was right. The
+  property now runs through the sealed store, as every tenant's store does, and reads its model
+  from what that store can open. That exposed a real divergence: `feed::cells` republished a token
+  the store could not open (with its blind hashes) instead of publishing it empty as its doc says;
+  it now publishes it empty. New requirement SCL-057 (07-claims.nl and requirements.jsonc, edited
+  as text in step), checked by two scenario tests in `crates/projections/tests/feed.rs` and the
+  property's two seeds.
