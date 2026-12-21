@@ -29,8 +29,10 @@ Common arguments (accepted before or after the subcommand):
     --spec-dir DIR        native spec fragment dir. Default: resolved
                           relative to this file (``noema/spec`` in the
                           tracked layout strata/noema/pipeline/emit/).
-    --spec-hash HASH      semantic hash written into specc contract
-                          headers (default 03cb6e2626266d).
+    --spec-hash HASH      semantic hash written into the generated
+                          headers. Default: the hash Exegra reports for
+                          this checkout (semantic_hash.py; EXEGRA_HOME,
+                          default ../exegra). There is no fixed default.
     --out-dir DIR         output root mirroring the strata tree (required).
     --no-format           skip rustfmt for the machines/G5 areas. The
                           canonical outputs are rustfmt-formatted; with
@@ -63,7 +65,6 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-DEFAULT_SPEC_HASH = "03cb6e2626266d"
 DEFAULT_ORIGIN = "http://127.0.0.1:4200"
 
 
@@ -354,7 +355,13 @@ def main(argv=None):
     ap = build_parser()
     args = ap.parse_args(argv)
     args.spec_dir = getattr(args, "spec_dir", None) or _default_spec_dir()
-    args.spec_hash = getattr(args, "spec_hash", None) or DEFAULT_SPEC_HASH
+    args.spec_hash = getattr(args, "spec_hash", None)
+    from . import semantic_hash  # here, not at the top: script mode loads this file as a package first
+    if not args.spec_hash:
+        try:
+            args.spec_hash = semantic_hash.from_exegra()
+        except semantic_hash.MissingSpecHash as e:
+            ap.error(str(e))
     args.no_format = bool(getattr(args, "no_format", False))
     out_dir = getattr(args, "out_dir", None)
     if not out_dir:

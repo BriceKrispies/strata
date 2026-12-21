@@ -3253,7 +3253,7 @@ def render_function(prog, renderer, name, pub=True):
 # Exegra's checkoutHash); the default is the current platform semantic hash.
 # Emitter provenance stays in this file's docstring/comments, not in the
 # emitted file's first line.
-DEFAULT_SPEC_HASH = "03cb6e2626266d"
+from ..semantic_hash import MISSING as DEFAULT_SPEC_HASH  # no default: semantic_hash.py
 
 
 def specc_header(marker="//", spec_hash=DEFAULT_SPEC_HASH, include_hash=True):
@@ -3329,7 +3329,6 @@ pub enum Failure<E> {
 }
 '''
 
-HEADER = _header_text()  # default-hash header (compat for importers)
 
 SUPPORT_HEAD = '''/// What the functions share: list helpers and the bridges to the languages.
 /// (The bridge functions are specc's own support glue, kept verbatim: they adapt

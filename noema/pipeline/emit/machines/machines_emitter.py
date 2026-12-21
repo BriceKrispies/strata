@@ -1201,7 +1201,7 @@ def generate_machine(spec, b):
 # Exegra's checkoutHash); the default is the current platform semantic hash.
 # Emitter provenance stays in this file's docstring/comments, not in the
 # emitted file's first line.
-DEFAULT_SPEC_HASH = "03cb6e2626266d"
+from ..semantic_hash import MISSING as DEFAULT_SPEC_HASH  # no default: semantic_hash.py
 
 
 def specc_header(marker="//", spec_hash=DEFAULT_SPEC_HASH, include_hash=True):
@@ -1231,8 +1231,6 @@ def _target_header(spec_hash=DEFAULT_SPEC_HASH):
 )
 
 
-SHIPPED_HEADER = _shipped_header()  # compat for importers
-TARGET_HEADER = _target_header()
 
 def classify(b):
     """'shipped' | 'target' | 'client-js' | 'model' for a behaviour."""

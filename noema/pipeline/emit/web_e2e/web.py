@@ -14,7 +14,7 @@ import re
 from .loader import NativeSpec
 from .nlparse import Con, Refuse, camel_id, enum_name, kebab, pascal_id, unbox
 
-SPEC_HASH = "03cb6e2626266d"  # native spec semantic hash (strata/noema/README.md)
+from ..semantic_hash import MISSING as SPEC_HASH  # no default: semantic_hash.py
 # WG-6937 (EMIT-HDR-1): specc contract header (see patch_g4.py docstring).
 # spec_hash mirrors specc's --spec-hash; default is the platform semantic hash.
 DEFAULT_SPEC_HASH = SPEC_HASH

@@ -176,3 +176,24 @@ Found since:
   it now publishes it empty. New requirement SCL-057 (07-claims.nl and requirements.jsonc, edited
   as text in step), checked by two scenario tests in `crates/projections/tests/feed.rs` and the
   property's two seeds.
+
+## 2026-12-21: generated headers named a stale semantic hash
+
+- **Defect.** Every generated file's header named semantic hash `03cb6e2626266d`, which was the hash when the
+  Noema emitter suite landed. Every specification change since (Shape and EvalError, the typed behavior facts,
+  KRN-012, SCL-057 and others) changed Exegra's hash, so 51 committed headers named a specification that no longer
+  exists. Nothing noticed, because Exegra could not run in this container (no `node_modules`, Lean core not built);
+  `scripts/spec-gate.mjs` would have failed.
+- **Flaw behind it.** The emitter suite held the hash as a literal default in ten modules
+  (`DEFAULT_SPEC_HASH = "03cb6e2626266d"`), so a run without `--spec-hash` wrote a hash nobody asked for.
+- **Fix.** `noema/pipeline/emit/semantic_hash.py`: `regenerate.py` asks Exegra (through `scripts/spec-hash.mjs`,
+  as `scripts/regenerate.mjs` does) when no `--spec-hash` is given, and refuses when Exegra cannot answer. The
+  modules' defaults are a placeholder that refuses to be formatted into a header; four unused module-level
+  headers that were built at import time with the default are gone. The 51 headers are regenerated with
+  `scripts/regenerate.mjs` (Exegra hash `06b57f23c08c70`); only the header lines changed.
+- **Check.** `noema/pipeline/emit/test_semantic_hash.py`: the placeholder refuses formatting, a header without a
+  hash is refused, and no module of the suite holds a literal hash (a seeded literal fails it). Both parity gates
+  and the suite's tests pass with Exegra's hash.
+- **Exegra here.** `npm ci` in `../exegra`, Lean 4.35.0 (Exegra's pin, unlike Noema's 4.36.0) and
+  `node tools/build-formal-wasm.js`, run under Node 24 (`/opt/node24/bin`). `exegra validate --project strata`:
+  0 errors, 0 warnings, 0 gaps, including SCL-057's JSONC edit. `scripts/spec-hash.test.mjs` passes.

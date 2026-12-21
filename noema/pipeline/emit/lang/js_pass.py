@@ -39,7 +39,7 @@ from pathlib import Path
 # WG-6937 (EMIT-HDR-1): specc contract header (spec-compiler emit.rs
 # HEADER_MARKERS / main.rs header_source()). spec_hash mirrors specc's
 # --spec-hash; default is the current platform semantic hash.
-DEFAULT_SPEC_HASH = "03cb6e2626266d"
+from ..semantic_hash import MISSING as DEFAULT_SPEC_HASH  # no default: semantic_hash.py
 
 
 def specc_header(marker="//", spec_hash=DEFAULT_SPEC_HASH, include_hash=True):
@@ -1986,4 +1986,3 @@ def _js_header_text(spec_hash=DEFAULT_SPEC_HASH):
 // the Tier-1 -> JS pass in js_pass.py. See REPORT.md for the census.
 """.rstrip("\n")
 
-JS_HEADER = _js_header_text()  # default-hash header (compat for importers)

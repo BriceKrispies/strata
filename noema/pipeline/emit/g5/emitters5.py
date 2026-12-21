@@ -53,7 +53,7 @@ from ..fns import functions_emitter as fe  # noqa: E402  (G1c Tier-1 parser, for
 # Exegra's checkoutHash); the default is the current platform semantic hash.
 # Emitter provenance stays in this file's docstring/comments, not in the
 # emitted file's first line.
-DEFAULT_SPEC_HASH = "03cb6e2626266d"
+from ..semantic_hash import MISSING as DEFAULT_SPEC_HASH  # no default: semantic_hash.py
 
 
 def specc_header(marker="//", spec_hash=DEFAULT_SPEC_HASH, include_hash=True):
@@ -73,7 +73,6 @@ def _header_text(spec_hash=DEFAULT_SPEC_HASH):
     return contract_header(spec_hash)
 
 
-HEADER = _header_text()  # default-hash header (compat for importers)
 
 # Destination (relative to crates/) -> emitted file name in this directory.
 FILES = [
