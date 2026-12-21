@@ -100,7 +100,35 @@ class NoemaRevision(unittest.TestCase):
     def test_a_binary_older_than_a_source_is_refused(self):
         import os
         os.utime(self.binary, (0, 0))
-        self.assertIn("older than 1 of its checkout's sources", check.noema_build_problem(self.binary, self.rev))
+        self.assertIn("older than 1 of its checkout's sources", check.noema_build_problem(self.binary, self.rev, lake=""))
+
+    def lake_says(self, code):
+        """A lakefile naming the binary, and a stand-in `lake` that answers `code` to --no-build."""
+        import os
+        (self.root / "lakefile.lean").write_text(
+            'lean_exe other where\n  exeName := "noema-other"\n\n'
+            'lean_exe noemalang where\n  exeName := "noema-lang"\n  root := `Main\n')
+        lake = pathlib.Path(self.tmp.name) / "lake"
+        lake.write_text(f'#!/bin/sh\n[ "$1 $2 $3" = "build noemalang --no-build" ] || exit 9\nexit {code}\n')
+        os.chmod(lake, 0o755)
+        return str(lake)
+
+    def test_a_binary_lake_calls_current_passes_though_a_source_is_newer(self):
+        # Noema #30 changed the emitter's sources, not noema-lang's: the old noema-lang is current.
+        import os
+        os.utime(self.binary, (0, 0))
+        self.assertIsNone(check.noema_build_problem(self.binary, self.rev, lake=self.lake_says(0)))
+
+    def test_a_binary_lake_calls_stale_is_refused(self):
+        problem = check.noema_build_problem(self.binary, self.rev, lake=self.lake_says(1))
+        self.assertIn("Lake reports", problem)
+        self.assertIn("lake build noemalang", problem)
+
+    def test_without_lake_a_binary_older_than_a_source_is_refused(self):
+        import os
+        self.lake_says(0)
+        os.utime(self.binary, (0, 0))
+        self.assertIn("older than", check.noema_build_problem(self.binary, self.rev, lake=""))
 
     def test_a_binary_outside_a_checkout_is_refused(self):
         other = pathlib.Path(self.tmp.name) / "noema-lang"

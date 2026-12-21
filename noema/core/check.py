@@ -54,13 +54,27 @@ def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
 
 
-def noema_build_problem(binary, pinned):
+def lake_target(root, name):
+    """The `lean_exe` target of `root`'s lakefile.lean whose exeName is `name`, or None."""
+    lakefile = root / "lakefile.lean"
+    if not lakefile.is_file():
+        return None
+    for m in re.finditer(r'lean_exe\s+(\S+)\s+where((?:\n[ \t]+.*)*)', lakefile.read_text(encoding="utf-8")):
+        if re.search(r'exeName\s*:=\s*"' + re.escape(name) + '"', m.group(2)):
+            return m.group(1)
+    return None
+
+
+def noema_build_problem(binary, pinned, lake=None):
     """Why `binary` is not a build of Noema at `pinned`, or None when it is.
 
     A Noema binary carries no revision, so it is read from where Lake puts it: `<checkout>/.lake/
     build/bin/<name>`. It is a build of `pinned` when the checkout's HEAD is `pinned`, no tracked
-    source differs from HEAD, and the binary is newer than every tracked source (a checkout moved
-    after the build leaves the binary older than the sources it changed)."""
+    source differs from HEAD, and the binary is up to date with the checkout. Lake answers the last
+    (`lake build <target> --no-build`: its trace hashes exactly the sources the binary is built from).
+    Without `lake` on the PATH, or with no `lean_exe` naming the binary, the binary must be newer than
+    every tracked source instead: sound, but it also refuses a binary a move left current, because the
+    move changed only sources it is not built from (Noema #30 changed the emitter, not noema-lang)."""
     bin_dir = binary.parent
     if not (bin_dir.name == "bin" and bin_dir.parent.name == "build" and bin_dir.parent.parent.name == ".lake"):
         return f"{binary} is not in a Noema checkout's .lake/build/bin, so its revision cannot be read"
@@ -76,6 +90,14 @@ def noema_build_problem(binary, pinned):
     if changed.returncode != 0 or changed.stdout.strip():
         first = changed.stdout.strip().splitlines()[:3] if changed.returncode == 0 else [changed.stderr.strip()]
         return f"{root} has changed Noema sources ({'; '.join(first)}), so {binary.name} is not a build of {pinned[:12]}"
+    target = lake_target(root, binary.name)
+    lake = shutil.which("lake") if lake is None else lake
+    if target and lake:
+        r = subprocess.run([lake, "build", target, "--no-build"], cwd=root, capture_output=True, text=True)
+        if r.returncode != 0:
+            return (f"Lake reports {binary} is not up to date with its checkout at {pinned[:12]} "
+                    f"(`lake build {target} --no-build` in {root}); rebuild it (lake build {target})")
+        return None
     tracked = git(root, "ls-files", "-z", "--", *NOEMA_SOURCES)
     built = binary.stat().st_mtime
     newer = [f for f in tracked.stdout.split("\0") if f and (root / f).is_file() and (root / f).stat().st_mtime > built]
