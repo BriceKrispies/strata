@@ -45,36 +45,6 @@ use strata_kernel::*;
 
 // ---- the sections of a bundle ---------------------------------------------------------------
 
-/// The members of a `tenant-bundle` document.
-const BUNDLE_MEMBERS: &[&str] = &["name", "version", "product", "platform", "content"];
-
-/// The sections of `bundle-sections` that the kernel takes through schema changes.
-const BUILT_SECTIONS: &[&str] = &[
-    "objects",
-    "roles",
-    "role-permissions",
-    "policies",
-    "queries",
-    "views",
-    "workflows",
-    "mail-templates",
-    "notice-templates",
-    "tokens",
-    "triggers",
-    "automations",
-    "operations",
-    "holds",
-    "separations",
-    "capabilities",
-    "settings",
-    "ledger-units",
-    "ledger-pools",
-    "ledger-limits",
-    "segments",
-    "event-kinds",
-    "ui",
-];
-
 /// The kind of document in the store's small-document table (`Store::doc_put`) that held the
 /// [`InstalledRecord`] of a product before the record moved into the tenant schema. Nothing writes
 /// it any more: the record of a product is [`SchemaChange::RecordProduct`], committed with the
@@ -347,15 +317,6 @@ impl InstalledRecord {
     }
 }
 
-/// Whether `id` is a product id: lower-case words joined by hyphens, at most 64 bytes.
-fn is_product_id(id: &str) -> bool {
-    id.len() <= 64
-        && id.chars().next().is_some_and(|c| c.is_ascii_lowercase())
-        && id
-            .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-}
-
 // ---- reading -----------------------------------------------------------------------------------
 
 /// The keys of every object in `value` as the generated types write them: a hyphen becomes an
@@ -416,67 +377,6 @@ fn exprs_at(map: &mut Map<String, Json>, key: &str, at: &str) -> Result<(), Stri
     if let Some(Json::Object(entries)) = map.get_mut(key) {
         for (name, slot) in entries.iter_mut() {
             text_to_ast(slot, &format!("{at}.{key}.{name}"))?;
-        }
-    }
-    Ok(())
-}
-
-/// The expressions of one object type: the default and read rule of each field, the check of each
-/// constraint.
-fn expressions_of_object(def: &mut Json, at: &str) -> Result<(), String> {
-    if let Some(fields) = def.get_mut("fields").and_then(Json::as_object_mut) {
-        for (id, field) in fields.iter_mut() {
-            for key in ["default", "read"] {
-                if let Some(slot) = field.get_mut(key) {
-                    text_to_ast(slot, &format!("{at}.{id}.{key}"))?;
-                }
-            }
-        }
-    }
-    if let Some(constraints) = def.get_mut("constraints").and_then(Json::as_object_mut) {
-        for (id, constraint) in constraints.iter_mut() {
-            if let Some(slot) = constraint.get_mut("expr") {
-                text_to_ast(slot, &format!("{at}.{id}.expr"))?;
-            }
-        }
-    }
-    Ok(())
-}
-
-/// The condition of a policy.
-fn expressions_of_policy(def: &mut Json, at: &str) -> Result<(), String> {
-    match def.get_mut("condition") {
-        Some(slot) => text_to_ast(slot, &format!("{at}.condition")),
-        None => Ok(()),
-    }
-}
-
-/// The filter of a query.
-fn expressions_of_query(def: &mut Json, at: &str) -> Result<(), String> {
-    match def.get_mut("filter") {
-        Some(slot) => text_to_ast(slot, &format!("{at}.filter")),
-        None => Ok(()),
-    }
-}
-
-/// The guard and the assignments of each transition of a workflow.
-fn expressions_of_workflow(def: &mut Json, at: &str) -> Result<(), String> {
-    let Some(transitions) = def.get_mut("transitions").and_then(Json::as_array_mut) else {
-        return Ok(());
-    };
-    for transition in transitions {
-        let name = transition
-            .get("name")
-            .and_then(Json::as_str)
-            .unwrap_or("?")
-            .to_string();
-        if let Some(slot) = transition.get_mut("guard") {
-            text_to_ast(slot, &format!("{at}.{name}.guard"))?;
-        }
-        if let Some(set) = transition.get_mut("set").and_then(Json::as_object_mut) {
-            for (field, slot) in set.iter_mut() {
-                text_to_ast(slot, &format!("{at}.{name}.set.{field}"))?;
-            }
         }
     }
     Ok(())
@@ -624,49 +524,6 @@ fn expressions_of_operation(def: &mut Json, at: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// The condition of a hold rule, in the authoring syntax.
-fn expressions_of_hold(def: &mut Json, at: &str) -> Result<(), String> {
-    if let Some(slot) = def.get_mut("when") {
-        text_to_ast(slot, &format!("{at}.when"))?;
-    }
-    Ok(())
-}
-
-/// A section that is a map from id to definition: each definition has its expression texts read
-/// as ASTs by `convert`, must name itself with its key when it names itself at all, and is then
-/// read as a `V`. A section that is left out or null is empty.
-fn parse_map<K, V>(
-    content: &mut Map<String, Json>,
-    name: &str,
-    convert: &dyn Fn(&mut Json, &str) -> Result<(), String>,
-) -> Result<BTreeMap<K, V>, BundleError>
-where
-    K: serde::de::DeserializeOwned + Ord,
-    V: serde::de::DeserializeOwned,
-{
-    let bad =
-        |message: String| BundleError::invalid_bundle(format!("tenant bundle: {name}: {message}"));
-    let mut value = match content.remove(name) {
-        None | Some(Json::Null) => return Ok(BTreeMap::new()),
-        Some(value) => value,
-    };
-    let Json::Object(entries) = &mut value else {
-        return Err(bad("must be a map from an id to its definition".to_string()));
-    };
-    for (id, def) in entries.iter_mut() {
-        snake_keys(def);
-        convert(def, id).map_err(|e| bad(format!("{id}: {e}")))?;
-        if let Some(Json::String(own)) = def.get("id") {
-            if own != id {
-                return Err(bad(format!(
-                    "{id} is keyed {id:?} but names itself {own:?}"
-                )));
-            }
-        }
-    }
-    serde_json::from_value(value).map_err(|e| bad(e.to_string()))
-}
-
 /// A section that is a list of definitions, each named by its member `id_member` (`id`,
 /// `template`, `name`): read as a `V` after `convert` reads its expression texts, and keyed by
 /// `key_of`. Two definitions with one key are refused. A section that is left out or null is
@@ -747,46 +604,6 @@ pub(crate) fn read_definitions(
     Ok((triggers, automations, operations))
 }
 
-/// One permission of a role as a bundle writes it: a capability name or `{object, actions}`
-/// (untagged), or a `Permission` as the kernel writes it (`{"Capability": ...}`).
-fn permission_from_json(item: &Json) -> Result<Permission, String> {
-    match serde_json::from_value::<crate::bundle::PermissionSpec>(item.clone()) {
-        Ok(spec) => Ok(spec.permission()),
-        Err(_) => serde_json::from_value::<Permission>(item.clone()).map_err(|e| e.to_string()),
-    }
-}
-
-fn parse_role_permissions(
-    content: &mut Map<String, Json>,
-) -> Result<BTreeMap<RoleId, Vec<Permission>>, BundleError> {
-    let bad = |message: String| {
-        BundleError::invalid_bundle(format!("tenant bundle: role-permissions: {message}"))
-    };
-    let value = match content.remove("role-permissions") {
-        None | Some(Json::Null) => return Ok(BTreeMap::new()),
-        Some(value) => value,
-    };
-    let Json::Object(entries) = value else {
-        return Err(bad(
-            "must be a map from a role id to its permissions".to_string()
-        ));
-    };
-    let mut out = BTreeMap::new();
-    for (role, list) in entries {
-        let Json::Array(items) = list else {
-            return Err(bad(format!("{role}: must be a list of permissions")));
-        };
-        let id = RoleId::new(role.as_str()).map_err(|e| bad(format!("{role}: {e}")))?;
-        let permissions = items
-            .iter()
-            .map(permission_from_json)
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(|e| bad(format!("{role}: {e}")))?;
-        out.insert(id, permissions);
-    }
-    Ok(out)
-}
-
 /// The setting definitions of a bundle, the section `settings` (SET-001, WG-5601). A product and a
 /// tenant declare them in the same shape and go through the same checks; the section is taken out
 /// of `content`.
@@ -799,97 +616,6 @@ pub(crate) fn read_settings(
     })
 }
 
-/// The declarations of a bundle the kernel takes as one schema change apiece: the sections
-/// `capabilities`, `settings`, `ledger-units`, `ledger-pools` and `ledger-limits` (D-6590,
-/// D-5046, D-5000), each a list. The sections are taken out of `content`.
-type Declarations = (
-    BTreeMap<CapabilityName, CapabilityDef>,
-    BTreeMap<SettingId, SettingDef>,
-    BTreeMap<LedgerUnit, LedgerUnitDecl>,
-    BTreeMap<LedgerPoolName, LedgerPoolDecl>,
-    BTreeMap<String, LedgerLimit>,
-);
-
-fn read_declarations(content: &mut Map<String, Json>) -> Result<Declarations, BundleError> {
-    let none = |_: &mut Json, _: &str| -> Result<(), String> { Ok(()) };
-    let capabilities = parse_list(
-        content,
-        "capabilities",
-        "id",
-        &none,
-        &|c: &CapabilityDef| c.id.clone(),
-    )?;
-    let settings = read_settings(content)?;
-    let ledger_units = parse_list(
-        content,
-        "ledger-units",
-        "unit",
-        &none,
-        &|u: &LedgerUnitDecl| u.unit.clone(),
-    )?;
-    let ledger_pools = parse_list(
-        content,
-        "ledger-pools",
-        "pool",
-        &none,
-        &|p: &LedgerPoolDecl| p.pool.clone(),
-    )?;
-    let ledger_limits = parse_list(
-        content,
-        "ledger-limits",
-        "unit",
-        &none,
-        &|l: &LedgerLimit| strata_kernel::products::ledger_limit_id(&l.unit, &l.owner, &l.scope),
-    )?;
-    Ok((
-        capabilities,
-        settings,
-        ledger_units,
-        ledger_pools,
-        ledger_limits,
-    ))
-}
-
-/// The prefix of the kind of an event a tenant declares (SCH-1576).
-const DECLARED_KIND_PREFIX: &str = "app.";
-
-/// Reads the section `event-kinds` of `content`: a list of `event-kind-decl` (`kind`, `fields`,
-/// `readers`, SCH-1576, INT-3203). Each kind begins with `app.`, has at most 16 fields and is
-/// declared once. The section is taken out of `content`.
-fn read_event_kinds(content: &mut Map<String, Json>) -> Result<BTreeSet<String>, BundleError> {
-    let bad = |message: String| {
-        BundleError::invalid_bundle(format!("tenant bundle: event-kinds: {message}"))
-    };
-    let items = match content.remove("event-kinds") {
-        None | Some(Json::Null) => return Ok(BTreeSet::new()),
-        Some(Json::Array(items)) => items,
-        Some(_) => return Err(bad("must be a list of event kind declarations".to_string())),
-    };
-    let mut kinds = BTreeSet::new();
-    for (index, item) in items.iter().enumerate() {
-        let kind = item
-            .get("kind")
-            .and_then(Json::as_str)
-            .ok_or_else(|| bad(format!("#{index} has no kind")))?;
-        if !kind.starts_with(DECLARED_KIND_PREFIX) || kind.len() == DECLARED_KIND_PREFIX.len() {
-            return Err(bad(format!(
-                "{kind} must begin with {DECLARED_KIND_PREFIX} and a name"
-            )));
-        }
-        let fields = item
-            .get("fields")
-            .and_then(Json::as_array)
-            .map_or(0, Vec::len);
-        if fields > 16 {
-            return Err(bad(format!("{kind} has {fields} fields, at most 16")));
-        }
-        if !kinds.insert(kind.to_string()) {
-            return Err(bad(format!("{kind} is declared twice")));
-        }
-    }
-    Ok(kinds)
-}
-
 impl ProductBundle {
     /// Reads a `tenant-bundle` document: its members, and each section the kernel installs as
     /// kernel values (expressions written as text are read with the tenant rule language, and the
@@ -898,160 +624,9 @@ impl ProductBundle {
     /// malformed document, an unknown member or section, a definition whose key is not its id, an
     /// expression that does not parse, and permissions for a role the bundle does not declare.
     pub fn from_json(text: &str) -> Result<ProductBundle, BundleError> {
-        let bad =
-            |message: String| BundleError::invalid_bundle(format!("tenant bundle: {message}"));
-        let doc: Json = serde_json::from_str(text).map_err(|e| bad(e.to_string()))?;
-        let Json::Object(mut root) = doc else {
-            return Err(bad("the document must be an object".to_string()));
-        };
-        for key in root.keys() {
-            if !BUNDLE_MEMBERS.contains(&key.as_str()) {
-                return Err(bad(format!(
-                    "unknown member {key:?}; a bundle has {}",
-                    BUNDLE_MEMBERS.join(", ")
-                )));
-            }
-        }
-        let required = |root: &Map<String, Json>, key: &str| match root.get(key) {
-            Some(Json::String(text)) if !text.is_empty() => Ok(text.clone()),
-            _ => Err(bad(format!("{key} must be a non-empty string"))),
-        };
-        let name = required(&root, "name")?;
-        let version = required(&root, "version")?;
-        let product = match root.get("product") {
-            None | Some(Json::Null) => None,
-            Some(Json::String(id)) if is_product_id(id) => Some(id.clone()),
-            Some(other) => {
-                return Err(bad(format!(
-                    "product must be lower-case words joined by hyphens, not {other}"
-                )))
-            }
-        };
-        let platform = match root.remove("platform") {
-            None | Some(Json::Null) => None,
-            Some(value) => Some(
-                serde_json::from_value::<PlatformRange>(value)
-                    .map_err(|e| bad(format!("platform: {e}")))?,
-            ),
-        };
-        let Some(Json::Object(mut content)) = root.remove("content") else {
-            return Err(bad("content must be an object of sections".to_string()));
-        };
-        for key in content.keys() {
-            let known = BUILT_SECTIONS.contains(&key.as_str());
-            if !known {
-                return Err(bad(format!(
-                    "content has the section {key:?}, which is not a section of a bundle"
-                )));
-            }
-        }
-        let objects: BTreeMap<ObjectTypeId, ObjectTypeDef> =
-            parse_map(&mut content, "objects", &expressions_of_object)?;
-        let roles: BTreeMap<RoleId, RoleDef> = parse_map(&mut content, "roles", &|_, _| Ok(()))?;
-        let role_permissions = parse_role_permissions(&mut content)?;
-        let policies: BTreeMap<PolicyId, PolicyDef> =
-            parse_map(&mut content, "policies", &expressions_of_policy)?;
-        let queries: BTreeMap<QueryId, QueryDef> =
-            parse_map(&mut content, "queries", &expressions_of_query)?;
-        let views: BTreeMap<ViewId, ViewDef> = parse_map(&mut content, "views", &|_, _| Ok(()))?;
-        let workflows: BTreeMap<WorkflowId, WorkflowDef> =
-            parse_map(&mut content, "workflows", &expressions_of_workflow)?;
-        let mail_templates: BTreeMap<TemplateId, MailTemplateDecl> = parse_list(
-            &mut content,
-            "mail-templates",
-            "template",
-            &|_, _| Ok(()),
-            &|t: &MailTemplateDecl| t.template.clone(),
-        )?;
-        let notice_templates: BTreeMap<TemplateId, NoticeTemplateDecl> = parse_list(
-            &mut content,
-            "notice-templates",
-            "template",
-            &|_, _| Ok(()),
-            &|t: &NoticeTemplateDecl| t.template.clone(),
-        )?;
-        let tokens: BTreeMap<String, TokenDecl> = parse_list(
-            &mut content,
-            "tokens",
-            "name",
-            &|_, _| Ok(()),
-            &|t: &TokenDecl| t.name.clone(),
-        )?;
-        let (triggers, automations, operations) = read_definitions(&mut content)?;
-        let holds: BTreeMap<HoldRuleId, HoldRule> = parse_list(
-            &mut content,
-            "holds",
-            "id",
-            &expressions_of_hold,
-            &|rule: &HoldRule| rule.id.clone(),
-        )?;
-        let separations: BTreeMap<SeparationId, SeparationDef> = parse_list(
-            &mut content,
-            "separations",
-            "id",
-            &|_, _| Ok(()),
-            &|def: &SeparationDef| def.id.clone(),
-        )?;
-        for role in role_permissions.keys() {
-            if !roles.contains_key(role) {
-                return Err(bad(format!(
-                    "role-permissions gives permissions to {role}, which the bundle does not declare in roles"
-                )));
-            }
-        }
-        let (capabilities, settings, ledger_units, ledger_pools, ledger_limits) =
-            read_declarations(&mut content)?;
-        let segments: BTreeMap<SegmentKey, SegmentDecl> =
-            parse_map(&mut content, "segments", &|def, _| {
-                // The predicate is text of the tenant rule language: a bundle whose predicate does
-                // not parse is refused when it is read (SEG-003).
-                match def.get("predicate").and_then(Json::as_str) {
-                    Some(text) => parse(text)
-                        .map(|_| ())
-                        .map_err(|e| format!("predicate: {e}")),
-                    None => Ok(()),
-                }
-            })?;
-        let event_kinds = read_event_kinds(&mut content)?;
-        let ui: BTreeMap<String, UiElement> = parse_map(&mut content, "ui", &|_, _| Ok(()))?;
-        let unbuilt = if event_kinds.is_empty() {
-            Vec::new()
-        } else {
-            vec![Unbuilt {
-                section: "event-kinds".to_string(),
-                entries: event_kinds.len(),
-            }]
-        };
-        Ok(ProductBundle {
-            name,
-            version,
-            product,
-            platform,
-            objects,
-            roles,
-            role_permissions,
-            policies,
-            queries,
-            views,
-            workflows,
-            mail_templates,
-            notice_templates,
-            tokens,
-            triggers,
-            automations,
-            operations,
-            holds,
-            separations,
-            capabilities,
-            settings,
-            ledger_units,
-            ledger_pools,
-            ledger_limits,
-            segments,
-            event_kinds,
-            ui,
-            unbuilt,
-        })
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nms_app::nm_export_product__ProductBundle__from_json(crate::nm_bridge::to(text))
+        }))
     }
 
     /// The namespace of the entities of the product: its id with each hyphen replaced by an

@@ -19,7 +19,7 @@ nms_strata_kernel_definitions = { path = "../nms_strata_kernel_definitions" }
 nms_strata_kernel_expr_cyc = { path = "../nms_strata_kernel_expr_cyc" }
 nms_strata_kernel_holds = { path = "../nms_strata_kernel_holds" }
 nms_strata_kernel_intent = { path = "../nms_strata_kernel_intent" }
-nms_strata_kernel_json = { path = "../nms_strata_kernel_json" }
+nms_strata_kernel_json_decodes = { path = "../nms_strata_kernel_json_decodes" }
 nms_strata_kernel_ledger = { path = "../nms_strata_kernel_ledger" }
 nms_strata_kernel_ledger_policy = { path = "../nms_strata_kernel_ledger_policy" }
 nms_strata_kernel_limits = { path = "../nms_strata_kernel_limits" }
@@ -32,4 +32,5 @@ nms_strata_kernel_segments = { path = "../nms_strata_kernel_segments" }
 nms_strata_kernel_settings = { path = "../nms_strata_kernel_settings" }
 nms_strata_kernel_state = { path = "../nms_strata_kernel_state" }
 nms_strata_kernel_types = { path = "../nms_strata_kernel_types" }
-nms_strata_types = { path = "../nms_strata_types" }
+nms_strata_types_1 = { path = "../nms_strata_types_1" }
+nms_strata_types_2 = { path = "../nms_strata_types_2" }

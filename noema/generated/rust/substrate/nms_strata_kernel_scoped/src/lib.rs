@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
-use nms_strata_types::*;
+use nms_strata_types_1::*;
 
 pub fn k_strata_kernel_scoped_of_8d431571_u(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_PrincipalId) -> Arc<Vec<Tstrata_types_ScopedRole>> {
 let mut r_4: Arc<Vec<Tstrata_types_ScopedRole>>;

@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
-use nms_strata_types::*;
+use nms_strata_types_1::*;
 
 pub fn k_strata_kernel_types_FieldType_ref_target_01044950(mut a0: Tstrata_types_FieldType) -> Tstd_Option_7c596d00 {
 let mut r_15: Tstd_Option_7c596d00;

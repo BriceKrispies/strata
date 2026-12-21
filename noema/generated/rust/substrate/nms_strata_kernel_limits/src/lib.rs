@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
-use nms_strata_types::*;
+use nms_strata_types_1::*;
 
 pub fn k_strata_kernel_limits_MAX_ANCESTOR_HOPS_4f3bc53f(mut a0: u8) -> u32 {
 return 32u32;

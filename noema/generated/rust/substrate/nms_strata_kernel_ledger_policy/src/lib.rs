@@ -13,7 +13,8 @@ use nms_strata_kernel_schema::*;
 use nms_strata_kernel_scoped::*;
 use nms_strata_kernel_state::*;
 use nms_strata_kernel_types::*;
-use nms_strata_types::*;
+use nms_strata_types_1::*;
+use nms_strata_types_2::*;
 
 pub fn k_strata_kernel_ledger_policy_RECORD_TYPE_dfbba7ab(mut a0: u8) -> Arc<String> {
 return k_strata_kernel_ledger_policy_RECORD_TYPE_dfbba7ab_ke7b03d83();

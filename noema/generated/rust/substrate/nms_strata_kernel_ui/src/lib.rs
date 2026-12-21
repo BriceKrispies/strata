@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
-use nms_strata_types::*;
+use nms_strata_types_1::*;
 
 pub fn k_strata_kernel_ui_elements_69a404f6(mut a0: Tstrata_types_TenantSchema) -> Arc<Vec<Tstd_Tuple2_8c469107>> {
 let mut r_1: Arc<Vec<Tstd_Tuple2_8c469107>>;

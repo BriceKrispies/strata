@@ -496,6 +496,34 @@ impl<
     }
 }
 
+impl<K: ToNm<Arc<String>>, V: ToNm<nms_app::Tstrata_types_LedgerLimit>>
+    ToNm<nms_app::Tstd_Map_25bae264> for BTreeMap<K, V>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Map_25bae264 {
+        nms_app::Tstd_Map_25bae264 {
+            f_0: Arc::new(
+                self.iter()
+                    .map(|(k, v)| nms_app::Tstd_Tuple2_3dae4670 {
+                        f_0: k.to_nm(),
+                        f_1: v.to_nm(),
+                    })
+                    .collect(),
+            ),
+        }
+    }
+}
+
+impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_LedgerLimit>>
+    OfNm<nms_app::Tstd_Map_25bae264> for BTreeMap<K, V>
+{
+    fn of_nm(n: &nms_app::Tstd_Map_25bae264) -> Self {
+        n.f_0
+            .iter()
+            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+            .collect()
+    }
+}
+
 impl<K: ToNm<nms_app::Tstrata_types_FieldId>, V: ToNm<nms_app::Tstd_Tuple2_b29f2922>>
     ToNm<nms_app::Tstd_Map_2a33b0c7> for BTreeMap<K, V>
 {
@@ -663,6 +691,36 @@ impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_SummaryGroup>>
     OfNm<nms_app::Tstd_Map_37b1562c> for BTreeMap<K, V>
 {
     fn of_nm(n: &nms_app::Tstd_Map_37b1562c) -> Self {
+        n.f_0
+            .iter()
+            .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
+            .collect()
+    }
+}
+
+impl<K: ToNm<nms_app::Tstrata_types_SegmentKey>, V: ToNm<nms_app::Tstrata_types_SegmentDecl>>
+    ToNm<nms_app::Tstd_Map_3b27ed69> for BTreeMap<K, V>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Map_3b27ed69 {
+        nms_app::Tstd_Map_3b27ed69 {
+            f_0: Arc::new(
+                self.iter()
+                    .map(|(k, v)| nms_app::Tstd_Tuple2_f973412c {
+                        f_0: k.to_nm(),
+                        f_1: v.to_nm(),
+                    })
+                    .collect(),
+            ),
+        }
+    }
+}
+
+impl<
+        K: OfNm<nms_app::Tstrata_types_SegmentKey> + Ord,
+        V: OfNm<nms_app::Tstrata_types_SegmentDecl>,
+    > OfNm<nms_app::Tstd_Map_3b27ed69> for BTreeMap<K, V>
+{
+    fn of_nm(n: &nms_app::Tstd_Map_3b27ed69) -> Self {
         n.f_0
             .iter()
             .map(|e| (K::of_nm(&e.f_0), V::of_nm(&e.f_1)))
@@ -1899,6 +1957,52 @@ impl<K: OfNm<Arc<String>> + Ord, V: OfNm<nms_app::Tstrata_types_ViewSection>>
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_207141a8>> ToNm<nms_app::Tstd_Option_00d63988>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_00d63988 {
+        nms_app::Tstd_Option_00d63988 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_00d63988::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_00d63988::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_207141a8>> OfNm<nms_app::Tstd_Option_00d63988>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_00d63988) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_00d63988::C0 => None,
+            nms_app::__nm_Tstd_Option_00d63988::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_6c6963dc>> ToNm<nms_app::Tstd_Option_00f40177>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_00f40177 {
+        nms_app::Tstd_Option_00f40177 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_00f40177::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_00f40177::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_6c6963dc>> OfNm<nms_app::Tstd_Option_00f40177>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_00f40177) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_00f40177::C0 => None,
+            nms_app::__nm_Tstd_Option_00f40177::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_substrate_subscribe_Notice>> ToNm<nms_app::Tstd_Option_01c4cef1>
     for Option<R>
 {
@@ -1937,6 +2041,29 @@ impl<R: OfNm<nms_app::Tstd_Tuple2_72ac6b2c>> OfNm<nms_app::Tstd_Option_01f6520e>
         match &*n.v {
             nms_app::__nm_Tstd_Option_01f6520e::C0 => None,
             nms_app::__nm_Tstd_Option_01f6520e::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_0722baa9>> ToNm<nms_app::Tstd_Option_026a51fb>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_026a51fb {
+        nms_app::Tstd_Option_026a51fb {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_026a51fb::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_026a51fb::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_0722baa9>> OfNm<nms_app::Tstd_Option_026a51fb>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_026a51fb) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_026a51fb::C0 => None,
+            nms_app::__nm_Tstd_Option_026a51fb::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2002,6 +2129,29 @@ impl<R: OfNm<nms_app::Tstrata_types_PageCursor>> OfNm<nms_app::Tstd_Option_05b88
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_45087c4d>> ToNm<nms_app::Tstd_Option_0636bcbe>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_0636bcbe {
+        nms_app::Tstd_Option_0636bcbe {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_0636bcbe::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_0636bcbe::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_45087c4d>> OfNm<nms_app::Tstd_Option_0636bcbe>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_0636bcbe) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_0636bcbe::C0 => None,
+            nms_app::__nm_Tstd_Option_0636bcbe::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Map_6067714f>> ToNm<nms_app::Tstd_Option_08182db2> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_08182db2 {
         nms_app::Tstd_Option_08182db2 {
@@ -2017,6 +2167,52 @@ impl<R: OfNm<nms_app::Tstd_Map_6067714f>> OfNm<nms_app::Tstd_Option_08182db2> fo
         match &*n.v {
             nms_app::__nm_Tstd_Option_08182db2::C0 => None,
             nms_app::__nm_Tstd_Option_08182db2::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_ea449559>> ToNm<nms_app::Tstd_Option_08822b34>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_08822b34 {
+        nms_app::Tstd_Option_08822b34 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_08822b34::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_08822b34::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_ea449559>> OfNm<nms_app::Tstd_Option_08822b34>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_08822b34) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_08822b34::C0 => None,
+            nms_app::__nm_Tstd_Option_08822b34::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_82beb061>> ToNm<nms_app::Tstd_Option_0a0e31bb>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_0a0e31bb {
+        nms_app::Tstd_Option_0a0e31bb {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_0a0e31bb::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_0a0e31bb::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_82beb061>> OfNm<nms_app::Tstd_Option_0a0e31bb>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_0a0e31bb) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_0a0e31bb::C0 => None,
+            nms_app::__nm_Tstd_Option_0a0e31bb::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2044,6 +2240,29 @@ impl<R: OfNm<nms_app::Tstrata_types_SettingLevel>> OfNm<nms_app::Tstd_Option_0a9
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_1042a4df>> ToNm<nms_app::Tstd_Option_0b398a7f>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_0b398a7f {
+        nms_app::Tstd_Option_0b398a7f {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_0b398a7f::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_0b398a7f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_1042a4df>> OfNm<nms_app::Tstd_Option_0b398a7f>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_0b398a7f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_0b398a7f::C0 => None,
+            nms_app::__nm_Tstd_Option_0b398a7f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_substrate_ui_Viewer>> ToNm<nms_app::Tstd_Option_0c3d9270>
     for Option<R>
 {
@@ -2067,6 +2286,29 @@ impl<R: OfNm<nms_app::Tstrata_substrate_ui_Viewer>> OfNm<nms_app::Tstd_Option_0c
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_4afd8274>> ToNm<nms_app::Tstd_Option_0dd7de6c>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_0dd7de6c {
+        nms_app::Tstd_Option_0dd7de6c {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_0dd7de6c::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_0dd7de6c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_4afd8274>> OfNm<nms_app::Tstd_Option_0dd7de6c>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_0dd7de6c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_0dd7de6c::C0 => None,
+            nms_app::__nm_Tstd_Option_0dd7de6c::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_FieldDef>> ToNm<nms_app::Tstd_Option_0e9265c3> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_0e9265c3 {
         nms_app::Tstd_Option_0e9265c3 {
@@ -2082,6 +2324,75 @@ impl<R: OfNm<nms_app::Tstrata_types_FieldDef>> OfNm<nms_app::Tstd_Option_0e9265c
         match &*n.v {
             nms_app::__nm_Tstd_Option_0e9265c3::C0 => None,
             nms_app::__nm_Tstd_Option_0e9265c3::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_4762f412>> ToNm<nms_app::Tstd_Option_0ed28f53>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_0ed28f53 {
+        nms_app::Tstd_Option_0ed28f53 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_0ed28f53::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_0ed28f53::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_4762f412>> OfNm<nms_app::Tstd_Option_0ed28f53>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_0ed28f53) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_0ed28f53::C0 => None,
+            nms_app::__nm_Tstd_Option_0ed28f53::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_8b90c127>> ToNm<nms_app::Tstd_Option_10686823>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_10686823 {
+        nms_app::Tstd_Option_10686823 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_10686823::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_10686823::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_8b90c127>> OfNm<nms_app::Tstd_Option_10686823>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_10686823) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_10686823::C0 => None,
+            nms_app::__nm_Tstd_Option_10686823::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_8a259804>> ToNm<nms_app::Tstd_Option_10ef3172>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_10ef3172 {
+        nms_app::Tstd_Option_10ef3172 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_10ef3172::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_10ef3172::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_8a259804>> OfNm<nms_app::Tstd_Option_10ef3172>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_10ef3172) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_10ef3172::C0 => None,
+            nms_app::__nm_Tstd_Option_10ef3172::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2151,6 +2462,52 @@ impl<R: OfNm<nms_app::Tstrata_types_UiPresentation>> OfNm<nms_app::Tstd_Option_1
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_b7d14d2c>> ToNm<nms_app::Tstd_Option_16ac5c2a>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_16ac5c2a {
+        nms_app::Tstd_Option_16ac5c2a {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_16ac5c2a::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_16ac5c2a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_b7d14d2c>> OfNm<nms_app::Tstd_Option_16ac5c2a>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_16ac5c2a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_16ac5c2a::C0 => None,
+            nms_app::__nm_Tstd_Option_16ac5c2a::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_6fef6581>> ToNm<nms_app::Tstd_Option_18833224>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_18833224 {
+        nms_app::Tstd_Option_18833224 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_18833224::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_18833224::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_6fef6581>> OfNm<nms_app::Tstd_Option_18833224>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_18833224) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_18833224::C0 => None,
+            nms_app::__nm_Tstd_Option_18833224::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_LedgerScope>> ToNm<nms_app::Tstd_Option_19a690c6>
     for Option<R>
 {
@@ -2193,6 +2550,75 @@ impl<R: OfNm<nms_app::Tstrata_kernel_declared_types_DeclaredType>>
         match &*n.v {
             nms_app::__nm_Tstd_Option_19fb4d02::C0 => None,
             nms_app::__nm_Tstd_Option_19fb4d02::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_b596d992>> ToNm<nms_app::Tstd_Option_19fe1e67>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_19fe1e67 {
+        nms_app::Tstd_Option_19fe1e67 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_19fe1e67::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_19fe1e67::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_b596d992>> OfNm<nms_app::Tstd_Option_19fe1e67>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_19fe1e67) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_19fe1e67::C0 => None,
+            nms_app::__nm_Tstd_Option_19fe1e67::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_358b5592>> ToNm<nms_app::Tstd_Option_1afbf9d3>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_1afbf9d3 {
+        nms_app::Tstd_Option_1afbf9d3 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_1afbf9d3::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_1afbf9d3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_358b5592>> OfNm<nms_app::Tstd_Option_1afbf9d3>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_1afbf9d3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_1afbf9d3::C0 => None,
+            nms_app::__nm_Tstd_Option_1afbf9d3::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_0debdeea>> ToNm<nms_app::Tstd_Option_1ddf5762>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_1ddf5762 {
+        nms_app::Tstd_Option_1ddf5762 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_1ddf5762::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_1ddf5762::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_0debdeea>> OfNm<nms_app::Tstd_Option_1ddf5762>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_1ddf5762) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_1ddf5762::C0 => None,
+            nms_app::__nm_Tstd_Option_1ddf5762::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2262,6 +2688,98 @@ impl<R: OfNm<Arc<Vec<nms_app::Tstrata_types_Permission>>>> OfNm<nms_app::Tstd_Op
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_9dc8eb30>> ToNm<nms_app::Tstd_Option_246c9930>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_246c9930 {
+        nms_app::Tstd_Option_246c9930 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_246c9930::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_246c9930::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_9dc8eb30>> OfNm<nms_app::Tstd_Option_246c9930>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_246c9930) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_246c9930::C0 => None,
+            nms_app::__nm_Tstd_Option_246c9930::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_ea2bff7c>> ToNm<nms_app::Tstd_Option_2487c0f5>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_2487c0f5 {
+        nms_app::Tstd_Option_2487c0f5 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_2487c0f5::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_2487c0f5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_ea2bff7c>> OfNm<nms_app::Tstd_Option_2487c0f5>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_2487c0f5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_2487c0f5::C0 => None,
+            nms_app::__nm_Tstd_Option_2487c0f5::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_e1ee7947>> ToNm<nms_app::Tstd_Option_24d2d269>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_24d2d269 {
+        nms_app::Tstd_Option_24d2d269 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_24d2d269::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_24d2d269::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_e1ee7947>> OfNm<nms_app::Tstd_Option_24d2d269>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_24d2d269) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_24d2d269::C0 => None,
+            nms_app::__nm_Tstd_Option_24d2d269::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_d3421c51>> ToNm<nms_app::Tstd_Option_2538fb41>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_2538fb41 {
+        nms_app::Tstd_Option_2538fb41 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_2538fb41::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_2538fb41::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d3421c51>> OfNm<nms_app::Tstd_Option_2538fb41>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_2538fb41) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_2538fb41::C0 => None,
+            nms_app::__nm_Tstd_Option_2538fb41::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_Normalisation>> ToNm<nms_app::Tstd_Option_256324a5>
     for Option<R>
 {
@@ -2281,6 +2799,29 @@ impl<R: OfNm<nms_app::Tstrata_types_Normalisation>> OfNm<nms_app::Tstd_Option_25
         match &*n.v {
             nms_app::__nm_Tstd_Option_256324a5::C0 => None,
             nms_app::__nm_Tstd_Option_256324a5::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_815ea640>> ToNm<nms_app::Tstd_Option_27d293ba>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_27d293ba {
+        nms_app::Tstd_Option_27d293ba {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_27d293ba::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_27d293ba::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_815ea640>> OfNm<nms_app::Tstd_Option_27d293ba>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_27d293ba) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_27d293ba::C0 => None,
+            nms_app::__nm_Tstd_Option_27d293ba::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2346,6 +2887,98 @@ impl<R: OfNm<nms_app::Tstrata_types_LedgerExpiry>> OfNm<nms_app::Tstd_Option_28e
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_4d2fb1e8>> ToNm<nms_app::Tstd_Option_298bcc63>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_298bcc63 {
+        nms_app::Tstd_Option_298bcc63 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_298bcc63::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_298bcc63::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_4d2fb1e8>> OfNm<nms_app::Tstd_Option_298bcc63>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_298bcc63) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_298bcc63::C0 => None,
+            nms_app::__nm_Tstd_Option_298bcc63::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_1a80ba7b>> ToNm<nms_app::Tstd_Option_298c1bb0>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_298c1bb0 {
+        nms_app::Tstd_Option_298c1bb0 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_298c1bb0::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_298c1bb0::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_1a80ba7b>> OfNm<nms_app::Tstd_Option_298c1bb0>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_298c1bb0) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_298c1bb0::C0 => None,
+            nms_app::__nm_Tstd_Option_298c1bb0::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_afffb1c3>> ToNm<nms_app::Tstd_Option_29db68c5>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_29db68c5 {
+        nms_app::Tstd_Option_29db68c5 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_29db68c5::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_29db68c5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_afffb1c3>> OfNm<nms_app::Tstd_Option_29db68c5>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_29db68c5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_29db68c5::C0 => None,
+            nms_app::__nm_Tstd_Option_29db68c5::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_c59f2064>> ToNm<nms_app::Tstd_Option_29dba8a2>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_29dba8a2 {
+        nms_app::Tstd_Option_29dba8a2 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_29dba8a2::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_29dba8a2::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_c59f2064>> OfNm<nms_app::Tstd_Option_29dba8a2>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_29dba8a2) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_29dba8a2::C0 => None,
+            nms_app::__nm_Tstd_Option_29dba8a2::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_kernel_model_core_tenant_rule_language_Token>>
     ToNm<nms_app::Tstd_Option_2ae9e396> for Option<R>
 {
@@ -2369,6 +3002,121 @@ impl<R: OfNm<nms_app::Tstrata_kernel_model_core_tenant_rule_language_Token>>
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_6cc036a2>> ToNm<nms_app::Tstd_Option_2b450227>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_2b450227 {
+        nms_app::Tstd_Option_2b450227 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_2b450227::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_2b450227::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_6cc036a2>> OfNm<nms_app::Tstd_Option_2b450227>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_2b450227) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_2b450227::C0 => None,
+            nms_app::__nm_Tstd_Option_2b450227::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_83f102d8>> ToNm<nms_app::Tstd_Option_2c04f038>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_2c04f038 {
+        nms_app::Tstd_Option_2c04f038 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_2c04f038::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_2c04f038::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_83f102d8>> OfNm<nms_app::Tstd_Option_2c04f038>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_2c04f038) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_2c04f038::C0 => None,
+            nms_app::__nm_Tstd_Option_2c04f038::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_7350585b>> ToNm<nms_app::Tstd_Option_2c81920a>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_2c81920a {
+        nms_app::Tstd_Option_2c81920a {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_2c81920a::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_2c81920a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_7350585b>> OfNm<nms_app::Tstd_Option_2c81920a>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_2c81920a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_2c81920a::C0 => None,
+            nms_app::__nm_Tstd_Option_2c81920a::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_f2a77259>> ToNm<nms_app::Tstd_Option_2ef1eb82>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_2ef1eb82 {
+        nms_app::Tstd_Option_2ef1eb82 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_2ef1eb82::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_2ef1eb82::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f2a77259>> OfNm<nms_app::Tstd_Option_2ef1eb82>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_2ef1eb82) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_2ef1eb82::C0 => None,
+            nms_app::__nm_Tstd_Option_2ef1eb82::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_167bf30b>> ToNm<nms_app::Tstd_Option_2f576959>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_2f576959 {
+        nms_app::Tstd_Option_2f576959 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_2f576959::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_2f576959::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_167bf30b>> OfNm<nms_app::Tstd_Option_2f576959>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_2f576959) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_2f576959::C0 => None,
+            nms_app::__nm_Tstd_Option_2f576959::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_SummaryDecl>> ToNm<nms_app::Tstd_Option_2ff8609c>
     for Option<R>
 {
@@ -2388,6 +3136,52 @@ impl<R: OfNm<nms_app::Tstrata_types_SummaryDecl>> OfNm<nms_app::Tstd_Option_2ff8
         match &*n.v {
             nms_app::__nm_Tstd_Option_2ff8609c::C0 => None,
             nms_app::__nm_Tstd_Option_2ff8609c::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_1741ab7f>> ToNm<nms_app::Tstd_Option_309565c7>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_309565c7 {
+        nms_app::Tstd_Option_309565c7 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_309565c7::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_309565c7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_1741ab7f>> OfNm<nms_app::Tstd_Option_309565c7>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_309565c7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_309565c7::C0 => None,
+            nms_app::__nm_Tstd_Option_309565c7::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_f41683d1>> ToNm<nms_app::Tstd_Option_32fdea85>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_32fdea85 {
+        nms_app::Tstd_Option_32fdea85 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_32fdea85::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_32fdea85::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f41683d1>> OfNm<nms_app::Tstd_Option_32fdea85>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_32fdea85) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_32fdea85::C0 => None,
+            nms_app::__nm_Tstd_Option_32fdea85::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2499,6 +3293,52 @@ impl<R: OfNm<nms_app::Tstd_Map_4319e4a8>> OfNm<nms_app::Tstd_Option_3723395b> fo
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_68a988c6>> ToNm<nms_app::Tstd_Option_38e008a3>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_38e008a3 {
+        nms_app::Tstd_Option_38e008a3 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_38e008a3::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_38e008a3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_68a988c6>> OfNm<nms_app::Tstd_Option_38e008a3>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_38e008a3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_38e008a3::C0 => None,
+            nms_app::__nm_Tstd_Option_38e008a3::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_379ec266>> ToNm<nms_app::Tstd_Option_39ee0d31>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_39ee0d31 {
+        nms_app::Tstd_Option_39ee0d31 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_39ee0d31::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_39ee0d31::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_379ec266>> OfNm<nms_app::Tstd_Option_39ee0d31>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_39ee0d31) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_39ee0d31::C0 => None,
+            nms_app::__nm_Tstd_Option_39ee0d31::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<Arc<Vec<nms_app::Tstrata_types_LedgerBucket>>>> ToNm<nms_app::Tstd_Option_3b775134>
     for Option<R>
 {
@@ -2537,6 +3377,29 @@ impl<R: OfNm<nms_app::Tstrata_types_ProductId>> OfNm<nms_app::Tstd_Option_3c059a
         match &*n.v {
             nms_app::__nm_Tstd_Option_3c059af0::C0 => None,
             nms_app::__nm_Tstd_Option_3c059af0::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_af4f4cf7>> ToNm<nms_app::Tstd_Option_3db387e1>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_3db387e1 {
+        nms_app::Tstd_Option_3db387e1 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_3db387e1::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_3db387e1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_af4f4cf7>> OfNm<nms_app::Tstd_Option_3db387e1>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_3db387e1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_3db387e1::C0 => None,
+            nms_app::__nm_Tstd_Option_3db387e1::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2583,6 +3446,29 @@ impl<R: OfNm<nms_app::Tstrata_types_Json>> OfNm<nms_app::Tstd_Option_3ee93bd4> f
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_51e0da99>> ToNm<nms_app::Tstd_Option_3f3ebfd3>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_3f3ebfd3 {
+        nms_app::Tstd_Option_3f3ebfd3 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_3f3ebfd3::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_3f3ebfd3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_51e0da99>> OfNm<nms_app::Tstd_Option_3f3ebfd3>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_3f3ebfd3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_3f3ebfd3::C0 => None,
+            nms_app::__nm_Tstd_Option_3f3ebfd3::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_AggregateDef>> ToNm<nms_app::Tstd_Option_414b82b7>
     for Option<R>
 {
@@ -2602,6 +3488,98 @@ impl<R: OfNm<nms_app::Tstrata_types_AggregateDef>> OfNm<nms_app::Tstd_Option_414
         match &*n.v {
             nms_app::__nm_Tstd_Option_414b82b7::C0 => None,
             nms_app::__nm_Tstd_Option_414b82b7::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_e6c1e447>> ToNm<nms_app::Tstd_Option_4184024f>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_4184024f {
+        nms_app::Tstd_Option_4184024f {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_4184024f::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_4184024f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_e6c1e447>> OfNm<nms_app::Tstd_Option_4184024f>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_4184024f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_4184024f::C0 => None,
+            nms_app::__nm_Tstd_Option_4184024f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_a906d6db>> ToNm<nms_app::Tstd_Option_4325c07a>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_4325c07a {
+        nms_app::Tstd_Option_4325c07a {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_4325c07a::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_4325c07a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_a906d6db>> OfNm<nms_app::Tstd_Option_4325c07a>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_4325c07a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_4325c07a::C0 => None,
+            nms_app::__nm_Tstd_Option_4325c07a::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_85131fd5>> ToNm<nms_app::Tstd_Option_461003bd>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_461003bd {
+        nms_app::Tstd_Option_461003bd {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_461003bd::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_461003bd::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_85131fd5>> OfNm<nms_app::Tstd_Option_461003bd>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_461003bd) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_461003bd::C0 => None,
+            nms_app::__nm_Tstd_Option_461003bd::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_15a1e09a>> ToNm<nms_app::Tstd_Option_46b7afa2>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_46b7afa2 {
+        nms_app::Tstd_Option_46b7afa2 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_46b7afa2::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_46b7afa2::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_15a1e09a>> OfNm<nms_app::Tstd_Option_46b7afa2>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_46b7afa2) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_46b7afa2::C0 => None,
+            nms_app::__nm_Tstd_Option_46b7afa2::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2686,6 +3664,52 @@ impl<R: OfNm<nms_app::Tstrata_types_Shape>> OfNm<nms_app::Tstd_Option_4876a7a4> 
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_8a61d177>> ToNm<nms_app::Tstd_Option_49587395>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_49587395 {
+        nms_app::Tstd_Option_49587395 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_49587395::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_49587395::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_8a61d177>> OfNm<nms_app::Tstd_Option_49587395>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_49587395) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_49587395::C0 => None,
+            nms_app::__nm_Tstd_Option_49587395::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_5bc38684>> ToNm<nms_app::Tstd_Option_4a3189df>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_4a3189df {
+        nms_app::Tstd_Option_4a3189df {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_4a3189df::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_4a3189df::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_5bc38684>> OfNm<nms_app::Tstd_Option_4a3189df>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_4a3189df) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_4a3189df::C0 => None,
+            nms_app::__nm_Tstd_Option_4a3189df::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Map_89c59361>> ToNm<nms_app::Tstd_Option_4aadd276> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_4aadd276 {
         nms_app::Tstd_Option_4aadd276 {
@@ -2701,6 +3725,52 @@ impl<R: OfNm<nms_app::Tstd_Map_89c59361>> OfNm<nms_app::Tstd_Option_4aadd276> fo
         match &*n.v {
             nms_app::__nm_Tstd_Option_4aadd276::C0 => None,
             nms_app::__nm_Tstd_Option_4aadd276::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_624b555c>> ToNm<nms_app::Tstd_Option_4c01ebde>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_4c01ebde {
+        nms_app::Tstd_Option_4c01ebde {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_4c01ebde::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_4c01ebde::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_624b555c>> OfNm<nms_app::Tstd_Option_4c01ebde>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_4c01ebde) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_4c01ebde::C0 => None,
+            nms_app::__nm_Tstd_Option_4c01ebde::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_142d2a70>> ToNm<nms_app::Tstd_Option_4f463e53>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_4f463e53 {
+        nms_app::Tstd_Option_4f463e53 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_4f463e53::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_4f463e53::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_142d2a70>> OfNm<nms_app::Tstd_Option_4f463e53>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_4f463e53) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_4f463e53::C0 => None,
+            nms_app::__nm_Tstd_Option_4f463e53::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2728,6 +3798,75 @@ impl<R: OfNm<nms_app::Tstrata_types_UiFieldDisplay>> OfNm<nms_app::Tstd_Option_5
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_15b3dd05>> ToNm<nms_app::Tstd_Option_503fcc1f>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_503fcc1f {
+        nms_app::Tstd_Option_503fcc1f {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_503fcc1f::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_503fcc1f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_15b3dd05>> OfNm<nms_app::Tstd_Option_503fcc1f>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_503fcc1f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_503fcc1f::C0 => None,
+            nms_app::__nm_Tstd_Option_503fcc1f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_bce979f9>> ToNm<nms_app::Tstd_Option_506cf41f>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_506cf41f {
+        nms_app::Tstd_Option_506cf41f {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_506cf41f::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_506cf41f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_bce979f9>> OfNm<nms_app::Tstd_Option_506cf41f>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_506cf41f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_506cf41f::C0 => None,
+            nms_app::__nm_Tstd_Option_506cf41f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_3c2432f4>> ToNm<nms_app::Tstd_Option_50b0918d>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_50b0918d {
+        nms_app::Tstd_Option_50b0918d {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_50b0918d::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_50b0918d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_3c2432f4>> OfNm<nms_app::Tstd_Option_50b0918d>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_50b0918d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_50b0918d::C0 => None,
+            nms_app::__nm_Tstd_Option_50b0918d::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_TeamId>> ToNm<nms_app::Tstd_Option_55a4d743> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_55a4d743 {
         nms_app::Tstd_Option_55a4d743 {
@@ -2743,6 +3882,98 @@ impl<R: OfNm<nms_app::Tstrata_types_TeamId>> OfNm<nms_app::Tstd_Option_55a4d743>
         match &*n.v {
             nms_app::__nm_Tstd_Option_55a4d743::C0 => None,
             nms_app::__nm_Tstd_Option_55a4d743::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_d3d5c62b>> ToNm<nms_app::Tstd_Option_56bfc1f8>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_56bfc1f8 {
+        nms_app::Tstd_Option_56bfc1f8 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_56bfc1f8::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_56bfc1f8::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d3d5c62b>> OfNm<nms_app::Tstd_Option_56bfc1f8>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_56bfc1f8) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_56bfc1f8::C0 => None,
+            nms_app::__nm_Tstd_Option_56bfc1f8::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_3a0f3e2d>> ToNm<nms_app::Tstd_Option_58305396>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_58305396 {
+        nms_app::Tstd_Option_58305396 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_58305396::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_58305396::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_3a0f3e2d>> OfNm<nms_app::Tstd_Option_58305396>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_58305396) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_58305396::C0 => None,
+            nms_app::__nm_Tstd_Option_58305396::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_2a77e3f6>> ToNm<nms_app::Tstd_Option_583c48b4>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_583c48b4 {
+        nms_app::Tstd_Option_583c48b4 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_583c48b4::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_583c48b4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_2a77e3f6>> OfNm<nms_app::Tstd_Option_583c48b4>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_583c48b4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_583c48b4::C0 => None,
+            nms_app::__nm_Tstd_Option_583c48b4::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_a483b3ec>> ToNm<nms_app::Tstd_Option_594e27df>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_594e27df {
+        nms_app::Tstd_Option_594e27df {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_594e27df::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_594e27df::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_a483b3ec>> OfNm<nms_app::Tstd_Option_594e27df>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_594e27df) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_594e27df::C0 => None,
+            nms_app::__nm_Tstd_Option_594e27df::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2770,6 +4001,29 @@ impl<R: OfNm<nms_app::Tstrata_kernel_model_core_tenant_rule_language_Record>>
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_b38893e9>> ToNm<nms_app::Tstd_Option_59bed068>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_59bed068 {
+        nms_app::Tstd_Option_59bed068 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_59bed068::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_59bed068::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_b38893e9>> OfNm<nms_app::Tstd_Option_59bed068>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_59bed068) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_59bed068::C0 => None,
+            nms_app::__nm_Tstd_Option_59bed068::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<Arc<Vec<nms_app::Tstrata_types_ScopedRole>>>> ToNm<nms_app::Tstd_Option_5ecd551b>
     for Option<R>
 {
@@ -2789,6 +4043,29 @@ impl<R: OfNm<Arc<Vec<nms_app::Tstrata_types_ScopedRole>>>> OfNm<nms_app::Tstd_Op
         match &*n.v {
             nms_app::__nm_Tstd_Option_5ecd551b::C0 => None,
             nms_app::__nm_Tstd_Option_5ecd551b::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_358e0e88>> ToNm<nms_app::Tstd_Option_5f8060c7>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_5f8060c7 {
+        nms_app::Tstd_Option_5f8060c7 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_5f8060c7::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_5f8060c7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_358e0e88>> OfNm<nms_app::Tstd_Option_5f8060c7>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_5f8060c7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_5f8060c7::C0 => None,
+            nms_app::__nm_Tstd_Option_5f8060c7::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2816,6 +4093,29 @@ impl<R: OfNm<nms_app::Tstrata_types_SchemaVersion>> OfNm<nms_app::Tstd_Option_5f
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_e190b6db>> ToNm<nms_app::Tstd_Option_603483f8>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_603483f8 {
+        nms_app::Tstd_Option_603483f8 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_603483f8::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_603483f8::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_e190b6db>> OfNm<nms_app::Tstd_Option_603483f8>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_603483f8) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_603483f8::C0 => None,
+            nms_app::__nm_Tstd_Option_603483f8::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_TenantState>> ToNm<nms_app::Tstd_Option_6085bea9>
     for Option<R>
 {
@@ -2835,6 +4135,29 @@ impl<R: OfNm<nms_app::Tstrata_types_TenantState>> OfNm<nms_app::Tstd_Option_6085
         match &*n.v {
             nms_app::__nm_Tstd_Option_6085bea9::C0 => None,
             nms_app::__nm_Tstd_Option_6085bea9::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_b458f903>> ToNm<nms_app::Tstd_Option_6287af5a>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_6287af5a {
+        nms_app::Tstd_Option_6287af5a {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_6287af5a::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_6287af5a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_b458f903>> OfNm<nms_app::Tstd_Option_6287af5a>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_6287af5a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_6287af5a::C0 => None,
+            nms_app::__nm_Tstd_Option_6287af5a::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2862,6 +4185,52 @@ impl<R: OfNm<nms_app::Tstrata_types_LedgerDeclarations>> OfNm<nms_app::Tstd_Opti
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_66e67c25>> ToNm<nms_app::Tstd_Option_67bee7cd>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_67bee7cd {
+        nms_app::Tstd_Option_67bee7cd {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_67bee7cd::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_67bee7cd::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_66e67c25>> OfNm<nms_app::Tstd_Option_67bee7cd>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_67bee7cd) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_67bee7cd::C0 => None,
+            nms_app::__nm_Tstd_Option_67bee7cd::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_04ed5b1c>> ToNm<nms_app::Tstd_Option_692fb2ac>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_692fb2ac {
+        nms_app::Tstd_Option_692fb2ac {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_692fb2ac::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_692fb2ac::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_04ed5b1c>> OfNm<nms_app::Tstd_Option_692fb2ac>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_692fb2ac) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_692fb2ac::C0 => None,
+            nms_app::__nm_Tstd_Option_692fb2ac::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_UiErrorMessage>> ToNm<nms_app::Tstd_Option_6aa346c5>
     for Option<R>
 {
@@ -2885,6 +4254,29 @@ impl<R: OfNm<nms_app::Tstrata_types_UiErrorMessage>> OfNm<nms_app::Tstd_Option_6
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_d2fe202b>> ToNm<nms_app::Tstd_Option_6afa7963>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_6afa7963 {
+        nms_app::Tstd_Option_6afa7963 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_6afa7963::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_6afa7963::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d2fe202b>> OfNm<nms_app::Tstd_Option_6afa7963>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_6afa7963) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_6afa7963::C0 => None,
+            nms_app::__nm_Tstd_Option_6afa7963::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Map_55f0dfeb>> ToNm<nms_app::Tstd_Option_6e9b9f74> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_6e9b9f74 {
         nms_app::Tstd_Option_6e9b9f74 {
@@ -2904,6 +4296,75 @@ impl<R: OfNm<nms_app::Tstd_Map_55f0dfeb>> OfNm<nms_app::Tstd_Option_6e9b9f74> fo
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_a266d81e>> ToNm<nms_app::Tstd_Option_6f661010>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_6f661010 {
+        nms_app::Tstd_Option_6f661010 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_6f661010::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_6f661010::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_a266d81e>> OfNm<nms_app::Tstd_Option_6f661010>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_6f661010) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_6f661010::C0 => None,
+            nms_app::__nm_Tstd_Option_6f661010::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_8e211b41>> ToNm<nms_app::Tstd_Option_734a12ff>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_734a12ff {
+        nms_app::Tstd_Option_734a12ff {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_734a12ff::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_734a12ff::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_8e211b41>> OfNm<nms_app::Tstd_Option_734a12ff>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_734a12ff) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_734a12ff::C0 => None,
+            nms_app::__nm_Tstd_Option_734a12ff::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_6cc3b16c>> ToNm<nms_app::Tstd_Option_74cdfe84>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_74cdfe84 {
+        nms_app::Tstd_Option_74cdfe84 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_74cdfe84::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_74cdfe84::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_6cc3b16c>> OfNm<nms_app::Tstd_Option_74cdfe84>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_74cdfe84) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_74cdfe84::C0 => None,
+            nms_app::__nm_Tstd_Option_74cdfe84::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_ViewDef>> ToNm<nms_app::Tstd_Option_7596ef2f> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_7596ef2f {
         nms_app::Tstd_Option_7596ef2f {
@@ -2919,6 +4380,52 @@ impl<R: OfNm<nms_app::Tstrata_types_ViewDef>> OfNm<nms_app::Tstd_Option_7596ef2f
         match &*n.v {
             nms_app::__nm_Tstd_Option_7596ef2f::C0 => None,
             nms_app::__nm_Tstd_Option_7596ef2f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_f5999244>> ToNm<nms_app::Tstd_Option_75b41b01>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_75b41b01 {
+        nms_app::Tstd_Option_75b41b01 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_75b41b01::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_75b41b01::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f5999244>> OfNm<nms_app::Tstd_Option_75b41b01>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_75b41b01) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_75b41b01::C0 => None,
+            nms_app::__nm_Tstd_Option_75b41b01::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_f42fbd00>> ToNm<nms_app::Tstd_Option_7644f3f6>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_7644f3f6 {
+        nms_app::Tstd_Option_7644f3f6 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_7644f3f6::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_7644f3f6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f42fbd00>> OfNm<nms_app::Tstd_Option_7644f3f6>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_7644f3f6) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_7644f3f6::C0 => None,
+            nms_app::__nm_Tstd_Option_7644f3f6::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -2946,6 +4453,29 @@ impl<R: OfNm<nms_app::Tstrata_types_AutomationState>> OfNm<nms_app::Tstd_Option_
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_237367ee>> ToNm<nms_app::Tstd_Option_76faab21>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_76faab21 {
+        nms_app::Tstd_Option_76faab21 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_76faab21::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_76faab21::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_237367ee>> OfNm<nms_app::Tstd_Option_76faab21>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_76faab21) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_76faab21::C0 => None,
+            nms_app::__nm_Tstd_Option_76faab21::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_IndexPosition>> ToNm<nms_app::Tstd_Option_7793767e>
     for Option<R>
 {
@@ -2965,6 +4495,75 @@ impl<R: OfNm<nms_app::Tstrata_types_IndexPosition>> OfNm<nms_app::Tstd_Option_77
         match &*n.v {
             nms_app::__nm_Tstd_Option_7793767e::C0 => None,
             nms_app::__nm_Tstd_Option_7793767e::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_a2423d7d>> ToNm<nms_app::Tstd_Option_78ae85ed>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_78ae85ed {
+        nms_app::Tstd_Option_78ae85ed {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_78ae85ed::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_78ae85ed::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_a2423d7d>> OfNm<nms_app::Tstd_Option_78ae85ed>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_78ae85ed) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_78ae85ed::C0 => None,
+            nms_app::__nm_Tstd_Option_78ae85ed::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_57d588d1>> ToNm<nms_app::Tstd_Option_78b57157>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_78b57157 {
+        nms_app::Tstd_Option_78b57157 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_78b57157::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_78b57157::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_57d588d1>> OfNm<nms_app::Tstd_Option_78b57157>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_78b57157) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_78b57157::C0 => None,
+            nms_app::__nm_Tstd_Option_78b57157::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_cb42b998>> ToNm<nms_app::Tstd_Option_78d0d399>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_78d0d399 {
+        nms_app::Tstd_Option_78d0d399 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_78d0d399::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_78d0d399::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_cb42b998>> OfNm<nms_app::Tstd_Option_78d0d399>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_78d0d399) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_78d0d399::C0 => None,
+            nms_app::__nm_Tstd_Option_78d0d399::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3034,6 +4633,29 @@ impl<R: OfNm<nms_app::Tstrata_types_LedgerEntry>> OfNm<nms_app::Tstd_Option_7a82
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_f07cb818>> ToNm<nms_app::Tstd_Option_7abba205>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_7abba205 {
+        nms_app::Tstd_Option_7abba205 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_7abba205::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_7abba205::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f07cb818>> OfNm<nms_app::Tstd_Option_7abba205>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_7abba205) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_7abba205::C0 => None,
+            nms_app::__nm_Tstd_Option_7abba205::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Map_876041ad>> ToNm<nms_app::Tstd_Option_7acb0ed7> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_7acb0ed7 {
         nms_app::Tstd_Option_7acb0ed7 {
@@ -3072,6 +4694,29 @@ impl<R: OfNm<Arc<Vec<nms_app::Tstrata_types_UiOption>>>> OfNm<nms_app::Tstd_Opti
         match &*n.v {
             nms_app::__nm_Tstd_Option_7b468963::C0 => None,
             nms_app::__nm_Tstd_Option_7b468963::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_edda9cb5>> ToNm<nms_app::Tstd_Option_7bb69dc1>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_7bb69dc1 {
+        nms_app::Tstd_Option_7bb69dc1 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_7bb69dc1::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_7bb69dc1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_edda9cb5>> OfNm<nms_app::Tstd_Option_7bb69dc1>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_7bb69dc1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_7bb69dc1::C0 => None,
+            nms_app::__nm_Tstd_Option_7bb69dc1::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3202,6 +4847,98 @@ impl<R: OfNm<nms_app::Tstrata_substrate_product_PlatformRange>> OfNm<nms_app::Ts
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_1a60211b>> ToNm<nms_app::Tstd_Option_88884a1d>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_88884a1d {
+        nms_app::Tstd_Option_88884a1d {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_88884a1d::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_88884a1d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_1a60211b>> OfNm<nms_app::Tstd_Option_88884a1d>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_88884a1d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_88884a1d::C0 => None,
+            nms_app::__nm_Tstd_Option_88884a1d::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_165047e6>> ToNm<nms_app::Tstd_Option_89987043>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_89987043 {
+        nms_app::Tstd_Option_89987043 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_89987043::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_89987043::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_165047e6>> OfNm<nms_app::Tstd_Option_89987043>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_89987043) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_89987043::C0 => None,
+            nms_app::__nm_Tstd_Option_89987043::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_e626b2fd>> ToNm<nms_app::Tstd_Option_8b85cde5>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_8b85cde5 {
+        nms_app::Tstd_Option_8b85cde5 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_8b85cde5::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_8b85cde5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_e626b2fd>> OfNm<nms_app::Tstd_Option_8b85cde5>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_8b85cde5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_8b85cde5::C0 => None,
+            nms_app::__nm_Tstd_Option_8b85cde5::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_c7c6b46b>> ToNm<nms_app::Tstd_Option_8bba2087>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_8bba2087 {
+        nms_app::Tstd_Option_8bba2087 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_8bba2087::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_8bba2087::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_c7c6b46b>> OfNm<nms_app::Tstd_Option_8bba2087>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_8bba2087) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_8bba2087::C0 => None,
+            nms_app::__nm_Tstd_Option_8bba2087::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Map_f7883c28>> ToNm<nms_app::Tstd_Option_8bca4f8a> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_8bca4f8a {
         nms_app::Tstd_Option_8bca4f8a {
@@ -3255,6 +4992,52 @@ impl<R: OfNm<nms_app::Tstd_Map_1df81b76>> OfNm<nms_app::Tstd_Option_8d0e0e39> fo
         match &*n.v {
             nms_app::__nm_Tstd_Option_8d0e0e39::C0 => None,
             nms_app::__nm_Tstd_Option_8d0e0e39::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_8d53c40a>> ToNm<nms_app::Tstd_Option_8d1de041>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_8d1de041 {
+        nms_app::Tstd_Option_8d1de041 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_8d1de041::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_8d1de041::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_8d53c40a>> OfNm<nms_app::Tstd_Option_8d1de041>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_8d1de041) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_8d1de041::C0 => None,
+            nms_app::__nm_Tstd_Option_8d1de041::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_6d27ba69>> ToNm<nms_app::Tstd_Option_8f6c85c8>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_8f6c85c8 {
+        nms_app::Tstd_Option_8f6c85c8 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_8f6c85c8::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_8f6c85c8::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_6d27ba69>> OfNm<nms_app::Tstd_Option_8f6c85c8>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_8f6c85c8) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_8f6c85c8::C0 => None,
+            nms_app::__nm_Tstd_Option_8f6c85c8::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3316,6 +5099,52 @@ impl<R: OfNm<nms_app::Tstd_Map_b6bfd7da>> OfNm<nms_app::Tstd_Option_91f6afcc> fo
         match &*n.v {
             nms_app::__nm_Tstd_Option_91f6afcc::C0 => None,
             nms_app::__nm_Tstd_Option_91f6afcc::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_87e562e5>> ToNm<nms_app::Tstd_Option_91fae558>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_91fae558 {
+        nms_app::Tstd_Option_91fae558 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_91fae558::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_91fae558::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_87e562e5>> OfNm<nms_app::Tstd_Option_91fae558>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_91fae558) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_91fae558::C0 => None,
+            nms_app::__nm_Tstd_Option_91fae558::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_d77d3eb2>> ToNm<nms_app::Tstd_Option_91fbf40b>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_91fbf40b {
+        nms_app::Tstd_Option_91fbf40b {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_91fbf40b::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_91fbf40b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d77d3eb2>> OfNm<nms_app::Tstd_Option_91fbf40b>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_91fbf40b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_91fbf40b::C0 => None,
+            nms_app::__nm_Tstd_Option_91fbf40b::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3404,6 +5233,52 @@ impl<R: OfNm<i64>> OfNm<nms_app::Tstd_Option_960e8fd3> for Option<R> {
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_bf69f343>> ToNm<nms_app::Tstd_Option_96829bf7>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_96829bf7 {
+        nms_app::Tstd_Option_96829bf7 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_96829bf7::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_96829bf7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_bf69f343>> OfNm<nms_app::Tstd_Option_96829bf7>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_96829bf7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_96829bf7::C0 => None,
+            nms_app::__nm_Tstd_Option_96829bf7::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_0b3adb3f>> ToNm<nms_app::Tstd_Option_972df788>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_972df788 {
+        nms_app::Tstd_Option_972df788 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_972df788::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_972df788::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_0b3adb3f>> OfNm<nms_app::Tstd_Option_972df788>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_972df788) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_972df788::C0 => None,
+            nms_app::__nm_Tstd_Option_972df788::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<u8>> ToNm<nms_app::Tstd_Option_9a20031c> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_9a20031c {
         nms_app::Tstd_Option_9a20031c {
@@ -3446,6 +5321,52 @@ impl<R: OfNm<nms_app::Tstrata_types_Result_79d3f3e4>> OfNm<nms_app::Tstd_Option_
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_d86628b4>> ToNm<nms_app::Tstd_Option_9a7c65ca>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_9a7c65ca {
+        nms_app::Tstd_Option_9a7c65ca {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_9a7c65ca::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_9a7c65ca::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d86628b4>> OfNm<nms_app::Tstd_Option_9a7c65ca>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_9a7c65ca) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_9a7c65ca::C0 => None,
+            nms_app::__nm_Tstd_Option_9a7c65ca::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_248e2173>> ToNm<nms_app::Tstd_Option_9b2c1158>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_9b2c1158 {
+        nms_app::Tstd_Option_9b2c1158 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_9b2c1158::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_9b2c1158::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_248e2173>> OfNm<nms_app::Tstd_Option_9b2c1158>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_9b2c1158) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_9b2c1158::C0 => None,
+            nms_app::__nm_Tstd_Option_9b2c1158::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_RecordId>> ToNm<nms_app::Tstd_Option_9c2dd50d> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_9c2dd50d {
         nms_app::Tstd_Option_9c2dd50d {
@@ -3461,6 +5382,121 @@ impl<R: OfNm<nms_app::Tstrata_types_RecordId>> OfNm<nms_app::Tstd_Option_9c2dd50
         match &*n.v {
             nms_app::__nm_Tstd_Option_9c2dd50d::C0 => None,
             nms_app::__nm_Tstd_Option_9c2dd50d::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_d14d949d>> ToNm<nms_app::Tstd_Option_9f760226>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_9f760226 {
+        nms_app::Tstd_Option_9f760226 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_9f760226::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_9f760226::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d14d949d>> OfNm<nms_app::Tstd_Option_9f760226>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_9f760226) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_9f760226::C0 => None,
+            nms_app::__nm_Tstd_Option_9f760226::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_3a87f471>> ToNm<nms_app::Tstd_Option_9fb038b4>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_9fb038b4 {
+        nms_app::Tstd_Option_9fb038b4 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_9fb038b4::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_9fb038b4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_3a87f471>> OfNm<nms_app::Tstd_Option_9fb038b4>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_9fb038b4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_9fb038b4::C0 => None,
+            nms_app::__nm_Tstd_Option_9fb038b4::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_df647270>> ToNm<nms_app::Tstd_Option_a0641842>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_a0641842 {
+        nms_app::Tstd_Option_a0641842 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_a0641842::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_a0641842::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_df647270>> OfNm<nms_app::Tstd_Option_a0641842>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_a0641842) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_a0641842::C0 => None,
+            nms_app::__nm_Tstd_Option_a0641842::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_ba2990c1>> ToNm<nms_app::Tstd_Option_a143a82c>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_a143a82c {
+        nms_app::Tstd_Option_a143a82c {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_a143a82c::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_a143a82c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_ba2990c1>> OfNm<nms_app::Tstd_Option_a143a82c>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_a143a82c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_a143a82c::C0 => None,
+            nms_app::__nm_Tstd_Option_a143a82c::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_723cc801>> ToNm<nms_app::Tstd_Option_a17c2a0c>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_a17c2a0c {
+        nms_app::Tstd_Option_a17c2a0c {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_a17c2a0c::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_a17c2a0c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_723cc801>> OfNm<nms_app::Tstd_Option_a17c2a0c>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_a17c2a0c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_a17c2a0c::C0 => None,
+            nms_app::__nm_Tstd_Option_a17c2a0c::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3511,6 +5547,52 @@ impl<R: OfNm<nms_app::Tstrata_types_InstalledProduct>> OfNm<nms_app::Tstd_Option
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_c4d6287a>> ToNm<nms_app::Tstd_Option_a28aaea9>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_a28aaea9 {
+        nms_app::Tstd_Option_a28aaea9 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_a28aaea9::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_a28aaea9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_c4d6287a>> OfNm<nms_app::Tstd_Option_a28aaea9>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_a28aaea9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_a28aaea9::C0 => None,
+            nms_app::__nm_Tstd_Option_a28aaea9::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_aa077a26>> ToNm<nms_app::Tstd_Option_a4a96044>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_a4a96044 {
+        nms_app::Tstd_Option_a4a96044 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_a4a96044::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_a4a96044::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_aa077a26>> OfNm<nms_app::Tstd_Option_a4a96044>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_a4a96044) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_a4a96044::C0 => None,
+            nms_app::__nm_Tstd_Option_a4a96044::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_substrate_staged_StagedJob>> ToNm<nms_app::Tstd_Option_a4ec3792>
     for Option<R>
 {
@@ -3553,6 +5635,29 @@ impl<R: OfNm<nms_app::Tstrata_types_DurationMs>> OfNm<nms_app::Tstd_Option_a74ae
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_335fe3b6>> ToNm<nms_app::Tstd_Option_a83db5d0>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_a83db5d0 {
+        nms_app::Tstd_Option_a83db5d0 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_a83db5d0::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_a83db5d0::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_335fe3b6>> OfNm<nms_app::Tstd_Option_a83db5d0>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_a83db5d0) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_a83db5d0::C0 => None,
+            nms_app::__nm_Tstd_Option_a83db5d0::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Map_f76c967d>> ToNm<nms_app::Tstd_Option_a89b1db4> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_a89b1db4 {
         nms_app::Tstd_Option_a89b1db4 {
@@ -3572,6 +5677,29 @@ impl<R: OfNm<nms_app::Tstd_Map_f76c967d>> OfNm<nms_app::Tstd_Option_a89b1db4> fo
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_7ce0be6c>> ToNm<nms_app::Tstd_Option_aa472b9a>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_aa472b9a {
+        nms_app::Tstd_Option_aa472b9a {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_aa472b9a::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_aa472b9a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_7ce0be6c>> OfNm<nms_app::Tstd_Option_aa472b9a>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_aa472b9a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_aa472b9a::C0 => None,
+            nms_app::__nm_Tstd_Option_aa472b9a::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<Arc<String>>> ToNm<nms_app::Tstd_Option_ac72a09a> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_ac72a09a {
         nms_app::Tstd_Option_ac72a09a {
@@ -3587,6 +5715,29 @@ impl<R: OfNm<Arc<String>>> OfNm<nms_app::Tstd_Option_ac72a09a> for Option<R> {
         match &*n.v {
             nms_app::__nm_Tstd_Option_ac72a09a::C0 => None,
             nms_app::__nm_Tstd_Option_ac72a09a::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_9f986ba3>> ToNm<nms_app::Tstd_Option_ac79e080>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_ac79e080 {
+        nms_app::Tstd_Option_ac79e080 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_ac79e080::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_ac79e080::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_9f986ba3>> OfNm<nms_app::Tstd_Option_ac79e080>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_ac79e080) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_ac79e080::C0 => None,
+            nms_app::__nm_Tstd_Option_ac79e080::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3629,6 +5780,52 @@ impl<R: OfNm<nms_app::Tstd_Map_b34b1416>> OfNm<nms_app::Tstd_Option_ad3387a8> fo
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_e3ca5eeb>> ToNm<nms_app::Tstd_Option_adf58ac7>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_adf58ac7 {
+        nms_app::Tstd_Option_adf58ac7 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_adf58ac7::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_adf58ac7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_e3ca5eeb>> OfNm<nms_app::Tstd_Option_adf58ac7>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_adf58ac7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_adf58ac7::C0 => None,
+            nms_app::__nm_Tstd_Option_adf58ac7::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_76e994c5>> ToNm<nms_app::Tstd_Option_ae121e57>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_ae121e57 {
+        nms_app::Tstd_Option_ae121e57 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_ae121e57::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_ae121e57::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_76e994c5>> OfNm<nms_app::Tstd_Option_ae121e57>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_ae121e57) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_ae121e57::C0 => None,
+            nms_app::__nm_Tstd_Option_ae121e57::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_StepName>> ToNm<nms_app::Tstd_Option_aee9d329> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_aee9d329 {
         nms_app::Tstd_Option_aee9d329 {
@@ -3644,6 +5841,29 @@ impl<R: OfNm<nms_app::Tstrata_types_StepName>> OfNm<nms_app::Tstd_Option_aee9d32
         match &*n.v {
             nms_app::__nm_Tstd_Option_aee9d329::C0 => None,
             nms_app::__nm_Tstd_Option_aee9d329::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_d1c4a92a>> ToNm<nms_app::Tstd_Option_af163e67>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_af163e67 {
+        nms_app::Tstd_Option_af163e67 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_af163e67::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_af163e67::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d1c4a92a>> OfNm<nms_app::Tstd_Option_af163e67>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_af163e67) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_af163e67::C0 => None,
+            nms_app::__nm_Tstd_Option_af163e67::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3671,6 +5891,52 @@ impl<R: OfNm<nms_app::Tstrata_kernel_rules_Lookup>> OfNm<nms_app::Tstd_Option_af
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_1a5dca73>> ToNm<nms_app::Tstd_Option_b0464396>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_b0464396 {
+        nms_app::Tstd_Option_b0464396 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_b0464396::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_b0464396::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_1a5dca73>> OfNm<nms_app::Tstd_Option_b0464396>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_b0464396) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_b0464396::C0 => None,
+            nms_app::__nm_Tstd_Option_b0464396::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_b92b7ad2>> ToNm<nms_app::Tstd_Option_b1cf306a>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_b1cf306a {
+        nms_app::Tstd_Option_b1cf306a {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_b1cf306a::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_b1cf306a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_b92b7ad2>> OfNm<nms_app::Tstd_Option_b1cf306a>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_b1cf306a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_b1cf306a::C0 => None,
+            nms_app::__nm_Tstd_Option_b1cf306a::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_Timestamp>> ToNm<nms_app::Tstd_Option_b2614e51> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_b2614e51 {
         nms_app::Tstd_Option_b2614e51 {
@@ -3686,6 +5952,52 @@ impl<R: OfNm<nms_app::Tstrata_types_Timestamp>> OfNm<nms_app::Tstd_Option_b2614e
         match &*n.v {
             nms_app::__nm_Tstd_Option_b2614e51::C0 => None,
             nms_app::__nm_Tstd_Option_b2614e51::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_a0cd9406>> ToNm<nms_app::Tstd_Option_b2c30a6d>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_b2c30a6d {
+        nms_app::Tstd_Option_b2c30a6d {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_b2c30a6d::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_b2c30a6d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_a0cd9406>> OfNm<nms_app::Tstd_Option_b2c30a6d>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_b2c30a6d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_b2c30a6d::C0 => None,
+            nms_app::__nm_Tstd_Option_b2c30a6d::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_25655588>> ToNm<nms_app::Tstd_Option_b41e97d4>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_b41e97d4 {
+        nms_app::Tstd_Option_b41e97d4 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_b41e97d4::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_b41e97d4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_25655588>> OfNm<nms_app::Tstd_Option_b41e97d4>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_b41e97d4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_b41e97d4::C0 => None,
+            nms_app::__nm_Tstd_Option_b41e97d4::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3755,6 +6067,29 @@ impl<R: OfNm<nms_app::Tstrata_types_AggregateId>> OfNm<nms_app::Tstd_Option_b8b0
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_e510a056>> ToNm<nms_app::Tstd_Option_b98878f3>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_b98878f3 {
+        nms_app::Tstd_Option_b98878f3 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_b98878f3::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_b98878f3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_e510a056>> OfNm<nms_app::Tstd_Option_b98878f3>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_b98878f3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_b98878f3::C0 => None,
+            nms_app::__nm_Tstd_Option_b98878f3::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_SendRecipient>> ToNm<nms_app::Tstd_Option_ba93b7cf>
     for Option<R>
 {
@@ -3774,6 +6109,98 @@ impl<R: OfNm<nms_app::Tstrata_types_SendRecipient>> OfNm<nms_app::Tstd_Option_ba
         match &*n.v {
             nms_app::__nm_Tstd_Option_ba93b7cf::C0 => None,
             nms_app::__nm_Tstd_Option_ba93b7cf::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_ac914ddd>> ToNm<nms_app::Tstd_Option_bb34ea62>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_bb34ea62 {
+        nms_app::Tstd_Option_bb34ea62 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_bb34ea62::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_bb34ea62::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_ac914ddd>> OfNm<nms_app::Tstd_Option_bb34ea62>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_bb34ea62) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_bb34ea62::C0 => None,
+            nms_app::__nm_Tstd_Option_bb34ea62::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_db3949fc>> ToNm<nms_app::Tstd_Option_bb6b7d18>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_bb6b7d18 {
+        nms_app::Tstd_Option_bb6b7d18 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_bb6b7d18::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_bb6b7d18::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_db3949fc>> OfNm<nms_app::Tstd_Option_bb6b7d18>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_bb6b7d18) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_bb6b7d18::C0 => None,
+            nms_app::__nm_Tstd_Option_bb6b7d18::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_b0cdcc13>> ToNm<nms_app::Tstd_Option_bc173aa9>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_bc173aa9 {
+        nms_app::Tstd_Option_bc173aa9 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_bc173aa9::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_bc173aa9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_b0cdcc13>> OfNm<nms_app::Tstd_Option_bc173aa9>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_bc173aa9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_bc173aa9::C0 => None,
+            nms_app::__nm_Tstd_Option_bc173aa9::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_ee8a27f5>> ToNm<nms_app::Tstd_Option_bce9d580>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_bce9d580 {
+        nms_app::Tstd_Option_bce9d580 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_bce9d580::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_bce9d580::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_ee8a27f5>> OfNm<nms_app::Tstd_Option_bce9d580>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_bce9d580) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_bce9d580::C0 => None,
+            nms_app::__nm_Tstd_Option_bce9d580::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -3820,6 +6247,29 @@ impl<R: OfNm<nms_app::Tstrata_kernel_expr_Row>> OfNm<nms_app::Tstd_Option_be7687
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_9fde56c7>> ToNm<nms_app::Tstd_Option_be8d7282>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_be8d7282 {
+        nms_app::Tstd_Option_be8d7282 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_be8d7282::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_be8d7282::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_9fde56c7>> OfNm<nms_app::Tstd_Option_be8d7282>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_be8d7282) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_be8d7282::C0 => None,
+            nms_app::__nm_Tstd_Option_be8d7282::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_LedgerPoolName>> ToNm<nms_app::Tstd_Option_be921c6a>
     for Option<R>
 {
@@ -3843,6 +6293,121 @@ impl<R: OfNm<nms_app::Tstrata_types_LedgerPoolName>> OfNm<nms_app::Tstd_Option_b
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_73a285da>> ToNm<nms_app::Tstd_Option_beb930e1>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_beb930e1 {
+        nms_app::Tstd_Option_beb930e1 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_beb930e1::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_beb930e1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_73a285da>> OfNm<nms_app::Tstd_Option_beb930e1>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_beb930e1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_beb930e1::C0 => None,
+            nms_app::__nm_Tstd_Option_beb930e1::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_40bdbe92>> ToNm<nms_app::Tstd_Option_bee9d41f>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_bee9d41f {
+        nms_app::Tstd_Option_bee9d41f {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_bee9d41f::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_bee9d41f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_40bdbe92>> OfNm<nms_app::Tstd_Option_bee9d41f>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_bee9d41f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_bee9d41f::C0 => None,
+            nms_app::__nm_Tstd_Option_bee9d41f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_f3efb59b>> ToNm<nms_app::Tstd_Option_bf58d6ad>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_bf58d6ad {
+        nms_app::Tstd_Option_bf58d6ad {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_bf58d6ad::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_bf58d6ad::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f3efb59b>> OfNm<nms_app::Tstd_Option_bf58d6ad>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_bf58d6ad) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_bf58d6ad::C0 => None,
+            nms_app::__nm_Tstd_Option_bf58d6ad::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_ede2cbba>> ToNm<nms_app::Tstd_Option_c0385737>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_c0385737 {
+        nms_app::Tstd_Option_c0385737 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_c0385737::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_c0385737::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_ede2cbba>> OfNm<nms_app::Tstd_Option_c0385737>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_c0385737) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_c0385737::C0 => None,
+            nms_app::__nm_Tstd_Option_c0385737::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_4e50a10e>> ToNm<nms_app::Tstd_Option_c11b6f35>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_c11b6f35 {
+        nms_app::Tstd_Option_c11b6f35 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_c11b6f35::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_c11b6f35::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_4e50a10e>> OfNm<nms_app::Tstd_Option_c11b6f35>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_c11b6f35) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_c11b6f35::C0 => None,
+            nms_app::__nm_Tstd_Option_c11b6f35::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Set_a4e5261e>> ToNm<nms_app::Tstd_Option_c3522f9c> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_c3522f9c {
         nms_app::Tstd_Option_c3522f9c {
@@ -3862,6 +6427,29 @@ impl<R: OfNm<nms_app::Tstd_Set_a4e5261e>> OfNm<nms_app::Tstd_Option_c3522f9c> fo
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_ffed1ce1>> ToNm<nms_app::Tstd_Option_c520696d>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_c520696d {
+        nms_app::Tstd_Option_c520696d {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_c520696d::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_c520696d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_ffed1ce1>> OfNm<nms_app::Tstd_Option_c520696d>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_c520696d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_c520696d::C0 => None,
+            nms_app::__nm_Tstd_Option_c520696d::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Map_190c4ff7>> ToNm<nms_app::Tstd_Option_c530722e> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_c530722e {
         nms_app::Tstd_Option_c530722e {
@@ -3877,6 +6465,29 @@ impl<R: OfNm<nms_app::Tstd_Map_190c4ff7>> OfNm<nms_app::Tstd_Option_c530722e> fo
         match &*n.v {
             nms_app::__nm_Tstd_Option_c530722e::C0 => None,
             nms_app::__nm_Tstd_Option_c530722e::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_f137917c>> ToNm<nms_app::Tstd_Option_c546955a>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_c546955a {
+        nms_app::Tstd_Option_c546955a {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_c546955a::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_c546955a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f137917c>> OfNm<nms_app::Tstd_Option_c546955a>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_c546955a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_c546955a::C0 => None,
+            nms_app::__nm_Tstd_Option_c546955a::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4022,6 +6633,29 @@ impl<R: OfNm<nms_app::Tstd_Map_cca7c101>> OfNm<nms_app::Tstd_Option_cc8dbedf> fo
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_dc922e43>> ToNm<nms_app::Tstd_Option_cca6b70e>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_cca6b70e {
+        nms_app::Tstd_Option_cca6b70e {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_cca6b70e::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_cca6b70e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_dc922e43>> OfNm<nms_app::Tstd_Option_cca6b70e>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_cca6b70e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_cca6b70e::C0 => None,
+            nms_app::__nm_Tstd_Option_cca6b70e::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Map_8ccc5199>> ToNm<nms_app::Tstd_Option_ccceeea5> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_ccceeea5 {
         nms_app::Tstd_Option_ccceeea5 {
@@ -4037,6 +6671,29 @@ impl<R: OfNm<nms_app::Tstd_Map_8ccc5199>> OfNm<nms_app::Tstd_Option_ccceeea5> fo
         match &*n.v {
             nms_app::__nm_Tstd_Option_ccceeea5::C0 => None,
             nms_app::__nm_Tstd_Option_ccceeea5::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_af9d5fe1>> ToNm<nms_app::Tstd_Option_cd06b2a2>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_cd06b2a2 {
+        nms_app::Tstd_Option_cd06b2a2 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_cd06b2a2::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_cd06b2a2::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_af9d5fe1>> OfNm<nms_app::Tstd_Option_cd06b2a2>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_cd06b2a2) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_cd06b2a2::C0 => None,
+            nms_app::__nm_Tstd_Option_cd06b2a2::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4060,6 +6717,75 @@ impl<R: OfNm<nms_app::Tstd_Map_2d8a65c3>> OfNm<nms_app::Tstd_Option_cd1e9084> fo
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_f8056f98>> ToNm<nms_app::Tstd_Option_cd4822f3>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_cd4822f3 {
+        nms_app::Tstd_Option_cd4822f3 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_cd4822f3::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_cd4822f3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f8056f98>> OfNm<nms_app::Tstd_Option_cd4822f3>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_cd4822f3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_cd4822f3::C0 => None,
+            nms_app::__nm_Tstd_Option_cd4822f3::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_0b843d97>> ToNm<nms_app::Tstd_Option_cf33ebb9>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_cf33ebb9 {
+        nms_app::Tstd_Option_cf33ebb9 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_cf33ebb9::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_cf33ebb9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_0b843d97>> OfNm<nms_app::Tstd_Option_cf33ebb9>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_cf33ebb9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_cf33ebb9::C0 => None,
+            nms_app::__nm_Tstd_Option_cf33ebb9::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_8ab5c1dc>> ToNm<nms_app::Tstd_Option_cfd842d4>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_cfd842d4 {
+        nms_app::Tstd_Option_cfd842d4 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_cfd842d4::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_cfd842d4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_8ab5c1dc>> OfNm<nms_app::Tstd_Option_cfd842d4>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_cfd842d4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_cfd842d4::C0 => None,
+            nms_app::__nm_Tstd_Option_cfd842d4::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<Arc<Vec<nms_app::Tstrata_types_ObjectTypeId>>>> ToNm<nms_app::Tstd_Option_d074abfb>
     for Option<R>
 {
@@ -4079,6 +6805,29 @@ impl<R: OfNm<Arc<Vec<nms_app::Tstrata_types_ObjectTypeId>>>> OfNm<nms_app::Tstd_
         match &*n.v {
             nms_app::__nm_Tstd_Option_d074abfb::C0 => None,
             nms_app::__nm_Tstd_Option_d074abfb::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_11cfdfbe>> ToNm<nms_app::Tstd_Option_d14b9593>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_d14b9593 {
+        nms_app::Tstd_Option_d14b9593 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_d14b9593::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_d14b9593::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_11cfdfbe>> OfNm<nms_app::Tstd_Option_d14b9593>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_d14b9593) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_d14b9593::C0 => None,
+            nms_app::__nm_Tstd_Option_d14b9593::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4125,6 +6874,29 @@ impl<R: OfNm<nms_app::Tstrata_types_TimeBucket>> OfNm<nms_app::Tstd_Option_d2b84
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_d99fd6a3>> ToNm<nms_app::Tstd_Option_d2feeeb0>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_d2feeeb0 {
+        nms_app::Tstd_Option_d2feeeb0 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_d2feeeb0::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_d2feeeb0::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d99fd6a3>> OfNm<nms_app::Tstd_Option_d2feeeb0>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_d2feeeb0) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_d2feeeb0::C0 => None,
+            nms_app::__nm_Tstd_Option_d2feeeb0::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_PersonalDeclaration>> ToNm<nms_app::Tstd_Option_d492c3dc>
     for Option<R>
 {
@@ -4163,6 +6935,29 @@ impl<R: OfNm<nms_app::Tstd_Map_ca3cda9c>> OfNm<nms_app::Tstd_Option_d569fa66> fo
         match &*n.v {
             nms_app::__nm_Tstd_Option_d569fa66::C0 => None,
             nms_app::__nm_Tstd_Option_d569fa66::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_9bdaa3c9>> ToNm<nms_app::Tstd_Option_d5eaeb63>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_d5eaeb63 {
+        nms_app::Tstd_Option_d5eaeb63 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_d5eaeb63::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_d5eaeb63::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_9bdaa3c9>> OfNm<nms_app::Tstd_Option_d5eaeb63>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_d5eaeb63) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_d5eaeb63::C0 => None,
+            nms_app::__nm_Tstd_Option_d5eaeb63::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4224,6 +7019,29 @@ impl<R: OfNm<nms_app::Tstrata_types_StateNeed>> OfNm<nms_app::Tstd_Option_d7d56b
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_d82aa0b1>> ToNm<nms_app::Tstd_Option_d7df634f>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_d7df634f {
+        nms_app::Tstd_Option_d7df634f {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_d7df634f::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_d7df634f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d82aa0b1>> OfNm<nms_app::Tstd_Option_d7df634f>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_d7df634f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_d7df634f::C0 => None,
+            nms_app::__nm_Tstd_Option_d7df634f::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_SendReference>> ToNm<nms_app::Tstd_Option_d7e13fc9>
     for Option<R>
 {
@@ -4247,6 +7065,29 @@ impl<R: OfNm<nms_app::Tstrata_types_SendReference>> OfNm<nms_app::Tstd_Option_d7
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_5d158359>> ToNm<nms_app::Tstd_Option_d861ee37>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_d861ee37 {
+        nms_app::Tstd_Option_d861ee37 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_d861ee37::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_d861ee37::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_5d158359>> OfNm<nms_app::Tstd_Option_d861ee37>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_d861ee37) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_d861ee37::C0 => None,
+            nms_app::__nm_Tstd_Option_d861ee37::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_substrate_ui_ManifestEntry>> ToNm<nms_app::Tstd_Option_db508fe3>
     for Option<R>
 {
@@ -4266,6 +7107,52 @@ impl<R: OfNm<nms_app::Tstrata_substrate_ui_ManifestEntry>> OfNm<nms_app::Tstd_Op
         match &*n.v {
             nms_app::__nm_Tstd_Option_db508fe3::C0 => None,
             nms_app::__nm_Tstd_Option_db508fe3::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_0af1589d>> ToNm<nms_app::Tstd_Option_dbb849dc>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_dbb849dc {
+        nms_app::Tstd_Option_dbb849dc {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_dbb849dc::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_dbb849dc::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_0af1589d>> OfNm<nms_app::Tstd_Option_dbb849dc>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_dbb849dc) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_dbb849dc::C0 => None,
+            nms_app::__nm_Tstd_Option_dbb849dc::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_142da949>> ToNm<nms_app::Tstd_Option_dc857174>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_dc857174 {
+        nms_app::Tstd_Option_dc857174 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_dc857174::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_dc857174::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_142da949>> OfNm<nms_app::Tstd_Option_dc857174>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_dc857174) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_dc857174::C0 => None,
+            nms_app::__nm_Tstd_Option_dc857174::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4457,6 +7344,52 @@ impl<R: OfNm<nms_app::Tstd_Option_c8e7db2b>> OfNm<nms_app::Tstd_Option_e3f30334>
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_4d0bcc91>> ToNm<nms_app::Tstd_Option_e5ddf2c0>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_e5ddf2c0 {
+        nms_app::Tstd_Option_e5ddf2c0 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_e5ddf2c0::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_e5ddf2c0::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_4d0bcc91>> OfNm<nms_app::Tstd_Option_e5ddf2c0>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_e5ddf2c0) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_e5ddf2c0::C0 => None,
+            nms_app::__nm_Tstd_Option_e5ddf2c0::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_c643d33e>> ToNm<nms_app::Tstd_Option_e6684ec1>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_e6684ec1 {
+        nms_app::Tstd_Option_e6684ec1 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_e6684ec1::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_e6684ec1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_c643d33e>> OfNm<nms_app::Tstd_Option_e6684ec1>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_e6684ec1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_e6684ec1::C0 => None,
+            nms_app::__nm_Tstd_Option_e6684ec1::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_FieldId>> ToNm<nms_app::Tstd_Option_e67dac91> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_e67dac91 {
         nms_app::Tstd_Option_e67dac91 {
@@ -4495,6 +7428,52 @@ impl<R: OfNm<Arc<Vec<nms_app::Tstrata_types_LedgerLimit>>>> OfNm<nms_app::Tstd_O
         match &*n.v {
             nms_app::__nm_Tstd_Option_e6c55bcd::C0 => None,
             nms_app::__nm_Tstd_Option_e6c55bcd::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_139d2b3c>> ToNm<nms_app::Tstd_Option_e6fd03ca>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_e6fd03ca {
+        nms_app::Tstd_Option_e6fd03ca {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_e6fd03ca::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_e6fd03ca::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_139d2b3c>> OfNm<nms_app::Tstd_Option_e6fd03ca>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_e6fd03ca) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_e6fd03ca::C0 => None,
+            nms_app::__nm_Tstd_Option_e6fd03ca::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_833fe08f>> ToNm<nms_app::Tstd_Option_e798f508>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_e798f508 {
+        nms_app::Tstd_Option_e798f508 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_e798f508::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_e798f508::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_833fe08f>> OfNm<nms_app::Tstd_Option_e798f508>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_e798f508) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_e798f508::C0 => None,
+            nms_app::__nm_Tstd_Option_e798f508::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4541,6 +7520,52 @@ impl<R: OfNm<nms_app::Tstd_Map_fbadeb07>> OfNm<nms_app::Tstd_Option_e7b653d4> fo
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_fda84735>> ToNm<nms_app::Tstd_Option_ea54bddb>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_ea54bddb {
+        nms_app::Tstd_Option_ea54bddb {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_ea54bddb::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_ea54bddb::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_fda84735>> OfNm<nms_app::Tstd_Option_ea54bddb>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_ea54bddb) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_ea54bddb::C0 => None,
+            nms_app::__nm_Tstd_Option_ea54bddb::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_b14e1e5d>> ToNm<nms_app::Tstd_Option_ea65db63>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_ea65db63 {
+        nms_app::Tstd_Option_ea65db63 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_ea65db63::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_ea65db63::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_b14e1e5d>> OfNm<nms_app::Tstd_Option_ea65db63>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_ea65db63) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_ea65db63::C0 => None,
+            nms_app::__nm_Tstd_Option_ea65db63::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstrata_types_LedgerTransferLimits>> ToNm<nms_app::Tstd_Option_eb0c804e>
     for Option<R>
 {
@@ -4583,6 +7608,29 @@ impl<R: OfNm<u8>> OfNm<nms_app::Tstd_Option_eb5e3c8e> for Option<R> {
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_d38bb06d>> ToNm<nms_app::Tstd_Option_eb978f44>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_eb978f44 {
+        nms_app::Tstd_Option_eb978f44 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_eb978f44::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_eb978f44::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_d38bb06d>> OfNm<nms_app::Tstd_Option_eb978f44>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_eb978f44) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_eb978f44::C0 => None,
+            nms_app::__nm_Tstd_Option_eb978f44::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Map_a25d6b91>> ToNm<nms_app::Tstd_Option_ebc7eed1> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_ebc7eed1 {
         nms_app::Tstd_Option_ebc7eed1 {
@@ -4598,6 +7646,29 @@ impl<R: OfNm<nms_app::Tstd_Map_a25d6b91>> OfNm<nms_app::Tstd_Option_ebc7eed1> fo
         match &*n.v {
             nms_app::__nm_Tstd_Option_ebc7eed1::C0 => None,
             nms_app::__nm_Tstd_Option_ebc7eed1::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_4dad7280>> ToNm<nms_app::Tstd_Option_ec5f81d9>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_ec5f81d9 {
+        nms_app::Tstd_Option_ec5f81d9 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_ec5f81d9::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_ec5f81d9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_4dad7280>> OfNm<nms_app::Tstd_Option_ec5f81d9>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_ec5f81d9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_ec5f81d9::C0 => None,
+            nms_app::__nm_Tstd_Option_ec5f81d9::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4640,6 +7711,29 @@ impl<R: OfNm<nms_app::Tstrata_types_PlatformCompat>> OfNm<nms_app::Tstd_Option_e
         match &*n.v {
             nms_app::__nm_Tstd_Option_eecd993a::C0 => None,
             nms_app::__nm_Tstd_Option_eecd993a::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_de5dc58e>> ToNm<nms_app::Tstd_Option_efe53ae5>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_efe53ae5 {
+        nms_app::Tstd_Option_efe53ae5 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_efe53ae5::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_efe53ae5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_de5dc58e>> OfNm<nms_app::Tstd_Option_efe53ae5>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_efe53ae5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_efe53ae5::C0 => None,
+            nms_app::__nm_Tstd_Option_efe53ae5::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4709,6 +7803,29 @@ impl<R: OfNm<nms_app::Tstrata_types_AgentPolicy>> OfNm<nms_app::Tstd_Option_f2a8
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_bf59562b>> ToNm<nms_app::Tstd_Option_f2e77094>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_f2e77094 {
+        nms_app::Tstd_Option_f2e77094 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_f2e77094::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_f2e77094::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_bf59562b>> OfNm<nms_app::Tstd_Option_f2e77094>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_f2e77094) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_f2e77094::C0 => None,
+            nms_app::__nm_Tstd_Option_f2e77094::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<nms_app::Tstd_Option_f8e46209>> ToNm<nms_app::Tstd_Option_f50695c4> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_f50695c4 {
         nms_app::Tstd_Option_f50695c4 {
@@ -4724,6 +7841,29 @@ impl<R: OfNm<nms_app::Tstd_Option_f8e46209>> OfNm<nms_app::Tstd_Option_f50695c4>
         match &*n.v {
             nms_app::__nm_Tstd_Option_f50695c4::C0 => None,
             nms_app::__nm_Tstd_Option_f50695c4::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_f6f61b5e>> ToNm<nms_app::Tstd_Option_f843eb18>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_f843eb18 {
+        nms_app::Tstd_Option_f843eb18 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_f843eb18::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_f843eb18::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f6f61b5e>> OfNm<nms_app::Tstd_Option_f843eb18>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_f843eb18) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_f843eb18::C0 => None,
+            nms_app::__nm_Tstd_Option_f843eb18::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -4789,6 +7929,29 @@ impl<R: OfNm<nms_app::Tstrata_types_LedgerOwner>> OfNm<nms_app::Tstd_Option_fa0a
     }
 }
 
+impl<R: ToNm<nms_app::Tstrata_types_Result_f215ee4e>> ToNm<nms_app::Tstd_Option_fa3f9dd4>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_fa3f9dd4 {
+        nms_app::Tstd_Option_fa3f9dd4 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_fa3f9dd4::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_fa3f9dd4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_f215ee4e>> OfNm<nms_app::Tstd_Option_fa3f9dd4>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_fa3f9dd4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_fa3f9dd4::C0 => None,
+            nms_app::__nm_Tstd_Option_fa3f9dd4::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
 impl<R: ToNm<Arc<Vec<Arc<String>>>>> ToNm<nms_app::Tstd_Option_fc93d43d> for Option<R> {
     fn to_nm(&self) -> nms_app::Tstd_Option_fc93d43d {
         nms_app::Tstd_Option_fc93d43d {
@@ -4846,6 +8009,52 @@ impl<R: OfNm<Big>> OfNm<nms_app::Tstd_Option_fe180200> for Option<R> {
         match &*n.v {
             nms_app::__nm_Tstd_Option_fe180200::C0 => None,
             nms_app::__nm_Tstd_Option_fe180200::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_abb4b459>> ToNm<nms_app::Tstd_Option_fe50e6d1>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_fe50e6d1 {
+        nms_app::Tstd_Option_fe50e6d1 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_fe50e6d1::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_fe50e6d1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_abb4b459>> OfNm<nms_app::Tstd_Option_fe50e6d1>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_fe50e6d1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_fe50e6d1::C0 => None,
+            nms_app::__nm_Tstd_Option_fe50e6d1::C1(x) => Some(R::of_nm(x)),
+        }
+    }
+}
+
+impl<R: ToNm<nms_app::Tstrata_types_Result_2267a003>> ToNm<nms_app::Tstd_Option_ff8e7cb9>
+    for Option<R>
+{
+    fn to_nm(&self) -> nms_app::Tstd_Option_ff8e7cb9 {
+        nms_app::Tstd_Option_ff8e7cb9 {
+            v: Arc::new(match self {
+                None => nms_app::__nm_Tstd_Option_ff8e7cb9::C0,
+                Some(x) => nms_app::__nm_Tstd_Option_ff8e7cb9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<R: OfNm<nms_app::Tstrata_types_Result_2267a003>> OfNm<nms_app::Tstd_Option_ff8e7cb9>
+    for Option<R>
+{
+    fn of_nm(n: &nms_app::Tstd_Option_ff8e7cb9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstd_Option_ff8e7cb9::C0 => None,
+            nms_app::__nm_Tstd_Option_ff8e7cb9::C1(x) => Some(R::of_nm(x)),
         }
     }
 }
@@ -5349,6 +8558,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_e7d1b428>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_08d16738> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_08d16738 {
+        nms_app::Tstd_Tuple2_08d16738 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_e7d1b428>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_08d16738> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_08d16738) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nms_app::Tstrata_types_FieldId>, R1: ToNm<nms_app::Tstrata_types_FieldDef>>
     ToNm<nms_app::Tstd_Tuple2_0a298ea2> for (R0, R1)
 {
@@ -5381,6 +8608,42 @@ impl<R0: OfNm<nms_app::Tstrata_types_FieldId>, R1: OfNm<nms_app::Tstd_Tuple2_b29
     OfNm<nms_app::Tstd_Tuple2_0a51185a> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_0a51185a) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_1af50578>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_0b505f21> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_0b505f21 {
+        nms_app::Tstd_Tuple2_0b505f21 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_1af50578>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_0b505f21> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_0b505f21) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_a5070a23>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_0c066ac6> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_0c066ac6 {
+        nms_app::Tstd_Tuple2_0c066ac6 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_a5070a23>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_0c066ac6> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_0c066ac6) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -5601,6 +8864,24 @@ impl<R0: OfNm<nms_app::Tstrata_types_RoleId>, R1: OfNm<nms_app::Tstrata_types_Ro
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_e95f812c>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_26b73618> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_26b73618 {
+        nms_app::Tstd_Tuple2_26b73618 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_e95f812c>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_26b73618> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_26b73618) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_SchemaChange>>
     ToNm<nms_app::Tstd_Tuple2_2c085439> for (R0, R1)
 {
@@ -5673,6 +8954,60 @@ impl<R0: OfNm<nms_app::Tstrata_types_PrincipalId>, R1: OfNm<nms_app::Tstd_Set_a4
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_5e593781>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_313657a9> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_313657a9 {
+        nms_app::Tstd_Tuple2_313657a9 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_5e593781>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_313657a9> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_313657a9) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_6525f067>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_32dfedd4> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_32dfedd4 {
+        nms_app::Tstd_Tuple2_32dfedd4 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_6525f067>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_32dfedd4> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_32dfedd4) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_64a2a18d>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_33874c05> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_33874c05 {
+        nms_app::Tstd_Tuple2_33874c05 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_64a2a18d>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_33874c05> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_33874c05) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_SettingOverride>>
     ToNm<nms_app::Tstd_Tuple2_34a61b54> for (R0, R1)
 {
@@ -5731,6 +9066,42 @@ impl<
     }
 }
 
+impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_LedgerLimit>>
+    ToNm<nms_app::Tstd_Tuple2_3dae4670> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_3dae4670 {
+        nms_app::Tstd_Tuple2_3dae4670 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_LedgerLimit>>
+    OfNm<nms_app::Tstd_Tuple2_3dae4670> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_3dae4670) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_a3fcc7b6>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_3e28698a> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_3e28698a {
+        nms_app::Tstd_Tuple2_3e28698a {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_a3fcc7b6>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_3e28698a> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_3e28698a) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nms_app::Tstrata_types_LedgerPoolName>,
         R1: ToNm<nms_app::Tstrata_types_LedgerPoolDecl>,
@@ -5754,6 +9125,28 @@ impl<
 }
 
 impl<
+        R0: ToNm<nms_app::Tstrata_types_Result_6525f067>,
+        R1: ToNm<Arc<Vec<nms_app::Tstd_Tuple2_10f8778a>>>,
+    > ToNm<nms_app::Tstd_Tuple2_47456d24> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_47456d24 {
+        nms_app::Tstd_Tuple2_47456d24 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nms_app::Tstrata_types_Result_6525f067>,
+        R1: OfNm<Arc<Vec<nms_app::Tstd_Tuple2_10f8778a>>>,
+    > OfNm<nms_app::Tstd_Tuple2_47456d24> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_47456d24) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
         R0: ToNm<nms_app::Tstrata_types_Result_51e0da99>,
         R1: ToNm<nms_app::Tstrata_kernel_model_core_tenant_rule_language_Parser>,
     > ToNm<nms_app::Tstd_Tuple2_47d36745> for (R0, R1)
@@ -5771,6 +9164,24 @@ impl<
     > OfNm<nms_app::Tstd_Tuple2_47d36745> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_47d36745) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_c923305f>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_4b8b992a> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_4b8b992a {
+        nms_app::Tstd_Tuple2_4b8b992a {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_c923305f>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_4b8b992a> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_4b8b992a) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -5851,6 +9262,24 @@ impl<R0: OfNm<nms_app::Tstrata_types_ViewDef>, R1: OfNm<nms_app::Tstd_Map_f7883c
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_ba13e324>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_53688c0a> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_53688c0a {
+        nms_app::Tstd_Tuple2_53688c0a {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_ba13e324>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_53688c0a> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_53688c0a) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nms_app::Tstrata_types_TriggerId>, R1: ToNm<nms_app::Tstrata_types_TriggerDef>>
     ToNm<nms_app::Tstd_Tuple2_54c62a41> for (R0, R1)
 {
@@ -5865,6 +9294,24 @@ impl<R0: OfNm<nms_app::Tstrata_types_TriggerId>, R1: OfNm<nms_app::Tstrata_types
     OfNm<nms_app::Tstd_Tuple2_54c62a41> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_54c62a41) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_c86416eb>, R1: ToNm<nms_app::Tstd_Map_31574068>>
+    ToNm<nms_app::Tstd_Tuple2_57f12d19> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_57f12d19 {
+        nms_app::Tstd_Tuple2_57f12d19 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_c86416eb>, R1: OfNm<nms_app::Tstd_Map_31574068>>
+    OfNm<nms_app::Tstd_Tuple2_57f12d19> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_57f12d19) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -5915,6 +9362,24 @@ impl<R0: OfNm<Big>, R1: OfNm<Big>> OfNm<nms_app::Tstd_Tuple2_686bac9e> for (R0, 
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_381138ac>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_6a359e6d> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_6a359e6d {
+        nms_app::Tstd_Tuple2_6a359e6d {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_381138ac>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_6a359e6d> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_6a359e6d) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nms_app::Tstrata_types_LedgerUnit>,
         R1: ToNm<nms_app::Tstrata_types_LedgerUnitDecl>,
@@ -5937,6 +9402,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_8686fe9c>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_6c0f117f> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_6c0f117f {
+        nms_app::Tstd_Tuple2_6c0f117f {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_8686fe9c>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_6c0f117f> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_6c0f117f) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nms_app::Tstrata_types_RecordId>,
         R1: ToNm<Arc<Vec<nms_app::Tstrata_substrate_project_RowGroup>>>,
@@ -5955,6 +9438,24 @@ impl<
     > OfNm<nms_app::Tstd_Tuple2_6e2c8e64> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_6e2c8e64) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_527b125c>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_6e974609> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_6e974609 {
+        nms_app::Tstd_Tuple2_6e974609 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_527b125c>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_6e974609> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_6e974609) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6111,6 +9612,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_d57cd77e>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_89598b3a> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_89598b3a {
+        nms_app::Tstd_Tuple2_89598b3a {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_d57cd77e>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_89598b3a> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_89598b3a) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nms_app::Tstrata_types_Result_3a53b8bc>,
         R1: ToNm<nms_app::Tstrata_substrate_staged_StagedJob>,
@@ -6129,6 +9648,24 @@ impl<
     > OfNm<nms_app::Tstd_Tuple2_8ad48585> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_8ad48585) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_689205c2>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_8b11824a> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_8b11824a {
+        nms_app::Tstd_Tuple2_8b11824a {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_689205c2>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_8b11824a> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_8b11824a) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6307,6 +9844,42 @@ impl<R0: OfNm<nms_app::Tstrata_kernel_segments_Raw>, R1: OfNm<Arc<Vec<Arc<String
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_d629980e>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_93285e6e> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_93285e6e {
+        nms_app::Tstd_Tuple2_93285e6e {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_d629980e>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_93285e6e> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_93285e6e) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_5fa1f897>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_9415a829> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_9415a829 {
+        nms_app::Tstd_Tuple2_9415a829 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_5fa1f897>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_9415a829> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_9415a829) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Big>, R1: ToNm<Arc<String>>> ToNm<nms_app::Tstd_Tuple2_95bd9b77> for (R0, R1) {
     fn to_nm(&self) -> nms_app::Tstd_Tuple2_95bd9b77 {
         nms_app::Tstd_Tuple2_95bd9b77 {
@@ -6343,6 +9916,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_f84ddcb6>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_9942f373> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_9942f373 {
+        nms_app::Tstd_Tuple2_9942f373 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_f84ddcb6>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_9942f373> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_9942f373) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nms_app::Tstrata_types_Result_4dad7280>,
         R1: ToNm<nms_app::Tstrata_kernel_model_core_tenant_rule_language_Parser>,
@@ -6361,6 +9952,24 @@ impl<
     > OfNm<nms_app::Tstd_Tuple2_9bdd9158> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_9bdd9158) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_6816c1b3>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_9db3c99f> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_9db3c99f {
+        nms_app::Tstd_Tuple2_9db3c99f {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_6816c1b3>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_9db3c99f> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_9db3c99f) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6513,6 +10122,42 @@ impl<
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_5ab8bf58>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_b3fa7ce5> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_b3fa7ce5 {
+        nms_app::Tstd_Tuple2_b3fa7ce5 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_5ab8bf58>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_b3fa7ce5> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_b3fa7ce5) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_68f31d50>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_b488f046> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_b488f046 {
+        nms_app::Tstd_Tuple2_b488f046 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_68f31d50>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_b488f046> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_b488f046) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nms_app::Tstd_json_Number>, R1: ToNm<Big>> ToNm<nms_app::Tstd_Tuple2_b83886f3>
     for (R0, R1)
 {
@@ -6585,6 +10230,24 @@ impl<
     > OfNm<nms_app::Tstd_Tuple2_bb2985d5> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_bb2985d5) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_70bc78bf>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_befa5c50> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_befa5c50 {
+        nms_app::Tstd_Tuple2_befa5c50 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_70bc78bf>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_befa5c50> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_befa5c50) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6791,6 +10454,24 @@ impl<
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_f397ee50>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_daa077fa> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_daa077fa {
+        nms_app::Tstd_Tuple2_daa077fa {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_f397ee50>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_daa077fa> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_daa077fa) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<nms_app::Tstrata_types_FieldId>, R1: ToNm<nms_app::Tstrata_types_Value>>
     ToNm<nms_app::Tstd_Tuple2_dbd99d95> for (R0, R1)
 {
@@ -6805,6 +10486,24 @@ impl<R0: OfNm<nms_app::Tstrata_types_FieldId>, R1: OfNm<nms_app::Tstrata_types_V
     OfNm<nms_app::Tstd_Tuple2_dbd99d95> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_dbd99d95) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_6525f067>, R1: ToNm<nms_app::Tstrata_types_Json>>
+    ToNm<nms_app::Tstd_Tuple2_df67bd7f> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_df67bd7f {
+        nms_app::Tstd_Tuple2_df67bd7f {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_6525f067>, R1: OfNm<nms_app::Tstrata_types_Json>>
+    OfNm<nms_app::Tstd_Tuple2_df67bd7f> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_df67bd7f) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -6965,6 +10664,24 @@ impl<R0: OfNm<nms_app::Tstrata_types_ObjectTypeId>, R1: OfNm<nms_app::Tstd_Map_b
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_fa2f71ab>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_f348a204> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_f348a204 {
+        nms_app::Tstd_Tuple2_f348a204 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_fa2f71ab>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_f348a204> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_f348a204) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<
         R0: ToNm<nms_app::Tstrata_types_StepName>,
         R1: ToNm<nms_app::Tstrata_types_AutomationStepDef>,
@@ -7005,6 +10722,42 @@ impl<R0: OfNm<nms_app::Tstrata_types_Json>, R1: OfNm<Arc<String>>>
     }
 }
 
+impl<R0: ToNm<nms_app::Tstrata_types_Result_d894e8d5>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_f711689c> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_f711689c {
+        nms_app::Tstd_Tuple2_f711689c {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_d894e8d5>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_f711689c> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_f711689c) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_c86416eb>, R1: ToNm<nms_app::Tstd_Set_284063f7>>
+    ToNm<nms_app::Tstd_Tuple2_f84ccbfb> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_f84ccbfb {
+        nms_app::Tstd_Tuple2_f84ccbfb {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_c86416eb>, R1: OfNm<nms_app::Tstd_Set_284063f7>>
+    OfNm<nms_app::Tstd_Tuple2_f84ccbfb> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_f84ccbfb) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
 impl<R0: ToNm<Arc<String>>, R1: ToNm<nms_app::Tstrata_types_Expr>>
     ToNm<nms_app::Tstd_Tuple2_f8850f8a> for (R0, R1)
 {
@@ -7019,6 +10772,24 @@ impl<R0: OfNm<Arc<String>>, R1: OfNm<nms_app::Tstrata_types_Expr>>
     OfNm<nms_app::Tstd_Tuple2_f8850f8a> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_f8850f8a) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<R0: ToNm<nms_app::Tstrata_types_Result_1827b603>, R1: ToNm<nms_app::Tstd_Map_3e2222ea>>
+    ToNm<nms_app::Tstd_Tuple2_f89c4f6b> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_f89c4f6b {
+        nms_app::Tstd_Tuple2_f89c4f6b {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<R0: OfNm<nms_app::Tstrata_types_Result_1827b603>, R1: OfNm<nms_app::Tstd_Map_3e2222ea>>
+    OfNm<nms_app::Tstd_Tuple2_f89c4f6b> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_f89c4f6b) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -7059,6 +10830,28 @@ impl<R0: OfNm<nms_app::Tstrata_types_SegmentKey>, R1: OfNm<nms_app::Tstrata_type
     OfNm<nms_app::Tstd_Tuple2_f973412c> for (R0, R1)
 {
     fn of_nm(n: &nms_app::Tstd_Tuple2_f973412c) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
+    }
+}
+
+impl<
+        R0: ToNm<nms_app::Tstrata_types_Result_6525f067>,
+        R1: ToNm<Arc<Vec<nms_app::Tstrata_types_Json>>>,
+    > ToNm<nms_app::Tstd_Tuple2_fb7c312f> for (R0, R1)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple2_fb7c312f {
+        nms_app::Tstd_Tuple2_fb7c312f {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nms_app::Tstrata_types_Result_6525f067>,
+        R1: OfNm<Arc<Vec<nms_app::Tstrata_types_Json>>>,
+    > OfNm<nms_app::Tstd_Tuple2_fb7c312f> for (R0, R1)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple2_fb7c312f) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1))
     }
 }
@@ -7160,6 +10953,105 @@ impl<
 {
     fn of_nm(n: &nms_app::Tstd_Tuple3_cb3e466d) -> Self {
         (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+    }
+}
+
+impl<
+        R0: ToNm<nms_app::Tstd_Map_a25d6b91>,
+        R1: ToNm<nms_app::Tstd_Map_2d8a65c3>,
+        R2: ToNm<nms_app::Tstd_Map_4319e4a8>,
+    > ToNm<nms_app::Tstd_Tuple3_e1a1c51f> for (R0, R1, R2)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple3_e1a1c51f {
+        nms_app::Tstd_Tuple3_e1a1c51f {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nms_app::Tstd_Map_a25d6b91>,
+        R1: OfNm<nms_app::Tstd_Map_2d8a65c3>,
+        R2: OfNm<nms_app::Tstd_Map_4319e4a8>,
+    > OfNm<nms_app::Tstd_Tuple3_e1a1c51f> for (R0, R1, R2)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple3_e1a1c51f) -> Self {
+        (R0::of_nm(&n.f_0), R1::of_nm(&n.f_1), R2::of_nm(&n.f_2))
+    }
+}
+
+impl<
+        R0: ToNm<nms_app::Tstd_Map_d4f4b733>,
+        R1: ToNm<nms_app::Tstd_Map_ca3cda9c>,
+        R2: ToNm<nms_app::Tstd_Map_918c0c4a>,
+        R3: ToNm<nms_app::Tstd_Map_19741f96>,
+        R4: ToNm<nms_app::Tstd_Map_25bae264>,
+    > ToNm<nms_app::Tstd_Tuple5_1bae76c9> for (R0, R1, R2, R3, R4)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple5_1bae76c9 {
+        nms_app::Tstd_Tuple5_1bae76c9 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+            f_3: self.3.to_nm(),
+            f_4: self.4.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<nms_app::Tstd_Map_d4f4b733>,
+        R1: OfNm<nms_app::Tstd_Map_ca3cda9c>,
+        R2: OfNm<nms_app::Tstd_Map_918c0c4a>,
+        R3: OfNm<nms_app::Tstd_Map_19741f96>,
+        R4: OfNm<nms_app::Tstd_Map_25bae264>,
+    > OfNm<nms_app::Tstd_Tuple5_1bae76c9> for (R0, R1, R2, R3, R4)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple5_1bae76c9) -> Self {
+        (
+            R0::of_nm(&n.f_0),
+            R1::of_nm(&n.f_1),
+            R2::of_nm(&n.f_2),
+            R3::of_nm(&n.f_3),
+            R4::of_nm(&n.f_4),
+        )
+    }
+}
+
+impl<
+        R0: ToNm<Big>,
+        R1: ToNm<Big>,
+        R2: ToNm<Arc<Vec<Big>>>,
+        R3: ToNm<nms_app::Tstd_Option_ac72a09a>,
+        R4: ToNm<Big>,
+    > ToNm<nms_app::Tstd_Tuple5_9a180838> for (R0, R1, R2, R3, R4)
+{
+    fn to_nm(&self) -> nms_app::Tstd_Tuple5_9a180838 {
+        nms_app::Tstd_Tuple5_9a180838 {
+            f_0: self.0.to_nm(),
+            f_1: self.1.to_nm(),
+            f_2: self.2.to_nm(),
+            f_3: self.3.to_nm(),
+            f_4: self.4.to_nm(),
+        }
+    }
+}
+impl<
+        R0: OfNm<Big>,
+        R1: OfNm<Big>,
+        R2: OfNm<Arc<Vec<Big>>>,
+        R3: OfNm<nms_app::Tstd_Option_ac72a09a>,
+        R4: OfNm<Big>,
+    > OfNm<nms_app::Tstd_Tuple5_9a180838> for (R0, R1, R2, R3, R4)
+{
+    fn of_nm(n: &nms_app::Tstd_Tuple5_9a180838) -> Self {
+        (
+            R0::of_nm(&n.f_0),
+            R1::of_nm(&n.f_1),
+            R2::of_nm(&n.f_2),
+            R3::of_nm(&n.f_3),
+            R4::of_nm(&n.f_4),
+        )
     }
 }
 
@@ -7592,6 +11484,44 @@ impl OfNm<nms_app::Tstrata_kernel_settings_PlatformLevel>
     }
 }
 
+impl ToNm<nms_app::Tstrata_substrate_bundle_PermissionSpec> for crate::bundle::PermissionSpec {
+    fn to_nm(&self) -> nms_app::Tstrata_substrate_bundle_PermissionSpec {
+        match self {
+            crate::bundle::PermissionSpec::Capability(x0) => {
+                nms_app::Tstrata_substrate_bundle_PermissionSpec {
+                    v: Arc::new(nms_app::__nm_Tstrata_substrate_bundle_PermissionSpec::C0(
+                        x0.to_nm(),
+                    )),
+                }
+            }
+            crate::bundle::PermissionSpec::Object {
+                object: x0,
+                actions: x1,
+            } => nms_app::Tstrata_substrate_bundle_PermissionSpec {
+                v: Arc::new(nms_app::__nm_Tstrata_substrate_bundle_PermissionSpec::C1(
+                    x0.to_nm(),
+                    x1.to_nm(),
+                )),
+            },
+        }
+    }
+}
+impl OfNm<nms_app::Tstrata_substrate_bundle_PermissionSpec> for crate::bundle::PermissionSpec {
+    fn of_nm(n: &nms_app::Tstrata_substrate_bundle_PermissionSpec) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_substrate_bundle_PermissionSpec::C0(x0) => {
+                crate::bundle::PermissionSpec::Capability(OfNm::of_nm(x0))
+            }
+            nms_app::__nm_Tstrata_substrate_bundle_PermissionSpec::C1(x0, x1) => {
+                crate::bundle::PermissionSpec::Object {
+                    object: OfNm::of_nm(x0),
+                    actions: OfNm::of_nm(x1),
+                }
+            }
+        }
+    }
+}
+
 impl ToNm<nms_app::Tstrata_substrate_product_BundleError> for crate::product::BundleError {
     fn to_nm(&self) -> nms_app::Tstrata_substrate_product_BundleError {
         match self {
@@ -7775,6 +11705,136 @@ impl OfNm<nms_app::Tstrata_substrate_product_PlatformRange> for crate::product::
     }
 }
 
+impl ToNm<nms_app::Tstrata_substrate_product_ProductBundle> for crate::product::ProductBundle {
+    fn to_nm(&self) -> nms_app::Tstrata_substrate_product_ProductBundle {
+        match self {
+            crate::product::ProductBundle {
+                name: x0,
+                version: x1,
+                product: x2,
+                platform: x3,
+                objects: x4,
+                roles: x5,
+                role_permissions: x6,
+                policies: x7,
+                queries: x8,
+                views: x9,
+                workflows: x10,
+                mail_templates: x11,
+                notice_templates: x12,
+                tokens: x13,
+                triggers: x14,
+                automations: x15,
+                operations: x16,
+                holds: x17,
+                separations: x18,
+                capabilities: x19,
+                settings: x20,
+                ledger_units: x21,
+                ledger_pools: x22,
+                ledger_limits: x23,
+                segments: x24,
+                event_kinds: x25,
+                ui: x26,
+                unbuilt: x27,
+            } => nms_app::Tstrata_substrate_product_ProductBundle {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+                f_2: x2.to_nm(),
+                f_3: x3.to_nm(),
+                f_4: x4.to_nm(),
+                f_5: x5.to_nm(),
+                f_6: x6.to_nm(),
+                f_7: x7.to_nm(),
+                f_8: x8.to_nm(),
+                f_9: x9.to_nm(),
+                f_10: x10.to_nm(),
+                f_11: x11.to_nm(),
+                f_12: x12.to_nm(),
+                f_13: x13.to_nm(),
+                f_14: x14.to_nm(),
+                f_15: x15.to_nm(),
+                f_16: x16.to_nm(),
+                f_17: x17.to_nm(),
+                f_18: x18.to_nm(),
+                f_19: x19.to_nm(),
+                f_20: x20.to_nm(),
+                f_21: x21.to_nm(),
+                f_22: x22.to_nm(),
+                f_23: x23.to_nm(),
+                f_24: x24.to_nm(),
+                f_25: x25.to_nm(),
+                f_26: x26.to_nm(),
+                f_27: x27.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nms_app::Tstrata_substrate_product_ProductBundle> for crate::product::ProductBundle {
+    fn of_nm(n: &nms_app::Tstrata_substrate_product_ProductBundle) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            let x2 = &n.f_2;
+            let x3 = &n.f_3;
+            let x4 = &n.f_4;
+            let x5 = &n.f_5;
+            let x6 = &n.f_6;
+            let x7 = &n.f_7;
+            let x8 = &n.f_8;
+            let x9 = &n.f_9;
+            let x10 = &n.f_10;
+            let x11 = &n.f_11;
+            let x12 = &n.f_12;
+            let x13 = &n.f_13;
+            let x14 = &n.f_14;
+            let x15 = &n.f_15;
+            let x16 = &n.f_16;
+            let x17 = &n.f_17;
+            let x18 = &n.f_18;
+            let x19 = &n.f_19;
+            let x20 = &n.f_20;
+            let x21 = &n.f_21;
+            let x22 = &n.f_22;
+            let x23 = &n.f_23;
+            let x24 = &n.f_24;
+            let x25 = &n.f_25;
+            let x26 = &n.f_26;
+            let x27 = &n.f_27;
+            crate::product::ProductBundle {
+                name: OfNm::of_nm(x0),
+                version: OfNm::of_nm(x1),
+                product: OfNm::of_nm(x2),
+                platform: OfNm::of_nm(x3),
+                objects: OfNm::of_nm(x4),
+                roles: OfNm::of_nm(x5),
+                role_permissions: OfNm::of_nm(x6),
+                policies: OfNm::of_nm(x7),
+                queries: OfNm::of_nm(x8),
+                views: OfNm::of_nm(x9),
+                workflows: OfNm::of_nm(x10),
+                mail_templates: OfNm::of_nm(x11),
+                notice_templates: OfNm::of_nm(x12),
+                tokens: OfNm::of_nm(x13),
+                triggers: OfNm::of_nm(x14),
+                automations: OfNm::of_nm(x15),
+                operations: OfNm::of_nm(x16),
+                holds: OfNm::of_nm(x17),
+                separations: OfNm::of_nm(x18),
+                capabilities: OfNm::of_nm(x19),
+                settings: OfNm::of_nm(x20),
+                ledger_units: OfNm::of_nm(x21),
+                ledger_pools: OfNm::of_nm(x22),
+                ledger_limits: OfNm::of_nm(x23),
+                segments: OfNm::of_nm(x24),
+                event_kinds: OfNm::of_nm(x25),
+                ui: OfNm::of_nm(x26),
+                unbuilt: OfNm::of_nm(x27),
+            }
+        }
+    }
+}
+
 impl ToNm<nms_app::Tstrata_substrate_product_SegmentChanges> for crate::product::SegmentChanges {
     fn to_nm(&self) -> nms_app::Tstrata_substrate_product_SegmentChanges {
         match self {
@@ -7796,6 +11856,32 @@ impl OfNm<nms_app::Tstrata_substrate_product_SegmentChanges> for crate::product:
             crate::product::SegmentChanges {
                 define: OfNm::of_nm(x0),
                 remove: OfNm::of_nm(x1),
+            }
+        }
+    }
+}
+
+impl ToNm<nms_app::Tstrata_substrate_product_Unbuilt> for crate::product::Unbuilt {
+    fn to_nm(&self) -> nms_app::Tstrata_substrate_product_Unbuilt {
+        match self {
+            crate::product::Unbuilt {
+                section: x0,
+                entries: x1,
+            } => nms_app::Tstrata_substrate_product_Unbuilt {
+                f_0: x0.to_nm(),
+                f_1: x1.to_nm(),
+            },
+        }
+    }
+}
+impl OfNm<nms_app::Tstrata_substrate_product_Unbuilt> for crate::product::Unbuilt {
+    fn of_nm(n: &nms_app::Tstrata_substrate_product_Unbuilt) -> Self {
+        {
+            let x0 = &n.f_0;
+            let x1 = &n.f_1;
+            crate::product::Unbuilt {
+                section: OfNm::of_nm(x0),
+                entries: OfNm::of_nm(x1),
             }
         }
     }
@@ -13036,6 +17122,148 @@ impl OfNm<nms_app::Tstrata_types_Resource> for strata_model_core::types::Resourc
 }
 
 impl<
+        A: ToNm<nms_app::Tstrata_types_SegmentKey>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_0056f6ab> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_0056f6ab {
+        nms_app::Tstrata_types_Result_0056f6ab {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_0056f6ab::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_0056f6ab::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_SegmentKey>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_0056f6ab> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_0056f6ab) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_0056f6ab::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_0056f6ab::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_CmpOp>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_01f7bb77> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_01f7bb77 {
+        nms_app::Tstrata_types_Result_01f7bb77 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_01f7bb77::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_01f7bb77::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_CmpOp>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_01f7bb77> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_01f7bb77) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_01f7bb77::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_01f7bb77::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_ArithOp>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_01fe13ae> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_01fe13ae {
+        nms_app::Tstrata_types_Result_01fe13ae {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_01fe13ae::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_01fe13ae::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ArithOp>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_01fe13ae> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_01fe13ae) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_01fe13ae::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_01fe13ae::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_RoleDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_02d8adfa> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_02d8adfa {
+        nms_app::Tstrata_types_Result_02d8adfa {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_02d8adfa::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_02d8adfa::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_RoleDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_02d8adfa> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_02d8adfa) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_02d8adfa::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_02d8adfa::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_aee9d329>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_04ed5b1c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_04ed5b1c {
+        nms_app::Tstrata_types_Result_04ed5b1c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_04ed5b1c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_04ed5b1c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_aee9d329>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_04ed5b1c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_04ed5b1c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_04ed5b1c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_04ed5b1c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_RowJoin>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_052c06a3> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_052c06a3 {
+        nms_app::Tstrata_types_Result_052c06a3 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_052c06a3::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_052c06a3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_RowJoin>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_052c06a3> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_052c06a3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_052c06a3::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_052c06a3::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
         A: ToNm<nms_app::Tstrata_types_SettingId>,
         E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
     > ToNm<nms_app::Tstrata_types_Result_05a957b3> for Result<A, E>
@@ -13058,6 +17286,152 @@ impl<
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_05a957b3::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_05a957b3::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_substrate_product_ProductBundle>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_060ccec5> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_060ccec5 {
+        nms_app::Tstrata_types_Result_060ccec5 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_060ccec5::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_060ccec5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_substrate_product_ProductBundle>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_060ccec5> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_060ccec5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_060ccec5::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_060ccec5::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_OrderKey>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_063e37ad> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_063e37ad {
+        nms_app::Tstrata_types_Result_063e37ad {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_063e37ad::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_063e37ad::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_OrderKey>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_063e37ad> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_063e37ad) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_063e37ad::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_063e37ad::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_types_SendReference>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_06db5042> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_06db5042 {
+        nms_app::Tstrata_types_Result_06db5042 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_06db5042::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_06db5042::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_SendReference>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_06db5042> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_06db5042) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_06db5042::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_06db5042::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiLiveEvent>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_0722baa9> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_0722baa9 {
+        nms_app::Tstrata_types_Result_0722baa9 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_0722baa9::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_0722baa9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiLiveEvent>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_0722baa9> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_0722baa9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_0722baa9::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_0722baa9::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_AggregateDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_090e02c8> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_090e02c8 {
+        nms_app::Tstrata_types_Result_090e02c8 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_090e02c8::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_090e02c8::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_AggregateDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_090e02c8> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_090e02c8) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_090e02c8::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_090e02c8::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_EmailAddress>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_0af1589d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_0af1589d {
+        nms_app::Tstrata_types_Result_0af1589d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_0af1589d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_0af1589d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_EmailAddress>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_0af1589d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_0af1589d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_0af1589d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_0af1589d::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13089,6 +17463,29 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_ConstraintId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_0b3adb3f> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_0b3adb3f {
+        nms_app::Tstrata_types_Result_0b3adb3f {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_0b3adb3f::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_0b3adb3f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ConstraintId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_0b3adb3f> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_0b3adb3f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_0b3adb3f::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_0b3adb3f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_Value>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_0b843d97> for Result<A, E>
 {
@@ -13108,6 +17505,29 @@ impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_Value>>>, E: OfNm<Arc<String>>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_0b843d97::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_0b843d97::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerUnitDecl>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_0c3b7cdf> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_0c3b7cdf {
+        nms_app::Tstrata_types_Result_0c3b7cdf {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_0c3b7cdf::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_0c3b7cdf::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerUnitDecl>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_0c3b7cdf> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_0c3b7cdf) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_0c3b7cdf::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_0c3b7cdf::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13139,6 +17559,52 @@ impl<
     }
 }
 
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_Expr>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_0cdf51ad> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_0cdf51ad {
+        nms_app::Tstrata_types_Result_0cdf51ad {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_0cdf51ad::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_0cdf51ad::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_Expr>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_0cdf51ad> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_0cdf51ad) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_0cdf51ad::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_0cdf51ad::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_OrderKey>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_0debdeea> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_0debdeea {
+        nms_app::Tstrata_types_Result_0debdeea {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_0debdeea::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_0debdeea::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_OrderKey>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_0debdeea> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_0debdeea) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_0debdeea::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_0debdeea::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstd_Option_f8e46209>, E: ToNm<nms_app::Tstrata_types_DomainError>>
     ToNm<nms_app::Tstrata_types_Result_0fb4ac60> for Result<A, E>
 {
@@ -13162,6 +17628,121 @@ impl<A: OfNm<nms_app::Tstd_Option_f8e46209>, E: OfNm<nms_app::Tstrata_types_Doma
     }
 }
 
+impl<A: ToNm<nms_app::Tstd_Map_cca7c101>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_100025a7> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_100025a7 {
+        nms_app::Tstrata_types_Result_100025a7 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_100025a7::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_100025a7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_cca7c101>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_100025a7> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_100025a7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_100025a7::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_100025a7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_FieldType>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_1042a4df> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1042a4df {
+        nms_app::Tstrata_types_Result_1042a4df {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1042a4df::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1042a4df::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_FieldType>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_1042a4df> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1042a4df) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1042a4df::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1042a4df::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_55f0dfeb>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_10ea827d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_10ea827d {
+        nms_app::Tstrata_types_Result_10ea827d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_10ea827d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_10ea827d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_55f0dfeb>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_10ea827d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_10ea827d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_10ea827d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_10ea827d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_AutomationStep>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_11cfdfbe> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_11cfdfbe {
+        nms_app::Tstrata_types_Result_11cfdfbe {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_11cfdfbe::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_11cfdfbe::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_AutomationStep>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_11cfdfbe> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_11cfdfbe) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_11cfdfbe::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_11cfdfbe::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerPeriod>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_139d2b3c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_139d2b3c {
+        nms_app::Tstrata_types_Result_139d2b3c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_139d2b3c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_139d2b3c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerPeriod>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_139d2b3c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_139d2b3c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_139d2b3c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_139d2b3c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstrata_types_LedgerUnit>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_142d2a70> for Result<A, E>
 {
@@ -13181,6 +17762,144 @@ impl<A: OfNm<nms_app::Tstrata_types_LedgerUnit>, E: OfNm<Arc<String>>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_142d2a70::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_142d2a70::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiErrorDisplay>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_142da949> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_142da949 {
+        nms_app::Tstrata_types_Result_142da949 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_142da949::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_142da949::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiErrorDisplay>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_142da949> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_142da949) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_142da949::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_142da949::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerExpiry>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_148ccb94> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_148ccb94 {
+        nms_app::Tstrata_types_Result_148ccb94 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_148ccb94::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_148ccb94::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerExpiry>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_148ccb94> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_148ccb94) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_148ccb94::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_148ccb94::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_UiField>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_15a1e09a> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_15a1e09a {
+        nms_app::Tstrata_types_Result_15a1e09a {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_15a1e09a::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_15a1e09a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_UiField>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_15a1e09a> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_15a1e09a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_15a1e09a::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_15a1e09a::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TriggerId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_15b3dd05> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_15b3dd05 {
+        nms_app::Tstrata_types_Result_15b3dd05 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_15b3dd05::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_15b3dd05::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TriggerId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_15b3dd05> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_15b3dd05) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_15b3dd05::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_15b3dd05::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_RoleId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_165047e6> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_165047e6 {
+        nms_app::Tstrata_types_Result_165047e6 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_165047e6::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_165047e6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_RoleId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_165047e6> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_165047e6) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_165047e6::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_165047e6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_TenantOperationStep>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_167bf30b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_167bf30b {
+        nms_app::Tstrata_types_Result_167bf30b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_167bf30b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_167bf30b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_TenantOperationStep>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_167bf30b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_167bf30b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_167bf30b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_167bf30b::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13212,6 +17931,56 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstd_Option_e247e6e2>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_1741ab7f> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1741ab7f {
+        nms_app::Tstrata_types_Result_1741ab7f {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1741ab7f::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1741ab7f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_e247e6e2>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_1741ab7f> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1741ab7f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1741ab7f::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1741ab7f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_ca3cda9c>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_1827b603> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1827b603 {
+        nms_app::Tstrata_types_Result_1827b603 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1827b603::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1827b603::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_ca3cda9c>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_1827b603> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1827b603) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1827b603::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1827b603::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_ObjectTypeId>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_1842ade8> for Result<A, E>
 {
@@ -13231,6 +18000,171 @@ impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_ObjectTypeId>>>, E: OfNm<Arc<String>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_1842ade8::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_1842ade8::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TriggerDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_19845a09> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_19845a09 {
+        nms_app::Tstrata_types_Result_19845a09 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_19845a09::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_19845a09::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TriggerDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_19845a09> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_19845a09) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_19845a09::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_19845a09::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_DataSubject>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_1a5dca73> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1a5dca73 {
+        nms_app::Tstrata_types_Result_1a5dca73 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1a5dca73::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1a5dca73::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_DataSubject>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_1a5dca73> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1a5dca73) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1a5dca73::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1a5dca73::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_QueryId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_1a60211b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1a60211b {
+        nms_app::Tstrata_types_Result_1a60211b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1a60211b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1a60211b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_QueryId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_1a60211b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1a60211b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1a60211b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1a60211b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_OnDelete>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_1a80ba7b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1a80ba7b {
+        nms_app::Tstrata_types_Result_1a80ba7b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1a80ba7b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1a80ba7b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_OnDelete>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_1a80ba7b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1a80ba7b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1a80ba7b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1a80ba7b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_c971934e>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_1ad2654c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1ad2654c {
+        nms_app::Tstrata_types_Result_1ad2654c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1ad2654c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1ad2654c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_c971934e>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_1ad2654c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1ad2654c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1ad2654c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1ad2654c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_2cf67cf9>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_1af50578> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1af50578 {
+        nms_app::Tstrata_types_Result_1af50578 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1af50578::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1af50578::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_2cf67cf9>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_1af50578> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1af50578) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1af50578::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1af50578::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_AutomationStepDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_1bb7cfa0> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1bb7cfa0 {
+        nms_app::Tstrata_types_Result_1bb7cfa0 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1bb7cfa0::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1bb7cfa0::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_AutomationStepDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_1bb7cfa0> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1bb7cfa0) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1bb7cfa0::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1bb7cfa0::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13262,6 +18196,190 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_UiScreen>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_1e248a9b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_1e248a9b {
+        nms_app::Tstrata_types_Result_1e248a9b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_1e248a9b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_1e248a9b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiScreen>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_1e248a9b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_1e248a9b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_1e248a9b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_1e248a9b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SeparationId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_207141a8> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_207141a8 {
+        nms_app::Tstrata_types_Result_207141a8 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_207141a8::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_207141a8::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SeparationId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_207141a8> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_207141a8) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_207141a8::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_207141a8::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_94b86190>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_2267a003> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_2267a003 {
+        nms_app::Tstrata_types_Result_2267a003 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_2267a003::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_2267a003::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_94b86190>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_2267a003> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_2267a003) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_2267a003::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_2267a003::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_0a901e80>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_237367ee> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_237367ee {
+        nms_app::Tstrata_types_Result_237367ee {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_237367ee::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_237367ee::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_0a901e80>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_237367ee> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_237367ee) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_237367ee::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_237367ee::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<u32>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_248e2173>
+    for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_248e2173 {
+        nms_app::Tstrata_types_Result_248e2173 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_248e2173::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_248e2173::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<u32>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_248e2173>
+    for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_248e2173) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_248e2173::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_248e2173::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_32c06dab>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_25655588> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_25655588 {
+        nms_app::Tstrata_types_Result_25655588 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_25655588::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_25655588::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_32c06dab>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_25655588> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_25655588) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_25655588::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_25655588::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_074347ad>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_26e20af4> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_26e20af4 {
+        nms_app::Tstrata_types_Result_26e20af4 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_26e20af4::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_26e20af4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_074347ad>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_26e20af4> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_26e20af4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_26e20af4::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_26e20af4::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiElement>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_27f18560> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_27f18560 {
+        nms_app::Tstrata_types_Result_27f18560 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_27f18560::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_27f18560::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiElement>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_27f18560> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_27f18560) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_27f18560::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_27f18560::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<
         A: ToNm<nms_app::Tstd_Tuple2_e4779fb4>,
         E: ToNm<nms_app::Tstrata_substrate_staged_StagedError>,
@@ -13289,6 +18407,75 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstd_Set_ce3f58bf>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_2a77e3f6> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_2a77e3f6 {
+        nms_app::Tstrata_types_Result_2a77e3f6 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_2a77e3f6::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_2a77e3f6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Set_ce3f58bf>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_2a77e3f6> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_2a77e3f6) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_2a77e3f6::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_2a77e3f6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SendRecipient>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_2ce843ed> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_2ce843ed {
+        nms_app::Tstrata_types_Result_2ce843ed {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_2ce843ed::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_2ce843ed::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SendRecipient>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_2ce843ed> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_2ce843ed) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_2ce843ed::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_2ce843ed::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_0cc11342>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_2e8e7d00> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_2e8e7d00 {
+        nms_app::Tstrata_types_Result_2e8e7d00 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_2e8e7d00::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_2e8e7d00::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_0cc11342>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_2e8e7d00> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_2e8e7d00) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_2e8e7d00::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_2e8e7d00::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstd_Tuple2_95bd9b77>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_30827ff8> for Result<A, E>
 {
@@ -13312,6 +18499,29 @@ impl<A: OfNm<nms_app::Tstd_Tuple2_95bd9b77>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_substrate_bundle_PermissionSpec>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_318929c7> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_318929c7 {
+        nms_app::Tstrata_types_Result_318929c7 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_318929c7::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_318929c7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_substrate_bundle_PermissionSpec>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_318929c7> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_318929c7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_318929c7::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_318929c7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstd_Option_349df6dc>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_31c6ac90> for Result<A, E>
 {
@@ -13331,6 +18541,75 @@ impl<A: OfNm<nms_app::Tstd_Option_349df6dc>, E: OfNm<Arc<String>>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_31c6ac90::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_31c6ac90::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_43abfc77>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_335fe3b6> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_335fe3b6 {
+        nms_app::Tstrata_types_Result_335fe3b6 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_335fe3b6::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_335fe3b6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_43abfc77>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_335fe3b6> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_335fe3b6) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_335fe3b6::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_335fe3b6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_PersonalKind>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_358b5592> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_358b5592 {
+        nms_app::Tstrata_types_Result_358b5592 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_358b5592::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_358b5592::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_PersonalKind>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_358b5592> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_358b5592) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_358b5592::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_358b5592::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_b7a94a80>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_358e0e88> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_358e0e88 {
+        nms_app::Tstrata_types_Result_358e0e88 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_358e0e88::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_358e0e88::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_b7a94a80>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_358e0e88> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_358e0e88) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_358e0e88::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_358e0e88::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13381,6 +18660,79 @@ impl<A: OfNm<nms_app::Tstd_Option_e11fcfff>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<A: ToNm<nms_app::Tstd_Option_04403683>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_379ec266> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_379ec266 {
+        nms_app::Tstrata_types_Result_379ec266 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_379ec266::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_379ec266::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_04403683>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_379ec266> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_379ec266) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_379ec266::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_379ec266::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_4319e4a8>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_381138ac> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_381138ac {
+        nms_app::Tstrata_types_Result_381138ac {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_381138ac::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_381138ac::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_4319e4a8>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_381138ac> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_381138ac) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_381138ac::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_381138ac::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_7689685b>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_3a0f3e2d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_3a0f3e2d {
+        nms_app::Tstrata_types_Result_3a0f3e2d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_3a0f3e2d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_3a0f3e2d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_7689685b>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_3a0f3e2d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_3a0f3e2d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_3a0f3e2d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_3a0f3e2d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<u8>, E: ToNm<nms_app::Tstrata_substrate_staged_StagedError>>
     ToNm<nms_app::Tstrata_types_Result_3a53b8bc> for Result<A, E>
 {
@@ -13400,6 +18752,294 @@ impl<A: OfNm<u8>, E: OfNm<nms_app::Tstrata_substrate_staged_StagedError>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_3a53b8bc::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_3a53b8bc::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_StepName>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_3a87f471> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_3a87f471 {
+        nms_app::Tstrata_types_Result_3a87f471 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_3a87f471::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_3a87f471::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_StepName>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_3a87f471> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_3a87f471) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_3a87f471::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_3a87f471::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiForm>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_3b74fde0> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_3b74fde0 {
+        nms_app::Tstrata_types_Result_3b74fde0 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_3b74fde0::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_3b74fde0::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiForm>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_3b74fde0> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_3b74fde0) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_3b74fde0::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_3b74fde0::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_1e37c2cf>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_3c2432f4> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_3c2432f4 {
+        nms_app::Tstrata_types_Result_3c2432f4 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_3c2432f4::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_3c2432f4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_1e37c2cf>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_3c2432f4> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_3c2432f4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_3c2432f4::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_3c2432f4::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_ObjectAction>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_3ca6d467> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_3ca6d467 {
+        nms_app::Tstrata_types_Result_3ca6d467 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_3ca6d467::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_3ca6d467::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ObjectAction>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_3ca6d467> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_3ca6d467) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_3ca6d467::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_3ca6d467::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_PersonalDeclaration>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_3dd5866d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_3dd5866d {
+        nms_app::Tstrata_types_Result_3dd5866d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_3dd5866d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_3dd5866d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_PersonalDeclaration>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_3dd5866d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_3dd5866d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_3dd5866d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_3dd5866d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_types_AggregateId>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_3fb97f13> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_3fb97f13 {
+        nms_app::Tstrata_types_Result_3fb97f13 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_3fb97f13::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_3fb97f13::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_AggregateId>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_3fb97f13> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_3fb97f13) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_3fb97f13::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_3fb97f13::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_d492c3dc>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_40bdbe92> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_40bdbe92 {
+        nms_app::Tstrata_types_Result_40bdbe92 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_40bdbe92::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_40bdbe92::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_d492c3dc>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_40bdbe92> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_40bdbe92) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_40bdbe92::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_40bdbe92::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<Arc<Vec<nms_app::Tstrata_types_Permission>>>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_426dc635> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_426dc635 {
+        nms_app::Tstrata_types_Result_426dc635 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_426dc635::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_426dc635::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<Arc<Vec<nms_app::Tstrata_types_Permission>>>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_426dc635> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_426dc635) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_426dc635::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_426dc635::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SendReference>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_427811d5> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_427811d5 {
+        nms_app::Tstrata_types_Result_427811d5 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_427811d5::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_427811d5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SendReference>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_427811d5> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_427811d5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_427811d5::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_427811d5::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_types_SeparationId>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_447eb332> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_447eb332 {
+        nms_app::Tstrata_types_Result_447eb332 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_447eb332::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_447eb332::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_SeparationId>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_447eb332> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_447eb332) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_447eb332::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_447eb332::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_FieldId>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_45087c4d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_45087c4d {
+        nms_app::Tstrata_types_Result_45087c4d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_45087c4d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_45087c4d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_FieldId>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_45087c4d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_45087c4d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_45087c4d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_45087c4d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TimeBucket>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_45844d2c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_45844d2c {
+        nms_app::Tstrata_types_Result_45844d2c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_45844d2c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_45844d2c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TimeBucket>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_45844d2c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_45844d2c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_45844d2c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_45844d2c::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13431,6 +19071,148 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstd_Option_b2614e51>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_4762f412> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_4762f412 {
+        nms_app::Tstrata_types_Result_4762f412 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_4762f412::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_4762f412::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_b2614e51>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_4762f412> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_4762f412) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_4762f412::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_4762f412::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Option_85a400cc>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_48c63e4b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_48c63e4b {
+        nms_app::Tstrata_types_Result_48c63e4b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_48c63e4b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_48c63e4b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Option_85a400cc>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_48c63e4b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_48c63e4b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_48c63e4b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_48c63e4b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_fa0a2375>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_4afd8274> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_4afd8274 {
+        nms_app::Tstrata_types_Result_4afd8274 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_4afd8274::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_4afd8274::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_fa0a2375>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_4afd8274> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_4afd8274) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_4afd8274::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_4afd8274::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_HoldRule>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_4b667a77> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_4b667a77 {
+        nms_app::Tstrata_types_Result_4b667a77 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_4b667a77::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_4b667a77::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_HoldRule>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_4b667a77> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_4b667a77) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_4b667a77::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_4b667a77::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_DurationMs>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_4d0bcc91> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_4d0bcc91 {
+        nms_app::Tstrata_types_Result_4d0bcc91 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_4d0bcc91::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_4d0bcc91::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_DurationMs>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_4d0bcc91> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_4d0bcc91) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_4d0bcc91::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_4d0bcc91::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_BranchTest>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_4d2fb1e8> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_4d2fb1e8 {
+        nms_app::Tstrata_types_Result_4d2fb1e8 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_4d2fb1e8::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_4d2fb1e8::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_BranchTest>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_4d2fb1e8> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_4d2fb1e8) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_4d2fb1e8::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_4d2fb1e8::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<i64>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_4dad7280>
     for Result<A, E>
 {
@@ -13450,6 +19232,102 @@ impl<A: OfNm<i64>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_4dad
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_4dad7280::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_4dad7280::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_UiOption>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_4e23e210> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_4e23e210 {
+        nms_app::Tstrata_types_Result_4e23e210 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_4e23e210::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_4e23e210::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_UiOption>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_4e23e210> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_4e23e210) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_4e23e210::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_4e23e210::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiAuth>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_4e50a10e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_4e50a10e {
+        nms_app::Tstrata_types_Result_4e50a10e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_4e50a10e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_4e50a10e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiAuth>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_4e50a10e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_4e50a10e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_4e50a10e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_4e50a10e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_types_ConstraintId>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_5163a08d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5163a08d {
+        nms_app::Tstrata_types_Result_5163a08d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5163a08d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5163a08d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_ConstraintId>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_5163a08d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5163a08d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5163a08d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5163a08d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_Uuid>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_5169a69b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5169a69b {
+        nms_app::Tstrata_types_Result_5169a69b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5169a69b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5169a69b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_Uuid>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_5169a69b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5169a69b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5169a69b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5169a69b::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13477,6 +19355,33 @@ impl<A: OfNm<nms_app::Tstrata_types_Expr>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<
+        A: ToNm<nms_app::Tstd_Map_19a9c94d>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_527b125c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_527b125c {
+        nms_app::Tstrata_types_Result_527b125c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_527b125c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_527b125c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_19a9c94d>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_527b125c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_527b125c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_527b125c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_527b125c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstrata_types_Shape>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_5281cd8e> for Result<A, E>
 {
@@ -13496,6 +19401,317 @@ impl<A: OfNm<nms_app::Tstrata_types_Shape>, E: OfNm<Arc<String>>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_5281cd8e::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_5281cd8e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SettingDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_53ab3231> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_53ab3231 {
+        nms_app::Tstrata_types_Result_53ab3231 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_53ab3231::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_53ab3231::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SettingDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_53ab3231> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_53ab3231) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_53ab3231::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_53ab3231::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerPoolDecl>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_549cf52b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_549cf52b {
+        nms_app::Tstrata_types_Result_549cf52b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_549cf52b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_549cf52b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerPoolDecl>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_549cf52b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_549cf52b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_549cf52b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_549cf52b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TenantOperationLeg>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_5712cd0c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5712cd0c {
+        nms_app::Tstrata_types_Result_5712cd0c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5712cd0c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5712cd0c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TenantOperationLeg>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_5712cd0c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5712cd0c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5712cd0c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5712cd0c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_f2a84d40>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_57d588d1> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_57d588d1 {
+        nms_app::Tstrata_types_Result_57d588d1 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_57d588d1::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_57d588d1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_f2a84d40>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_57d588d1> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_57d588d1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_57d588d1::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_57d588d1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_types_LedgerScope>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_58c12546> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_58c12546 {
+        nms_app::Tstrata_types_Result_58c12546 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_58c12546::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_58c12546::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_LedgerScope>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_58c12546> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_58c12546) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_58c12546::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_58c12546::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SegmentKey>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_5974e53d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5974e53d {
+        nms_app::Tstrata_types_Result_5974e53d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5974e53d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5974e53d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SegmentKey>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_5974e53d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5974e53d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5974e53d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5974e53d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_8000f1a8>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_5978ea5a> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5978ea5a {
+        nms_app::Tstrata_types_Result_5978ea5a {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5978ea5a::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5978ea5a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_8000f1a8>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_5978ea5a> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5978ea5a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5978ea5a::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5978ea5a::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_AggregateDef>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_5a91c367> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5a91c367 {
+        nms_app::Tstrata_types_Result_5a91c367 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5a91c367::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5a91c367::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_AggregateDef>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_5a91c367> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5a91c367) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5a91c367::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5a91c367::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Tuple3_e1a1c51f>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_5ab8bf58> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5ab8bf58 {
+        nms_app::Tstrata_types_Result_5ab8bf58 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5ab8bf58::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5ab8bf58::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Tuple3_e1a1c51f>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_5ab8bf58> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5ab8bf58) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5ab8bf58::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5ab8bf58::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SettingType>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_5bc38684> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5bc38684 {
+        nms_app::Tstrata_types_Result_5bc38684 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5bc38684::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5bc38684::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SettingType>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_5bc38684> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5bc38684) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5bc38684::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5bc38684::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_PolicyId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_5d158359> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5d158359 {
+        nms_app::Tstrata_types_Result_5d158359 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5d158359::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5d158359::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_PolicyId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_5d158359> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5d158359) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5d158359::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5d158359::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_d4f4b733>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_5e593781> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5e593781 {
+        nms_app::Tstrata_types_Result_5e593781 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5e593781::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5e593781::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_d4f4b733>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_5e593781> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5e593781) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5e593781::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5e593781::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_Action>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_5e924abe> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5e924abe {
+        nms_app::Tstrata_types_Result_5e924abe {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5e924abe::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5e924abe::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_Action>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_5e924abe> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5e924abe) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5e924abe::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5e924abe::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13527,6 +19743,83 @@ impl<
     }
 }
 
+impl<
+        A: ToNm<nms_app::Tstd_Map_a25d6b91>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_5fa1f897> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_5fa1f897 {
+        nms_app::Tstrata_types_Result_5fa1f897 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_5fa1f897::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_5fa1f897::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_a25d6b91>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_5fa1f897> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_5fa1f897) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_5fa1f897::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_5fa1f897::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_b6eb4a85>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_624b555c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_624b555c {
+        nms_app::Tstrata_types_Result_624b555c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_624b555c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_624b555c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_b6eb4a85>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_624b555c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_624b555c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_624b555c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_624b555c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_d57eb5a3>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_64a2a18d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_64a2a18d {
+        nms_app::Tstrata_types_Result_64a2a18d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_64a2a18d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_64a2a18d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_d57eb5a3>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_64a2a18d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_64a2a18d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_64a2a18d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_64a2a18d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<u8>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_6525f067>
     for Result<A, E>
 {
@@ -13546,6 +19839,29 @@ impl<A: OfNm<u8>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_6525f
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_6525f067::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_6525f067::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiField>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_65e83879> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_65e83879 {
+        nms_app::Tstrata_types_Result_65e83879 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_65e83879::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_65e83879::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiField>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_65e83879> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_65e83879) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_65e83879::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_65e83879::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13573,6 +19889,52 @@ impl<
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_6609bc17::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_6609bc17::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiWhenRefused>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_66686e78> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_66686e78 {
+        nms_app::Tstrata_types_Result_66686e78 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_66686e78::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_66686e78::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiWhenRefused>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_66686e78> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_66686e78) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_66686e78::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_66686e78::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SettingId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_66e67c25> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_66e67c25 {
+        nms_app::Tstrata_types_Result_66e67c25 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_66e67c25::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_66e67c25::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SettingId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_66e67c25> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_66e67c25) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_66e67c25::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_66e67c25::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13605,6 +19967,110 @@ impl<
 }
 
 impl<
+        A: ToNm<nms_app::Tstd_Map_8000f1a8>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_6816c1b3> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6816c1b3 {
+        nms_app::Tstrata_types_Result_6816c1b3 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6816c1b3::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6816c1b3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_8000f1a8>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_6816c1b3> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6816c1b3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6816c1b3::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6816c1b3::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_c971934e>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_689205c2> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_689205c2 {
+        nms_app::Tstrata_types_Result_689205c2 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_689205c2::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_689205c2::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_c971934e>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_689205c2> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_689205c2) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_689205c2::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_689205c2::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_WorkflowTransition>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_68a988c6> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_68a988c6 {
+        nms_app::Tstrata_types_Result_68a988c6 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_68a988c6::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_68a988c6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_WorkflowTransition>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_68a988c6> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_68a988c6) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_68a988c6::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_68a988c6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_f76c967d>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_68f31d50> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_68f31d50 {
+        nms_app::Tstrata_types_Result_68f31d50 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_68f31d50::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_68f31d50::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_f76c967d>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_68f31d50> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_68f31d50) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_68f31d50::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_68f31d50::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
         A: ToNm<nms_app::Tstrata_kernel_ledger_Reach>,
         E: ToNm<nms_app::Tstrata_types_DomainError>,
     > ToNm<nms_app::Tstrata_types_Result_691c0f6f> for Result<A, E>
@@ -13627,6 +20093,236 @@ impl<
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_691c0f6f::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_691c0f6f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_NoticeTemplateDecl>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6b161a16> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6b161a16 {
+        nms_app::Tstrata_types_Result_6b161a16 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6b161a16::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6b161a16::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_NoticeTemplateDecl>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6b161a16> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6b161a16) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6b161a16::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6b161a16::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerTransferLimits>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6b6037c7> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6b6037c7 {
+        nms_app::Tstrata_types_Result_6b6037c7 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6b6037c7::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6b6037c7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerTransferLimits>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6b6037c7> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6b6037c7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6b6037c7::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6b6037c7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_Identifier>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6c6963dc> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6c6963dc {
+        nms_app::Tstrata_types_Result_6c6963dc {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6c6963dc::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6c6963dc::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_Identifier>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6c6963dc> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6c6963dc) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6c6963dc::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6c6963dc::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_MessageCategoryId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6cc036a2> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6cc036a2 {
+        nms_app::Tstrata_types_Result_6cc036a2 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6cc036a2::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6cc036a2::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_MessageCategoryId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6cc036a2> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6cc036a2) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6cc036a2::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6cc036a2::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_c9be13ba>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6cc3b16c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6cc3b16c {
+        nms_app::Tstrata_types_Result_6cc3b16c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6cc3b16c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6cc3b16c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_c9be13ba>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6cc3b16c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6cc3b16c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6cc3b16c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6cc3b16c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_f7883c28>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6d27ba69> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6d27ba69 {
+        nms_app::Tstrata_types_Result_6d27ba69 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6d27ba69::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6d27ba69::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_f7883c28>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6d27ba69> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6d27ba69) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6d27ba69::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6d27ba69::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_WorkflowDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6d293c10> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6d293c10 {
+        nms_app::Tstrata_types_Result_6d293c10 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6d293c10::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6d293c10::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_WorkflowDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6d293c10> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6d293c10) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6d293c10::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6d293c10::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TenantOperationInput>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6dd79cf4> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6dd79cf4 {
+        nms_app::Tstrata_types_Result_6dd79cf4 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6dd79cf4::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6dd79cf4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TenantOperationInput>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6dd79cf4> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6dd79cf4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6dd79cf4::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6dd79cf4::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_Scope>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6e5dd969> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6e5dd969 {
+        nms_app::Tstrata_types_Result_6e5dd969 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6e5dd969::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6e5dd969::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_Scope>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6e5dd969> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6e5dd969) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6e5dd969::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6e5dd969::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_Normalisation>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6e967904> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6e967904 {
+        nms_app::Tstrata_types_Result_6e967904 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6e967904::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6e967904::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_Normalisation>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6e967904> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6e967904) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6e967904::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6e967904::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13658,6 +20354,56 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstd_Option_d2b846bf>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_6fef6581> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_6fef6581 {
+        nms_app::Tstrata_types_Result_6fef6581 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_6fef6581::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_6fef6581::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_d2b846bf>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_6fef6581> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_6fef6581) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_6fef6581::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_6fef6581::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_3b27ed69>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_70bc78bf> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_70bc78bf {
+        nms_app::Tstrata_types_Result_70bc78bf {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_70bc78bf::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_70bc78bf::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_3b27ed69>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_70bc78bf> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_70bc78bf) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_70bc78bf::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_70bc78bf::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<
         A: ToNm<Arc<Vec<nms_app::Tstrata_kernel_segments_Definition>>>,
         E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
@@ -13681,6 +20427,171 @@ impl<
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_71c52d90::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_71c52d90::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_3624ff86>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_723cc801> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_723cc801 {
+        nms_app::Tstrata_types_Result_723cc801 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_723cc801::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_723cc801::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_3624ff86>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_723cc801> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_723cc801) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_723cc801::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_723cc801::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UniqueDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_73085862> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_73085862 {
+        nms_app::Tstrata_types_Result_73085862 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_73085862::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_73085862::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UniqueDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_73085862> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_73085862) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_73085862::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_73085862::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiErrorOn>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_7350585b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_7350585b {
+        nms_app::Tstrata_types_Result_7350585b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_7350585b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_7350585b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiErrorOn>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_7350585b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_7350585b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_7350585b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_7350585b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_dc91a3d8>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_73a285da> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_73a285da {
+        nms_app::Tstrata_types_Result_73a285da {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_73a285da::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_73a285da::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_dc91a3d8>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_73a285da> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_73a285da) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_73a285da::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_73a285da::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_RenditionDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_73d4f9d3> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_73d4f9d3 {
+        nms_app::Tstrata_types_Result_73d4f9d3 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_73d4f9d3::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_73d4f9d3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_RenditionDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_73d4f9d3> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_73d4f9d3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_73d4f9d3::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_73d4f9d3::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_types_PolicyId>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_74dadb03> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_74dadb03 {
+        nms_app::Tstrata_types_Result_74dadb03 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_74dadb03::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_74dadb03::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_PolicyId>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_74dadb03> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_74dadb03) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_74dadb03::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_74dadb03::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_8bca4f8a>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_76e994c5> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_76e994c5 {
+        nms_app::Tstrata_types_Result_76e994c5 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_76e994c5::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_76e994c5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_8bca4f8a>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_76e994c5> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_76e994c5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_76e994c5::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_76e994c5::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13758,6 +20669,52 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_SegmentDecl>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_7ab096cd> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_7ab096cd {
+        nms_app::Tstrata_types_Result_7ab096cd {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_7ab096cd::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_7ab096cd::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SegmentDecl>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_7ab096cd> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_7ab096cd) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_7ab096cd::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_7ab096cd::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_6e9b9f74>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_7ce0be6c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_7ce0be6c {
+        nms_app::Tstrata_types_Result_7ce0be6c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_7ce0be6c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_7ce0be6c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_6e9b9f74>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_7ce0be6c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_7ce0be6c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_7ce0be6c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_7ce0be6c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstd_Option_59b01493>, E: ToNm<nms_app::Tstrata_types_EvalError>>
     ToNm<nms_app::Tstrata_types_Result_7ece02a5> for Result<A, E>
 {
@@ -13781,6 +20738,29 @@ impl<A: OfNm<nms_app::Tstd_Option_59b01493>, E: OfNm<nms_app::Tstrata_types_Eval
     }
 }
 
+impl<A: ToNm<nms_app::Tstd_Option_1e1b3699>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_815ea640> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_815ea640 {
+        nms_app::Tstrata_types_Result_815ea640 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_815ea640::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_815ea640::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_1e1b3699>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_815ea640> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_815ea640) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_815ea640::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_815ea640::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_EntityRef>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_815ecb07> for Result<A, E>
 {
@@ -13800,6 +20780,167 @@ impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_EntityRef>>>, E: OfNm<Arc<String>>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_815ecb07::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_815ecb07::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_RowMark>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_81c9a660> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_81c9a660 {
+        nms_app::Tstrata_types_Result_81c9a660 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_81c9a660::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_81c9a660::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_RowMark>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_81c9a660> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_81c9a660) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_81c9a660::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_81c9a660::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_WorkflowTransition>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_825d0997> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_825d0997 {
+        nms_app::Tstrata_types_Result_825d0997 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_825d0997::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_825d0997::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_WorkflowTransition>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_825d0997> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_825d0997) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_825d0997::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_825d0997::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_cc8dbedf>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_82beb061> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_82beb061 {
+        nms_app::Tstrata_types_Result_82beb061 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_82beb061::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_82beb061::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_cc8dbedf>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_82beb061> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_82beb061) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_82beb061::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_82beb061::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_a74aeb0f>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_833fe08f> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_833fe08f {
+        nms_app::Tstrata_types_Result_833fe08f {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_833fe08f::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_833fe08f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_a74aeb0f>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_833fe08f> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_833fe08f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_833fe08f::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_833fe08f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_substrate_product_PlatformRange>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_8357a778> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8357a778 {
+        nms_app::Tstrata_types_Result_8357a778 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8357a778::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8357a778::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_substrate_product_PlatformRange>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_8357a778> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8357a778) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8357a778::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8357a778::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Set_52c34521>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_83f102d8> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_83f102d8 {
+        nms_app::Tstrata_types_Result_83f102d8 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_83f102d8::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_83f102d8::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Set_52c34521>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_83f102d8> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_83f102d8) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_83f102d8::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_83f102d8::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_PrincipalId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_85131fd5> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_85131fd5 {
+        nms_app::Tstrata_types_Result_85131fd5 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_85131fd5::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_85131fd5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_PrincipalId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_85131fd5> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_85131fd5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_85131fd5::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_85131fd5::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13854,6 +20995,409 @@ impl<
     }
 }
 
+impl<
+        A: ToNm<nms_app::Tstd_Map_c09b7cca>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_8686fe9c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8686fe9c {
+        nms_app::Tstrata_types_Result_8686fe9c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8686fe9c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8686fe9c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_c09b7cca>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_8686fe9c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8686fe9c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8686fe9c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8686fe9c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_960e8fd3>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_87e562e5> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_87e562e5 {
+        nms_app::Tstrata_types_Result_87e562e5 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_87e562e5::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_87e562e5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_960e8fd3>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_87e562e5> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_87e562e5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_87e562e5::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_87e562e5::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_b8b0810d>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_8a259804> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8a259804 {
+        nms_app::Tstrata_types_Result_8a259804 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8a259804::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8a259804::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_b8b0810d>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_8a259804> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8a259804) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8a259804::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8a259804::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_TenantOperationLeg>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_8a61d177> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8a61d177 {
+        nms_app::Tstrata_types_Result_8a61d177 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8a61d177::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8a61d177::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_TenantOperationLeg>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_8a61d177> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8a61d177) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8a61d177::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8a61d177::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiErrorField>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_8a632499> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8a632499 {
+        nms_app::Tstrata_types_Result_8a632499 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8a632499::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8a632499::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiErrorField>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_8a632499> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8a632499) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8a632499::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8a632499::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Set_284063f7>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_8ab5c1dc> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8ab5c1dc {
+        nms_app::Tstrata_types_Result_8ab5c1dc {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8ab5c1dc::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8ab5c1dc::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Set_284063f7>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_8ab5c1dc> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8ab5c1dc) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8ab5c1dc::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8ab5c1dc::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerOwner>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_8ada76f7> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8ada76f7 {
+        nms_app::Tstrata_types_Result_8ada76f7 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8ada76f7::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8ada76f7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerOwner>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_8ada76f7> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8ada76f7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8ada76f7::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8ada76f7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_CapabilityName>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_8b90c127> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8b90c127 {
+        nms_app::Tstrata_types_Result_8b90c127 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8b90c127::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8b90c127::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_CapabilityName>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_8b90c127> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8b90c127) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8b90c127::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8b90c127::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_4754939d>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_8d53c40a> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8d53c40a {
+        nms_app::Tstrata_types_Result_8d53c40a {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8d53c40a::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8d53c40a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_4754939d>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_8d53c40a> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8d53c40a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8d53c40a::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8d53c40a::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_ViewId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_8e211b41> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8e211b41 {
+        nms_app::Tstrata_types_Result_8e211b41 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8e211b41::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8e211b41::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ViewId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_8e211b41> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8e211b41) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8e211b41::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8e211b41::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_types_TriggerId>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_8e327eea> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8e327eea {
+        nms_app::Tstrata_types_Result_8e327eea {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8e327eea::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8e327eea::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_TriggerId>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_8e327eea> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8e327eea) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8e327eea::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8e327eea::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_3e2222ea>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_8e9abfbe> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_8e9abfbe {
+        nms_app::Tstrata_types_Result_8e9abfbe {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_8e9abfbe::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_8e9abfbe::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_3e2222ea>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_8e9abfbe> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_8e9abfbe) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_8e9abfbe::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_8e9abfbe::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SummaryDecl>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_92771fe4> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_92771fe4 {
+        nms_app::Tstrata_types_Result_92771fe4 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_92771fe4::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_92771fe4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SummaryDecl>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_92771fe4> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_92771fe4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_92771fe4::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_92771fe4::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<String>>, E: ToNm<nms_app::Tstrata_substrate_product_BundleError>>
+    ToNm<nms_app::Tstrata_types_Result_9304903a> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_9304903a {
+        nms_app::Tstrata_types_Result_9304903a {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_9304903a::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_9304903a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<String>>, E: OfNm<nms_app::Tstrata_substrate_product_BundleError>>
+    OfNm<nms_app::Tstrata_types_Result_9304903a> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_9304903a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_9304903a::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_9304903a::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerScope>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_945d017b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_945d017b {
+        nms_app::Tstrata_types_Result_945d017b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_945d017b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_945d017b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerScope>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_945d017b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_945d017b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_945d017b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_945d017b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TokenDecl>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_94a80fa1> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_94a80fa1 {
+        nms_app::Tstrata_types_Result_94a80fa1 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_94a80fa1::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_94a80fa1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TokenDecl>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_94a80fa1> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_94a80fa1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_94a80fa1::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_94a80fa1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_AgentPolicy>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_9623d9b1> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_9623d9b1 {
+        nms_app::Tstrata_types_Result_9623d9b1 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_9623d9b1::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_9623d9b1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_AgentPolicy>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_9623d9b1> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_9623d9b1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_9623d9b1::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_9623d9b1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstrata_kernel_segments_Analysis>, E: ToNm<Arc<Vec<Arc<String>>>>>
     ToNm<nms_app::Tstrata_types_Result_971ee488> for Result<A, E>
 {
@@ -13877,6 +21421,125 @@ impl<A: OfNm<nms_app::Tstrata_kernel_segments_Analysis>, E: OfNm<Arc<Vec<Arc<Str
     }
 }
 
+impl<
+        A: ToNm<nms_app::Tstrata_types_HoldRuleId>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_9aa2e64d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_9aa2e64d {
+        nms_app::Tstrata_types_Result_9aa2e64d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_9aa2e64d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_9aa2e64d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_HoldRuleId>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_9aa2e64d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_9aa2e64d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_9aa2e64d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_9aa2e64d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiErrorMessage>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_9acb7e69> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_9acb7e69 {
+        nms_app::Tstrata_types_Result_9acb7e69 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_9acb7e69::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_9acb7e69::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiErrorMessage>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_9acb7e69> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_9acb7e69) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_9acb7e69::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_9acb7e69::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_256324a5>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_9bdaa3c9> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_9bdaa3c9 {
+        nms_app::Tstrata_types_Result_9bdaa3c9 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_9bdaa3c9::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_9bdaa3c9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_256324a5>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_9bdaa3c9> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_9bdaa3c9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_9bdaa3c9::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_9bdaa3c9::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_eb0c804e>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_9dc8eb30> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_9dc8eb30 {
+        nms_app::Tstrata_types_Result_9dc8eb30 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_9dc8eb30::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_9dc8eb30::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_eb0c804e>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_9dc8eb30> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_9dc8eb30) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_9dc8eb30::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_9dc8eb30::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_28e54c83>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_9f986ba3> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_9f986ba3 {
+        nms_app::Tstrata_types_Result_9f986ba3 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_9f986ba3::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_9f986ba3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_28e54c83>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_9f986ba3> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_9f986ba3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_9f986ba3::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_9f986ba3::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstrata_types_Json>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_9fb7268b> for Result<A, E>
 {
@@ -13896,6 +21559,98 @@ impl<A: OfNm<nms_app::Tstrata_types_Json>, E: OfNm<Arc<String>>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_9fb7268b::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_9fb7268b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_fbadeb07>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_9fde56c7> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_9fde56c7 {
+        nms_app::Tstrata_types_Result_9fde56c7 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_9fde56c7::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_9fde56c7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_fbadeb07>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_9fde56c7> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_9fde56c7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_9fde56c7::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_9fde56c7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_36a743c9>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_a0cd9406> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_a0cd9406 {
+        nms_app::Tstrata_types_Result_a0cd9406 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_a0cd9406::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_a0cd9406::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_36a743c9>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_a0cd9406> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_a0cd9406) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_a0cd9406::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_a0cd9406::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_2ff8609c>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_a2423d7d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_a2423d7d {
+        nms_app::Tstrata_types_Result_a2423d7d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_a2423d7d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_a2423d7d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_2ff8609c>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_a2423d7d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_a2423d7d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_a2423d7d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_a2423d7d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_95a49c0d>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_a266d81e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_a266d81e {
+        nms_app::Tstrata_types_Result_a266d81e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_a266d81e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_a266d81e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_95a49c0d>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_a266d81e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_a266d81e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_a266d81e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_a266d81e::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13928,6 +21683,129 @@ impl<
 }
 
 impl<
+        A: ToNm<nms_app::Tstd_Map_b34b1416>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_a3fcc7b6> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_a3fcc7b6 {
+        nms_app::Tstrata_types_Result_a3fcc7b6 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_a3fcc7b6::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_a3fcc7b6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_b34b1416>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_a3fcc7b6> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_a3fcc7b6) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_a3fcc7b6::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_a3fcc7b6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_477ee66a>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_a483b3ec> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_a483b3ec {
+        nms_app::Tstrata_types_Result_a483b3ec {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_a483b3ec::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_a483b3ec::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_477ee66a>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_a483b3ec> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_a483b3ec) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_a483b3ec::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_a483b3ec::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Tuple5_1bae76c9>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_a5070a23> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_a5070a23 {
+        nms_app::Tstrata_types_Result_a5070a23 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_a5070a23::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_a5070a23::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Tuple5_1bae76c9>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_a5070a23> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_a5070a23) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_a5070a23::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_a5070a23::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerLimit>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_a53cdeae> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_a53cdeae {
+        nms_app::Tstrata_types_Result_a53cdeae {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_a53cdeae::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_a53cdeae::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerLimit>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_a53cdeae> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_a53cdeae) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_a53cdeae::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_a53cdeae::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_RunAs>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_a906d6db> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_a906d6db {
+        nms_app::Tstrata_types_Result_a906d6db {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_a906d6db::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_a906d6db::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_RunAs>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_a906d6db> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_a906d6db) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_a906d6db::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_a906d6db::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
         A: ToNm<nms_app::Tstrata_types_PrincipalId>,
         E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
     > ToNm<nms_app::Tstrata_types_Result_a974e693> for Result<A, E>
@@ -13950,6 +21828,397 @@ impl<
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_a974e693::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_a974e693::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiControl>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_aa077a26> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_aa077a26 {
+        nms_app::Tstrata_types_Result_aa077a26 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_aa077a26::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_aa077a26::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiControl>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_aa077a26> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_aa077a26) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_aa077a26::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_aa077a26::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_ConstraintDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_aa535bda> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_aa535bda {
+        nms_app::Tstrata_types_Result_aa535bda {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_aa535bda::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_aa535bda::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ConstraintDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_aa535bda> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_aa535bda) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_aa535bda::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_aa535bda::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiPresentation>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_aabfe193> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_aabfe193 {
+        nms_app::Tstrata_types_Result_aabfe193 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_aabfe193::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_aabfe193::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiPresentation>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_aabfe193> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_aabfe193) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_aabfe193::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_aabfe193::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_1397fb54>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_abb4b459> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_abb4b459 {
+        nms_app::Tstrata_types_Result_abb4b459 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_abb4b459::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_abb4b459::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_1397fb54>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_abb4b459> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_abb4b459) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_abb4b459::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_abb4b459::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_ProductId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ac3bb241> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ac3bb241 {
+        nms_app::Tstrata_types_Result_ac3bb241 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ac3bb241::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ac3bb241::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ProductId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ac3bb241> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ac3bb241) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ac3bb241::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ac3bb241::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_be31dcb4>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ac914ddd> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ac914ddd {
+        nms_app::Tstrata_types_Result_ac914ddd {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ac914ddd::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ac914ddd::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_be31dcb4>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ac914ddd> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ac914ddd) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ac914ddd::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ac914ddd::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_MailTemplateDecl>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_acf0c4f9> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_acf0c4f9 {
+        nms_app::Tstrata_types_Result_acf0c4f9 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_acf0c4f9::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_acf0c4f9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_MailTemplateDecl>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_acf0c4f9> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_acf0c4f9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_acf0c4f9::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_acf0c4f9::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_3b27ed69>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ad75409e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ad75409e {
+        nms_app::Tstrata_types_Result_ad75409e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ad75409e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ad75409e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_3b27ed69>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ad75409e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ad75409e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ad75409e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ad75409e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_PublicationDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_adbf4d23> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_adbf4d23 {
+        nms_app::Tstrata_types_Result_adbf4d23 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_adbf4d23::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_adbf4d23::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_PublicationDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_adbf4d23> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_adbf4d23) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_adbf4d23::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_adbf4d23::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_e79a6ca2>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_af4f4cf7> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_af4f4cf7 {
+        nms_app::Tstrata_types_Result_af4f4cf7 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_af4f4cf7::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_af4f4cf7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_e79a6ca2>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_af4f4cf7> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_af4f4cf7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_af4f4cf7::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_af4f4cf7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_d57eb5a3>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_af50785b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_af50785b {
+        nms_app::Tstrata_types_Result_af50785b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_af50785b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_af50785b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_d57eb5a3>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_af50785b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_af50785b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_af50785b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_af50785b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_e67dac91>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_af9d5fe1> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_af9d5fe1 {
+        nms_app::Tstrata_types_Result_af9d5fe1 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_af9d5fe1::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_af9d5fe1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_e67dac91>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_af9d5fe1> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_af9d5fe1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_af9d5fe1::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_af9d5fe1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_7b468963>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_afffb1c3> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_afffb1c3 {
+        nms_app::Tstrata_types_Result_afffb1c3 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_afffb1c3::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_afffb1c3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_7b468963>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_afffb1c3> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_afffb1c3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_afffb1c3::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_afffb1c3::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_a1c65d1b>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_b0cdcc13> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_b0cdcc13 {
+        nms_app::Tstrata_types_Result_b0cdcc13 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_b0cdcc13::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_b0cdcc13::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_a1c65d1b>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_b0cdcc13> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_b0cdcc13) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_b0cdcc13::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_b0cdcc13::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_ba93b7cf>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_b14e1e5d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_b14e1e5d {
+        nms_app::Tstrata_types_Result_b14e1e5d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_b14e1e5d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_b14e1e5d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_ba93b7cf>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_b14e1e5d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_b14e1e5d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_b14e1e5d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_b14e1e5d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SeparationDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_b1c04f2e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_b1c04f2e {
+        nms_app::Tstrata_types_Result_b1c04f2e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_b1c04f2e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_b1c04f2e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SeparationDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_b1c04f2e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_b1c04f2e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_b1c04f2e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_b1c04f2e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerPoolName>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_b38893e9> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_b38893e9 {
+        nms_app::Tstrata_types_Result_b38893e9 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_b38893e9::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_b38893e9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerPoolName>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_b38893e9> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_b38893e9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_b38893e9::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_b38893e9::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -13981,6 +22250,29 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_FieldDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_b40d4cc9> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_b40d4cc9 {
+        nms_app::Tstrata_types_Result_b40d4cc9 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_b40d4cc9::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_b40d4cc9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_FieldDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_b40d4cc9> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_b40d4cc9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_b40d4cc9::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_b40d4cc9::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstrata_types_ObjectTypeId>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_b458f903> for Result<A, E>
 {
@@ -14004,6 +22296,29 @@ impl<A: OfNm<nms_app::Tstrata_types_ObjectTypeId>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_TenantOperationCondition>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_b596d992> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_b596d992 {
+        nms_app::Tstrata_types_Result_b596d992 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_b596d992::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_b596d992::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_TenantOperationCondition>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_b596d992> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_b596d992) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_b596d992::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_b596d992::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstd_Option_d074abfb>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_b7cb754b> for Result<A, E>
 {
@@ -14023,6 +22338,52 @@ impl<A: OfNm<nms_app::Tstd_Option_d074abfb>, E: OfNm<Arc<String>>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_b7cb754b::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_b7cb754b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_Expression>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_b7d14d2c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_b7d14d2c {
+        nms_app::Tstrata_types_Result_b7d14d2c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_b7d14d2c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_b7d14d2c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_Expression>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_b7d14d2c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_b7d14d2c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_b7d14d2c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_b7d14d2c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_AggregateId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_b92b7ad2> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_b92b7ad2 {
+        nms_app::Tstrata_types_Result_b92b7ad2 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_b92b7ad2::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_b92b7ad2::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_AggregateId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_b92b7ad2> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_b92b7ad2) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_b92b7ad2::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_b92b7ad2::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14054,6 +22415,79 @@ impl<
     }
 }
 
+impl<
+        A: ToNm<nms_app::Tstd_Map_89c59361>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_ba13e324> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ba13e324 {
+        nms_app::Tstrata_types_Result_ba13e324 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ba13e324::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ba13e324::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_89c59361>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_ba13e324> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ba13e324) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ba13e324::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ba13e324::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_28ed1865>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ba2990c1> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ba2990c1 {
+        nms_app::Tstrata_types_Result_ba2990c1 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ba2990c1::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ba2990c1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_28ed1865>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ba2990c1> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ba2990c1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ba2990c1::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ba2990c1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_ObjectAction>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_bae4eb4a> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_bae4eb4a {
+        nms_app::Tstrata_types_Result_bae4eb4a {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_bae4eb4a::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_bae4eb4a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_ObjectAction>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_bae4eb4a> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_bae4eb4a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_bae4eb4a::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_bae4eb4a::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<i64>, E: ToNm<nms_app::Tstrata_types_EvalError>>
     ToNm<nms_app::Tstrata_types_Result_bbb79185> for Result<A, E>
 {
@@ -14077,6 +22511,75 @@ impl<A: OfNm<i64>, E: OfNm<nms_app::Tstrata_types_EvalError>>
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_CapabilityDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_bc05778e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_bc05778e {
+        nms_app::Tstrata_types_Result_bc05778e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_bc05778e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_bc05778e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_CapabilityDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_bc05778e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_bc05778e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_bc05778e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_bc05778e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_Permission>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_bc233240> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_bc233240 {
+        nms_app::Tstrata_types_Result_bc233240 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_bc233240::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_bc233240::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_Permission>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_bc233240> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_bc233240) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_bc233240::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_bc233240::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_TenantOperationInput>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_bce979f9> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_bce979f9 {
+        nms_app::Tstrata_types_Result_bce979f9 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_bce979f9::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_bce979f9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_TenantOperationInput>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_bce979f9> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_bce979f9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_bce979f9::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_bce979f9::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<Arc<String>>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_bf59562b>
     for Result<A, E>
 {
@@ -14096,6 +22599,29 @@ impl<A: OfNm<Arc<String>>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Res
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_bf59562b::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_bf59562b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_3e83249f>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_bf69f343> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_bf69f343 {
+        nms_app::Tstrata_types_Result_bf69f343 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_bf69f343::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_bf69f343::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_3e83249f>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_bf69f343> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_bf69f343) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_bf69f343::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_bf69f343::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14192,6 +22718,75 @@ impl<A: OfNm<nms_app::Tstrata_kernel_segments_Definition>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_HoldTarget>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_c4d6287a> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_c4d6287a {
+        nms_app::Tstrata_types_Result_c4d6287a {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_c4d6287a::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_c4d6287a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_HoldTarget>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_c4d6287a> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_c4d6287a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_c4d6287a::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_c4d6287a::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiDisplayType>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_c59f2064> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_c59f2064 {
+        nms_app::Tstrata_types_Result_c59f2064 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_c59f2064::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_c59f2064::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiDisplayType>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_c59f2064> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_c59f2064) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_c59f2064::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_c59f2064::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_Resource>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_c643d33e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_c643d33e {
+        nms_app::Tstrata_types_Result_c643d33e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_c643d33e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_c643d33e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_Resource>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_c643d33e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_c643d33e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_c643d33e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_c643d33e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<
         A: ToNm<Arc<Vec<nms_app::Tstrata_types_Check>>>,
         E: ToNm<nms_app::Tstrata_types_DomainError>,
@@ -14219,6 +22814,79 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstd_Option_8bec8ae4>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_c7c6b46b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_c7c6b46b {
+        nms_app::Tstrata_types_Result_c7c6b46b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_c7c6b46b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_c7c6b46b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_8bec8ae4>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_c7c6b46b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_c7c6b46b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_c7c6b46b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_c7c6b46b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<u8>, E: ToNm<nms_app::Tstrata_substrate_product_BundleError>>
+    ToNm<nms_app::Tstrata_types_Result_c86416eb> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_c86416eb {
+        nms_app::Tstrata_types_Result_c86416eb {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_c86416eb::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_c86416eb::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<u8>, E: OfNm<nms_app::Tstrata_substrate_product_BundleError>>
+    OfNm<nms_app::Tstrata_types_Result_c86416eb> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_c86416eb) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_c86416eb::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_c86416eb::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_918c0c4a>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_c923305f> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_c923305f {
+        nms_app::Tstrata_types_Result_c923305f {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_c923305f::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_c923305f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_918c0c4a>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_c923305f> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_c923305f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_c923305f::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_c923305f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<Big>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_c9d0406d>
     for Result<A, E>
 {
@@ -14238,6 +22906,286 @@ impl<A: OfNm<Big>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_c9d0
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_c9d0406d::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_c9d0406d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TenantOperationSubject>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ca9d6d17> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ca9d6d17 {
+        nms_app::Tstrata_types_Result_ca9d6d17 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ca9d6d17::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ca9d6d17::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TenantOperationSubject>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ca9d6d17> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ca9d6d17) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ca9d6d17::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ca9d6d17::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_e029f5cd>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_cb42b998> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_cb42b998 {
+        nms_app::Tstrata_types_Result_cb42b998 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_cb42b998::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_cb42b998::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_e029f5cd>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_cb42b998> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_cb42b998) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_cb42b998::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_cb42b998::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_PolicyDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_cb6346e9> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_cb6346e9 {
+        nms_app::Tstrata_types_Result_cb6346e9 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_cb6346e9::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_cb6346e9::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_PolicyDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_cb6346e9> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_cb6346e9) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_cb6346e9::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_cb6346e9::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_ViewDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_cc5ebdc6> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_cc5ebdc6 {
+        nms_app::Tstrata_types_Result_cc5ebdc6 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_cc5ebdc6::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_cc5ebdc6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ViewDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_cc5ebdc6> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_cc5ebdc6) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_cc5ebdc6::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_cc5ebdc6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_AutomationDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ce2e1641> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ce2e1641 {
+        nms_app::Tstrata_types_Result_ce2e1641 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ce2e1641::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ce2e1641::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_AutomationDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ce2e1641> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ce2e1641) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ce2e1641::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ce2e1641::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TenantOperationCondition>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_cedd4f5b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_cedd4f5b {
+        nms_app::Tstrata_types_Result_cedd4f5b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_cedd4f5b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_cedd4f5b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TenantOperationCondition>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_cedd4f5b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_cedd4f5b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_cedd4f5b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_cedd4f5b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SettingLevel>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_cf587d1f> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_cf587d1f {
+        nms_app::Tstrata_types_Result_cf587d1f {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_cf587d1f::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_cf587d1f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SettingLevel>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_cf587d1f> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_cf587d1f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_cf587d1f::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_cf587d1f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_9106fc70>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d14d949d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d14d949d {
+        nms_app::Tstrata_types_Result_d14d949d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d14d949d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d14d949d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_9106fc70>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d14d949d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d14d949d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d14d949d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d14d949d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_types_StepName>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_d19aec26> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d19aec26 {
+        nms_app::Tstrata_types_Result_d19aec26 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d19aec26::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d19aec26::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_StepName>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_d19aec26> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d19aec26) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d19aec26::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d19aec26::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_RetentionStart>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d1c4a92a> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d1c4a92a {
+        nms_app::Tstrata_types_Result_d1c4a92a {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d1c4a92a::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d1c4a92a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_RetentionStart>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d1c4a92a> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d1c4a92a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d1c4a92a::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d1c4a92a::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_LedgerAmount>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d2a36271> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d2a36271 {
+        nms_app::Tstrata_types_Result_d2a36271 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d2a36271::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d2a36271::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_LedgerAmount>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d2a36271> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d2a36271) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d2a36271::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d2a36271::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_ac72a09a>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d2fe202b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d2fe202b {
+        nms_app::Tstrata_types_Result_d2fe202b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d2fe202b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d2fe202b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_ac72a09a>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d2fe202b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d2fe202b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d2fe202b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d2fe202b::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14265,6 +23213,52 @@ impl<A: OfNm<nms_app::Tstrata_types_SegmentId>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_HoldRuleId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d38bb06d> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d38bb06d {
+        nms_app::Tstrata_types_Result_d38bb06d {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d38bb06d::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d38bb06d::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_HoldRuleId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d38bb06d> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d38bb06d) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d38bb06d::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d38bb06d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_AggregateKind>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d3d5c62b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d3d5c62b {
+        nms_app::Tstrata_types_Result_d3d5c62b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d3d5c62b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d3d5c62b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_AggregateKind>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d3d5c62b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d3d5c62b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d3d5c62b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d3d5c62b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstrata_types_IndexPosition>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_d45d6f07> for Result<A, E>
 {
@@ -14284,6 +23278,106 @@ impl<A: OfNm<nms_app::Tstrata_types_IndexPosition>, E: OfNm<Arc<String>>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_d45d6f07::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_d45d6f07::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Set_284063f7>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_d57cd77e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d57cd77e {
+        nms_app::Tstrata_types_Result_d57cd77e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d57cd77e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d57cd77e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Set_284063f7>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_d57cd77e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d57cd77e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d57cd77e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d57cd77e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_31574068>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_d629980e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d629980e {
+        nms_app::Tstrata_types_Result_d629980e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d629980e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d629980e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_31574068>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_d629980e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d629980e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d629980e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d629980e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_19a690c6>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d77d3eb2> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d77d3eb2 {
+        nms_app::Tstrata_types_Result_d77d3eb2 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d77d3eb2::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d77d3eb2::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_19a690c6>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d77d3eb2> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d77d3eb2) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d77d3eb2::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d77d3eb2::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiOption>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d7ce486a> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d7ce486a {
+        nms_app::Tstrata_types_Result_d7ce486a {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d7ce486a::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d7ce486a::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiOption>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d7ce486a> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d7ce486a) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d7ce486a::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d7ce486a::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14311,6 +23405,52 @@ impl<A: OfNm<nms_app::Tstrata_types_InstalledProduct>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_TriggerEvent>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d82aa0b1> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d82aa0b1 {
+        nms_app::Tstrata_types_Result_d82aa0b1 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d82aa0b1::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d82aa0b1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TriggerEvent>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d82aa0b1> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d82aa0b1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d82aa0b1::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d82aa0b1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_WorkflowId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d86628b4> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d86628b4 {
+        nms_app::Tstrata_types_Result_d86628b4 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d86628b4::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d86628b4::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_WorkflowId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d86628b4> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d86628b4) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d86628b4::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d86628b4::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<nms_app::Tstrata_types_Selector>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_d86f8395> for Result<A, E>
 {
@@ -14334,6 +23474,267 @@ impl<A: OfNm<nms_app::Tstrata_types_Selector>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<
+        A: ToNm<nms_app::Tstd_Map_2d8a65c3>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_d894e8d5> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d894e8d5 {
+        nms_app::Tstrata_types_Result_d894e8d5 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d894e8d5::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d894e8d5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_2d8a65c3>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_d894e8d5> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d894e8d5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d894e8d5::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d894e8d5::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TenantOperationPostingOwner>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_d99fd6a3> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_d99fd6a3 {
+        nms_app::Tstrata_types_Result_d99fd6a3 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_d99fd6a3::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_d99fd6a3::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TenantOperationPostingOwner>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_d99fd6a3> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_d99fd6a3) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_d99fd6a3::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_d99fd6a3::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TenantOperationStep>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_da31d824> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_da31d824 {
+        nms_app::Tstrata_types_Result_da31d824 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_da31d824::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_da31d824::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TenantOperationStep>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_da31d824> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_da31d824) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_da31d824::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_da31d824::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_c09b7cca>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_db0b5a61> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_db0b5a61 {
+        nms_app::Tstrata_types_Result_db0b5a61 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_db0b5a61::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_db0b5a61::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_c09b7cca>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_db0b5a61> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_db0b5a61) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_db0b5a61::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_db0b5a61::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_24ea284f>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_db3949fc> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_db3949fc {
+        nms_app::Tstrata_types_Result_db3949fc {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_db3949fc::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_db3949fc::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_24ea284f>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_db3949fc> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_db3949fc) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_db3949fc::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_db3949fc::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_StepRetry>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_db4b8020> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_db4b8020 {
+        nms_app::Tstrata_types_Result_db4b8020 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_db4b8020::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_db4b8020::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_StepRetry>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_db4b8020> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_db4b8020) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_db4b8020::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_db4b8020::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiFieldDisplay>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_db53df62> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_db53df62 {
+        nms_app::Tstrata_types_Result_db53df62 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_db53df62::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_db53df62::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiFieldDisplay>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_db53df62> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_db53df62) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_db53df62::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_db53df62::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_StructuredBlocks>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_dc922e43> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_dc922e43 {
+        nms_app::Tstrata_types_Result_dc922e43 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_dc922e43::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_dc922e43::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_StructuredBlocks>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_dc922e43> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_dc922e43) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_dc922e43::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_dc922e43::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_59763ed2>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_de5dc58e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_de5dc58e {
+        nms_app::Tstrata_types_Result_de5dc58e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_de5dc58e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_de5dc58e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_59763ed2>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_de5dc58e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_de5dc58e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_de5dc58e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_de5dc58e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstrata_types_SettingType>,
+        E: ToNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > ToNm<nms_app::Tstrata_types_Result_df43888f> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_df43888f {
+        nms_app::Tstrata_types_Result_df43888f {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_df43888f::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_df43888f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstrata_types_SettingType>,
+        E: OfNm<nms_app::Tstrata_kernel_model_TypeConstraintViolation>,
+    > OfNm<nms_app::Tstrata_types_Result_df43888f> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_df43888f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_df43888f::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_df43888f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_ce0fae1e>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_df647270> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_df647270 {
+        nms_app::Tstrata_types_Result_df647270 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_df647270::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_df647270::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_ce0fae1e>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_df647270> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_df647270) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_df647270::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_df647270::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<Arc<Vec<Arc<String>>>>, E: ToNm<Arc<String>>>
     ToNm<nms_app::Tstrata_types_Result_e190b6db> for Result<A, E>
 {
@@ -14353,6 +23754,52 @@ impl<A: OfNm<Arc<Vec<Arc<String>>>>, E: OfNm<Arc<String>>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_e190b6db::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_e190b6db::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Set_be3942e6>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_e1ee7947> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_e1ee7947 {
+        nms_app::Tstrata_types_Result_e1ee7947 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_e1ee7947::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_e1ee7947::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Set_be3942e6>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_e1ee7947> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_e1ee7947) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_e1ee7947::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_e1ee7947::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Set_a4e5261e>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_e3ca5eeb> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_e3ca5eeb {
+        nms_app::Tstrata_types_Result_e3ca5eeb {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_e3ca5eeb::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_e3ca5eeb::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Set_a4e5261e>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_e3ca5eeb> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_e3ca5eeb) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_e3ca5eeb::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_e3ca5eeb::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14426,6 +23873,52 @@ impl<A: OfNm<nms_app::Tstrata_types_ObjectTypeDef>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_UiLiveBinding>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_e603f224> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_e603f224 {
+        nms_app::Tstrata_types_Result_e603f224 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_e603f224::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_e603f224::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiLiveBinding>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_e603f224> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_e603f224) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_e603f224::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_e603f224::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_ScheduleId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_e626b2fd> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_e626b2fd {
+        nms_app::Tstrata_types_Result_e626b2fd {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_e626b2fd::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_e626b2fd::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ScheduleId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_e626b2fd> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_e626b2fd) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_e626b2fd::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_e626b2fd::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<u64>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_e6c1e447>
     for Result<A, E>
 {
@@ -14472,6 +23965,179 @@ impl<
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_e73f096c::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_e73f096c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_SettingAllowed>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_e7c89cd1> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_e7c89cd1 {
+        nms_app::Tstrata_types_Result_e7c89cd1 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_e7c89cd1::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_e7c89cd1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_SettingAllowed>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_e7c89cd1> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_e7c89cd1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_e7c89cd1::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_e7c89cd1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_19741f96>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_e7d1b428> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_e7d1b428 {
+        nms_app::Tstrata_types_Result_e7d1b428 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_e7d1b428::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_e7d1b428::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_19741f96>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_e7d1b428> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_e7d1b428) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_e7d1b428::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_e7d1b428::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_074347ad>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_e95f812c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_e95f812c {
+        nms_app::Tstrata_types_Result_e95f812c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_e95f812c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_e95f812c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_074347ad>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_e95f812c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_e95f812c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_e95f812c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_e95f812c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Map_83000ed9>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ea2749df> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ea2749df {
+        nms_app::Tstrata_types_Result_ea2749df {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ea2749df::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ea2749df::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_83000ed9>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ea2749df> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ea2749df) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ea2749df::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ea2749df::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TemplateId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ea2bff7c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ea2bff7c {
+        nms_app::Tstrata_types_Result_ea2bff7c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ea2bff7c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ea2bff7c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TemplateId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ea2bff7c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ea2bff7c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ea2bff7c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ea2bff7c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_eb5e3c8e>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ea449559> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ea449559 {
+        nms_app::Tstrata_types_Result_ea449559 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ea449559::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ea449559::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_eb5e3c8e>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ea449559> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ea449559) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ea449559::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ea449559::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Option_ac72a09a>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_eac5af0b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_eac5af0b {
+        nms_app::Tstrata_types_Result_eac5af0b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_eac5af0b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_eac5af0b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Option_ac72a09a>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_eac5af0b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_eac5af0b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_eac5af0b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_eac5af0b::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14549,6 +24215,309 @@ impl<A: OfNm<nms_app::Tstd_Option_fc93d43d>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<A: ToNm<nms_app::Tstd_Map_2cf67cf9>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_edba7f23> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_edba7f23 {
+        nms_app::Tstrata_types_Result_edba7f23 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_edba7f23::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_edba7f23::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Map_2cf67cf9>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_edba7f23> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_edba7f23) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_edba7f23::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_edba7f23::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiOutcome>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_edda9cb5> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_edda9cb5 {
+        nms_app::Tstrata_types_Result_edda9cb5 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_edda9cb5::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_edda9cb5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiOutcome>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_edda9cb5> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_edda9cb5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_edda9cb5::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_edda9cb5::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TenantOperationInvokers>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ede2cbba> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ede2cbba {
+        nms_app::Tstrata_types_Result_ede2cbba {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ede2cbba::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ede2cbba::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TenantOperationInvokers>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ede2cbba> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ede2cbba) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ede2cbba::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ede2cbba::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_34f1e213>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ee8a27f5> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ee8a27f5 {
+        nms_app::Tstrata_types_Result_ee8a27f5 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ee8a27f5::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ee8a27f5::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_34f1e213>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ee8a27f5> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ee8a27f5) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ee8a27f5::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ee8a27f5::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_ViewSection>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ef75d7ff> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ef75d7ff {
+        nms_app::Tstrata_types_Result_ef75d7ff {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ef75d7ff::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ef75d7ff::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ViewSection>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ef75d7ff> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ef75d7ff) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ef75d7ff::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ef75d7ff::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TimeBucketUnit>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f07cb818> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f07cb818 {
+        nms_app::Tstrata_types_Result_f07cb818 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f07cb818::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f07cb818::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TimeBucketUnit>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f07cb818> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f07cb818) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f07cb818::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f07cb818::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_be921c6a>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f137917c> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f137917c {
+        nms_app::Tstrata_types_Result_f137917c {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f137917c::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f137917c::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_be921c6a>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f137917c> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f137917c) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f137917c::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f137917c::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiAction>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f16f18d7> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f16f18d7 {
+        nms_app::Tstrata_types_Result_f16f18d7 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f16f18d7::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f16f18d7::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiAction>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f16f18d7> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f16f18d7) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f16f18d7::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f16f18d7::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_d7e13fc9>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f215ee4e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f215ee4e {
+        nms_app::Tstrata_types_Result_f215ee4e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f215ee4e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f215ee4e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_d7e13fc9>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f215ee4e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f215ee4e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f215ee4e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f215ee4e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_OperationSettingLevel>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f2a77259> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f2a77259 {
+        nms_app::Tstrata_types_Result_f2a77259 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f2a77259::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f2a77259::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_OperationSettingLevel>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f2a77259> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f2a77259) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f2a77259::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f2a77259::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TreeDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f2ce7847> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f2ce7847 {
+        nms_app::Tstrata_types_Result_f2ce7847 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f2ce7847::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f2ce7847::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TreeDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f2ce7847> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f2ce7847) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f2ce7847::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f2ce7847::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_6067714f>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_f397ee50> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f397ee50 {
+        nms_app::Tstrata_types_Result_f397ee50 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f397ee50::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f397ee50::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_6067714f>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_f397ee50> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f397ee50) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f397ee50::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f397ee50::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_UiScreenKind>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f3efb59b> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f3efb59b {
+        nms_app::Tstrata_types_Result_f3efb59b {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f3efb59b::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f3efb59b::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_UiScreenKind>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f3efb59b> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f3efb59b) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f3efb59b::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f3efb59b::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<u8>, E: ToNm<Arc<String>>> ToNm<nms_app::Tstrata_types_Result_f41683d1>
     for Result<A, E>
 {
@@ -14568,6 +24537,29 @@ impl<A: OfNm<u8>, E: OfNm<Arc<String>>> OfNm<nms_app::Tstrata_types_Result_f4168
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_f41683d1::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_f41683d1::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TenantOperationId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f42fbd00> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f42fbd00 {
+        nms_app::Tstrata_types_Result_f42fbd00 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f42fbd00::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f42fbd00::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TenantOperationId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f42fbd00> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f42fbd00) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f42fbd00::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f42fbd00::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14599,6 +24591,171 @@ impl<
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_ArgSource>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f510002f> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f510002f {
+        nms_app::Tstrata_types_Result_f510002f {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f510002f::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f510002f::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_ArgSource>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f510002f> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f510002f) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f510002f::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f510002f::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<Arc<Vec<nms_app::Tstrata_types_RenditionDef>>>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f5999244> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f5999244 {
+        nms_app::Tstrata_types_Result_f5999244 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f5999244::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f5999244::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<Arc<Vec<nms_app::Tstrata_types_RenditionDef>>>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f5999244> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f5999244) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f5999244::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f5999244::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_3c059af0>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f6f61b5e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f6f61b5e {
+        nms_app::Tstrata_types_Result_f6f61b5e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f6f61b5e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f6f61b5e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_3c059af0>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f6f61b5e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f6f61b5e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f6f61b5e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f6f61b5e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_DurationUnit>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f7814ee8> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f7814ee8 {
+        nms_app::Tstrata_types_Result_f7814ee8 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f7814ee8::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f7814ee8::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_DurationUnit>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f7814ee8> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f7814ee8) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f7814ee8::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f7814ee8::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_Timestamp>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f8056f98> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f8056f98 {
+        nms_app::Tstrata_types_Result_f8056f98 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f8056f98::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f8056f98::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_Timestamp>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f8056f98> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f8056f98) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f8056f98::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f8056f98::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_25bae264>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_f84ddcb6> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f84ddcb6 {
+        nms_app::Tstrata_types_Result_f84ddcb6 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f84ddcb6::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f84ddcb6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_25bae264>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_f84ddcb6> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f84ddcb6) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f84ddcb6::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f84ddcb6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_AutomationState>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_f8acc995> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_f8acc995 {
+        nms_app::Tstrata_types_Result_f8acc995 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_f8acc995::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_f8acc995::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_AutomationState>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_f8acc995> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_f8acc995) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_f8acc995::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_f8acc995::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<A: ToNm<u8>, E: ToNm<nms_app::Tstrata_types_EvalError>>
     ToNm<nms_app::Tstrata_types_Result_f9bc265d> for Result<A, E>
 {
@@ -14618,6 +24775,33 @@ impl<A: OfNm<u8>, E: OfNm<nms_app::Tstrata_types_EvalError>>
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_f9bc265d::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_f9bc265d::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<
+        A: ToNm<nms_app::Tstd_Map_83000ed9>,
+        E: ToNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > ToNm<nms_app::Tstrata_types_Result_fa2f71ab> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_fa2f71ab {
+        nms_app::Tstrata_types_Result_fa2f71ab {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_fa2f71ab::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_fa2f71ab::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<
+        A: OfNm<nms_app::Tstd_Map_83000ed9>,
+        E: OfNm<nms_app::Tstrata_substrate_product_BundleError>,
+    > OfNm<nms_app::Tstrata_types_Result_fa2f71ab> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_fa2f71ab) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_fa2f71ab::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_fa2f71ab::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -14695,6 +24879,52 @@ impl<A: OfNm<nms_app::Tstrata_types_EntityRef>, E: OfNm<Arc<String>>>
     }
 }
 
+impl<A: ToNm<nms_app::Tstrata_types_FieldId>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_fda84735> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_fda84735 {
+        nms_app::Tstrata_types_Result_fda84735 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_fda84735::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_fda84735::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_FieldId>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_fda84735> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_fda84735) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_fda84735::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_fda84735::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_RetentionRule>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_fdc6c61e> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_fdc6c61e {
+        nms_app::Tstrata_types_Result_fdc6c61e {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_fdc6c61e::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_fdc6c61e::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_RetentionRule>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_fdc6c61e> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_fdc6c61e) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_fdc6c61e::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_fdc6c61e::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
 impl<
         A: ToNm<Arc<Vec<nms_app::Tstrata_kernel_model_core_tenant_rule_language_Token>>>,
         E: ToNm<Arc<String>>,
@@ -14718,6 +24948,75 @@ impl<
         match &*n.v {
             nms_app::__nm_Tstrata_types_Result_fe8fc072::C0(x) => Ok(A::of_nm(x)),
             nms_app::__nm_Tstrata_types_Result_fe8fc072::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_TenantOperationDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ff1d8be6> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ff1d8be6 {
+        nms_app::Tstrata_types_Result_ff1d8be6 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ff1d8be6::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ff1d8be6::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_TenantOperationDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ff1d8be6> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ff1d8be6) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ff1d8be6::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ff1d8be6::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstrata_types_QueryDef>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ff7d1914> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ff7d1914 {
+        nms_app::Tstrata_types_Result_ff7d1914 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ff7d1914::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ff7d1914::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstrata_types_QueryDef>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ff7d1914> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ff7d1914) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ff7d1914::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ff7d1914::C1(x) => Err(E::of_nm(x)),
+        }
+    }
+}
+
+impl<A: ToNm<nms_app::Tstd_Option_d20b2e08>, E: ToNm<Arc<String>>>
+    ToNm<nms_app::Tstrata_types_Result_ffed1ce1> for Result<A, E>
+{
+    fn to_nm(&self) -> nms_app::Tstrata_types_Result_ffed1ce1 {
+        nms_app::Tstrata_types_Result_ffed1ce1 {
+            v: Arc::new(match self {
+                Ok(x) => nms_app::__nm_Tstrata_types_Result_ffed1ce1::C0(x.to_nm()),
+                Err(x) => nms_app::__nm_Tstrata_types_Result_ffed1ce1::C1(x.to_nm()),
+            }),
+        }
+    }
+}
+impl<A: OfNm<nms_app::Tstd_Option_d20b2e08>, E: OfNm<Arc<String>>>
+    OfNm<nms_app::Tstrata_types_Result_ffed1ce1> for Result<A, E>
+{
+    fn of_nm(n: &nms_app::Tstrata_types_Result_ffed1ce1) -> Self {
+        match &*n.v {
+            nms_app::__nm_Tstrata_types_Result_ffed1ce1::C0(x) => Ok(A::of_nm(x)),
+            nms_app::__nm_Tstrata_types_Result_ffed1ce1::C1(x) => Err(E::of_nm(x)),
         }
     }
 }
@@ -19623,6 +29922,25 @@ impl NmPlaces for strata_kernel::settings::PlatformLevel {
     }
 }
 
+impl NmPlaces for crate::bundle::PermissionSpec {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::bundle::PermissionSpec::Capability(x0) => {
+                x0.nm_places(c);
+            }
+            crate::bundle::PermissionSpec::Object {
+                object: x0,
+                actions: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
 impl NmPlaces for crate::product::BundleError {
     fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
         c.place(self);
@@ -19703,6 +30021,74 @@ impl NmPlaces for crate::product::PlatformRange {
     }
 }
 
+impl NmPlaces for crate::product::ProductBundle {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::product::ProductBundle {
+                name: x0,
+                version: x1,
+                product: x2,
+                platform: x3,
+                objects: x4,
+                roles: x5,
+                role_permissions: x6,
+                policies: x7,
+                queries: x8,
+                views: x9,
+                workflows: x10,
+                mail_templates: x11,
+                notice_templates: x12,
+                tokens: x13,
+                triggers: x14,
+                automations: x15,
+                operations: x16,
+                holds: x17,
+                separations: x18,
+                capabilities: x19,
+                settings: x20,
+                ledger_units: x21,
+                ledger_pools: x22,
+                ledger_limits: x23,
+                segments: x24,
+                event_kinds: x25,
+                ui: x26,
+                unbuilt: x27,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+                x10.nm_places(c);
+                x11.nm_places(c);
+                x12.nm_places(c);
+                x13.nm_places(c);
+                x14.nm_places(c);
+                x15.nm_places(c);
+                x16.nm_places(c);
+                x17.nm_places(c);
+                x18.nm_places(c);
+                x19.nm_places(c);
+                x20.nm_places(c);
+                x21.nm_places(c);
+                x22.nm_places(c);
+                x23.nm_places(c);
+                x24.nm_places(c);
+                x25.nm_places(c);
+                x26.nm_places(c);
+                x27.nm_places(c);
+            }
+        }
+    }
+}
+
 impl NmPlaces for crate::product::SegmentChanges {
     fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
         c.place(self);
@@ -19711,6 +30097,22 @@ impl NmPlaces for crate::product::SegmentChanges {
             crate::product::SegmentChanges {
                 define: x0,
                 remove: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::product::Unbuilt {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::product::Unbuilt {
+                section: x0,
+                entries: x1,
             } => {
                 x0.nm_places(c);
                 x1.nm_places(c);

@@ -4,7 +4,8 @@ use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
 use nms_strata_kernel_model::*;
-use nms_strata_types::*;
+use nms_strata_types_1::*;
+use nms_strata_types_2::*;
 
 #[derive(Clone)]
 pub enum __nm_Tstd_Option_2ae9e396 {

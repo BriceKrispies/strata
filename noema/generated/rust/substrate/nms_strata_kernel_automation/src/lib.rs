@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use nms_rt::*;
 use nms_std::*;
-use nms_strata_types::*;
+use nms_strata_types_1::*;
 
 pub fn k_strata_kernel_automation_AUTOMATION_PREF_5af374f8(mut a0: u8) -> Arc<String> {
 return k_strata_kernel_automation_AUTOMATION_PREF_5af374f8_k945f295d();

@@ -11,6 +11,4 @@ path = "src/lib.rs"
 [dependencies]
 nms_rt = { path = "../nms_rt" }
 nms_std = { path = "../nms_std" }
-nms_strata_kernel_debug_cyc = { path = "../nms_strata_kernel_debug_cyc" }
-nms_strata_kernel_model = { path = "../nms_strata_kernel_model" }
-nms_strata_types = { path = "../nms_strata_types" }
+nms_strata_types_1 = { path = "../nms_strata_types_1" }

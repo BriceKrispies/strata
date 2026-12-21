@@ -15,6 +15,14 @@ pub use nms_strata_kernel_expr_cyc::*;
 pub use nms_strata_kernel_holds::*;
 pub use nms_strata_kernel_intent::*;
 pub use nms_strata_kernel_json::*;
+pub use nms_strata_kernel_json_de::*;
+pub use nms_strata_kernel_json_de_types_1::*;
+pub use nms_strata_kernel_json_de_types_2::*;
+pub use nms_strata_kernel_json_de_types_3::*;
+pub use nms_strata_kernel_json_de_types_4::*;
+pub use nms_strata_kernel_json_decodes::*;
+pub use nms_strata_kernel_json_str::*;
+pub use nms_strata_kernel_json_types::*;
 pub use nms_strata_kernel_ledger::*;
 pub use nms_strata_kernel_ledger_policy::*;
 pub use nms_strata_kernel_limits::*;
@@ -29,13 +37,17 @@ pub use nms_strata_kernel_settings::*;
 pub use nms_strata_kernel_state::*;
 pub use nms_strata_kernel_types::*;
 pub use nms_strata_kernel_ui::*;
-pub use nms_strata_substrate_json_cyc::*;
+pub use nms_strata_substrate_bundle::*;
+pub use nms_strata_substrate_json_cyc_1::*;
+pub use nms_strata_substrate_json_cyc_2::*;
+pub use nms_strata_substrate_product::*;
 pub use nms_strata_substrate_project::*;
 pub use nms_strata_substrate_staged::*;
 pub use nms_strata_substrate_stages::*;
 pub use nms_strata_substrate_subscribe::*;
 pub use nms_strata_substrate_theme::*;
-pub use nms_strata_types::*;
+pub use nms_strata_types_1::*;
+pub use nms_strata_types_2::*;
 
 pub fn nm_export_product__InstalledRecord__all(mut a0: Tstrata_types_TenantSchema) -> Arc<Vec<Tstrata_substrate_product_InstalledRecord>> {
 return k_strata_substrate_product_InstalledRecord_a063514f(a0);
@@ -43,6 +55,10 @@ return k_strata_substrate_product_InstalledRecord_a063514f(a0);
 
 pub fn nm_export_product__InstalledRecord__to_json(mut a0: Tstrata_substrate_product_InstalledRecord) -> Tstrata_types_Result_bf59562b {
 return k_strata_substrate_product_InstalledRecord_0a21f865(a0);
+}
+
+pub fn nm_export_product__ProductBundle__from_json(mut a0: Arc<String>) -> Tstrata_types_Result_060ccec5 {
+return k_strata_substrate_product_ProductBundle_f_3efa7488(a0);
 }
 
 pub fn nm_export_product__SegmentChanges__definitions(mut a0: Tstrata_substrate_product_SegmentChanges, mut a1: Tstrata_types_TenantId) -> Tstrata_types_Result_71c52d90 {

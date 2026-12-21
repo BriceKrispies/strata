@@ -13,7 +13,8 @@ use nms_strata_kernel_schema::*;
 use nms_strata_kernel_scoped::*;
 use nms_strata_kernel_state::*;
 use nms_strata_kernel_types::*;
-use nms_strata_types::*;
+use nms_strata_types_1::*;
+use nms_strata_types_2::*;
 
 pub fn k_strata_kernel_read_visible_in_a16c2a52_u(mut a0: Tstrata_kernel_rules_Lookup, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_Record, mut a3: Tstrata_types_Timestamp) -> Tstrata_types_Result_c4a3b3f7 {
 let mut t_0: Tstrata_types_TenantSchema;

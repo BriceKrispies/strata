@@ -13,6 +13,12 @@
       "file": "src/product.rs"
     },
     {
+      "id": "strata.substrate.product.ProductBundle.from_json",
+      "name": "product__ProductBundle__from_json",
+      "rust": "product::ProductBundle::from_json",
+      "file": "src/product.rs"
+    },
+    {
       "id": "strata.substrate.product.SegmentChanges.definitions",
       "name": "product__SegmentChanges__definitions",
       "rust": "product::SegmentChanges::definitions",
@@ -457,7 +463,7 @@
       "id": "strata.substrate.bundle.PermissionSpec.permission",
       "rust": "bundle::PermissionSpec::permission",
       "class": "called-by-rust",
-      "reason": "product::permission_from_json stays Rust and calls it (used through product::parse_role_permissions <- product::ProductBundle::from_json)"
+      "reason": "bundle::Bundle::schema_changes stays Rust and calls it"
     },
     {
       "id": "strata.substrate.bundle.install",
@@ -560,12 +566,6 @@
       "rust": "product::ProductBundle::entities",
       "class": "called-by-rust",
       "reason": "product::record_of stays Rust and calls it (used through product::plan_install)"
-    },
-    {
-      "id": "strata.substrate.product.ProductBundle.from_json",
-      "rust": "product::ProductBundle::from_json",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): re-measured with Noema #27 (2026-12-20): still overflows the 2 MiB test-thread stack (staged_upgrade::a_last_stage_over_the_cap_is_refused_with_its_counts aborts substrate_it): std.json.parse reads an object's members by non-tail recursion (std.json.object -> member -> object, one frame pair per member), which #27 does not change, and the unoptimised emitted frames average about 6 KB. With RUST_MIN_STACK=4 MiB all 49 substrate_it tests pass, in 12.2 s against 0.55 s held"
     },
     {
       "id": "strata.substrate.product.ProductBundle.namespace",
@@ -691,7 +691,7 @@
       "id": "strata.substrate.proposal.parse",
       "rust": "proposal::parse",
       "class": "called-by-rust",
-      "reason": "product::text_to_ast stays Rust and calls it (used through product::expressions_of_hold <- product::ProductBundle::from_json)"
+      "reason": "product::text_to_ast stays Rust and calls it (used through product::expressions_of_automation <- product::read_definitions <- bundle::Bundle::schema_changes)"
     },
     {
       "id": "strata.substrate.staged.StagedError.bundle_error",

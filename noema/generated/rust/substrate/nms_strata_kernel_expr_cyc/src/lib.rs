@@ -12,7 +12,8 @@ use nms_strata_kernel_schema::*;
 use nms_strata_kernel_scoped::*;
 use nms_strata_kernel_state::*;
 use nms_strata_kernel_types::*;
-use nms_strata_types::*;
+use nms_strata_types_1::*;
+use nms_strata_types_2::*;
 
 #[derive(Clone)]
 pub enum __nm_Tstd_Option_af2ab5ca {

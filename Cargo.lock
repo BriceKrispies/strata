@@ -4733,6 +4733,14 @@ dependencies = [
  "nms_strata_kernel_holds",
  "nms_strata_kernel_intent",
  "nms_strata_kernel_json",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_json_de_types_1",
+ "nms_strata_kernel_json_de_types_2",
+ "nms_strata_kernel_json_de_types_3",
+ "nms_strata_kernel_json_de_types_4",
+ "nms_strata_kernel_json_decodes",
+ "nms_strata_kernel_json_str",
+ "nms_strata_kernel_json_types",
  "nms_strata_kernel_ledger",
  "nms_strata_kernel_ledger_policy",
  "nms_strata_kernel_limits",
@@ -4747,13 +4755,17 @@ dependencies = [
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
  "nms_strata_kernel_ui",
- "nms_strata_substrate_json_cyc",
+ "nms_strata_substrate_bundle",
+ "nms_strata_substrate_json_cyc_1",
+ "nms_strata_substrate_json_cyc_2",
+ "nms_strata_substrate_product",
  "nms_strata_substrate_project",
  "nms_strata_substrate_staged",
  "nms_strata_substrate_stages",
  "nms_strata_substrate_subscribe",
  "nms_strata_substrate_theme",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -4781,7 +4793,7 @@ dependencies = [
  "nms_strata_kernel_expr_cyc",
  "nms_strata_kernel_holds",
  "nms_strata_kernel_intent",
- "nms_strata_kernel_json",
+ "nms_strata_kernel_json_decodes",
  "nms_strata_kernel_ledger",
  "nms_strata_kernel_ledger_policy",
  "nms_strata_kernel_limits",
@@ -4794,7 +4806,8 @@ dependencies = [
  "nms_strata_kernel_settings",
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -4803,7 +4816,8 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -4819,7 +4833,7 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
@@ -4828,10 +4842,8 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_kernel_debug_cyc",
  "nms_strata_kernel_json",
- "nms_strata_kernel_model",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
@@ -4841,7 +4853,8 @@ dependencies = [
  "nms_rt",
  "nms_std",
  "nms_strata_kernel_model",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -4851,10 +4864,11 @@ dependencies = [
  "nms_rt",
  "nms_std",
  "nms_strata_kernel_debug_cyc",
- "nms_strata_kernel_json",
+ "nms_strata_kernel_json_decodes",
  "nms_strata_kernel_model",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -4863,7 +4877,7 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
@@ -4881,7 +4895,8 @@ dependencies = [
  "nms_strata_kernel_scoped",
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -4897,7 +4912,7 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
@@ -4906,9 +4921,108 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
+ "nms_strata_types_1",
+]
+
+[[package]]
+name = "nms_strata_kernel_json_de"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
  "nms_strata_kernel_debug_cyc",
  "nms_strata_kernel_model",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
+]
+
+[[package]]
+name = "nms_strata_kernel_json_de_types_1"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_kernel_debug_cyc",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_model",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
+]
+
+[[package]]
+name = "nms_strata_kernel_json_de_types_2"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_kernel_debug_cyc",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_json_de_types_1",
+ "nms_strata_kernel_model",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
+]
+
+[[package]]
+name = "nms_strata_kernel_json_de_types_3"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_kernel_debug_cyc",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_json_de_types_1",
+ "nms_strata_kernel_json_de_types_2",
+ "nms_strata_kernel_model",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
+]
+
+[[package]]
+name = "nms_strata_kernel_json_de_types_4"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_kernel_debug_cyc",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_json_de_types_1",
+ "nms_strata_kernel_json_de_types_2",
+ "nms_strata_kernel_json_de_types_3",
+ "nms_strata_kernel_model",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
+]
+
+[[package]]
+name = "nms_strata_kernel_json_decodes"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_kernel_model",
+ "nms_strata_types_1",
+]
+
+[[package]]
+name = "nms_strata_kernel_json_str"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_kernel_json",
+ "nms_strata_types_1",
+]
+
+[[package]]
+name = "nms_strata_kernel_json_types"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_kernel_json",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -4928,7 +5042,8 @@ dependencies = [
  "nms_strata_kernel_scoped",
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -4947,7 +5062,8 @@ dependencies = [
  "nms_strata_kernel_scoped",
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -4956,7 +5072,7 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
@@ -4965,7 +5081,7 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
@@ -4974,7 +5090,7 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
@@ -4993,7 +5109,8 @@ dependencies = [
  "nms_strata_kernel_scoped",
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5002,7 +5119,8 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5011,7 +5129,7 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
@@ -5033,7 +5151,8 @@ dependencies = [
  "nms_strata_kernel_segments",
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5054,7 +5173,8 @@ dependencies = [
  "nms_strata_kernel_scoped",
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5066,12 +5186,13 @@ dependencies = [
  "nms_strata_kernel_debug_cyc",
  "nms_strata_kernel_declared_types",
  "nms_strata_kernel_intent",
- "nms_strata_kernel_json",
+ "nms_strata_kernel_json_decodes",
  "nms_strata_kernel_limits",
  "nms_strata_kernel_model",
  "nms_strata_kernel_schema",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5080,7 +5201,8 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5089,7 +5211,7 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
@@ -5098,11 +5220,61 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_types",
+ "nms_strata_types_1",
 ]
 
 [[package]]
-name = "nms_strata_substrate_json_cyc"
+name = "nms_strata_substrate_bundle"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_types_1",
+]
+
+[[package]]
+name = "nms_strata_substrate_json_cyc_1"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_kernel_aggregates",
+ "nms_strata_kernel_automation",
+ "nms_strata_kernel_canon",
+ "nms_strata_kernel_debug_cyc",
+ "nms_strata_kernel_declared_types",
+ "nms_strata_kernel_definitions",
+ "nms_strata_kernel_expr_cyc",
+ "nms_strata_kernel_intent",
+ "nms_strata_kernel_json",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_json_de_types_1",
+ "nms_strata_kernel_json_de_types_2",
+ "nms_strata_kernel_json_de_types_3",
+ "nms_strata_kernel_json_de_types_4",
+ "nms_strata_kernel_json_decodes",
+ "nms_strata_kernel_json_str",
+ "nms_strata_kernel_json_types",
+ "nms_strata_kernel_limits",
+ "nms_strata_kernel_model",
+ "nms_strata_kernel_products",
+ "nms_strata_kernel_read",
+ "nms_strata_kernel_schema",
+ "nms_strata_kernel_scoped",
+ "nms_strata_kernel_segments",
+ "nms_strata_kernel_settings",
+ "nms_strata_kernel_state",
+ "nms_strata_kernel_types",
+ "nms_strata_kernel_ui",
+ "nms_strata_substrate_bundle",
+ "nms_strata_substrate_product",
+ "nms_strata_substrate_project",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
+]
+
+[[package]]
+name = "nms_strata_substrate_json_cyc_2"
 version = "0.1.0"
 dependencies = [
  "nms_rt",
@@ -5119,6 +5291,14 @@ dependencies = [
  "nms_strata_kernel_holds",
  "nms_strata_kernel_intent",
  "nms_strata_kernel_json",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_json_de_types_1",
+ "nms_strata_kernel_json_de_types_2",
+ "nms_strata_kernel_json_de_types_3",
+ "nms_strata_kernel_json_de_types_4",
+ "nms_strata_kernel_json_decodes",
+ "nms_strata_kernel_json_str",
+ "nms_strata_kernel_json_types",
  "nms_strata_kernel_ledger",
  "nms_strata_kernel_ledger_policy",
  "nms_strata_kernel_limits",
@@ -5132,8 +5312,19 @@ dependencies = [
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
  "nms_strata_kernel_ui",
+ "nms_strata_substrate_bundle",
+ "nms_strata_substrate_json_cyc_1",
+ "nms_strata_substrate_product",
  "nms_strata_substrate_project",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
+]
+
+[[package]]
+name = "nms_strata_substrate_product"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
 ]
 
 [[package]]
@@ -5148,6 +5339,13 @@ dependencies = [
  "nms_strata_kernel_expr_cyc",
  "nms_strata_kernel_intent",
  "nms_strata_kernel_json",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_json_de_types_1",
+ "nms_strata_kernel_json_de_types_2",
+ "nms_strata_kernel_json_de_types_3",
+ "nms_strata_kernel_json_de_types_4",
+ "nms_strata_kernel_json_decodes",
+ "nms_strata_kernel_json_str",
  "nms_strata_kernel_limits",
  "nms_strata_kernel_model",
  "nms_strata_kernel_schema",
@@ -5155,7 +5353,8 @@ dependencies = [
  "nms_strata_kernel_settings",
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5164,20 +5363,23 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_kernel_agents",
  "nms_strata_kernel_aggregates",
- "nms_strata_kernel_approvals",
  "nms_strata_kernel_automation",
  "nms_strata_kernel_canon",
  "nms_strata_kernel_debug_cyc",
  "nms_strata_kernel_declared_types",
  "nms_strata_kernel_definitions",
  "nms_strata_kernel_expr_cyc",
- "nms_strata_kernel_holds",
  "nms_strata_kernel_intent",
  "nms_strata_kernel_json",
- "nms_strata_kernel_ledger",
- "nms_strata_kernel_ledger_policy",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_json_de_types_1",
+ "nms_strata_kernel_json_de_types_2",
+ "nms_strata_kernel_json_de_types_3",
+ "nms_strata_kernel_json_de_types_4",
+ "nms_strata_kernel_json_decodes",
+ "nms_strata_kernel_json_str",
+ "nms_strata_kernel_json_types",
  "nms_strata_kernel_limits",
  "nms_strata_kernel_model",
  "nms_strata_kernel_products",
@@ -5189,10 +5391,13 @@ dependencies = [
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
  "nms_strata_kernel_ui",
- "nms_strata_substrate_json_cyc",
+ "nms_strata_substrate_bundle",
+ "nms_strata_substrate_json_cyc_1",
+ "nms_strata_substrate_product",
  "nms_strata_substrate_project",
  "nms_strata_substrate_stages",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5201,20 +5406,23 @@ version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
- "nms_strata_kernel_agents",
  "nms_strata_kernel_aggregates",
- "nms_strata_kernel_approvals",
  "nms_strata_kernel_automation",
  "nms_strata_kernel_canon",
  "nms_strata_kernel_debug_cyc",
  "nms_strata_kernel_declared_types",
  "nms_strata_kernel_definitions",
  "nms_strata_kernel_expr_cyc",
- "nms_strata_kernel_holds",
  "nms_strata_kernel_intent",
  "nms_strata_kernel_json",
- "nms_strata_kernel_ledger",
- "nms_strata_kernel_ledger_policy",
+ "nms_strata_kernel_json_de",
+ "nms_strata_kernel_json_de_types_1",
+ "nms_strata_kernel_json_de_types_2",
+ "nms_strata_kernel_json_de_types_3",
+ "nms_strata_kernel_json_de_types_4",
+ "nms_strata_kernel_json_decodes",
+ "nms_strata_kernel_json_str",
+ "nms_strata_kernel_json_types",
  "nms_strata_kernel_limits",
  "nms_strata_kernel_model",
  "nms_strata_kernel_products",
@@ -5226,9 +5434,12 @@ dependencies = [
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
  "nms_strata_kernel_ui",
- "nms_strata_substrate_json_cyc",
+ "nms_strata_substrate_bundle",
+ "nms_strata_substrate_json_cyc_1",
+ "nms_strata_substrate_product",
  "nms_strata_substrate_project",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5253,7 +5464,8 @@ dependencies = [
  "nms_strata_kernel_segments",
  "nms_strata_kernel_state",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
@@ -5265,21 +5477,31 @@ dependencies = [
  "nms_strata_kernel_debug_cyc",
  "nms_strata_kernel_declared_types",
  "nms_strata_kernel_intent",
- "nms_strata_kernel_json",
+ "nms_strata_kernel_json_decodes",
  "nms_strata_kernel_limits",
  "nms_strata_kernel_model",
  "nms_strata_kernel_schema",
  "nms_strata_kernel_settings",
  "nms_strata_kernel_types",
- "nms_strata_types",
+ "nms_strata_types_1",
+ "nms_strata_types_2",
 ]
 
 [[package]]
-name = "nms_strata_types"
+name = "nms_strata_types_1"
 version = "0.1.0"
 dependencies = [
  "nms_rt",
  "nms_std",
+]
+
+[[package]]
+name = "nms_strata_types_2"
+version = "0.1.0"
+dependencies = [
+ "nms_rt",
+ "nms_std",
+ "nms_strata_types_1",
 ]
 
 [[package]]

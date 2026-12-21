@@ -21,4 +21,5 @@ nms_strata_kernel_schema = { path = "../nms_strata_kernel_schema" }
 nms_strata_kernel_scoped = { path = "../nms_strata_kernel_scoped" }
 nms_strata_kernel_state = { path = "../nms_strata_kernel_state" }
 nms_strata_kernel_types = { path = "../nms_strata_kernel_types" }
-nms_strata_types = { path = "../nms_strata_types" }
+nms_strata_types_1 = { path = "../nms_strata_types_1" }
+nms_strata_types_2 = { path = "../nms_strata_types_2" }

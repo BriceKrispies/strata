@@ -1,0 +1,17 @@
+# emitted by noema-emit-app (WG-6776); rewritten by every emission
+[package]
+name = "nms_strata_kernel_json_de"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nms_rt = { path = "../nms_rt" }
+nms_std = { path = "../nms_std" }
+nms_strata_kernel_debug_cyc = { path = "../nms_strata_kernel_debug_cyc" }
+nms_strata_kernel_model = { path = "../nms_strata_kernel_model" }
+nms_strata_types_1 = { path = "../nms_strata_types_1" }
+nms_strata_types_2 = { path = "../nms_strata_types_2" }
